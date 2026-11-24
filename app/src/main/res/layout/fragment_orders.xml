@@ -33,7 +33,6 @@
         app:endIconMode="clear_text" 
         app:startIconDrawable="@android:drawable/ic_menu_search"
         app:boxCollapsedPaddingTop="0dp"
-        app:boxCollapsedPaddingBottom="0dp">
         <com.google.android.material.textfield.TextInputEditText 
             android:id="@+id/etOrderSearch" 
             android:layout_width="match_parent" 
