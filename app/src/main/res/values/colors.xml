@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base gold palette -->
+    <color name="gold_primary">#B58A3B</color>
+    <color name="gold_light">#D9BD7A</color>
+    <color name="gold_deep">#8B6426</color>
+    <color name="gold_soft">#F0E4C8</color>
+    <color name="emerald_primary">#638A68</color>
+
+    <!-- Backgrounds -->
+    <color name="bg_main">#F6F1E4</color>
+    <color name="bg_card">#FFFCF4</color>
+
+    <!-- Text -->
+    <color name="text_main">#352817</color>
+    <color name="text_muted">#75664C</color>
+
+    <!-- Status -->
+    <color name="status_success">#398653</color>
+    <color name="status_danger">#B84C43</color>
+    <color name="status_warning">#C17A26</color>
+    <color name="status_info">#668FB8</color>
+
+    <!-- Aurora / glass (kept for compatibility) -->
+    <color name="aurora_bg_start">#FFFCF4</color>
+    <color name="aurora_bg_center">#F8F0DD</color>
+    <color name="aurora_bg_end">#EAD8AE</color>
+    <color name="aurora_glow_purple">#20E8C77E</color>
+    <color name="aurora_glow_cyan">#30F6DDB0</color>
+    <color name="aurora_glow_magenta">#20F4CFA0</color>
+    <color name="aurora_glow_emerald">#206E9F83</color>
+    <color name="aurora_glow_gold">#50E8C77E</color>
+    <color name="glass_card_bg">#FFFFF9EE</color>
+    <color name="glass_card_border">#D8C18F</color>
+    <color name="glass_shadow">#260B0700</color>
+    <color name="glass_shimmer">#FFFFFFFF</color>
+    <color name="text_pure_white">#352817</color>
+    <color name="text_soft_white">#75664C</color>
+    <color name="accent_gold_glow">#D9A441</color>
+    <color name="text_secondary">#75664C</color>
+
+    <!-- Bottom nav -->
+    <color name="nav_selected">#B58A3B</color>
+    <color name="nav_unselected">#514A3E</color>
+
+    <!-- ===== NEW HEADER PALETTE (cream gold) ===== -->
+    <color name="header_border_gold">#C9A25A</color>
+    <color name="header_bg_start">#FFFDF5</color>
+    <color name="header_bg_mid">#F8EFD9</color>
+    <color name="header_bg_end">#EFDFB8</color>
+    <color name="header_divider">#B58A3B</color>
+    <color name="header_title">#7A5620</color>
+    <color name="header_icon">#7A5620</color>
+    <color name="header_ripple">#26B58A3B</color>
+    <color name="header_badge_bg">#8B6426</color>
+    <color name="header_badge_text">#FFFDF5</color>
+    <color name="header_logo_bg">#FFFFFF</color>
+    <color name="header_logo_ring">#C9A25A</color>
+    <color name="header_unread_bg">#B84035</color>
+
+    <!-- Welcome accent inside header -->
+    <color name="header_welcome_text">#5C4218</color>
+    <color name="header_welcome_subtext">#8A6E3F</color>
+
+    <!-- Search box -->
+    <color name="search_bg">#FFFCF4</color>
+    <color name="search_border">#D0B77D</color>
+    <color name="search_hint">#9C8A65</color>
+</resources>

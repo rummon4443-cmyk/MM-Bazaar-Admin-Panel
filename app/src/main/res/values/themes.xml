@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MMBazaarAdmin" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/gold_primary</item>
+        <item name="colorPrimaryContainer">@color/gold_soft</item>
+        <item name="colorSecondaryContainer">@color/gold_soft</item>
+        <item name="colorSurfaceVariant">@color/gold_soft</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="colorOnPrimary">@color/bg_card</item>
+        <item name="colorSecondary">@color/gold_light</item>
+        <item name="colorOnSecondary">@color/text_main</item>
+        <item name="android:colorBackground">@color/bg_main</item>
+        <item name="colorSurface">@color/bg_card</item>
+        <item name="colorOnSurface">@color/text_main</item>
+        <item name="android:statusBarColor">@color/header_bg_start</item>
+        <item name="android:navigationBarColor">@color/bg_main</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/light_system_bars</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">@color/bg_main</item>
+    </style>
+
+    <style name="Theme.MMBazaar.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/bg_main</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_mm_logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.MMBazaarAdmin</item>
+    </style>
+
+    <style name="ThemeOverlay.MMBazaar.Header" parent="ThemeOverlay.Material3">
+        <item name="colorControlNormal">@color/header_icon</item>
+        <item name="colorControlHighlight">@color/header_ripple</item>
+        <item name="android:textColorPrimary">@color/header_title</item>
+    </style>
+
+    <!-- Slim bottom nav (safe attributes only) -->
+    <style name="Widget.MMBazaar.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:minHeight">52dp</item>
+        <item name="labelVisibilityMode">labeled</item>
+    </style>
+</resources>

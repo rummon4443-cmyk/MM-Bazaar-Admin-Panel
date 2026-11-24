@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_dash"
+        android:icon="@drawable/ic_nav_dashboard"
+        android:title="ড্যাশবোর্ড" />
+    <item
+        android:id="@+id/nav_orders"
+        android:icon="@drawable/ic_nav_orders"
+        android:title="অর্ডার" />
+    <item
+        android:id="@+id/nav_products"
+        android:icon="@drawable/ic_nav_products"
+        android:title="প্রোডাক্ট" />
+    <item
+        android:id="@+id/nav_sections"
+        android:icon="@drawable/ic_nav_sections"
+        android:title="সেকশন" />
+    <item
+        android:id="@+id/nav_settings"
+        android:icon="@drawable/ic_nav_settings"
+        android:title="সেটিংস" />
+</menu>
