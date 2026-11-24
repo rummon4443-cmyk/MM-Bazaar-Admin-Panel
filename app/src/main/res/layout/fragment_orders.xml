@@ -32,7 +32,7 @@
         android:hint="নাম, ফোন বা অর্ডার আইডি..." 
         app:endIconMode="clear_text" 
         app:startIconDrawable="@android:drawable/ic_menu_search"
-        app:boxCollapsedPaddingTop="0dp"
+        app:boxCollapsedPaddingTop="0dp" >
         <com.google.android.material.textfield.TextInputEditText 
             android:id="@+id/etOrderSearch" 
             android:layout_width="match_parent" 
