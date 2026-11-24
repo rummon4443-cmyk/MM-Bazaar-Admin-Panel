@@ -17,14 +17,17 @@
         android:layout_height="1dp"
         android:background="@color/header_divider" />
 
-    <com.google.android.material.bottomnavigation.BottomNavigationView
+        <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav"
         style="@style/Widget.MMBazaar.BottomNav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/bg_card"
+        android:background="#E8FFFCF4"
+        android:elevation="12dp"
         app:menu="@menu/bottom_nav_menu"
         app:itemIconTint="@color/nav_item_tint"
-        app:itemTextColor="@color/nav_item_tint" />
+        app:itemTextColor="@color/nav_item_tint"
+        app:labelVisibilityMode="unlabeled"
+        app:itemIconSize="30dp" />
 
 </LinearLayout>

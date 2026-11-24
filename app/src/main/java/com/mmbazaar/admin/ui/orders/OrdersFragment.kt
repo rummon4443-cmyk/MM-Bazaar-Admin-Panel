@@ -27,6 +27,7 @@ import com.mmbazaar.admin.databinding.FragmentOrdersBinding
 import com.mmbazaar.admin.databinding.ItemOrderBinding
 import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.util.AdminUtils
+import coil.load
 import kotlinx.coroutines.launch
 
 class OrdersFragment : Fragment(R.layout.fragment_orders) {
@@ -194,6 +195,14 @@ class OrderAdapter(
             tvOrderStatus.text = o.status.uppercase()
             tvCustomerInfo.text = "${o.customer_name} | 📞 ${o.phone}\n📍 ${o.address}"
             tvItemsSummary.text = o.items.joinToString(", ") { "${it.title} x${it.qty}" }
+            
+            val firstItem = o.items.firstOrNull()
+            if (firstItem != null && firstItem.imageUrl.isNotBlank()) {
+                ivOrderThumb.visibility = View.VISIBLE
+                ivOrderThumb.load(firstItem.imageUrl)
+            } else {
+                ivOrderThumb.visibility = View.GONE
+            }
             tvFraudAlert.visibility = if (isFraudPhone(o.phone)) View.VISIBLE else View.GONE
             btnOrdDetails.setOnClickListener { onDetails(o) }
             btnOrdConfirm.setOnClickListener { onStatusChange(o.id, "confirmed") }

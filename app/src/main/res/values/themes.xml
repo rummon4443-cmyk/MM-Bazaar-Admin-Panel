@@ -33,8 +33,9 @@
     </style>
 
     <!-- Slim bottom nav (safe attributes only) -->
-    <style name="Widget.MMBazaar.BottomNav" parent="Widget.Material3.BottomNavigationView">
-        <item name="android:minHeight">52dp</item>
-        <item name="labelVisibilityMode">labeled</item>
+        <style name="Widget.MMBazaar.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:minHeight">55dp</item>
+        <item name="labelVisibilityMode">unlabeled</item>
+        <item name="itemIconSize">30dp</item>
     </style>
 </resources>

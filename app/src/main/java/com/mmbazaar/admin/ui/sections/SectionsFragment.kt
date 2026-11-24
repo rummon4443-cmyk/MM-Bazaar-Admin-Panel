@@ -33,8 +33,7 @@ class SectionsFragment : Fragment(R.layout.fragment_sections) {
             SectionTile("coupons", "🎟️", "কুপন"), SectionTile("users", "👥", "কাস্টমার"),
             SectionTile("reviews", "⭐", "রিভিউ"), SectionTile("toggles", "🎛️", "ফিচার"),
             SectionTile("activity", "📝", "লগ"), SectionTile("staff", "👔", "স্টাফ"),
-            SectionTile("orders", "📦", "অর্ডার"), SectionTile("products", "🛍️", "পণ্য"),
-            SectionTile("settings", "⚙️", "সেটিংস")
+            
         )
 
         val allowed = base.filter { viewModel.isSectionAllowed(it.key) }

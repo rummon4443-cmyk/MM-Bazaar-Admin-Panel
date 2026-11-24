@@ -20,7 +20,12 @@
         </LinearLayout>
 
         <TextView android:id="@+id/tvCustomerInfo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:textColor="@color/text_muted" android:textSize="12sp" />
-        <TextView android:id="@+id/tvItemsSummary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:textSize="12sp" android:textStyle="bold" />
+        
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <!-- ৫. পণ্যের ছবি -->
+            <ImageView android:id="@+id/ivOrderThumb" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginEnd="8dp" android:scaleType="centerCrop" android:visibility="gone" />
+            <TextView android:id="@+id/tvItemsSummary" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textSize="12sp" android:textStyle="bold" />
+        </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal">
             <com.google.android.material.button.MaterialButton android:id="@+id/btnOrdDetails" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_marginEnd="4dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:text="বিস্তারিত" android:textSize="11sp" />
@@ -29,9 +34,10 @@
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal">
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnOrdSupplier" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_marginEnd="4dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:text="🟢 সাপ্লায়ার" android:textSize="11sp" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnOrdCourier" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_marginEnd="4dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:text="🚚 কুরিয়ার" android:textSize="11sp" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnOrdCancel" style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:text="বাতিল" android:textColor="@color/status_danger" android:textSize="11sp" />
+            <!-- ৪. সাপ্লায়ার বাটনের লেখা ঠিক করা -->
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnOrdSupplier" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_marginEnd="4dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:paddingHorizontal="0dp" android:text="🟢 সাপ্লায়ার" android:textSize="10sp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnOrdCourier" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_marginEnd="4dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:paddingHorizontal="0dp" android:text="🚚 কুরিয়ার" android:textSize="10sp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnOrdCancel" style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:paddingHorizontal="0dp" android:text="বাতিল" android:textColor="@color/status_danger" android:textSize="10sp" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

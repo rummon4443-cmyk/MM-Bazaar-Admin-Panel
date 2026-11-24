@@ -1,54 +1,125 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="14dp"
+    android:orientation="vertical"
     android:background="@color/bg_main">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="10dp"
+        android:clipToPadding="false">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:text="⚙️ গ্লোবাল সেটিংস"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:orientation="vertical">
 
-        <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="স্টোর নাম"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etStoreName" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="মার্কি নোটিশ"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etMarquee" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="হটলাইন ফোন"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etPhone" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="হোয়াটসঅ্যাপ"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etWa" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="বিকাশ নম্বর"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etBkash" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="নগদ নম্বর"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etNagad" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
+            <!-- হেডার ডিজাইন -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                app:cardBackgroundColor="#E8FFFCF4"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp"
+                app:strokeColor="#D4B880"
+                app:strokeWidth="1dp">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="14dp"
+                    android:text="⚙️ গ্লোবাল সেটিংস"
+                    android:textColor="@color/header_title"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+            </com.google.android.material.card.MaterialCardView>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:orientation="horizontal">
-            <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:layout_weight="1" android:hint="ডেলিভারি (ঢাকা)"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etDelIn" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal" /></com.google.android.material.textfield.TextInputLayout>
-            <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="ডেলিভারি (বাইরে)"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etDelOut" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal" /></com.google.android.material.textfield.TextInputLayout>
+            <!-- কার্ড ১: স্টোর ইনফো -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                app:cardBackgroundColor="#E8FFFCF4" app:cardCornerRadius="16dp"
+                app:cardElevation="4dp" app:strokeColor="#D4B880" app:strokeWidth="1dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:text="🏪 স্টোর ইনফরমেশন" android:textStyle="bold" android:textColor="@color/text_main" />
+                    <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="স্টোর নাম"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etStoreName" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="মার্কি নোটিশ"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etMarquee" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="হটলাইন ফোন"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etPhone" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="হোয়াটসঅ্যাপ"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etWa" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- কার্ড ২: পেমেন্ট মেথড -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                app:cardBackgroundColor="#E8FFFCF4" app:cardCornerRadius="16dp"
+                app:cardElevation="4dp" app:strokeColor="#D4B880" app:strokeWidth="1dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:text="💳 পেমেন্ট মেথড" android:textStyle="bold" android:textColor="@color/text_main" />
+                    <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="বিকাশ নম্বর"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etBkash" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="নগদ নম্বর"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etNagad" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swBkashOn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="বিকাশ চালু" />
+                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swNagadOn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="নগদ চালু" />
+                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swCodOn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ক্যাশ অন ডেলিভারি" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- কার্ড ৩: ডেলিভারি ও চার্জ -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                app:cardBackgroundColor="#E8FFFCF4" app:cardCornerRadius="16dp"
+                app:cardElevation="4dp" app:strokeColor="#D4B880" app:strokeWidth="1dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:text="🚚 ডেলিভারি ও চার্জ" android:textStyle="bold" android:textColor="@color/text_main" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:orientation="horizontal">
+                        <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:layout_weight="1" android:hint="ডেলিভারি (ঢাকা)"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etDelIn" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal" /></com.google.android.material.textfield.TextInputLayout>
+                        <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="ডেলিভারি (বাইরে)"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etDelOut" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal" /></com.google.android.material.textfield.TextInputLayout>
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:orientation="horizontal">
+                        <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:layout_weight="1" android:hint="ভ্যাট (%)"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etTax" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal" /></com.google.android.material.textfield.TextInputLayout>
+                        <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="মিনিমাম অর্ডার (৳)"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etMinOrder" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal" /></com.google.android.material.textfield.TextInputLayout>
+                    </LinearLayout>
+                    <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="ফ্রি ডেলিভারি থ্রেশহোল্ড (৳)"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etFreeDel" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal" /></com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- কার্ড ৪: সিস্টেম, ওয়েলকাম মেসেজ ও পলিসি -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                app:cardBackgroundColor="#E8FFFCF4" app:cardCornerRadius="16dp"
+                app:cardElevation="4dp" app:strokeColor="#D4B880" app:strokeWidth="1dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="12dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:text="⚙️ সিস্টেম ও পলিসি" android:textStyle="bold" android:textColor="@color/text_main" />
+                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swMaintenance" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="🚨 মেইনটেনেন্স মোড" />
+                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swWelcomeEnabled" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:text="অটো-ওয়েলকাম মেসেজ চালু" />
+                    <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="অটো-ওয়েলকাম মেসেজ"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etWelcomeMsg" android:layout_width="match_parent" android:layout_height="wrap_content" android:minLines="2" /></com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="About Us"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etPolAbout" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="Return Policy"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etPolReturn" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Privacy Policy"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etPolPrivacy" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
         </LinearLayout>
+    </ScrollView>
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:orientation="horizontal">
-            <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="6dp" android:layout_weight="1" android:hint="ভ্যাট (%)"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etTax" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal" /></com.google.android.material.textfield.TextInputLayout>
-            <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:hint="মিনিমাম অর্ডার (৳)"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etMinOrder" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal" /></com.google.android.material.textfield.TextInputLayout>
-        </LinearLayout>
-
-        <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="ফ্রি ডেলিভারি থ্রেশহোল্ড (৳)"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etFreeDel" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="numberDecimal" /></com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swBkashOn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="বিকাশ চালু" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swNagadOn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="নগদ চালু" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swCodOn" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ক্যাশ অন ডেলিভারি" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swMaintenance" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="🚨 মেইনটেনেন্স মোড" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swWelcomeEnabled" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="অটো-ওয়েলকাম মেসেজ চালু" />
-
-        <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginVertical="6dp" android:hint="অটো-ওয়েলকাম মেসেজ"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etWelcomeMsg" android:layout_width="match_parent" android:layout_height="wrap_content" android:minLines="2" /></com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="About Us"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etPolAbout" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="Return Policy"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etPolReturn" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:hint="Privacy Policy"><com.google.android.material.textfield.TextInputEditText android:id="@+id/etPolPrivacy" android:layout_width="match_parent" android:layout_height="wrap_content" /></com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.button.MaterialButton android:id="@+id/btnSaveSettings" android:layout_width="match_parent" android:layout_height="52dp" android:text="💾 সব সেভ করুন" app:backgroundTint="@color/gold_primary" />
-    </LinearLayout>
-</ScrollView>
+    <!-- ফিক্সড সেভ বাটন (সবসময় নিচে থাকবে) -->
+    <com.google.android.material.button.MaterialButton 
+        android:id="@+id/btnSaveSettings" 
+        android:layout_width="match_parent" 
+        android:layout_height="52dp" 
+        android:layout_margin="10dp"
+        android:text="💾 সব সেভ করুন" 
+        app:backgroundTint="@color/gold_primary"
+        app:cornerRadius="12dp" />
+</LinearLayout>

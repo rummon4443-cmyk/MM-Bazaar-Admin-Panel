@@ -12,19 +12,26 @@
     app:strokeWidth="1dp" app:cardBackgroundColor="@color/bg_card">
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="8dp">
-        <ImageView android:id="@+id/ivProduct" android:layout_width="match_parent" android:layout_height="135dp" android:scaleType="centerCrop" />
-        <TextView android:id="@+id/tvProdTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:ellipsize="end" android:maxLines="2" android:textSize="13sp" android:textStyle="bold" />
+        <ImageView android:id="@+id/ivProduct" android:layout_width="match_parent" android:layout_height="135dp" android:scaleType="centerCrop" android:background="#F0F0F0" />
+        
+        <!-- minLines="2" দেওয়া হয়েছে যাতে সব কার্ডের উচ্চতা সমান হয় -->
+        <TextView android:id="@+id/tvProdTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:ellipsize="end" android:maxLines="2" android:minLines="2" android:textSize="13sp" android:textStyle="bold" />
         <TextView android:id="@+id/tvProdPriceStock" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:textColor="@color/text_muted" android:textSize="12sp" />
 
-        <LinearLayout android:layout_width="match_parent" android:layout_height="34dp" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnStockMinus" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="42dp" android:layout_height="34dp" android:insetTop="0dp" android:insetBottom="0dp" android:text="-" />
-            <TextView android:id="@+id/tvStockLabel" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="স্টক" android:textSize="11sp" android:textStyle="bold" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnStockPlus" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="42dp" android:layout_height="34dp" android:insetTop="0dp" android:insetBottom="0dp" android:text="+" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginTop="6dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <!-- - বাটন (OutlinedButton এবং কালো টেক্সট) -->
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnStockMinus" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="40dp" android:layout_height="36dp" android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:text="-" android:textColor="@color/text_main" android:textSize="20sp" android:textStyle="bold" />
+            
+            <TextView android:id="@+id/tvStockLabel" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="স্টক" android:textSize="12sp" android:textStyle="bold" />
+            
+            <!-- + বাটন (OutlinedButton এবং কালো টেক্সট) -->
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnStockPlus" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="40dp" android:layout_height="36dp" android:insetTop="0dp" android:insetBottom="0dp" android:padding="0dp" android:text="+" android:textColor="@color/text_main" android:textSize="20sp" android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal">
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnEditProd" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="34dp" android:layout_marginEnd="4dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:text="এডিট" android:textSize="11sp" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnDelProd" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="0dp" android:layout_height="34dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:text="ডিলিট" android:textColor="@color/status_danger" android:textSize="11sp" />
+            <!-- maxLines="1" এবং প্যাডিং ০ দেওয়া হয়েছে যাতে লেখা ভেঙে না যায় -->
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnEditProd" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_marginEnd="4dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:paddingHorizontal="0dp" android:text="এডিট" android:textSize="11sp" android:maxLines="1" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnDelProd" style="@style/Widget.Material3.Button.TonalButton" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:insetTop="0dp" android:insetBottom="0dp" android:paddingHorizontal="0dp" android:text="ডিলিট" android:textColor="@color/status_danger" android:textSize="11sp" android:maxLines="1" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
