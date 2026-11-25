@@ -1,0 +1,42 @@
+
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000">
+
+    <ImageView
+        android:id="@+id/ivFullProductImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:adjustViewBounds="true"
+        android:scaleType="fitCenter"
+        android:contentDescription="প্রোডাক্টের বড় ছবি" />
+
+    <ImageButton
+        android:id="@+id/btnCloseImage"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="16dp"
+        android:backgroundTint="#66000000"
+        android:background="@android:drawable/btn_default"
+        android:src="@android:drawable/ic_menu_close_clear_cancel"
+        android:tint="#FFFFFF"
+        android:contentDescription="ছবি বন্ধ করুন"
+        android:padding="12dp" />
+
+    <TextView
+        android:id="@+id/tvImageCounter"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_margin="20dp"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp"
+        android:text="1 / 1"
+        android:textColor="#FFFFFF"
+        android:textSize="13sp"
+        android:background="#66000000" />
+
+</FrameLayout>
