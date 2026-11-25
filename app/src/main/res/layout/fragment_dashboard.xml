@@ -46,14 +46,25 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <ImageView
+                        <!-- স্কয়ার লোগো -->
+                        <com.google.android.material.card.MaterialCardView
                             android:layout_width="68dp"
                             android:layout_height="68dp"
-                            android:background="@drawable/bg_header_logo"
-                            android:contentDescription="MM Bazaar logo"
-                            android:padding="4dp"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/ic_mm_logo" />
+                            app:cardBackgroundColor="#E8FFFCF4"
+                            app:cardCornerRadius="10dp"
+                            app:cardElevation="0dp"
+                            app:strokeColor="#D4B880"
+                            app:strokeWidth="1dp">
+
+                            <ImageView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:contentDescription="MM Bazaar logo"
+                                android:padding="2dp"
+                                android:scaleType="fitCenter"
+                                android:src="@drawable/ic_mm_logo" />
+
+                        </com.google.android.material.card.MaterialCardView>
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -318,7 +329,14 @@
                     app:cardBackgroundColor="#E8FFFCF4" app:strokeColor="#D4B880" app:strokeWidth="1dp" app:cardElevation="6dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="10dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:text="📊 সাম্প্রতিক বিক্রি" android:textSize="14sp" android:textStyle="bold" />
-                        <com.github.mikephil.charting.charts.LineChart android:id="@+id/salesChart" android:layout_width="match_parent" android:layout_height="210dp" />
+                        
+                        <!-- গ্যাপ ফিক্স করার জন্য height 0dp এবং weight 1 দেওয়া হয়েছে -->
+                        <com.github.mikephil.charting.charts.LineChart 
+                            android:id="@+id/salesChart" 
+                            android:layout_width="match_parent" 
+                            android:layout_height="0dp" 
+                            android:layout_weight="1" />
+                            
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
