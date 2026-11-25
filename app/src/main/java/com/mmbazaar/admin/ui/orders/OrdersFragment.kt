@@ -2,6 +2,8 @@ package com.mmbazaar.admin.ui.orders
 
 import android.app.AlertDialog
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -17,7 +19,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.mmbazaar.admin.R
@@ -26,6 +28,7 @@ import com.mmbazaar.admin.data.model.OrderItem
 import com.mmbazaar.admin.databinding.FragmentOrdersBinding
 import com.mmbazaar.admin.databinding.ItemOrderBinding
 import com.mmbazaar.admin.ui.AdminViewModel
+import com.mmbazaar.admin.ui.products.ProductImageViewer
 import com.mmbazaar.admin.util.AdminUtils
 import coil.load
 import kotlinx.coroutines.launch
@@ -50,10 +53,17 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             },
             onBillClick = { AdminUtils.shareInvoiceImage(requireContext(), it) },
             onCourierClick = { showCourierDialog(it) },
-            onSupplierWaClick = { sendToSuppliers(it) }
+            onSupplierWaClick = { sendToSuppliers(it) },
+            onImageClick = { imageUrl ->
+                ProductImageViewer(requireContext()).show(imageUrl)
+            }
         )
 
-        binding.rvOrders.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvOrders.layoutManager = GridLayoutManager(requireContext(), 2)
+        binding.rvOrders.setHasFixedSize(false)
+        binding.rvOrders.clipToPadding = false
+        val gridPadding = (3 * resources.displayMetrics.density).toInt()
+        binding.rvOrders.setPadding(gridPadding, gridPadding, gridPadding, gridPadding)
         binding.rvOrders.adapter = adapter
 
         val refreshOrders: () -> Unit = {
@@ -182,7 +192,8 @@ class OrderAdapter(
     private val onStatusChange: (String, String) -> Unit,
     private val onBillClick: (Order) -> Unit,
     private val onCourierClick: (Order) -> Unit,
-    private val onSupplierWaClick: (Order) -> Unit
+    private val onSupplierWaClick: (Order) -> Unit,
+    private val onImageClick: (String) -> Unit
 ) : ListAdapter<Order, OrderAdapter.VH>(Diff) {
 
     inner class VH(val b: ItemOrderBinding) : RecyclerView.ViewHolder(b.root)
@@ -191,17 +202,61 @@ class OrderAdapter(
     override fun onBindViewHolder(h: VH, pos: Int) {
         val o = getItem(pos)
         with(h.b) {
-            tvOrderIdAmount.text = "#${o.id.take(8).uppercase()} • ৳${o.total_amount.toInt()}"
-            tvOrderStatus.text = o.status.uppercase()
-            tvCustomerInfo.text = "${o.customer_name} | 📞 ${o.phone}\n📍 ${o.address}"
-            tvItemsSummary.text = o.items.joinToString(", ") { "${it.title} x${it.qty}" }
-            
+            tvOrderIdAmount.text = "#${o.id.take(8).uppercase()}"
+            tvOrderStatus.text = when (o.status.lowercase()) {
+                "pending" -> "পেন্ডিং"
+                "confirmed" -> "কনফার্মড"
+                "processing" -> "প্রসেসিং"
+                "supplier_ordered" -> "সাপ্লায়ার"
+                "shipped" -> "শিপড"
+                "delivered" -> "ডেলিভার্ড"
+                "cancelled" -> "বাতিল"
+                else -> o.status.uppercase()
+            }
+            val statusColor = when (o.status.lowercase()) {
+                "confirmed", "delivered" -> android.graphics.Color.rgb(57, 134, 83)
+                "cancelled" -> android.graphics.Color.rgb(184, 76, 67)
+                "pending" -> android.graphics.Color.rgb(193, 122, 38)
+                "processing", "supplier_ordered", "shipped" -> android.graphics.Color.rgb(102, 143, 184)
+                else -> android.graphics.Color.rgb(181, 138, 59)
+            }
+            tvOrderStatus.backgroundTintList =
+                android.content.res.ColorStateList.valueOf(statusColor)
+
+            tvCustomerInfo.text = "👤 ${o.customer_name}"
+            tvCustomerPhone.text = "📞 ${o.phone.ifBlank { "নম্বর নেই" }}"
+            tvOrderAddress.text = "📍 ${o.address.ifBlank { "ঠিকানা দেওয়া নেই" }}"
+            tvOrderQuantity.text = "মোট ${o.items.sumOf { it.qty }} পিস"
+            tvOrderTotal.text = "৳${o.total_amount.toInt()}"
+            tvItemsSummary.text = o.items.joinToString("\\n") { "• ${it.title} ×${it.qty} · ৳${it.price.toInt()}" }
+
             val firstItem = o.items.firstOrNull()
             if (firstItem != null && firstItem.imageUrl.isNotBlank()) {
                 ivOrderThumb.visibility = View.VISIBLE
-                ivOrderThumb.load(firstItem.imageUrl)
+                ivOrderThumb.load(firstItem.imageUrl) {
+                    crossfade(true)
+                    placeholder(R.drawable.ic_logo_placeholder)
+                    error(R.drawable.ic_logo_placeholder)
+                }
+                ivOrderThumb.setOnClickListener {
+                    onImageClick(firstItem.imageUrl)
+                }
+                ivOrderThumb.isClickable = true
+                ivOrderThumb.isFocusable = true
             } else {
-                ivOrderThumb.visibility = View.GONE
+                ivOrderThumb.setImageResource(R.drawable.ic_logo_placeholder)
+                ivOrderThumb.visibility = View.VISIBLE
+                ivOrderThumb.setOnClickListener(null)
+                ivOrderThumb.isClickable = false
+                ivOrderThumb.isFocusable = false
+            }
+            tvCustomerPhone.setOnClickListener {
+                val phone = o.phone.trim()
+                if (phone.isNotBlank()) {
+                    runCatching {
+                        it.context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")))
+                    }
+                }
             }
             tvFraudAlert.visibility = if (isFraudPhone(o.phone)) View.VISIBLE else View.GONE
             btnOrdDetails.setOnClickListener { onDetails(o) }
