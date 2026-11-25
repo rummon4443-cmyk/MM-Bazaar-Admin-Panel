@@ -1,4 +1,3 @@
-
 package com.mmbazaar.admin.ui.products
 
 import android.app.Dialog
@@ -9,21 +8,28 @@ import android.graphics.drawable.ColorDrawable
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
-import android.view.View
 import android.view.WindowManager
 import android.widget.ImageView
-import androidx.core.view.ViewCompat
 import coil.load
 import com.mmbazaar.admin.R
 import com.mmbazaar.admin.databinding.DialogProductImageBinding
+import kotlin.math.max
+import kotlin.math.min
 
 class ProductImageViewer(private val context: Context) {
 
     fun show(imageUrl: String) {
-        val dialog = Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
-        val binding = DialogProductImageBinding.inflate(dialog.layoutInflater)
+        val dialog = Dialog(
+            context,
+            android.R.style.Theme_Black_NoTitleBar_Fullscreen
+        )
+
+        val binding = DialogProductImageBinding.inflate(
+            dialog.layoutInflater
+        )
 
         dialog.setContentView(binding.root)
+
         dialog.window?.apply {
             setBackgroundDrawable(ColorDrawable(Color.BLACK))
             setLayout(
@@ -38,19 +44,31 @@ class ProductImageViewer(private val context: Context) {
 
         var baseScale = 1f
         var currentScale = 1f
+
         var imageWidth = 0f
         var imageHeight = 0f
+
+        var lastX = 0f
+        var lastY = 0f
+        var moved = false
 
         imageView.scaleType = ImageView.ScaleType.MATRIX
         imageView.isClickable = true
 
         fun resetZoom() {
-            if (imageWidth <= 0f || imageHeight <= 0f) return
+            if (
+                imageWidth <= 0f ||
+                imageHeight <= 0f ||
+                imageView.width <= 0 ||
+                imageView.height <= 0
+            ) {
+                return
+            }
 
             val viewWidth = imageView.width.toFloat()
             val viewHeight = imageView.height.toFloat()
 
-            baseScale = minOf(
+            baseScale = min(
                 viewWidth / imageWidth,
                 viewHeight / imageHeight
             )
@@ -60,6 +78,7 @@ class ProductImageViewer(private val context: Context) {
             val dx = (viewWidth - imageWidth * baseScale) / 2f
             val dy = (viewHeight - imageHeight * baseScale) / 2f
 
+            matrix.reset()
             matrix.setScale(baseScale, baseScale)
             matrix.postTranslate(dx, dy)
 
@@ -67,6 +86,15 @@ class ProductImageViewer(private val context: Context) {
         }
 
         fun limitMatrix() {
+            if (
+                imageWidth <= 0f ||
+                imageHeight <= 0f ||
+                imageView.width <= 0 ||
+                imageView.height <= 0
+            ) {
+                return
+            }
+
             val values = FloatArray(9)
             matrix.getValues(values)
 
@@ -82,7 +110,11 @@ class ProductImageViewer(private val context: Context) {
                 (viewWidth - scaledWidth) / 2f
             }
 
-            val maxX = if (scaledWidth > viewWidth) 0f else minX
+            val maxX = if (scaledWidth > viewWidth) {
+                0f
+            } else {
+                minX
+            }
 
             val minY = if (scaledHeight > viewHeight) {
                 viewHeight - scaledHeight
@@ -90,7 +122,11 @@ class ProductImageViewer(private val context: Context) {
                 (viewHeight - scaledHeight) / 2f
             }
 
-            val maxY = if (scaledHeight > viewHeight) 0f else minY
+            val maxY = if (scaledHeight > viewHeight) {
+                0f
+            } else {
+                minY
+            }
 
             values[Matrix.MTRANS_X] =
                 values[Matrix.MTRANS_X].coerceIn(minX, maxX)
@@ -106,11 +142,19 @@ class ProductImageViewer(private val context: Context) {
             context,
             object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
 
-                override fun onScale(detector: ScaleGestureDetector): Boolean {
+                override fun onScale(
+                    detector: ScaleGestureDetector
+                ): Boolean {
+
+                    if (baseScale <= 0f || currentScale <= 0f) {
+                        return false
+                    }
+
                     val maxScale = baseScale * 5f
 
-                    val newScale = (currentScale * detector.scaleFactor)
-                        .coerceIn(baseScale, maxScale)
+                    val newScale = (
+                        currentScale * detector.scaleFactor
+                    ).coerceIn(baseScale, maxScale)
 
                     val factor = newScale / currentScale
 
@@ -122,9 +166,18 @@ class ProductImageViewer(private val context: Context) {
                     )
 
                     currentScale = newScale
+
                     limitMatrix()
 
                     return true
+                }
+
+                override fun onScaleEnd(
+                    detector: ScaleGestureDetector
+                ) {
+                    if (currentScale <= baseScale * 1.02f) {
+                        resetZoom()
+                    }
                 }
             }
         )
@@ -133,15 +186,17 @@ class ProductImageViewer(private val context: Context) {
             context,
             object : GestureDetector.SimpleOnGestureListener() {
 
+                override fun onDown(e: MotionEvent): Boolean {
+                    return true
+                }
+
                 override fun onDoubleTap(e: MotionEvent): Boolean {
 
                     if (currentScale > baseScale * 1.1f) {
                         resetZoom()
                     } else {
-                        val zoomScale = (baseScale * 2.5f)
-                            .coerceAtMost(baseScale * 5f)
-
-                        val factor = zoomScale / currentScale
+                        val targetScale = baseScale * 2.5f
+                        val factor = targetScale / currentScale
 
                         matrix.postScale(
                             factor,
@@ -150,22 +205,8 @@ class ProductImageViewer(private val context: Context) {
                             e.y
                         )
 
-                        currentScale = zoomScale
-                        limitMatrix()
-                    }
+                        currentScale = targetScale
 
-                    return true
-                }
-
-                override fun onScroll(
-                    e1: MotionEvent?,
-                    e2: MotionEvent,
-                    distanceX: Float,
-                    distanceY: Float
-                ): Boolean {
-
-                    if (currentScale > baseScale) {
-                        matrix.postTranslate(-distanceX, -distanceY)
                         limitMatrix()
                     }
 
@@ -179,34 +220,77 @@ class ProductImageViewer(private val context: Context) {
             scaleDetector.onTouchEvent(event)
             gestureDetector.onTouchEvent(event)
 
-            if (event.action == MotionEvent.ACTION_UP) {
-                ViewCompat.performClickOn(imageView)
+            when (event.actionMasked) {
+
+                MotionEvent.ACTION_DOWN -> {
+                    lastX = event.x
+                    lastY = event.y
+                    moved = false
+                }
+
+                MotionEvent.ACTION_POINTER_DOWN -> {
+                    moved = true
+                }
+
+                MotionEvent.ACTION_MOVE -> {
+
+                    if (
+                        event.pointerCount == 1 &&
+                        !scaleDetector.isInProgress &&
+                        currentScale > baseScale * 1.01f
+                    ) {
+                        val dx = event.x - lastX
+                        val dy = event.y - lastY
+
+                        if (kotlin.math.abs(dx) > 1f ||
+                            kotlin.math.abs(dy) > 1f
+                        ) {
+                            moved = true
+                        }
+
+                        matrix.postTranslate(dx, dy)
+                        limitMatrix()
+                    }
+
+                    lastX = event.x
+                    lastY = event.y
+                }
+
+                MotionEvent.ACTION_POINTER_UP -> {
+                    val remainingIndex =
+                        if (event.actionIndex == 0) 1 else 0
+
+                    if (remainingIndex < event.pointerCount) {
+                        lastX = event.getX(remainingIndex)
+                        lastY = event.getY(remainingIndex)
+                    }
+                }
+
+                MotionEvent.ACTION_UP -> {
+                    if (!moved) {
+                        imageView.performClick()
+                    }
+                }
+
+                MotionEvent.ACTION_CANCEL -> {
+                    moved = false
+                }
             }
 
             true
         }
 
         imageView.addOnLayoutChangeListener {
-                _, _, _, _, _, _, _, _, _ ->
+                _, left, top, right, bottom,
+                oldLeft, oldTop, oldRight, oldBottom ->
 
-            if (imageWidth > 0f && imageHeight > 0f) {
+            val sizeChanged =
+                right - left != oldRight - oldLeft ||
+                bottom - top != oldBottom - oldTop
+
+            if (sizeChanged && imageWidth > 0f && imageHeight > 0f) {
                 resetZoom()
             }
-        }
-
-        imageView.load(imageUrl) {
-            crossfade(true)
-
-            listener(
-                onSuccess = { _, result ->
-                    imageWidth = result.drawable.intrinsicWidth.toFloat()
-                    imageHeight = result.drawable.intrinsicHeight.toFloat()
-
-                    imageView.post {
-                        resetZoom()
-                    }
-                }
-            )
         }
 
         binding.tvImageCounter.text = "1 / 1"
@@ -217,6 +301,7 @@ class ProductImageViewer(private val context: Context) {
 
         dialog.setOnDismissListener {
             imageView.setImageDrawable(null)
+            matrix.reset()
         }
 
         dialog.show()
@@ -225,5 +310,24 @@ class ProductImageViewer(private val context: Context) {
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT
         )
+
+        imageView.load(imageUrl) {
+            crossfade(true)
+
+            listener(
+                onSuccess = { _, result ->
+
+                    imageWidth =
+                        result.drawable.intrinsicWidth.toFloat()
+
+                    imageHeight =
+                        result.drawable.intrinsicHeight.toFloat()
+
+                    imageView.post {
+                        resetZoom()
+                    }
+                }
+            )
+        }
     }
 }
