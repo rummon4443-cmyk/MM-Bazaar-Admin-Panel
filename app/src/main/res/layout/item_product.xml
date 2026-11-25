@@ -6,23 +6,23 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="4dp"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="4dp"
-    app:strokeColor="#C8AD76"
-    app:strokeWidth="1dp"
-    app:cardBackgroundColor="@color/bg_card">
+    app:cardBackgroundColor="@color/bg_card"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="3dp"
+    app:strokeColor="#D8C69F"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="8dp">
+        android:padding="5dp">
 
         <ImageView
             android:id="@+id/ivProduct"
             android:layout_width="match_parent"
-            android:layout_height="190dp"
-            android:background="#F0F0F0"
+            android:layout_height="210dp"
+            android:background="#F1F1F1"
             android:contentDescription="প্রোডাক্টের ছবি, বড় করে দেখতে চাপ দিন"
             android:clickable="true"
             android:focusable="true"
@@ -32,40 +32,48 @@
             android:id="@+id/tvProdTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="5dp"
             android:ellipsize="end"
             android:maxLines="2"
             android:minLines="2"
-            android:textSize="13sp"
+            android:gravity="center_vertical"
+            android:textColor="@color/text_main"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvProdPriceStock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:textColor="@color/text_muted"
-            android:textSize="12sp" />
+            android:textSize="11sp"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="36dp"
-            android:layout_marginTop="6dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="5dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnStockMinus"
                 style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="40dp"
-                android:layout_height="36dp"
+                android:layout_width="48dp"
+                android:layout_height="44dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
+                android:minWidth="48dp"
+                android:minHeight="44dp"
                 android:padding="0dp"
-                android:text="-"
+                android:text="−"
                 android:textColor="@color/text_main"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:textSize="23sp"
+                android:textStyle="bold"
+                app:cornerRadius="10dp" />
 
             <TextView
                 android:id="@+id/tvStockLabel"
@@ -73,58 +81,69 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
+                android:maxLines="1"
                 android:text="স্টক"
-                android:textSize="12sp"
+                android:textColor="@color/text_main"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnStockPlus"
                 style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="40dp"
-                android:layout_height="36dp"
+                android:layout_width="48dp"
+                android:layout_height="44dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
+                android:minWidth="48dp"
+                android:minHeight="44dp"
                 android:padding="0dp"
                 android:text="+"
-                android:textColor="@color/text_main"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:textColor="@color/emerald_primary"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                app:cornerRadius="10dp" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_height="40dp"
+            android:layout_marginTop="3dp"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEditProd"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
-                android:layout_marginEnd="4dp"
+                android:layout_height="38dp"
                 android:layout_weight="1"
+                android:layout_marginEnd="3dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:paddingHorizontal="0dp"
+                android:minHeight="38dp"
+                android:paddingHorizontal="2dp"
                 android:text="এডিট"
                 android:textSize="11sp"
-                android:maxLines="1" />
+                android:maxLines="1"
+                app:cornerRadius="9dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDelProd"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="38dp"
                 android:layout_weight="1"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:paddingHorizontal="0dp"
+                android:minHeight="38dp"
+                android:paddingHorizontal="2dp"
                 android:text="ডিলিট"
                 android:textColor="@color/status_danger"
                 android:textSize="11sp"
-                android:maxLines="1" />
+                android:maxLines="1"
+                app:cornerRadius="9dp" />
+
         </LinearLayout>
 
     </LinearLayout>
+
 </com.google.android.material.card.MaterialCardView>
