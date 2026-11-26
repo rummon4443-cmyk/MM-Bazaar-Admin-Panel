@@ -23,11 +23,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="6dp"
-                app:cardBackgroundColor="#E8FFFCF4"
+                app:cardBackgroundColor="@color/bg_card"
                 app:cardCornerRadius="22dp"
                 app:cardElevation="8dp"
                 app:strokeWidth="1dp"
-                app:strokeColor="#D4B880">
+                app:strokeColor="@color/palette_gold">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -50,10 +50,10 @@
                         <com.google.android.material.card.MaterialCardView
                             android:layout_width="68dp"
                             android:layout_height="68dp"
-                            app:cardBackgroundColor="#E8FFFCF4"
+                            app:cardBackgroundColor="@color/bg_card"
                             app:cardCornerRadius="10dp"
                             app:cardElevation="0dp"
-                            app:strokeColor="#D4B880"
+                            app:strokeColor="@color/palette_gold"
                             app:strokeWidth="1dp">
 
                             <ImageView
@@ -81,7 +81,7 @@
                                 android:maxLines="1"
                                 android:text="MM BAZAAR"
                                 android:textColor="@color/header_title"
-                                android:shadowColor="#80D9BD7A"
+                                android:shadowColor="#80D4AF63"
                                 android:shadowDx="1"
                                 android:shadowDy="1"
                                 android:shadowRadius="3"
@@ -152,7 +152,7 @@
                                     android:minHeight="16dp"
                                     android:paddingStart="3dp"
                                     android:paddingEnd="3dp"
-                                    android:textColor="#FFFFFF"
+                                    android:textColor="@color/palette_ivory"
                                     android:textSize="9sp"
                                     android:textStyle="bold"
                                     android:visibility="gone" />
@@ -229,7 +229,7 @@
                     android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_margin="2dp"
                     app:cardCornerRadius="14dp" app:layout_columnWeight="1"
-                    app:cardBackgroundColor="#E8FFFCF4" app:strokeColor="#D4B880" app:strokeWidth="1dp" app:cardElevation="6dp">
+                    app:cardBackgroundColor="@color/bg_card" app:strokeColor="@color/palette_gold" app:strokeWidth="1dp" app:cardElevation="6dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:minHeight="80dp" android:gravity="center" android:padding="4dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="মোট বিক্রয়" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:id="@+id/tvStatSales" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="৳0" android:textSize="15sp" android:textStyle="bold" />
@@ -240,7 +240,7 @@
                     android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_margin="2dp"
                     app:cardCornerRadius="14dp" app:layout_columnWeight="1"
-                    app:cardBackgroundColor="#E8FFFCF4" app:strokeColor="#D4B880" app:strokeWidth="1dp" app:cardElevation="6dp">
+                    app:cardBackgroundColor="@color/bg_card" app:strokeColor="@color/palette_gold" app:strokeWidth="1dp" app:cardElevation="6dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:minHeight="80dp" android:gravity="center" android:padding="4dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="মোট অর্ডার" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:id="@+id/tvStatOrders" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textSize="15sp" android:textStyle="bold" />
@@ -251,7 +251,7 @@
                     android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_margin="2dp"
                     app:cardCornerRadius="14dp" app:layout_columnWeight="1"
-                    app:cardBackgroundColor="#E8FFFCF4" app:strokeColor="#D4B880" app:strokeWidth="1dp" app:cardElevation="6dp">
+                    app:cardBackgroundColor="@color/bg_card" app:strokeColor="@color/palette_gold" app:strokeWidth="1dp" app:cardElevation="6dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:minHeight="80dp" android:gravity="center" android:padding="4dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="নিট প্রফিট" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:id="@+id/tvStatProfit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="৳0" android:textColor="@color/status_success" android:textSize="15sp" android:textStyle="bold" />
@@ -262,7 +262,7 @@
                     android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_margin="2dp"
                     app:cardCornerRadius="14dp" app:layout_columnWeight="1"
-                    app:cardBackgroundColor="#E8FFFCF4" app:strokeColor="#D4B880" app:strokeWidth="1dp" app:cardElevation="6dp">
+                    app:cardBackgroundColor="@color/bg_card" app:strokeColor="@color/palette_gold" app:strokeWidth="1dp" app:cardElevation="6dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:minHeight="80dp" android:gravity="center" android:padding="4dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="পেন্ডিং" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:id="@+id/tvStatPending" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/status_warning" android:textSize="15sp" android:textStyle="bold" />
@@ -273,7 +273,7 @@
                     android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_margin="2dp"
                     app:cardCornerRadius="14dp" app:layout_columnWeight="1"
-                    app:cardBackgroundColor="#E8FFFCF4" app:strokeColor="#D4B880" app:strokeWidth="1dp" app:cardElevation="6dp">
+                    app:cardBackgroundColor="@color/bg_card" app:strokeColor="@color/palette_gold" app:strokeWidth="1dp" app:cardElevation="6dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:minHeight="80dp" android:gravity="center" android:padding="4dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="মোট খরচ" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:id="@+id/tvStatExpense" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="৳0" android:textSize="15sp" android:textStyle="bold" />
@@ -284,7 +284,7 @@
                     android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_margin="2dp"
                     app:cardCornerRadius="14dp" app:layout_columnWeight="1"
-                    app:cardBackgroundColor="#E8FFFCF4" app:strokeColor="#D4B880" app:strokeWidth="1dp" app:cardElevation="6dp">
+                    app:cardBackgroundColor="@color/bg_card" app:strokeColor="@color/palette_gold" app:strokeWidth="1dp" app:cardElevation="6dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:minHeight="80dp" android:gravity="center" android:padding="4dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="সাপ্লায়ার বাকি" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:id="@+id/tvStatSupDue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="৳0" android:textColor="@color/status_danger" android:textSize="15sp" android:textStyle="bold" />
@@ -295,7 +295,7 @@
                     android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_margin="2dp"
                     app:cardCornerRadius="14dp" app:layout_columnWeight="1"
-                    app:cardBackgroundColor="#E8FFFCF4" app:strokeColor="#D4B880" app:strokeWidth="1dp" app:cardElevation="6dp">
+                    app:cardBackgroundColor="@color/bg_card" app:strokeColor="@color/palette_gold" app:strokeWidth="1dp" app:cardElevation="6dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:minHeight="80dp" android:gravity="center" android:padding="4dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="কাস্টমার" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:id="@+id/tvStatUsers" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textSize="15sp" android:textStyle="bold" />
@@ -306,7 +306,7 @@
                     android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_margin="2dp"
                     app:cardCornerRadius="14dp" app:layout_columnWeight="1"
-                    app:cardBackgroundColor="#E8FFFCF4" app:strokeColor="#D4B880" app:strokeWidth="1dp" app:cardElevation="6dp">
+                    app:cardBackgroundColor="@color/bg_card" app:strokeColor="@color/palette_gold" app:strokeWidth="1dp" app:cardElevation="6dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:minHeight="80dp" android:gravity="center" android:padding="4dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ব্লকড" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:id="@+id/tvStatBlocked" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/status_danger" android:textSize="15sp" android:textStyle="bold" />
@@ -328,7 +328,7 @@
                     android:layout_weight="1"
                     android:layout_margin="2dp"
                     app:cardCornerRadius="16dp"
-                    app:cardBackgroundColor="#E8FFFCF4" app:strokeColor="#D4B880" app:strokeWidth="1dp" app:cardElevation="6dp">
+                    app:cardBackgroundColor="@color/bg_card" app:strokeColor="@color/palette_gold" app:strokeWidth="1dp" app:cardElevation="6dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="10dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:text="📊 সাম্প্রতিক বিক্রি" android:textSize="14sp" android:textStyle="bold" />
                         
@@ -347,7 +347,7 @@
                     android:layout_weight="1"
                     android:layout_margin="2dp"
                     app:cardCornerRadius="16dp"
-                    app:cardBackgroundColor="#E8FFFCF4" app:strokeColor="#D4B880" app:strokeWidth="1dp" app:cardElevation="6dp">
+                    app:cardBackgroundColor="@color/bg_card" app:strokeColor="@color/palette_gold" app:strokeWidth="1dp" app:cardElevation="6dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="10dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:text="📈 লাইভ রিপোর্ট" android:textSize="14sp" android:textStyle="bold" />
                         <TextView android:id="@+id/tvLiveReport" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="লোড হচ্ছে..." android:textSize="12sp" />
@@ -366,7 +366,7 @@
                     android:layout_width="0dp" android:layout_height="wrap_content"
                     android:layout_margin="2dp"
                     app:layout_columnWeight="1" app:cardCornerRadius="16dp"
-                    app:cardBackgroundColor="#E8FFFCF4" app:strokeColor="#D4B880" app:strokeWidth="1dp" app:cardElevation="6dp">
+                    app:cardBackgroundColor="@color/bg_card" app:strokeColor="@color/palette_gold" app:strokeWidth="1dp" app:cardElevation="6dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="10dp">
                         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:orientation="horizontal">
                             <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="💸 অন্যান্য খরচ" android:textSize="14sp" android:textStyle="bold" />

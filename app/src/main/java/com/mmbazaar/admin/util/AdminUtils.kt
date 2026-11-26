@@ -74,11 +74,11 @@ object AdminUtils {
     fun shareInvoiceImage(context: Context, order: Order) {
         val bitmap = Bitmap.createBitmap(800, 1150, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap); canvas.drawColor(Color.WHITE)
-        val border = Paint().apply { color = Color.parseColor("#D97706"); style = Paint.Style.STROKE; strokeWidth = 6f }
+        val border = Paint().apply { color = Color.parseColor("#D4AF63"); style = Paint.Style.STROKE; strokeWidth = 6f }
         canvas.drawRoundRect(20f, 20f, 780f, 1130f, 24f, 24f, border)
-        val titleP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#D97706"); textSize = 42f; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+        val titleP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#D4AF63"); textSize = 42f; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
         canvas.drawText("MM BAZAAR", 400f, 95f, titleP)
-        val txtP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#0F172A"); textSize = 25f }
+        val txtP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#172B4D"); textSize = 25f }
         canvas.drawText("ইনভয়েস: #${order.id.take(8).uppercase()}", 50f, 170f, txtP)
         canvas.drawText("গ্রাহক: ${order.customer_name}", 50f, 215f, txtP)
         canvas.drawText("ফোন: ${order.phone}", 50f, 260f, txtP)
@@ -101,8 +101,8 @@ object AdminUtils {
         if (products.isEmpty()) return
         val pages = products.chunked(10)
         val files = mutableListOf<File>()
-        val titleP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#D97706"); textSize = 36f; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-        val txtP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#0F172A"); textSize = 23f }
+        val titleP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#D4AF63"); textSize = 36f; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
+        val txtP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#172B4D"); textSize = 23f }
         val subP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#64748B"); textSize = 18f }
         pages.forEachIndexed { pageIdx, chunk ->
             val bitmap = Bitmap.createBitmap(800, 1200, Bitmap.Config.ARGB_8888)

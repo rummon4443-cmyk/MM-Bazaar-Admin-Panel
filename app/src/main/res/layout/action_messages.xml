@@ -27,7 +27,7 @@
         android:minHeight="18dp"
         android:paddingStart="4dp"
         android:paddingEnd="4dp"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/palette_ivory"
         android:textSize="9sp"
         android:textStyle="bold"
         android:visibility="gone" />

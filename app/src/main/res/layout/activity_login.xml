@@ -73,10 +73,10 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="#DFFFFFFF"
+                app:cardBackgroundColor="@color/glass_card_bg"
                 app:cardCornerRadius="30dp"
                 app:cardElevation="16dp"
-                app:strokeColor="#CFE7C77E"
+                app:strokeColor="@color/glass_card_border"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -112,12 +112,12 @@
                         android:layout_marginBottom="14dp"
                         android:hint="অ্যাডমিন বা স্টাফ ইমেইল"
                         app:boxBackgroundMode="outline"
-                        app:boxBackgroundColor="#F8FFFFFF"
+                        app:boxBackgroundColor="@color/glass_card_bg"
                         app:boxCornerRadiusBottomEnd="18dp"
                         app:boxCornerRadiusBottomStart="18dp"
                         app:boxCornerRadiusTopEnd="18dp"
                         app:boxCornerRadiusTopStart="18dp"
-                        app:boxStrokeColor="#D6B36A"
+                        app:boxStrokeColor="@color/palette_gold"
                         app:hintTextColor="@color/text_muted">
 
                         <com.google.android.material.textfield.TextInputEditText
@@ -138,12 +138,12 @@
                         android:layout_marginBottom="12dp"
                         android:hint="পাসওয়ার্ড"
                         app:boxBackgroundMode="outline"
-                        app:boxBackgroundColor="#F8FFFFFF"
+                        app:boxBackgroundColor="@color/glass_card_bg"
                         app:boxCornerRadiusBottomEnd="18dp"
                         app:boxCornerRadiusBottomStart="18dp"
                         app:boxCornerRadiusTopEnd="18dp"
                         app:boxCornerRadiusTopStart="18dp"
-                        app:boxStrokeColor="#D6B36A"
+                        app:boxStrokeColor="@color/palette_gold"
                         app:hintTextColor="@color/text_muted"
                         app:endIconMode="password_toggle"
                         app:endIconTint="@color/gold_deep">
@@ -176,7 +176,7 @@
                         android:layout_height="58dp"
                         android:background="@drawable/bg_gold_button"
                         android:text="লগইন করুন  ›"
-                        android:textColor="#FFFFFF"
+                        android:textColor="@color/palette_ivory"
                         android:textSize="16sp"
                         android:textStyle="bold"
                         app:backgroundTint="@null"
@@ -195,7 +195,7 @@
                         android:textColor="@color/gold_deep"
                         android:textSize="14sp"
                         android:visibility="gone"
-                        app:strokeColor="#D6B36A"
+                        app:strokeColor="@color/palette_gold"
                         app:cornerRadius="18dp" />
 
                     <View
@@ -203,7 +203,7 @@
                         android:layout_height="1dp"
                         android:layout_marginTop="22dp"
                         android:layout_marginBottom="16dp"
-                        android:background="#40C58A24" />
+                        android:background="#33D4AF63" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -221,7 +221,7 @@
                 android:layout_marginTop="20dp"
                 android:gravity="center"
                 android:text="SMART BUSINESS  •  PREMIUM EXPERIENCE"
-                android:textColor="#A18A68"
+                android:textColor="@color/palette_slate"
                 android:textSize="10sp"
                 android:letterSpacing="0.10" />
         </LinearLayout>

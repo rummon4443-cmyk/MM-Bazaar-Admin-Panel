@@ -125,7 +125,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="5dp"
-            android:background="#FEF2F2"
+            android:background="@color/palette_rose"
             android:padding="5dp"
             android:text="⚠️ ফ্রড সন্দেহ: গ্রাহক আগে ২+ বার অর্ডার বাতিল করেছেন!"
             android:textColor="@color/status_danger"

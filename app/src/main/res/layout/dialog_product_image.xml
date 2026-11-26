@@ -3,7 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000">
+    android:background="@color/palette_charcoal">
 
     <ImageView
         android:id="@+id/ivFullProductImage"
@@ -19,11 +19,11 @@
         android:layout_height="wrap_content"
         android:layout_gravity="top|start"
         android:layout_margin="18dp"
-        android:background="#99000000"
+        android:background="@color/image_viewer_scrim"
         android:paddingHorizontal="13dp"
         android:paddingVertical="7dp"
         android:text="1 / 1"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/palette_ivory"
         android:textSize="13sp"
         android:textStyle="bold" />
 
@@ -34,12 +34,12 @@
         android:layout_gravity="top|end"
         android:layout_marginTop="14dp"
         android:layout_marginEnd="70dp"
-        android:background="#99000000"
+        android:background="@color/image_viewer_scrim"
         android:contentDescription="ছবি ডাউনলোড করুন"
         android:padding="12dp"
         android:scaleType="centerInside"
         android:src="@android:drawable/stat_sys_download"
-        android:tint="#FFFFFF" />
+        android:tint="@color/palette_ivory" />
 
     <ImageButton
         android:id="@+id/btnCloseImage"
@@ -47,11 +47,11 @@
         android:layout_height="48dp"
         android:layout_gravity="top|end"
         android:layout_margin="14dp"
-        android:background="#99000000"
+        android:background="@color/image_viewer_scrim"
         android:contentDescription="ছবি বন্ধ করুন"
         android:padding="12dp"
         android:scaleType="centerInside"
         android:src="@android:drawable/ic_menu_close_clear_cancel"
-        android:tint="#FFFFFF" />
+        android:tint="@color/palette_ivory" />
 
 </FrameLayout>

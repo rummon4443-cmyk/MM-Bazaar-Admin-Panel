@@ -8,7 +8,7 @@
     android:layout_margin="6dp"
     app:cardCornerRadius="18dp"
     app:cardElevation="4dp"
-    app:strokeColor="#C8AD76"
+    app:strokeColor="@color/palette_gold"
     app:strokeWidth="1dp" app:cardBackgroundColor="@color/bg_card">
 
     <FrameLayout

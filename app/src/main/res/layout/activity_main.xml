@@ -22,7 +22,7 @@
         style="@style/Widget.MMBazaar.BottomNav"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#E8FFFCF4"
+        android:background="@color/palette_navy"
         android:elevation="12dp"
         app:menu="@menu/bottom_nav_menu"
         app:itemIconTint="@color/nav_item_tint"

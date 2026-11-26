@@ -1,69 +1,81 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base gold palette -->
-    <color name="gold_primary">#B58A3B</color>
-    <color name="gold_light">#D9BD7A</color>
-    <color name="gold_deep">#8B6426</color>
-    <color name="gold_soft">#F0E4C8</color>
-    <color name="emerald_primary">#638A68</color>
+    <!-- MM BAZAAR: Official 10-color luxury palette -->
+    <color name="palette_navy">#172B4D</color>
+    <color name="palette_emerald">#176B50</color>
+    <color name="palette_gold">#D4AF63</color>
+    <color name="palette_ivory">#FFFDF5</color>
+    <color name="palette_cream">#F2EBDD</color>
+    <color name="palette_burgundy">#7D2946</color>
+    <color name="palette_slate">#64748B</color>
+    <color name="palette_mint">#C7E6D5</color>
+    <color name="palette_charcoal">#292D32</color>
+    <color name="palette_rose">#E8B9B9</color>
 
-    <!-- Backgrounds -->
-    <color name="bg_main">#F6F1E4</color>
-    <color name="bg_card">#FFFCF4</color>
+    <!-- Semantic colors: use these aliases throughout layouts and components -->
+    <color name="gold_primary">@color/palette_gold</color>
+    <color name="gold_light">#E5C987</color>
+    <color name="gold_deep">#9A7738</color>
+    <color name="gold_soft">@color/palette_cream</color>
+    <color name="emerald_primary">@color/palette_emerald</color>
+    <color name="bg_main">@color/palette_ivory</color>
+    <color name="bg_card">#FFFFFFFF</color>
+    <color name="text_main">@color/palette_charcoal</color>
+    <color name="text_muted">@color/palette_slate</color>
+    <color name="status_success">@color/palette_emerald</color>
+    <color name="status_danger">@color/palette_burgundy</color>
+    <color name="status_warning">@color/palette_gold</color>
+    <color name="status_info">@color/palette_slate</color>
+    <color name="status_pending">@color/palette_rose</color>
 
-    <!-- Text -->
-    <color name="text_main">#352817</color>
-    <color name="text_muted">#75664C</color>
-
-    <!-- Status -->
-    <color name="status_success">#398653</color>
-    <color name="status_danger">#B84C43</color>
-    <color name="status_warning">#C17A26</color>
-    <color name="status_info">#668FB8</color>
-
-    <!-- Aurora / glass (kept for compatibility) -->
-    <color name="aurora_bg_start">#FFFCF4</color>
-    <color name="aurora_bg_center">#F8F0DD</color>
-    <color name="aurora_bg_end">#EAD8AE</color>
-    <color name="aurora_glow_purple">#20E8C77E</color>
-    <color name="aurora_glow_cyan">#30F6DDB0</color>
-    <color name="aurora_glow_magenta">#20F4CFA0</color>
-    <color name="aurora_glow_emerald">#206E9F83</color>
-    <color name="aurora_glow_gold">#50E8C77E</color>
-    <color name="glass_card_bg">#FFFFF9EE</color>
-    <color name="glass_card_border">#D8C18F</color>
-    <color name="glass_shadow">#260B0700</color>
+    <!-- Compatibility aliases used by existing screens -->
+    <color name="aurora_bg_start">@color/palette_ivory</color>
+    <color name="aurora_bg_center">@color/palette_cream</color>
+    <color name="aurora_bg_end">@color/palette_mint</color>
+    <color name="aurora_glow_purple">#20E8B9B9</color>
+    <color name="aurora_glow_cyan">#30C7E6D5</color>
+    <color name="aurora_glow_magenta">#20E8B9B9</color>
+    <color name="aurora_glow_emerald">#20176B50</color>
+    <color name="aurora_glow_gold">#50D4AF63</color>
+    <color name="glass_card_bg">#F2FFFFFF</color>
+    <color name="glass_card_border">@color/palette_gold</color>
+    <color name="glass_shadow">#260B172B</color>
     <color name="glass_shimmer">#FFFFFFFF</color>
-    <color name="text_pure_white">#352817</color>
-    <color name="text_soft_white">#75664C</color>
-    <color name="accent_gold_glow">#D9A441</color>
-    <color name="text_secondary">#75664C</color>
+    <color name="text_pure_white">@color/palette_ivory</color>
+    <color name="text_soft_white">@color/palette_cream</color>
+    <color name="accent_gold_glow">@color/palette_gold</color>
+    <color name="text_secondary">@color/palette_slate</color>
 
-    <!-- Bottom nav -->
-    <color name="nav_selected">#B58A3B</color>
-    <color name="nav_unselected">#514A3E</color>
+    <!-- Navy bottom navigation with gold selected state -->
+    <color name="nav_selected">@color/palette_gold</color>
+    <color name="nav_unselected">@color/palette_ivory</color>
 
-    <!-- ===== NEW HEADER PALETTE (cream gold) ===== -->
-    <color name="header_border_gold">#C9A25A</color>
-    <color name="header_bg_start">#FFFDF5</color>
-    <color name="header_bg_mid">#F8EFD9</color>
-    <color name="header_bg_end">#EFDFB8</color>
-    <color name="header_divider">#B58A3B</color>
-    <color name="header_title">#7A5620</color>
-    <color name="header_icon">#7A5620</color>
-    <color name="header_ripple">#26B58A3B</color>
-    <color name="header_badge_bg">#8B6426</color>
-    <color name="header_badge_text">#FFFDF5</color>
-    <color name="header_logo_bg">#FFFFFF</color>
-    <color name="header_logo_ring">#C9A25A</color>
-    <color name="header_unread_bg">#B84035</color>
+    <!-- Header -->
+    <color name="header_border_gold">@color/palette_gold</color>
+    <color name="header_bg_start">@color/palette_navy</color>
+    <color name="header_bg_mid">#203D63</color>
+    <color name="header_bg_end">@color/palette_emerald</color>
+    <color name="header_divider">@color/palette_gold</color>
+    <color name="header_title">@color/palette_ivory</color>
+    <color name="header_icon">@color/palette_gold</color>
+    <color name="header_ripple">#33D4AF63</color>
+    <color name="header_badge_bg">@color/palette_burgundy</color>
+    <color name="header_badge_text">@color/palette_ivory</color>
+    <color name="header_logo_bg">@color/palette_ivory</color>
+    <color name="header_logo_ring">@color/palette_gold</color>
+    <color name="header_unread_bg">@color/palette_burgundy</color>
+    <color name="header_welcome_text">@color/palette_ivory</color>
+    <color name="header_welcome_subtext">@color/palette_mint</color>
 
-    <!-- Welcome accent inside header -->
-    <color name="header_welcome_text">#5C4218</color>
-    <color name="header_welcome_subtext">#8A6E3F</color>
+    <!-- Search -->
+    <color name="search_bg">@color/palette_ivory</color>
+    <color name="search_border">@color/palette_gold</color>
+    <color name="search_hint">@color/palette_slate</color>
 
-    <!-- Search box -->
-    <color name="search_bg">#FFFCF4</color>
-    <color name="search_border">#D0B77D</color>
-    <color name="search_hint">#9C8A65</color>
+    <!-- Extra semantic surfaces for all forms and dialogs -->
+    <color name="surface_soft">@color/palette_cream</color>
+    <color name="surface_tint">@color/palette_mint</color>
+    <color name="accent_secondary">@color/palette_burgundy</color>
+    <color name="text_on_navy">@color/palette_ivory</color>
+    <color name="image_viewer_scrim">#CC292D32</color>
 </resources>

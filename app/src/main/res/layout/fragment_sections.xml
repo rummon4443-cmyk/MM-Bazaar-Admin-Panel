@@ -12,10 +12,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="10dp"
-        app:cardBackgroundColor="#E8FFFCF4"
+        app:cardBackgroundColor="@color/bg_card"
         app:cardCornerRadius="16dp"
         app:cardElevation="4dp"
-        app:strokeColor="#D4B880"
+        app:strokeColor="@color/palette_gold"
         app:strokeWidth="1dp">
         <TextView
             android:layout_width="match_parent"

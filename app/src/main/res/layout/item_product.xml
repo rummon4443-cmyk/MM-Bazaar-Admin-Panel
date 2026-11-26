@@ -9,7 +9,7 @@
     app:cardBackgroundColor="@color/bg_card"
     app:cardCornerRadius="14dp"
     app:cardElevation="3dp"
-    app:strokeColor="#D8C69F"
+    app:strokeColor="@color/palette_gold"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -22,7 +22,7 @@
             android:id="@+id/ivProduct"
             android:layout_width="match_parent"
             android:layout_height="210dp"
-            android:background="#F1F1F1"
+            android:background="@color/palette_cream"
             android:contentDescription="প্রোডাক্টের ছবি, বড় করে দেখতে চাপ দিন"
             android:clickable="true"
             android:focusable="true"

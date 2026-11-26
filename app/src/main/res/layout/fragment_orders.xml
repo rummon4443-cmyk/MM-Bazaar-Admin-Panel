@@ -14,10 +14,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
-        app:cardBackgroundColor="#FFF9EF"
+        app:cardBackgroundColor="@color/palette_cream"
         app:cardCornerRadius="20dp"
         app:cardElevation="3dp"
-        app:strokeColor="#D4B880"
+        app:strokeColor="@color/palette_gold"
         app:strokeWidth="1dp">
 
         <LinearLayout

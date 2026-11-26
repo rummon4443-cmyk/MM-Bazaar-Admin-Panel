@@ -170,11 +170,11 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             Entry(idx.toFloat(), e.value.sumOf { it.total_amount }.toFloat())
         }
         val ds = LineDataSet(entries.ifEmpty { listOf(Entry(0f, 0f)) }, "বিক্রয় (৳)").apply {
-            color = Color.parseColor("#D97706")
-            setCircleColor(Color.parseColor("#D97706"))
+            color = requireContext().getColor(R.color.palette_gold)
+            setCircleColor(requireContext().getColor(R.color.palette_gold))
             lineWidth = 2.5f
             setDrawFilled(true)
-            fillColor = Color.parseColor("#33D97706")
+            fillColor = requireContext().getColor(R.color.palette_mint)
             mode = LineDataSet.Mode.CUBIC_BEZIER
         }
         binding.salesChart.apply {

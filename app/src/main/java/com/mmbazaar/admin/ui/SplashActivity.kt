@@ -5,6 +5,7 @@ import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.content.Intent
 import android.graphics.Color
+import androidx.core.content.ContextCompat
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -13,6 +14,7 @@ import android.view.animation.LinearInterpolator
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.mmbazaar.admin.R
 import com.mmbazaar.admin.databinding.ActivitySplashBinding
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
@@ -29,20 +31,20 @@ class SplashActivity : AppCompatActivity() {
         // Status Bar-এর কমলা রং পরিবর্তন
         WindowCompat.setDecorFitsSystemWindows(window, true)
 
-        window.statusBarColor = Color.parseColor("#FFF9F1")
-        window.navigationBarColor = Color.parseColor("#FFF9F1")
+        window.statusBarColor = ContextCompat.getColor(this, R.color.palette_navy)
+        window.navigationBarColor = ContextCompat.getColor(this, R.color.palette_navy)
 
         // Status Bar-এর আইকন কালো করা
         WindowInsetsControllerCompat(
             window,
             window.decorView
-        ).isAppearanceLightStatusBars = true
+        ).isAppearanceLightStatusBars = false
 
         // Navigation Bar-এর আইকন কালো করা
         WindowInsetsControllerCompat(
             window,
             window.decorView
-        ).isAppearanceLightNavigationBars = true
+        ).isAppearanceLightNavigationBars = false
 
         // Splash Layout
         binding = ActivitySplashBinding.inflate(layoutInflater)
