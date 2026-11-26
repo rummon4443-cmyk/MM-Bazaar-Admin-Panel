@@ -5,22 +5,32 @@
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@color/header_border_gold" />
-            <corners android:radius="22dp" />
+            <corners
+                android:bottomLeftRadius="22dp"
+                android:bottomRightRadius="22dp"
+                android:topLeftRadius="0dp"
+                android:topRightRadius="0dp" />
         </shape>
     </item>
 
-    <!-- Emerald Green header background -->
+    <!-- Rich Royal Navy to Burgundy Gradient Header -->
     <item
         android:bottom="2dp"
-        android:left="2dp"
-        android:right="2dp"
-        android:top="2dp">
-
+        android:left="0dp"
+        android:right="0dp"
+        android:top="0dp">
         <shape android:shape="rectangle">
-            <solid android:color="#14594B" />
-            <corners android:radius="20dp" />
+            <gradient
+                android:angle="135"
+                android:centerColor="#243454"
+                android:endColor="#5E1F38"
+                android:startColor="#172B4D" />
+            <corners
+                android:bottomLeftRadius="20dp"
+                android:bottomRightRadius="20dp"
+                android:topLeftRadius="0dp"
+                android:topRightRadius="0dp" />
         </shape>
-
     </item>
 
 </layer-list>
