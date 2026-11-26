@@ -110,7 +110,7 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.background = navDrawable
 
         binding.bottomNav.post {
-            val shiftDownPx = 2f * density
+            val shiftDownPx = 1f * density
             for (i in 0 until binding.bottomNav.childCount) {
                 val child: View = binding.bottomNav.getChildAt(i)
                 child.translationY = shiftDownPx
