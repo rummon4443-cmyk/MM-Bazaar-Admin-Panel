@@ -37,6 +37,8 @@ class CurvedBottomNavDrawable(
         val right = bounds.right.toFloat()
         val bottom = bounds.bottom.toFloat()
 
+        // মাঝখানের উঁচু কার্ভ বাম্পের জন্য উপরের বেসলাইন সামান্য নিচে রাখা হয়েছে
+        // যাতে বাম্পের চূড়া bounds.top স্পর্শ করে এবং নিচে কোনো ফাঁক বা সাদা লাইন না থাকে
         val bumpH = centerBumpHeightPx.coerceAtMost(h * 0.22f)
         val baseTop = top + bumpH
         val r = cornerRadiusPx.coerceAtMost((right - left) * 0.25f)
