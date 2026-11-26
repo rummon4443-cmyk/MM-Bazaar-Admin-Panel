@@ -4,26 +4,26 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/bg_main">
+    android:background="@android:color/white">
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragmentContainer"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_weight="1"
+        android:background="@color/bg_main" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav"
         style="@style/Widget.MMBazaar.BottomNav"
         android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:minHeight="52dp"
-        android:paddingTop="0dp"
+        android:layout_height="48dp"
+        android:minHeight="48dp"
+        android:paddingTop="4dp"
         android:paddingBottom="0dp"
         android:clipChildren="false"
         android:clipToPadding="false"
-        android:background="@color/palette_navy"
-        android:elevation="8dp"
+        android:elevation="6dp"
         app:menu="@menu/bottom_nav_menu"
         app:itemIconTint="@color/nav_item_tint"
         app:itemTextColor="@color/nav_item_tint"
@@ -31,6 +31,6 @@
         app:itemTextAppearanceActive="@style/TextAppearance.MMBazaar.BottomNav"
         app:itemTextAppearanceInactive="@style/TextAppearance.MMBazaar.BottomNav"
         app:labelVisibilityMode="labeled"
-        app:itemIconSize="20dp" />
+        app:itemIconSize="18dp" />
 
 </LinearLayout>
