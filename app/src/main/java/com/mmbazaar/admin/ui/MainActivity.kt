@@ -31,6 +31,8 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        setupBottomNavCurvedShape()
+
         viewModel.adminName.value = intent.getStringExtra("ADMIN_NAME") ?: "Super Admin"
         val role = AdminRole.from(intent.getStringExtra("ADMIN_ROLE") ?: "admin")
         viewModel.adminRole.value = role
@@ -91,6 +93,21 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    private fun setupBottomNavCurvedShape() {
+        val density = resources.displayMetrics.density
+        val cornerRadiusPx = 18f * density
+        val centerBumpHeightPx = 8f * density
+        val centerBumpHalfWidthPx = 42f * density
+
+        val navDrawable = CurvedBottomNavDrawable(
+            fillColor = getColor(R.color.palette_navy),
+            cornerRadiusPx = cornerRadiusPx,
+            centerBumpHeightPx = centerBumpHeightPx,
+            centerBumpHalfWidthPx = centerBumpHalfWidthPx
+        )
+        binding.bottomNav.background = navDrawable
+    }
+
     // Called from DashboardFragment header buttons
     fun openMessages() {
         if (viewModel.isSectionAllowed("chats")) {
@@ -118,3 +135,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 }
+```[span_3](start_span)[span_3](end_span)[span_4](start_span)[span_4](end_span)[span_5](start_span)[span_5](end_span)
+
+আপনি এটি রান করে দেখুন—চিকন (`52dp`), দুই পাশে রাউন্ডেড এবং মাঝখানে উঁচু কার্ভড শেপটি কেমন দেখায় জানাবেন; কোনো জায়গায় কার্ভ বা রাউন্ড সামান্য কমবেশি করতে হলে বলে দেবেন।
