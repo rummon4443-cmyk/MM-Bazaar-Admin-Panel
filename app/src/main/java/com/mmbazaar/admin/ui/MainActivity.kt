@@ -98,7 +98,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupBottomNavCurvedShape() {
         val density = resources.displayMetrics.density
-        val cornerRadiusPx = 18f * density
+        // বাম ও ডান দুই পাশের কার্ভ এবং মাঝখানের বাম্পের পরিমাপ
+        val cornerRadiusPx = 22f * density
         val centerBumpHeightPx = 11f * density
         val centerBumpHalfWidthPx = 46f * density
 
