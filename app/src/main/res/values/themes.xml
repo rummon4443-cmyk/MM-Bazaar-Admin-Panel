@@ -25,30 +25,36 @@
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowBackground">@android:color/white</item>
     </style>
+
     <style name="Theme.MMBazaar.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/palette_navy</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_mm_logo</item>
         <item name="postSplashScreenTheme">@style/Theme.MMBazaarAdmin</item>
     </style>
+
     <style name="ThemeOverlay.MMBazaar.Header" parent="ThemeOverlay.Material3">
         <item name="colorControlNormal">@color/header_icon</item>
         <item name="colorControlHighlight">@color/header_ripple</item>
         <item name="android:textColorPrimary">@color/header_title</item>
     </style>
+
     <style name="Widget.MMBazaar.BottomNav" parent="Widget.Material3.BottomNavigationView">
-        <item name="android:minHeight">56dp</item>
+        <item name="android:minHeight">60dp</item>
+        <item name="android:background">@drawable/bg_bottom_nav_premium</item>
         <item name="labelVisibilityMode">labeled</item>
-        <item name="itemIconSize">20dp</item>
-        <item name="itemPaddingTop">4dp</item>
-        <item name="itemPaddingBottom">4dp</item>
+        <item name="itemIconSize">21dp</item>
+        <item name="itemPaddingTop">5dp</item>
+        <item name="itemPaddingBottom">5dp</item>
     </style>
+
     <style name="Widget.MMBazaar.BottomNav.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">@color/palette_cream</item>
-        <item name="android:width">46dp</item>
-        <item name="android:height">22dp</item>
+        <item name="android:color">#33E5C987</item>
+        <item name="android:width">52dp</item>
+        <item name="android:height">26dp</item>
     </style>
+
     <style name="TextAppearance.MMBazaar.BottomNav" parent="TextAppearance.Material3.LabelSmall">
-        <item name="android:textSize">10sp</item>
+        <item name="android:textSize">10.5sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:maxLines">1</item>
     </style>
