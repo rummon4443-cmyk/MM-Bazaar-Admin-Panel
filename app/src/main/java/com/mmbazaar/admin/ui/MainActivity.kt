@@ -98,9 +98,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupBottomNavCurvedShape() {
         val density = resources.displayMetrics.density
-        val cornerRadiusPx = 20f * density
-        val centerBumpHeightPx = 10f * density
-        val centerBumpHalfWidthPx = 44f * density
+        val cornerRadiusPx = 18f * density
+        val centerBumpHeightPx = 11f * density
+        val centerBumpHalfWidthPx = 46f * density
 
         val navDrawable = CurvedBottomNavDrawable(
             fillColor = getColor(R.color.palette_navy),
