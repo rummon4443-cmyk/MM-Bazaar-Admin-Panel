@@ -98,9 +98,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupBottomNavCurvedShape() {
         val density = resources.displayMetrics.density
-        val cornerRadiusPx = 22f * density
-        val centerBumpHeightPx = 11f * density
-        val centerBumpHalfWidthPx = 46f * density
+        val cornerRadiusPx = 20f * density
+        val centerBumpHeightPx = 10f * density
+        val centerBumpHalfWidthPx = 44f * density
 
         val navDrawable = CurvedBottomNavDrawable(
             fillColor = getColor(R.color.palette_navy),
@@ -110,9 +110,8 @@ class MainActivity : AppCompatActivity() {
         )
         binding.bottomNav.background = navDrawable
 
-        // মেনু আইটেমগুলো নিচের দিকে সেট করা যাতে নেভি ব্লু অংশ নিচে বাটনগুলোর উপরে সুন্দরভাবে থাকে
         binding.bottomNav.post {
-            val shiftDownPx = 3f * density
+            val shiftDownPx = 2f * density
             for (i in 0 until binding.bottomNav.childCount) {
                 val child: View = binding.bottomNav.getChildAt(i)
                 if (child is ViewGroup) {
