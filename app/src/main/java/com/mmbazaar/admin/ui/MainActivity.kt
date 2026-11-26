@@ -6,6 +6,7 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
@@ -119,11 +120,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun toggleTheme() {
-        val night = androidx.appcompat.app.AppCompatDelegate.getDefaultNightMode() ==
-                androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
-        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
-            if (night) androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
-            else androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+        val night = AppCompatDelegate.getDefaultNightMode() ==
+                AppCompatDelegate.MODE_NIGHT_YES
+        AppCompatDelegate.setDefaultNightMode(
+            if (night) AppCompatDelegate.MODE_NIGHT_NO
+            else AppCompatDelegate.MODE_NIGHT_YES
         )
     }
 
@@ -135,6 +136,3 @@ class MainActivity : AppCompatActivity() {
         }
     }
 }
-```[span_3](start_span)[span_3](end_span)[span_4](start_span)[span_4](end_span)[span_5](start_span)[span_5](end_span)
-
-আপনি এটি রান করে দেখুন—চিকন (`52dp`), দুই পাশে রাউন্ডেড এবং মাঝখানে উঁচু কার্ভড শেপটি কেমন দেখায় জানাবেন; কোনো জায়গায় কার্ভ বা রাউন্ড সামান্য কমবেশি করতে হলে বলে দেবেন।
