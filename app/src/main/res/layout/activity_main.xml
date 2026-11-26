@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/bg_main">
+    android:background="@color/palette_navy">
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragmentContainer"
@@ -17,10 +17,10 @@
         android:id="@+id/bottomNav"
         style="@style/Widget.MMBazaar.BottomNav"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:minHeight="56dp"
-        android:paddingTop="3dp"
-        android:paddingBottom="3dp"
+        android:layout_height="58dp"
+        android:minHeight="58dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp"
         android:clipChildren="false"
         android:clipToPadding="false"
         android:elevation="0dp"
