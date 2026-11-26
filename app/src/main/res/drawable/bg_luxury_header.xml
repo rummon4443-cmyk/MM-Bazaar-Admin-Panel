@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
     <!-- Golden outer border -->
     <item>
         <shape android:shape="rectangle">
@@ -7,20 +8,19 @@
             <corners android:radius="22dp" />
         </shape>
     </item>
-    <!-- Inner cream gradient with padding -->
+
+    <!-- Emerald Green header background -->
     <item
         android:bottom="2dp"
         android:left="2dp"
         android:right="2dp"
         android:top="2dp">
+
         <shape android:shape="rectangle">
-            <gradient
-                android:angle="135"
-                android:startColor="@color/palette_ivory"
-                android:centerColor="#F8EFD9"
-                android:endColor="@color/palette_cream"
-                android:type="linear" />
+            <solid android:color="#14594B" />
             <corners android:radius="20dp" />
         </shape>
+
     </item>
+
 </layer-list>
