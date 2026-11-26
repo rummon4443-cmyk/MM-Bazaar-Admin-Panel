@@ -19,11 +19,11 @@
         <item name="android:fontFamily">sans</item>
         <item name="android:colorBackground">@color/bg_main</item>
         <item name="android:statusBarColor">@color/palette_navy</item>
-        <item name="android:navigationBarColor">@color/palette_navy</item>
+        <item name="android:navigationBarColor">@android:color/white</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:windowBackground">@color/bg_main</item>
+        <item name="android:windowBackground">@android:color/white</item>
     </style>
     <style name="Theme.MMBazaar.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/palette_navy</item>
@@ -36,19 +36,19 @@
         <item name="android:textColorPrimary">@color/header_title</item>
     </style>
     <style name="Widget.MMBazaar.BottomNav" parent="Widget.Material3.BottomNavigationView">
-        <item name="android:minHeight">52dp</item>
+        <item name="android:minHeight">48dp</item>
         <item name="labelVisibilityMode">labeled</item>
-        <item name="itemIconSize">20dp</item>
-        <item name="itemPaddingTop">2dp</item>
-        <item name="itemPaddingBottom">2dp</item>
+        <item name="itemIconSize">18dp</item>
+        <item name="itemPaddingTop">4dp</item>
+        <item name="itemPaddingBottom">0dp</item>
     </style>
     <style name="Widget.MMBazaar.BottomNav.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@color/palette_cream</item>
-        <item name="android:width">44dp</item>
-        <item name="android:height">24dp</item>
+        <item name="android:width">42dp</item>
+        <item name="android:height">20dp</item>
     </style>
     <style name="TextAppearance.MMBazaar.BottomNav" parent="TextAppearance.Material3.LabelSmall">
-        <item name="android:textSize">10sp</item>
+        <item name="android:textSize">9.5sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:maxLines">1</item>
     </style>
