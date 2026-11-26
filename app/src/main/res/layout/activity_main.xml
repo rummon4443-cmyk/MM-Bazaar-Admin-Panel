@@ -19,13 +19,11 @@
         android:id="@+id/bottomNav"
         style="@style/Widget.MMBazaar.BottomNav"
         android:layout_width="match_parent"
-        android:layout_height="58dp"
-        android:minHeight="58dp"
-        android:paddingTop="2dp"
-        android:paddingBottom="2dp"
+        android:layout_height="60dp"
+        android:minHeight="60dp"
         android:clipChildren="false"
         android:clipToPadding="false"
-        android:elevation="0dp"
+        android:elevation="8dp"
         app:menu="@menu/bottom_nav_menu"
         app:itemIconTint="@color/nav_item_tint"
         app:itemTextColor="@color/nav_item_tint"
@@ -33,6 +31,6 @@
         app:itemTextAppearanceActive="@style/TextAppearance.MMBazaar.BottomNav"
         app:itemTextAppearanceInactive="@style/TextAppearance.MMBazaar.BottomNav"
         app:labelVisibilityMode="labeled"
-        app:itemIconSize="20dp" />
+        app:itemIconSize="21dp" />
 
 </LinearLayout>
