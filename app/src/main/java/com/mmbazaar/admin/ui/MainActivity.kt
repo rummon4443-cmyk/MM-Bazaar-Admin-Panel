@@ -111,14 +111,13 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.background = navDrawable
 
         binding.bottomNav.post {
-            val shiftDownPx = 2f * density
             for (i in 0 until binding.bottomNav.childCount) {
                 val child: View = binding.bottomNav.getChildAt(i)
                 if (child is ViewGroup) {
                     child.clipChildren = false
                     child.clipToPadding = false
                 }
-                child.translationY = shiftDownPx
+                child.translationY = 0f
             }
         }
     }
