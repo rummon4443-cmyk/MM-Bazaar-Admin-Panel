@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Base gradient -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:centerColor="#243454"
+                android:endColor="#5E1F38"
+                android:startColor="#172B4D" />
+            <corners
+                android:bottomLeftRadius="26dp"
+                android:bottomRightRadius="26dp" />
+        </shape>
+    </item>
+
+    <!-- Soft golden wave accent overlay -->
+    <item android:top="-28dp" android:right="-20dp">
+        <shape android:shape="oval">
+            <size android:width="240dp" android:height="120dp" />
+            <gradient
+                android:centerColor="#26E5C987"
+                android:endColor="#00E5C987"
+                android:gradientRadius="140dp"
+                android:startColor="#38D4AF63"
+                android:type="radial" />
+        </shape>
+    </item>
+
+    <!-- Subtle emerald/teal wave depth -->
+    <item android:bottom="-36dp" android:left="-25dp">
+        <shape android:shape="oval">
+            <size android:width="260dp" android:height="110dp" />
+            <solid android:color="#1E176B50" />
+        </shape>
+    </item>
+
+</layer-list>
