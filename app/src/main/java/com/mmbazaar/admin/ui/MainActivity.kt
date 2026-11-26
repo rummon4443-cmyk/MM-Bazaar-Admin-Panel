@@ -2,6 +2,7 @@ package com.mmbazaar.admin.ui
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
@@ -96,9 +97,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupBottomNavCurvedShape() {
         val density = resources.displayMetrics.density
-        val cornerRadiusPx = 18f * density
-        val centerBumpHeightPx = 8f * density
-        val centerBumpHalfWidthPx = 42f * density
+        val cornerRadiusPx = 16f * density
+        val centerBumpHeightPx = 7f * density
+        val centerBumpHalfWidthPx = 40f * density
 
         val navDrawable = CurvedBottomNavDrawable(
             fillColor = getColor(R.color.palette_navy),
@@ -107,6 +108,14 @@ class MainActivity : AppCompatActivity() {
             centerBumpHalfWidthPx = centerBumpHalfWidthPx
         )
         binding.bottomNav.background = navDrawable
+
+        binding.bottomNav.post {
+            val shiftDownPx = 2f * density
+            for (i in 0 until binding.bottomNav.childCount) {
+                val child: View = binding.bottomNav.getChildAt(i)
+                child.translationY = shiftDownPx
+            }
+        }
     }
 
     // Called from DashboardFragment header buttons
