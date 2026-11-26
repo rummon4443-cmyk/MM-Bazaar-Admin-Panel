@@ -3,7 +3,7 @@
     <item
         android:id="@+id/nav_dash"
         android:icon="@drawable/ic_nav_dashboard"
-        android:title="ড্যাশবোর্ড" />
+        android:title="হোম" />
     <item
         android:id="@+id/nav_orders"
         android:icon="@drawable/ic_nav_orders"
@@ -19,5 +19,5 @@
     <item
         android:id="@+id/nav_settings"
         android:icon="@drawable/ic_nav_settings"
-        android:title="সেটিংস" />
+        android:title="সেটিং" />
 </menu>
