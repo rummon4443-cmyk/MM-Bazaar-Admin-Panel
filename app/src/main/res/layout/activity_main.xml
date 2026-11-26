@@ -12,11 +12,6 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/header_divider" />
-
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNav"
         style="@style/Widget.MMBazaar.BottomNav"
@@ -25,6 +20,8 @@
         android:minHeight="52dp"
         android:paddingTop="0dp"
         android:paddingBottom="0dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:background="@color/palette_navy"
         android:elevation="8dp"
         app:menu="@menu/bottom_nav_menu"
