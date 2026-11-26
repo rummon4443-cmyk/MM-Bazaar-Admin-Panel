@@ -36,19 +36,19 @@
         <item name="android:textColorPrimary">@color/header_title</item>
     </style>
     <style name="Widget.MMBazaar.BottomNav" parent="Widget.Material3.BottomNavigationView">
-        <item name="android:minHeight">52dp</item>
+        <item name="android:minHeight">56dp</item>
         <item name="labelVisibilityMode">labeled</item>
-        <item name="itemIconSize">18dp</item>
-        <item name="itemPaddingTop">3dp</item>
+        <item name="itemIconSize">20dp</item>
+        <item name="itemPaddingTop">4dp</item>
         <item name="itemPaddingBottom">4dp</item>
     </style>
     <style name="Widget.MMBazaar.BottomNav.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@color/palette_cream</item>
-        <item name="android:width">42dp</item>
-        <item name="android:height">20dp</item>
+        <item name="android:width">46dp</item>
+        <item name="android:height">22dp</item>
     </style>
     <style name="TextAppearance.MMBazaar.BottomNav" parent="TextAppearance.Material3.LabelSmall">
-        <item name="android:textSize">9.5sp</item>
+        <item name="android:textSize">10sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:maxLines">1</item>
     </style>
