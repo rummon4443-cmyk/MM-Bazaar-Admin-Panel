@@ -37,6 +37,7 @@ class CurvedBottomNavDrawable(
         val right = bounds.right.toFloat()
         val bottom = bounds.bottom.toFloat()
 
+        // মাঝখানের কার্ভ বাম্পের জন্য উপরের বেসলাইন নিচে নামানো হয়েছে
         val bumpH = centerBumpHeightPx.coerceAtMost(h * 0.28f)
         val baseTop = top + bumpH
         val r = cornerRadiusPx
@@ -49,15 +50,16 @@ class CurvedBottomNavDrawable(
         val bumpPeakY = top
 
         path.reset()
-        // বাম দিকের নিচ থেকে শুরু করে বাম উপরের কোণায় কার্ভ
-        path.moveTo(left, bottom)
+        // নিচের কোণাগুলো নরম রাউন্ড রেখে বেসলাইন থেকে কার্ভ শুরু
+        path.moveTo(left + r, bottom)
+        path.quadTo(left, bottom, left, bottom - r)
         path.lineTo(left, baseTop + r)
         path.quadTo(left, baseTop, left + r, baseTop)
 
-        // মাঝখানের কার্ভ বাম্প
+        // বর্ডারের সীমানা থেকে কার্ভ বাম্পের চূড়ায় ওঠা ও নামা
         path.lineTo(bumpStartX, baseTop)
 
-        val controlOffsetX = (bumpEndX - bumpStartX) * 0.30f
+        val controlOffsetX = (bumpEndX - bumpStartX) * 0.32f
         path.cubicTo(
             bumpStartX + controlOffsetX, baseTop,
             cx - controlOffsetX, bumpPeakY,
@@ -69,10 +71,10 @@ class CurvedBottomNavDrawable(
             bumpEndX, baseTop
         )
 
-        // ডান উপরের কোণায় কার্ভ হয়ে নিচে নামা
         path.lineTo(right - r, baseTop)
         path.quadTo(right, baseTop, right, baseTop + r)
-        path.lineTo(right, bottom)
+        path.lineTo(right, bottom - r)
+        path.quadTo(right, bottom, right - r, bottom)
         path.close()
 
         canvas.drawPath(path, paint)
