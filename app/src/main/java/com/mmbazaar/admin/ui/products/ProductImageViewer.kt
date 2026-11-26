@@ -1,6 +1,17 @@
 package com.mmbazaar.admin.ui.products
 
+import android.Manifest
+import android.app.Activity
 import android.app.Dialog
+import android.content.ContentValues
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import android.media.MediaScannerConnection
+import android.widget.Toast
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Matrix
@@ -11,12 +22,134 @@ import android.view.ScaleGestureDetector
 import android.view.WindowManager
 import android.widget.ImageView
 import coil.load
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.io.File
+import java.io.FileOutputStream
+import java.util.concurrent.Executors
 import com.mmbazaar.admin.R
 import com.mmbazaar.admin.databinding.DialogProductImageBinding
 import kotlin.math.max
 import kotlin.math.min
 
 class ProductImageViewer(private val context: Context) {
+
+    private val downloadExecutor = Executors.newSingleThreadExecutor()
+    private val httpClient = OkHttpClient()
+
+    private fun downloadImage(imageUrl: String) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            if (context is Activity) {
+                ActivityCompat.requestPermissions(
+                    context,
+                    arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+                    7301
+                )
+                Toast.makeText(
+                    context,
+                    "স্টোরেজ অনুমতি দিন, তারপর আবার ডাউনলোড চাপুন",
+                    Toast.LENGTH_LONG
+                ).show()
+            } else {
+                Toast.makeText(context, "স্টোরেজ অনুমতি প্রয়োজন", Toast.LENGTH_LONG).show()
+            }
+            return
+        }
+
+        Toast.makeText(context, "ছবি ডাউনলোড হচ্ছে...", Toast.LENGTH_SHORT).show()
+
+        downloadExecutor.execute {
+            var saved = false
+            try {
+                val request = Request.Builder().url(imageUrl).build()
+                httpClient.newCall(request).execute().use { response ->
+                    if (!response.isSuccessful) {
+                        throw IllegalStateException("HTTP ${response.code}")
+                    }
+                    val body = response.body ?: throw IllegalStateException("ছবি পাওয়া যায়নি")
+                    val mimeType = body.contentType()?.toString()?.substringBefore(';')
+                        ?: "image/jpeg"
+                    val extension = when {
+                        mimeType.contains("png", ignoreCase = true) -> "png"
+                        mimeType.contains("webp", ignoreCase = true) -> "webp"
+                        mimeType.contains("gif", ignoreCase = true) -> "gif"
+                        else -> "jpg"
+                    }
+                    val fileName = "MM-Bazaar-${System.currentTimeMillis()}.$extension"
+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        val values = ContentValues().apply {
+                            put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
+                            put(MediaStore.Images.Media.MIME_TYPE, mimeType)
+                            put(
+                                MediaStore.Images.Media.RELATIVE_PATH,
+                                "${Environment.DIRECTORY_PICTURES}/MM-Bazaar"
+                            )
+                            put(MediaStore.Images.Media.IS_PENDING, 1)
+                        }
+                        val resolver = context.contentResolver
+                        val uri = resolver.insert(
+                            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                            values
+                        ) ?: throw IllegalStateException("Gallery-তে ফাইল তৈরি করা যায়নি")
+
+                        try {
+                            resolver.openOutputStream(uri)?.use { output ->
+                                body.byteStream().use { input -> input.copyTo(output) }
+                            } ?: throw IllegalStateException("ফাইল সেভ করা যায়নি")
+                            val completed = ContentValues().apply {
+                                put(MediaStore.Images.Media.IS_PENDING, 0)
+                            }
+                            resolver.update(uri, completed, null, null)
+                        } catch (error: Exception) {
+                            resolver.delete(uri, null, null)
+                            throw error
+                        }
+                    } else {
+                        val pictures = Environment.getExternalStoragePublicDirectory(
+                            Environment.DIRECTORY_PICTURES
+                        )
+                        val folder = File(pictures, "MM-Bazaar")
+                        if (!folder.exists() && !folder.mkdirs()) {
+                            throw IllegalStateException("ফোল্ডার তৈরি করা যায়নি")
+                        }
+                        val file = File(folder, fileName)
+                        FileOutputStream(file).use { output ->
+                            body.byteStream().use { input -> input.copyTo(output) }
+                        }
+                        MediaScannerConnection.scanFile(
+                            context,
+                            arrayOf(file.absolutePath),
+                            arrayOf(mimeType),
+                            null
+                        )
+                    }
+                    saved = true
+                }
+            } catch (error: Exception) {
+                android.util.Log.e("ProductImageViewer", "Image download failed", error)
+            }
+
+            (context as? Activity)?.runOnUiThread {
+                Toast.makeText(
+                    context,
+                    if (saved) "ছবি Gallery-তে সেভ হয়েছে" else "ছবি ডাউনলোড করা যায়নি",
+                    Toast.LENGTH_LONG
+                ).show()
+            } ?: run {
+                Toast.makeText(
+                    context,
+                    if (saved) "ছবি Gallery-তে সেভ হয়েছে" else "ছবি ডাউনলোড করা যায়নি",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
 
     fun show(imageUrl: String) {
         val dialog = Dialog(
@@ -297,6 +430,10 @@ class ProductImageViewer(private val context: Context) {
 
         binding.btnCloseImage.setOnClickListener {
             dialog.dismiss()
+        }
+
+        binding.btnDownloadImage.setOnClickListener {
+            downloadImage(imageUrl)
         }
 
         dialog.setOnDismissListener {
