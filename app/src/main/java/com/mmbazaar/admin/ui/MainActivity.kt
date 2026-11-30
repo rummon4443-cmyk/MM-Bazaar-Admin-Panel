@@ -2,10 +2,13 @@ package com.mmbazaar.admin.ui
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
@@ -31,18 +34,14 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        setupBottomNavCurvedShape()
+
         viewModel.adminName.value = intent.getStringExtra("ADMIN_NAME") ?: "Super Admin"
         val role = AdminRole.from(intent.getStringExtra("ADMIN_ROLE") ?: "admin")
         viewModel.adminRole.value = role
         viewModel.startAllSync()
 
-        if (savedInstanceState == null) {
-            supportFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, DashboardFragment())
-                .commit()
-        }
-
-        // Bottom navigation
+        // Bottom navigation. The center floating capsule selects the Dashboard item.
         binding.bottomNav.setOnItemSelectedListener { item ->
             supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
             val frag = when (item.itemId) {
@@ -58,6 +57,11 @@ class MainActivity : AppCompatActivity() {
                 .commit()
             true
         }
+        binding.navDashboardButton.setOnClickListener {
+            binding.bottomNav.selectedItemId = R.id.nav_dash
+        }
+        // Always open on Dashboard when the activity is created.
+        binding.bottomNav.selectedItemId = R.id.nav_dash
 
         // Global toast/snackbar
         lifecycleScope.launch {
@@ -91,6 +95,34 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    private fun setupBottomNavCurvedShape() {
+        val density = resources.displayMetrics.density
+        val cornerRadiusPx = 20f * density
+        val centerBumpHeightPx = 20f * density
+        val centerBumpHalfWidthPx = 58f * density
+
+        val navDrawable = CurvedBottomNavDrawable(
+            fillColor = getColor(R.color.palette_navy),
+            cornerRadiusPx = cornerRadiusPx,
+            centerBumpHeightPx = centerBumpHeightPx,
+            centerBumpHalfWidthPx = centerBumpHalfWidthPx,
+            borderColor = getColor(R.color.palette_gold),
+            borderWidthPx = 1.2f * density
+        )
+        binding.bottomNav.background = navDrawable
+
+        binding.bottomNav.post {
+            for (i in 0 until binding.bottomNav.childCount) {
+                val child: View = binding.bottomNav.getChildAt(i)
+                if (child is ViewGroup) {
+                    child.clipChildren = false
+                    child.clipToPadding = false
+                }
+                child.translationY = 0f
+            }
+        }
+    }
+
     // Called from DashboardFragment header buttons
     fun openMessages() {
         if (viewModel.isSectionAllowed("chats")) {
@@ -102,11 +134,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun toggleTheme() {
-        val night = androidx.appcompat.app.AppCompatDelegate.getDefaultNightMode() ==
-                androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
-        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
-            if (night) androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
-            else androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+        val night = AppCompatDelegate.getDefaultNightMode() ==
+                AppCompatDelegate.MODE_NIGHT_YES
+        AppCompatDelegate.setDefaultNightMode(
+            if (night) AppCompatDelegate.MODE_NIGHT_NO
+            else AppCompatDelegate.MODE_NIGHT_YES
         )
     }
 

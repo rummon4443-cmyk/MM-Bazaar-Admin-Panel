@@ -4,30 +4,63 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:background="@color/bg_main">
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragmentContainer"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_weight="1"
+        android:background="@color/bg_main" />
 
-    <View
+    <FrameLayout
+        android:id="@+id/bottomNavHost"
         android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/header_divider" />
+        android:layout_height="88dp"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNav"
-        style="@style/Widget.MMBazaar.BottomNav"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/palette_navy"
-        android:elevation="12dp"
-        app:menu="@menu/bottom_nav_menu"
-        app:itemIconTint="@color/nav_item_tint"
-        app:itemTextColor="@color/nav_item_tint"
-        app:labelVisibilityMode="unlabeled"
-        app:itemIconSize="30dp" />
+            android:id="@+id/bottomNav"
+            style="@style/Widget.MMBazaar.BottomNav"
+            android:layout_width="match_parent"
+            android:layout_height="72dp"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:elevation="8dp"
+            app:menu="@menu/bottom_nav_menu"
+            app:itemIconTint="@color/nav_item_tint"
+            app:itemTextColor="@color/nav_item_tint"
+            app:itemActiveIndicatorEnabled="false"
+            app:itemTextAppearanceActive="@style/TextAppearance.MMBazaar.BottomNav"
+            app:itemTextAppearanceInactive="@style/TextAppearance.MMBazaar.BottomNav"
+            app:labelVisibilityMode="labeled"
+            app:itemIconSize="21dp" />
+
+        <FrameLayout
+            android:id="@+id/navDashboardButton"
+            android:layout_width="96dp"
+            android:layout_height="48dp"
+            android:layout_gravity="top|center_horizontal"
+            android:background="@drawable/bg_nav_dashboard_capsule"
+            android:clickable="true"
+            android:focusable="true"
+            android:elevation="18dp"
+            android:contentDescription="Dashboard">
+
+            <ImageView
+                android:layout_width="27dp"
+                android:layout_height="27dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_nav_dashboard"
+                android:tint="@color/palette_navy"
+                android:contentDescription="Dashboard" />
+        </FrameLayout>
+    </FrameLayout>
 
 </LinearLayout>
