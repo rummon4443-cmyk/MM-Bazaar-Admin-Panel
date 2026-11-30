@@ -26,6 +26,7 @@ import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.ui.MainActivity
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
+import com.mmbazaar.admin.ui.HeaderWaveDrawable
 import kotlinx.coroutines.launch
 
 class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
@@ -36,6 +37,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentDashboardBinding.bind(view)
+        binding.headerCard.background = HeaderWaveDrawable(borderWidth = 1.5f * resources.displayMetrics.density)
 
         binding.swipeRefreshDash.setOnRefreshListener { viewModel.refreshAll() }
 

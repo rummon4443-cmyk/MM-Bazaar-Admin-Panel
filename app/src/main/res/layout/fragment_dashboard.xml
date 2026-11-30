@@ -13,19 +13,15 @@
         android:orientation="vertical">
 
         <!-- ================= PREMIUM CURVED HEADER CARD ================= -->
-        <com.google.android.material.card.MaterialCardView
+        <FrameLayout
+            android:id="@+id/headerCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="@android:color/transparent"
-            app:cardElevation="8dp"
-            app:strokeWidth="1.5dp"
-            app:strokeColor="#E5C987"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.MMBazaar.SlimBottomCurve">
+            android:elevation="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_header_wave_premium"
                 android:orientation="vertical"
                 android:paddingStart="12dp"
                 android:paddingTop="10dp"
@@ -189,7 +185,7 @@
                 </LinearLayout>
 
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
         <!-- ================= SCROLLABLE CONTENT ================= -->
         <androidx.core.widget.NestedScrollView
