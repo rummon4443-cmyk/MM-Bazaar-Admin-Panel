@@ -96,6 +96,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupBottomNavCurvedShape() {
+        binding.bottomNav.setItemActiveIndicatorEnabled(false)
         val density = resources.displayMetrics.density
         val cornerRadiusPx = 20f * density
         val centerBumpHeightPx = 20f * density

@@ -36,7 +36,6 @@
             app:menu="@menu/bottom_nav_menu"
             app:itemIconTint="@color/nav_item_tint"
             app:itemTextColor="@color/nav_item_tint"
-            app:itemActiveIndicatorEnabled="false"
             app:itemTextAppearanceActive="@style/TextAppearance.MMBazaar.BottomNav"
             app:itemTextAppearanceInactive="@style/TextAppearance.MMBazaar.BottomNav"
             app:labelVisibilityMode="labeled"
