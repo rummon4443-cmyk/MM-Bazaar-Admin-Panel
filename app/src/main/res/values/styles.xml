@@ -20,4 +20,14 @@
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/palette_mint</item>
     </style>
+    <style name="ShapeAppearance.MMBazaar.SlimBottomCurve" parent="">
+        <item name="cornerFamilyTopLeft">rounded</item>
+        <item name="cornerSizeTopLeft">0dp</item>
+        <item name="cornerFamilyTopRight">rounded</item>
+        <item name="cornerSizeTopRight">0dp</item>
+        <item name="cornerFamilyBottomLeft">rounded</item>
+        <item name="cornerSizeBottomLeft">22dp</item>
+        <item name="cornerFamilyBottomRight">rounded</item>
+        <item name="cornerSizeBottomRight">22dp</item>
+    </style>
 </resources>
