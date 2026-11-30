@@ -52,15 +52,15 @@
 
     <!-- Header -->
 <color name="header_border_gold">#E5C987</color>
-<color name="header_bg_start">#172B4D</color>
-<color name="header_bg_mid">#243454</color>
-<color name="header_bg_end">#5E1F38</color>
+<color name="header_bg_start">#073F32</color>
+<color name="header_bg_mid">#126447</color>
+<color name="header_bg_end">#083D32</color>
 <color name="header_divider">@color/palette_gold</color>
 <color name="header_title">#FFFDF5</color>
 <color name="header_icon">#E5C987</color>
 <color name="header_ripple">#33E5C987</color>
-<color name="header_badge_bg">#D4AF63</color>
-<color name="header_badge_text">#172B4D</color>
+<color name="header_badge_bg">#A83245</color>
+<color name="header_badge_text">#FFFDF5</color>
 <color name="header_logo_bg">#FFFDF5</color>
 <color name="header_logo_ring">#E5C987</color>
 <color name="header_unread_bg">#D4AF63</color>
