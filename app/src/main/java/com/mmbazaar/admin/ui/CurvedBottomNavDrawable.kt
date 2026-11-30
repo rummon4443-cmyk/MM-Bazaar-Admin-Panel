@@ -43,7 +43,7 @@ class CurvedBottomNavDrawable(
         val half = centerBumpHalfWidthPx.coerceAtMost(width * 0.19f)
         val startX = centerX - half
         val endX = centerX + half
-        val cradleDepth = centerBumpHeightPx.coerceAtMost(height * 0.34f)
+        val cradleDepth = centerBumpHeightPx.coerceAtMost(height * 0.46f)
 
         path.reset()
         path.moveTo(left + radius, top)

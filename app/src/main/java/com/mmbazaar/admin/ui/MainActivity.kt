@@ -99,8 +99,8 @@ class MainActivity : AppCompatActivity() {
         binding.bottomNav.setItemActiveIndicatorEnabled(false)
         val density = resources.displayMetrics.density
         val cornerRadiusPx = 20f * density
-        val centerBumpHeightPx = 20f * density
-        val centerBumpHalfWidthPx = 58f * density
+        val centerBumpHeightPx = 32f * density
+        val centerBumpHalfWidthPx = 64f * density
 
         val navDrawable = CurvedBottomNavDrawable(
             fillColor = getColor(R.color.palette_navy),
