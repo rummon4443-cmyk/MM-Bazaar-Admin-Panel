@@ -43,7 +43,7 @@
 
         <FrameLayout
             android:id="@+id/navDashboardButton"
-            android:layout_width="96dp"
+            android:layout_width="104dp"
             android:layout_height="48dp"
             android:layout_gravity="top|center_horizontal"
             android:background="@drawable/bg_nav_dashboard_capsule"

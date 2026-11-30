@@ -198,6 +198,7 @@
             android:layout_weight="1"
             android:background="@color/bg_main"
             android:clipToPadding="false"
+            android:paddingBottom="88dp"
             android:padding="4dp">
 
             <LinearLayout
