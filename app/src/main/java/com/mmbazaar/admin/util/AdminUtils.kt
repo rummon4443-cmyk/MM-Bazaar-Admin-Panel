@@ -72,29 +72,7 @@ object AdminUtils {
     }
 
     fun shareInvoiceImage(context: Context, order: Order) {
-        val bitmap = Bitmap.createBitmap(800, 1150, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap); canvas.drawColor(Color.WHITE)
-        val border = Paint().apply { color = Color.parseColor("#D4AF63"); style = Paint.Style.STROKE; strokeWidth = 6f }
-        canvas.drawRoundRect(20f, 20f, 780f, 1130f, 24f, 24f, border)
-        val titleP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#D4AF63"); textSize = 42f; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-        canvas.drawText("MM BAZAAR", 400f, 95f, titleP)
-        val txtP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#172B4D"); textSize = 25f }
-        canvas.drawText("ইনভয়েস: #${order.id.take(8).uppercase()}", 50f, 170f, txtP)
-        canvas.drawText("গ্রাহক: ${order.customer_name}", 50f, 215f, txtP)
-        canvas.drawText("ফোন: ${order.phone}", 50f, 260f, txtP)
-        canvas.drawText("ঠিকানা: ${order.address.take(45)}", 50f, 305f, txtP)
-        var y = 390f
-        order.items.take(11).forEach {
-            canvas.drawText("${it.title.take(28)} x${it.qty}", 50f, y, txtP)
-            canvas.drawText("৳${(it.price * it.qty).toInt()}", 640f, y, txtP)
-            y += 45f
-        }
-        canvas.drawText("সাবটোটাল: ৳${order.subtotal.toInt()} | ডেলিভারি: ৳${order.delivery_charge.toInt()}", 50f, 980f, txtP)
-        titleP.textAlign = Paint.Align.LEFT; titleP.textSize = 36f
-        canvas.drawText("সর্বমোট: ৳${order.total_amount.toInt()}", 50f, 1045f, titleP)
-        val file = File(context.cacheDir, "MM_BAZAAR_Bill_${order.id.take(8)}.png")
-        FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        shareImageFiles(context, listOf(file), "আপনার অর্ডার #${order.id.take(8).uppercase()} এর বিল।")
+        InvoiceRenderer.share(context, order)
     }
 
     fun shareCatalogImages(context: Context, products: List<Product>) {
