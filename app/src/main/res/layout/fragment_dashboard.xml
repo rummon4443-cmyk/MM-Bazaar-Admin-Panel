@@ -93,22 +93,12 @@
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- ডান পাশের ৩টি রাউন্ড আইকন বাটন -->
+                    <!-- ডান পাশের আইকন বাটন -->
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
-
-                        <ImageButton
-                            android:id="@+id/btnHeaderTheme"
-                            android:layout_width="36dp"
-                            android:layout_height="36dp"
-                            android:background="@drawable/bg_header_icon_circle"
-                            android:contentDescription="থিম"
-                            android:padding="8dp"
-                            android:src="@drawable/ic_action_moon"
-                            app:tint="#E5C987" />
 
                         <FrameLayout
                             android:layout_width="36dp"

@@ -8,7 +8,6 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
@@ -155,14 +154,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    fun toggleTheme() {
-        val night = AppCompatDelegate.getDefaultNightMode() ==
-                AppCompatDelegate.MODE_NIGHT_YES
-        AppCompatDelegate.setDefaultNightMode(
-            if (night) AppCompatDelegate.MODE_NIGHT_NO
-            else AppCompatDelegate.MODE_NIGHT_YES
-        )
-    }
 
     fun doLogout() {
         lifecycleScope.launch {

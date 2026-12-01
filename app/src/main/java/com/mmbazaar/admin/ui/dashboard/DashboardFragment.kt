@@ -42,7 +42,6 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         binding.swipeRefreshDash.setOnRefreshListener { viewModel.refreshAll() }
 
         // Header action buttons
-        binding.btnHeaderTheme.setOnClickListener { (activity as? MainActivity)?.toggleTheme() }
         binding.btnHeaderMessages.setOnClickListener { (activity as? MainActivity)?.openMessages() }
         binding.btnHeaderLogout.setOnClickListener { (activity as? MainActivity)?.doLogout() }
 
