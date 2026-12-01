@@ -39,12 +39,12 @@
     </style>
 
     <style name="Widget.MMBazaar.BottomNav" parent="Widget.Material3.BottomNavigationView">
-        <item name="android:minHeight">72dp</item>
+        <item name="android:minHeight">64dp</item>
         <item name="android:background">@drawable/bg_bottom_nav_premium</item>
         <item name="labelVisibilityMode">labeled</item>
-        <item name="itemIconSize">21dp</item>
-        <item name="itemPaddingTop">7dp</item>
-        <item name="itemPaddingBottom">7dp</item>
+        <item name="itemIconSize">20dp</item>
+        <item name="itemPaddingTop">5dp</item>
+        <item name="itemPaddingBottom">4dp</item>
     </style>
 
     <style name="Widget.MMBazaar.BottomNav.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">

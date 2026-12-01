@@ -43,6 +43,7 @@ class MainActivity : AppCompatActivity() {
 
         // Bottom navigation. The center floating capsule selects the Dashboard item.
         binding.bottomNav.setOnItemSelectedListener { item ->
+            updateCustomNavSelection(item.itemId)
             supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
             val frag = when (item.itemId) {
                 R.id.nav_dash -> DashboardFragment()
@@ -60,7 +61,20 @@ class MainActivity : AppCompatActivity() {
         binding.navDashboardButton.setOnClickListener {
             binding.bottomNav.selectedItemId = R.id.nav_dash
         }
+        binding.navProductsButton.setOnClickListener {
+            binding.bottomNav.selectedItemId = R.id.nav_products
+        }
+        binding.navOrdersButton.setOnClickListener {
+            binding.bottomNav.selectedItemId = R.id.nav_orders
+        }
+        binding.navSectionsButton.setOnClickListener {
+            binding.bottomNav.selectedItemId = R.id.nav_sections
+        }
+        binding.navSettingsButton.setOnClickListener {
+            binding.bottomNav.selectedItemId = R.id.nav_settings
+        }
         // Always open on Dashboard when the activity is created.
+        updateCustomNavSelection(R.id.nav_dash)
         binding.bottomNav.selectedItemId = R.id.nav_dash
 
         // Global toast/snackbar
@@ -95,12 +109,25 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    private fun updateCustomNavSelection(selectedId: Int) {
+        val gold = getColor(R.color.palette_gold)
+        val white = android.graphics.Color.WHITE
+        binding.navProductsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == R.id.nav_products) gold else white)
+        binding.navProductsLabel.setTextColor(if (selectedId == R.id.nav_products) gold else white)
+        binding.navOrdersIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == R.id.nav_orders) gold else white)
+        binding.navOrdersLabel.setTextColor(if (selectedId == R.id.nav_orders) gold else white)
+        binding.navSectionsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == R.id.nav_sections) gold else white)
+        binding.navSectionsLabel.setTextColor(if (selectedId == R.id.nav_sections) gold else white)
+        binding.navSettingsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == R.id.nav_settings) gold else white)
+        binding.navSettingsLabel.setTextColor(if (selectedId == R.id.nav_settings) gold else white)
+    }
+
     private fun setupBottomNavCurvedShape() {
         binding.bottomNav.setItemActiveIndicatorEnabled(false)
         val density = resources.displayMetrics.density
-        val cornerRadiusPx = 20f * density
-        val centerBumpHeightPx = 32f * density
-        val centerBumpHalfWidthPx = 64f * density
+        val cornerRadiusPx = 26f * density
+        val centerBumpHeightPx = 30f * density
+        val centerBumpHalfWidthPx = 58f * density
 
         val navDrawable = CurvedBottomNavDrawable(
             fillColor = getColor(R.color.palette_navy),
@@ -110,17 +137,11 @@ class MainActivity : AppCompatActivity() {
             borderColor = getColor(R.color.palette_gold),
             borderWidthPx = 1.2f * density
         )
-        binding.bottomNav.background = navDrawable
+        binding.navSurface.background = navDrawable
 
-        binding.bottomNav.post {
-            for (i in 0 until binding.bottomNav.childCount) {
-                val child: View = binding.bottomNav.getChildAt(i)
-                if (child is ViewGroup) {
-                    child.clipChildren = false
-                    child.clipToPadding = false
-                }
-                child.translationY = 0f
-            }
+        binding.navSurface.post {
+            binding.navSurface.clipChildren = false
+            binding.navSurface.clipToPadding = false
         }
     }
 
