@@ -3,7 +3,6 @@ package com.mmbazaar.admin.util
 import android.content.Context
 import android.content.Intent
 import android.graphics.*
-import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import androidx.core.content.FileProvider
@@ -15,27 +14,70 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
 
+/** Renders a customer-facing MM BAZAAR invoice in the supplied navy-and-gold reference style. */
 object InvoiceRenderer {
     private const val WIDTH = 1050
-    private const val NAVY = 0xFF7890A8.toInt()       // light muted blue
-    private const val GOLD = 0xFFC9AD78.toInt()       // soft champagne gold
-    private const val INK = 0xFF2D4054.toInt()
-    private const val PAPER = 0xFFFFFEFB.toInt()
-    private const val SOFT_BLUE = 0xFFEAF0F5.toInt()
+    private const val NAVY = 0xFF061A35.toInt()
+    private const val NAVY_2 = 0xFF0A2548.toInt()
+    private const val GOLD = 0xFFD7A83E.toInt()
+    private const val GOLD_LIGHT = 0xFFF4D47C.toInt()
+    private const val PAPER = 0xFFFFFEFA.toInt()
+    private const val INK = 0xFF101C2E.toInt()
+    private const val MUTED = 0xFF5E6877.toInt()
+    private const val WHITE = Color.WHITE
 
-    private fun paint(color: Int, size: Float, bold: Boolean = false) =
-        Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.color = color
+    private fun textPaint(size: Float, color: Int = INK, bold: Boolean = false): Paint =
+        Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
             textSize = size
-            typeface = if (bold) Typeface.create("sans-serif", Typeface.BOLD)
-                       else Typeface.create("sans-serif", Typeface.NORMAL)
+            this.color = color
+            typeface = Typeface.create("sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL)
         }
 
-    private fun money(value: Double) =
-        String.format(Locale.US, "%,.0f", value)
+    private fun rounded(
+        c: Canvas, l: Float, t: Float, r: Float, b: Float, radius: Float,
+        color: Int, stroke: Int? = null, strokeWidth: Float = 2f
+    ) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            style = Paint.Style.FILL
+        }
+        c.drawRoundRect(l, t, r, b, radius, radius, p)
+        if (stroke != null) {
+            p.color = stroke
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = strokeWidth
+            c.drawRoundRect(l, t, r, b, radius, radius, p)
+        }
+    }
 
-    fun share(context: Context, order: Order) {
-        // Download product thumbnails off the UI thread before drawing the bill.
+    private fun fit(c: Canvas, value: String, x: Float, baseline: Float, maxWidth: Float, p: Paint) {
+        if (value.isBlank()) return
+        var s = value.replace('\n', ' ').trim()
+        if (p.measureText(s) > maxWidth) {
+            while (s.isNotEmpty() && p.measureText("$s…") > maxWidth) s = s.dropLast(1)
+            s += "…"
+        }
+        c.drawText(s, x, baseline, p)
+    }
+
+    private fun money(v: Double): String = String.format(Locale.US, "%,.0f", v)
+
+    private fun drawImageFit(c: Canvas, bitmap: Bitmap, dst: Rect, crop: Boolean = false, alpha: Int = 255) {
+        if (bitmap.width <= 0 || bitmap.height <= 0) return
+        val save = c.save()
+        c.clipRect(dst)
+        val scale = if (crop) maxOf(dst.width().toFloat() / bitmap.width, dst.height().toFloat() / bitmap.height)
+                    else minOf(dst.width().toFloat() / bitmap.width, dst.height().toFloat() / bitmap.height)
+        val w = bitmap.width * scale
+        val h = bitmap.height * scale
+        val left = dst.centerX() - w / 2f
+        val top = dst.centerY() - h / 2f
+        val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { this.alpha = alpha }
+        c.drawBitmap(bitmap, null, RectF(left, top, left + w, top + h), p)
+        c.restoreToCount(save)
+    }
+
+    fun share(context: Context, order: Order, hotlineNumber: String = "") {
         Thread {
             val images = order.items.map { item ->
                 if (item.imageUrl.isBlank()) null else runCatching {
@@ -43,21 +85,22 @@ object InvoiceRenderer {
                     connection.connectTimeout = 8000
                     connection.readTimeout = 8000
                     connection.instanceFollowRedirects = true
-                    connection.inputStream.use { BitmapFactory.decodeStream(it) }
-                        .also { connection.disconnect() }
+                    try {
+                        connection.inputStream.use { BitmapFactory.decodeStream(it) }
+                    } finally {
+                        connection.disconnect()
+                    }
                 }.getOrNull()
             }
-            val bitmap = render(context, order, images)
+            val bitmap = render(context, order, images, hotlineNumber)
             val id = order.id.take(8).uppercase(Locale.ROOT)
             val file = File(context.cacheDir, "MM_BAZAAR_Bill_${id}.png")
-            FileOutputStream(file).use {
-                bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
-            }
+            FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
             bitmap.recycle()
+            images.filterNotNull().forEach { if (!it.isRecycled) it.recycle() }
+
             Handler(Looper.getMainLooper()).post {
-                val uri = FileProvider.getUriForFile(
-                    context, "${context.packageName}.fileprovider", file
-                )
+                val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                 val intent = Intent(Intent.ACTION_SEND).apply {
                     type = "image/png"
                     putExtra(Intent.EXTRA_STREAM, uri)
@@ -69,150 +112,176 @@ object InvoiceRenderer {
         }.start()
     }
 
-    private fun render(
-        context: Context,
-        order: Order,
-        images: List<Bitmap?>
-    ): Bitmap {
-        val rowHeight = 150
-        val tableTop = 550
-        val tableHeader = 82
-        val itemCount = order.items.size
-        val tableBottom = tableTop + tableHeader + itemCount * rowHeight
-        val totalsTop = tableBottom + 40
-        val footerTop = totalsTop + 300
-        val height = footerTop + 210
+    private fun render(context: Context, order: Order, images: List<Bitmap?>, hotlineNumber: String): Bitmap {
+        val margin = 30f
+        val tableTop = 535
+        val headerH = 76
+        val rowH = 184
+        val rows = maxOf(1, order.items.size)
+        val tableBottom = tableTop + headerH + rows * rowH
+        val summaryTop = tableBottom + 26
+        val summaryH = 220
+        val infoStripTop = summaryTop + summaryH + 24
+        val infoStripH = 132
+        val footerTop = infoStripTop + infoStripH + 26
+        val height = footerTop + 190
+
         val bitmap = Bitmap.createBitmap(WIDTH, height, Bitmap.Config.ARGB_8888)
         val c = Canvas(bitmap)
         c.drawColor(PAPER)
 
-        // Soft MM BAZAAR watermark.
+        // Fine gold frame and pale branded watermark behind the invoice content.
+        rounded(c, 14f, 14f, 1036f, height - 14f, 28f, PAPER, GOLD, 5f)
         runCatching {
-            BitmapFactory.decodeResource(context.resources, R.drawable.bg_mm_watermark)?.let {
-                val dst = Rect(100, tableTop, 950, totalsTop + 230)
-                c.drawBitmap(it, null, dst, Paint(Paint.ANTI_ALIAS_FLAG).apply { alpha = 34 })
-                it.recycle()
+            BitmapFactory.decodeResource(context.resources, R.drawable.bg_mm_watermark)?.let { wm ->
+                drawImageFit(c, wm, Rect(115, 365, 935, minOf(height - 210, 1260)), crop = false, alpha = 34)
+                wm.recycle()
             }
         }
 
-        val outline = paint(GOLD, 1f).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = 6f
+        // Reference-style dark navy header with gold edging and corner accents.
+        rounded(c, 22f, 22f, 1028f, 244f, 22f, NAVY, GOLD, 5f)
+        val goldBand = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = GOLD }
+        val topPath = Path().apply {
+            moveTo(25f, 215f); lineTo(230f, 244f); lineTo(820f, 244f)
+            lineTo(1025f, 215f); lineTo(1025f, 230f); lineTo(820f, 253f)
+            lineTo(230f, 253f); lineTo(25f, 230f); close()
         }
-        c.drawRoundRect(16f, 16f, 1034f, (height - 16).toFloat(), 30f, 30f, outline)
-
-        // Premium navy and gold header.
-        c.drawRoundRect(20f, 20f, 1030f, 260f, 24f, 24f, paint(NAVY, 1f))
+        c.drawPath(topPath, goldBand)
         runCatching {
-            BitmapFactory.decodeResource(context.resources, R.drawable.ic_mm_logo)?.let {
-                c.drawBitmap(it, null, Rect(65, 50, 250, 225),
-                    Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
-                it.recycle()
+            BitmapFactory.decodeResource(context.resources, R.drawable.ic_mm_logo)?.let { logo ->
+                drawImageFit(c, logo, Rect(66, 42, 252, 218), crop = false)
+                logo.recycle()
             }
         }
-        val brand = paint(GOLD, 72f, true).apply { textAlign = Paint.Align.CENTER }
-        c.drawText("MM BAZAAR", 600f, 115f, brand)
-        val subtitle = paint(Color.WHITE, 34f).apply { textAlign = Paint.Align.CENTER }
-        c.drawText("বিশ্বস্ত অনলাইন শপিং", 600f, 165f, subtitle)
-        val tag = paint(GOLD, 38f, true).apply { textAlign = Paint.Align.CENTER }
-        c.drawRoundRect(790f, 185f, 1000f, 245f, 20f, 20f, outline)
-        c.drawText("INVOICE", 895f, 228f, tag)
+        val brand = textPaint(69f, GOLD_LIGHT, true).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.create("serif", Typeface.BOLD) }
+        c.drawText("MM BAZAAR", 565f, 112f, brand)
+        val subtitle = textPaint(31f, WHITE, true).apply { textAlign = Paint.Align.CENTER }
+        c.drawText("বিশ্বস্ত অনলাইন শপিং", 565f, 158f, subtitle)
+        val hotlinePaint = textPaint(27f, WHITE, false).apply { textAlign = Paint.Align.CENTER }
+        val hotlineText = hotlineNumber.trim()
+            .takeIf { it.isNotBlank() }
+            ?.let { "গ্রাহকসেবা • $it" }
+            ?: "গ্রাহকসেবা • MM BAZAAR"
+        fit(c, hotlineText, 565f, 207f, 470f, hotlinePaint)
+        rounded(c, 805f, 112f, 995f, 174f, 30f, NAVY_2, GOLD, 4f)
+        val inv = textPaint(32f, GOLD_LIGHT, true).apply { textAlign = Paint.Align.CENTER }
+        c.drawText("INVOICE", 900f, 153f, inv)
 
-        // Customer / invoice information.
-        val panel = paint(GOLD, 1f).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = 3f
-        }
-        c.drawRoundRect(40f, 290f, 1010f, 510f, 22f, 22f, panel)
-        c.drawRect(40f, 315f, 53f, 485f, paint(NAVY, 1f))
-        val info = paint(INK, 31f)
-        val id = order.id.take(8).uppercase(Locale.ROOT)
-        c.drawText("ইনভয়েস: #$id", 80f, 350f, info)
-        c.drawText("গ্রাহক: ${order.customer_name.take(38)}", 80f, 400f, info)
-        c.drawText("ফোন: ${order.phone.take(28)}", 80f, 450f, info)
-        c.drawText("ঠিকানা: ${order.address.take(48)}", 80f, 495f, info)
+        // Customer block: stacked rows, matching the reference image.
+        rounded(c, margin, 270f, 1020f, 500f, 20f, 0xFFFCFCFA.toInt(), GOLD, 3f)
+        rounded(c, 30f, 288f, 40f, 482f, 5f, NAVY)
+        val info = textPaint(29f, INK, true)
+        val infoRows = listOf(
+            "▤  ইনভয়েস: #${order.id.take(8).uppercase(Locale.ROOT)}",
+            "●  গ্রাহক: ${order.customer_name}",
+            "☎  ফোন: ${order.phone}",
+            "◆  ঠিকানা: ${order.address}"
+        )
+        infoRows.forEachIndexed { i, line -> fit(c, line, 80f, 326f + i * 52f, 900f, info) }
 
-        // Product table with every ordered item and its downloaded image.
-        c.drawRoundRect(30f, tableTop.toFloat(), 1020f, tableBottom.toFloat(),
-            22f, 22f, panel)
-        c.drawRoundRect(30f, tableTop.toFloat(), 1020f,
-            (tableTop + tableHeader).toFloat(), 20f, 20f, paint(NAVY, 1f))
-        val header = paint(INK, 29f, true).apply {
-            textAlign = Paint.Align.CENTER
-        }
-        c.drawText("পণ্যের ছবি", 135f, (tableTop + 53).toFloat(), header)
-        c.drawText("পণ্যের নাম", 445f, (tableTop + 53).toFloat(), header)
-        c.drawText("পরিমাণ", 755f, (tableTop + 53).toFloat(), header)
-        c.drawText("মোট মূল্য", 925f, (tableTop + 53).toFloat(), header)
+        // Product table with the same four-column structure.
+        rounded(c, margin, tableTop.toFloat(), 1020f, tableBottom.toFloat(), 18f, WHITE, GOLD, 3f)
+        rounded(c, margin, tableTop.toFloat(), 1020f, (tableTop + headerH).toFloat(), 18f, NAVY, GOLD, 2f)
+        val head = textPaint(28f, WHITE, true).apply { textAlign = Paint.Align.CENTER }
+        c.drawText("পণ্যের ছবি", 125f, (tableTop + 49).toFloat(), head)
+        c.drawText("পণ্যের নাম", 450f, (tableTop + 49).toFloat(), head)
+        c.drawText("পরিমাণ", 755f, (tableTop + 49).toFloat(), head)
+        c.drawText("মোট মূল্য", 925f, (tableTop + 49).toFloat(), head)
 
-        val divider = paint(GOLD, 1f).apply { strokeWidth = 2f }
-        c.drawLine(240f, tableTop.toFloat(), 240f, tableBottom.toFloat(), divider)
-        c.drawLine(665f, tableTop.toFloat(), 665f, tableBottom.toFloat(), divider)
-        c.drawLine(835f, tableTop.toFloat(), 835f, tableBottom.toFloat(), divider)
-
-        order.items.forEachIndexed { index, item ->
-            val top = tableTop + tableHeader + index * rowHeight
-            if (index > 0) c.drawLine(30f, top.toFloat(), 1020f, top.toFloat(), divider)
-            val image = images.getOrNull(index)
-            if (image != null) {
-                val dst = Rect(55, top + 12, 225, top + rowHeight - 12)
-                c.drawRoundRect(dst.left.toFloat(), dst.top.toFloat(),
-                    dst.right.toFloat(), dst.bottom.toFloat(), 14f, 14f, panel)
-                c.save()
-                val clip = Path().apply {
-                    addRoundRect(RectF(dst), 12f, 12f, Path.Direction.CW)
-                }
-                c.clipPath(clip)
-                c.drawBitmap(image, null, dst,
-                    Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
-                c.restore()
-                image.recycle()
+        val x1 = 238f
+        val x2 = 680f
+        val x3 = 838f
+        val grid = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = GOLD; strokeWidth = 2f }
+        for (i in 0 until rows) {
+            val top = tableTop + headerH + i * rowH
+            if (i > 0) c.drawLine(margin, top.toFloat(), 1020f, top.toFloat(), grid)
+            val item = order.items.getOrNull(i)
+            val imageRect = Rect(52, top + 15, 222, top + rowH - 15)
+            rounded(c, imageRect.left.toFloat(), imageRect.top.toFloat(), imageRect.right.toFloat(),
+                imageRect.bottom.toFloat(), 15f, WHITE, GOLD, 3f)
+            val productImage = images.getOrNull(i)
+            if (productImage != null && !productImage.isRecycled) {
+                drawImageFit(c, productImage, Rect(imageRect.left + 7, imageRect.top + 7,
+                    imageRect.right - 7, imageRect.bottom - 7), crop = false)
             } else {
-                c.drawRoundRect(55f, (top + 12).toFloat(), 225f,
-                    (top + rowHeight - 12).toFloat(), 14f, 14f, panel)
-                val placeholder = paint(INK, 22f).apply { textAlign = Paint.Align.CENTER }
-                c.drawText("ছবি নেই", 140f, (top + 83).toFloat(), placeholder)
+                val noImg = textPaint(19f, MUTED, true).apply { textAlign = Paint.Align.CENTER }
+                c.drawText("ছবি নেই", imageRect.exactCenterX(), imageRect.exactCenterY(), noImg)
             }
-            val namePaint = paint(INK, 27f, true)
-            c.drawText(item.title.take(27), 260f, (top + 82).toFloat(), namePaint)
-            val qtyPaint = paint(INK, 28f).apply { textAlign = Paint.Align.CENTER }
-            c.drawText(item.qty.toString(), 750f, (top + 82).toFloat(), qtyPaint)
-            c.drawText("৳${money(item.price * item.qty)}", 855f,
-                (top + 82).toFloat(), paint(INK, 25f, true))
+            if (item != null) {
+                val name = buildString {
+                    append(item.title)
+                    if (item.selectedSize.isNotBlank()) append(" • ${item.selectedSize}")
+                    if (item.selectedColor.isNotBlank()) append(" • ${item.selectedColor}")
+                }
+                fit(c, name, 258f, (top + 99).toFloat(), 405f, textPaint(27f, INK, true))
+                val qty = textPaint(29f, INK, true).apply { textAlign = Paint.Align.CENTER }
+                c.drawText(item.qty.toString(), 759f, (top + 99).toFloat(), qty)
+                val amount = textPaint(27f, INK, true).apply { textAlign = Paint.Align.CENTER }
+                c.drawText("৳${money(item.price * item.qty)}", 929f, (top + 99).toFloat(), amount)
+            }
+        }
+        c.drawLine(x1, tableTop.toFloat(), x1, tableBottom.toFloat(), grid)
+        c.drawLine(x2, tableTop.toFloat(), x2, tableBottom.toFloat(), grid)
+        c.drawLine(x3, tableTop.toFloat(), x3, tableBottom.toFloat(), grid)
+        rounded(c, margin, tableTop.toFloat(), 1020f, tableBottom.toFloat(), 18f, Color.TRANSPARENT, GOLD, 3f)
+
+        // Totals panel on the right; use the existing order amounts without recalculating them.
+        rounded(c, 600f, summaryTop.toFloat(), 1020f, (summaryTop + summaryH).toFloat(),
+            20f, 0xFFFFFEFC.toInt(), GOLD, 4f)
+        val label = textPaint(28f, INK, true)
+        val value = textPaint(29f, INK, true).apply { textAlign = Paint.Align.RIGHT }
+        c.drawText("সাবটোটাল:", 635f, (summaryTop + 55).toFloat(), label)
+        c.drawText("৳${money(order.subtotal)}", 985f, (summaryTop + 55).toFloat(), value)
+        c.drawText("ডেলিভারি:", 635f, (summaryTop + 108).toFloat(), label)
+        c.drawText("৳${money(order.delivery_charge)}", 985f, (summaryTop + 108).toFloat(), value)
+        rounded(c, 612f, (summaryTop + 139).toFloat(), 1008f, (summaryTop + 207).toFloat(),
+            14f, NAVY, GOLD, 3f)
+        c.drawText("সর্বমোট: ৳${money(order.total_amount)}", 810f,
+            (summaryTop + 184).toFloat(), textPaint(32f, GOLD_LIGHT, true).apply { textAlign = Paint.Align.CENTER })
+
+        // Payment panel uses payment_method only; it deliberately does not falsely claim "paid".
+        rounded(c, 55f, infoStripTop.toFloat(), 435f, (infoStripTop + infoStripH).toFloat(),
+            24f, NAVY, GOLD, 4f)
+        val paymentMethod = when (order.payment_method.lowercase(Locale.ROOT)) {
+            "cod", "cash", "cash_on_delivery" -> "ক্যাশ অন ডেলিভারি"
+            "bkash" -> "বিকাশ"
+            "nagad" -> "নগদ"
+            else -> order.payment_method.ifBlank { "উল্লেখ নেই" }
+        }
+        val payTitle = textPaint(27f, WHITE, true).apply { textAlign = Paint.Align.CENTER }
+        val payValue = textPaint(27f, GOLD_LIGHT, true).apply { textAlign = Paint.Align.CENTER }
+        c.drawText("পেমেন্ট পদ্ধতি", 245f, (infoStripTop + 51).toFloat(), payTitle)
+        fit(c, paymentMethod, 105f, (infoStripTop + 96).toFloat(), 280f, payValue)
+        if (!order.trx_id.isNullOrBlank()) {
+            fit(c, "TrxID: ${order.trx_id}", 90f, (infoStripTop + 121).toFloat(), 310f,
+                textPaint(17f, WHITE, false))
         }
 
-        // Totals, with no payment-status panel.
-        c.drawRoundRect(650f, totalsTop.toFloat(), 1015f,
-            (totalsTop + 250).toFloat(), 22f, 22f, panel)
-        val totalText = paint(INK, 30f, true)
-        c.drawText("সাবটোটাল: ৳${money(order.subtotal)}", 680f,
-            (totalsTop + 58).toFloat(), totalText)
-        c.drawText("ডেলিভারি: ৳${money(order.delivery_charge)}", 680f,
-            (totalsTop + 112).toFloat(), totalText)
-        c.drawRoundRect(665f, (totalsTop + 145).toFloat(), 1000f,
-            (totalsTop + 235).toFloat(), 16f, 16f, paint(SOFT_BLUE, 1f))
-        c.drawText("সর্বমোট: ৳${money(order.total_amount)}", 690f,
-            (totalsTop + 203).toFloat(), paint(INK, 29f, true))
-
-        val thanks = paint(NAVY, 31f, true)
-        c.drawText("আমাদের সাথে কেনাকাটার জন্য ধন্যবাদ!", 65f,
-            (totalsTop + 205).toFloat(), thanks)
-
-        // Signature footer.
-        c.drawRect(20f, footerTop.toFloat(), 1030f, (height - 20).toFloat(),
-            paint(SOFT_BLUE, 1f))
-        val dashed = paint(INK, 1f).apply {
-            strokeWidth = 2f
-            pathEffect = DashPathEffect(floatArrayOf(8f, 8f), 0f)
+        val thanks = textPaint(34f, NAVY, true).apply { textAlign = Paint.Align.CENTER }
+        c.drawText("আমাদের সাথে কেনাকাটার জন্য ধন্যবাদ!", 735f,
+            (infoStripTop + 75).toFloat(), thanks)
+        val flourish = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = GOLD
+            style = Paint.Style.STROKE
+            strokeWidth = 5f
+            strokeCap = Paint.Cap.ROUND
         }
-        c.drawLine(75f, (footerTop + 100).toFloat(), 455f,
-            (footerTop + 100).toFloat(), dashed)
-        c.drawLine(595f, (footerTop + 100).toFloat(), 975f,
-            (footerTop + 100).toFloat(), dashed)
-        c.drawText("ডেলিভারি ম্যানের স্বাক্ষর", 90f,
-            (footerTop + 155).toFloat(), paint(INK, 26f))
-        c.drawText("গ্রাহকের স্বাক্ষর", 690f,
-            (footerTop + 155).toFloat(), paint(INK, 26f))
+        c.drawArc(520f, (infoStripTop + 82).toFloat(), 980f, (infoStripTop + 150).toFloat(),
+            15f, 145f, false, flourish)
+
+        // Navy signature footer with gold divider and two signature lines.
+        rounded(c, 22f, footerTop.toFloat(), 1028f, (height - 22).toFloat(), 20f, NAVY, GOLD, 4f)
+        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFFE8D9B5.toInt()
+            strokeWidth = 2.5f
+            pathEffect = DashPathEffect(floatArrayOf(9f, 8f), 0f)
+        }
+        c.drawLine(78f, (footerTop + 91).toFloat(), 465f, (footerTop + 91).toFloat(), line)
+        c.drawLine(585f, (footerTop + 91).toFloat(), 972f, (footerTop + 91).toFloat(), line)
+        val footerText = textPaint(25f, WHITE, true)
+        c.drawText("🚚  ডেলিভারি ম্যানের স্বাক্ষর", 82f, (footerTop + 139).toFloat(), footerText)
+        c.drawText("♙  গ্রাহকের স্বাক্ষর", 675f, (footerTop + 139).toFloat(), footerText)
 
         return bitmap
     }

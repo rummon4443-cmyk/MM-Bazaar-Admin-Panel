@@ -71,8 +71,8 @@ object AdminUtils {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(buildWhatsAppUrl(phone, message))))
     }
 
-    fun shareInvoiceImage(context: Context, order: Order) {
-        InvoiceRenderer.share(context, order)
+    fun shareInvoiceImage(context: Context, order: Order, hotline: String = "") {
+        InvoiceRenderer.share(context, order, hotline)
     }
 
     fun shareCatalogImages(context: Context, products: List<Product>) {

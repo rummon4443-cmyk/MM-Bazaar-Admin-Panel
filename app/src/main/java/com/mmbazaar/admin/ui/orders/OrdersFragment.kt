@@ -51,7 +51,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                     viewModel.repo.updateOrderStatus(id, status)
                 }
             },
-            onBillClick = { AdminUtils.shareInvoiceImage(requireContext(), it) },
+            onBillClick = { AdminUtils.shareInvoiceImage(requireContext(), it, viewModel.settings.value.phone) },
             onCourierClick = { showCourierDialog(it) },
             onSupplierWaClick = { sendToSuppliers(it) },
             onImageClick = { imageUrl ->
