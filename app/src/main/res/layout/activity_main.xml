@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:clipChildren="false"
     android:clipToPadding="false"
-    android:background="@drawable/bg_mm_luxury">
+    android:background="@drawable/bg_mm_watermark">
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/fragmentContainer"

@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_mm_luxury"
+    android:background="@drawable/bg_mm_splash_login"
     tools:context=".ui.SplashActivity">
 
     <View
