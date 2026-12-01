@@ -17,9 +17,11 @@ import java.util.Locale
 
 object InvoiceRenderer {
     private const val WIDTH = 1050
-    private val NAVY = 0xFF071D3A.toInt()
-    private val GOLD = 0xFFD6AD55.toInt()
-    private const val INK = 0xFF10233D.toInt()
+    private const val NAVY = 0xFF7890A8.toInt()       // light muted blue
+    private const val GOLD = 0xFFC9AD78.toInt()       // soft champagne gold
+    private const val INK = 0xFF2D4054.toInt()
+    private const val PAPER = 0xFFFFFEFB.toInt()
+    private const val SOFT_BLUE = 0xFFEAF0F5.toInt()
 
     private fun paint(color: Int, size: Float, bold: Boolean = false) =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -54,7 +56,7 @@ object InvoiceRenderer {
             bitmap.recycle()
             Handler(Looper.getMainLooper()).post {
                 val uri = FileProvider.getUriForFile(
-                    context, "${context.packageName}.fileprovider", file
+                    context, "${context.packageName}.provider", file
                 )
                 val intent = Intent(Intent.ACTION_SEND).apply {
                     type = "image/png"
@@ -82,7 +84,7 @@ object InvoiceRenderer {
         val height = footerTop + 210
         val bitmap = Bitmap.createBitmap(WIDTH, height, Bitmap.Config.ARGB_8888)
         val c = Canvas(bitmap)
-        c.drawColor(Color.WHITE)
+        c.drawColor(PAPER)
 
         // Soft MM BAZAAR watermark.
         runCatching {
@@ -135,7 +137,7 @@ object InvoiceRenderer {
             22f, 22f, panel)
         c.drawRoundRect(30f, tableTop.toFloat(), 1020f,
             (tableTop + tableHeader).toFloat(), 20f, 20f, paint(NAVY, 1f))
-        val header = paint(Color.WHITE, 29f, true).apply {
+        val header = paint(INK, 29f, true).apply {
             textAlign = Paint.Align.CENTER
         }
         c.drawText("পণ্যের ছবি", 135f, (tableTop + 53).toFloat(), header)
@@ -188,9 +190,9 @@ object InvoiceRenderer {
         c.drawText("ডেলিভারি: ৳${money(order.delivery_charge)}", 680f,
             (totalsTop + 112).toFloat(), totalText)
         c.drawRoundRect(665f, (totalsTop + 145).toFloat(), 1000f,
-            (totalsTop + 235).toFloat(), 16f, 16f, paint(NAVY, 1f))
+            (totalsTop + 235).toFloat(), 16f, 16f, paint(SOFT_BLUE, 1f))
         c.drawText("সর্বমোট: ৳${money(order.total_amount)}", 690f,
-            (totalsTop + 203).toFloat(), paint(GOLD, 29f, true))
+            (totalsTop + 203).toFloat(), paint(INK, 29f, true))
 
         val thanks = paint(NAVY, 31f, true)
         c.drawText("আমাদের সাথে কেনাকাটার জন্য ধন্যবাদ!", 65f,
@@ -198,8 +200,8 @@ object InvoiceRenderer {
 
         // Signature footer.
         c.drawRect(20f, footerTop.toFloat(), 1030f, (height - 20).toFloat(),
-            paint(NAVY, 1f))
-        val dashed = paint(Color.WHITE, 1f).apply {
+            paint(SOFT_BLUE, 1f))
+        val dashed = paint(INK, 1f).apply {
             strokeWidth = 2f
             pathEffect = DashPathEffect(floatArrayOf(8f, 8f), 0f)
         }
@@ -208,9 +210,9 @@ object InvoiceRenderer {
         c.drawLine(595f, (footerTop + 100).toFloat(), 975f,
             (footerTop + 100).toFloat(), dashed)
         c.drawText("ডেলিভারি ম্যানের স্বাক্ষর", 90f,
-            (footerTop + 155).toFloat(), paint(Color.WHITE, 26f))
+            (footerTop + 155).toFloat(), paint(INK, 26f))
         c.drawText("গ্রাহকের স্বাক্ষর", 690f,
-            (footerTop + 155).toFloat(), paint(Color.WHITE, 26f))
+            (footerTop + 155).toFloat(), paint(INK, 26f))
 
         return bitmap
     }
