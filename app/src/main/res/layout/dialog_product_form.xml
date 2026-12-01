@@ -3,10 +3,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="18dp">
+    android:padding="18dp"
+    android:background="@color/bg_card">
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-        <TextView android:id="@+id/tvProdFormTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="🛍️ নতুন প্রোডাক্ট" android:textSize="18sp" android:textStyle="bold" />
+        <TextView android:id="@+id/tvProdFormTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="10dp" android:text="🛍️ নতুন প্রোডাক্ট" android:textColor="@color/palette_navy" android:textSize="18sp" android:textStyle="bold" />
 
         <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:hint="প্রোডাক্টের নাম *">
             <com.google.android.material.textfield.TextInputEditText android:id="@+id/etTitle" android:layout_width="match_parent" android:layout_height="wrap_content" />

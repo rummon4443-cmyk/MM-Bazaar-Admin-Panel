@@ -2,10 +2,11 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@android:color/transparent">
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp">
-        <TextView android:id="@+id/tvSecHeader" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:textSize="18sp" android:textStyle="bold" />
+        <TextView android:id="@+id/tvSecHeader" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/palette_navy" />
 
         <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:hint="খুঁজুন..." app:endIconMode="clear_text" app:startIconDrawable="@android:drawable/ic_menu_search">
             <com.google.android.material.textfield.TextInputEditText android:id="@+id/etSecSearch" android:layout_width="match_parent" android:layout_height="wrap_content" />
@@ -23,6 +24,6 @@
         android:layout_gravity="bottom|end"
         android:layout_margin="16dp"
         android:text="+ নতুন"
-        android:textColor="@android:color/white"
-        app:backgroundTint="@color/emerald_primary" />
+        android:textColor="@color/palette_charcoal"
+        app:backgroundTint="@color/gold_primary" />
 </FrameLayout>
