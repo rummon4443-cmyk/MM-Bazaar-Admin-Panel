@@ -56,7 +56,7 @@ object InvoiceRenderer {
             bitmap.recycle()
             Handler(Looper.getMainLooper()).post {
                 val uri = FileProvider.getUriForFile(
-                    context, "${context.packageName}.provider", file
+                    context, "${context.packageName}.fileprovider", file
                 )
                 val intent = Intent(Intent.ACTION_SEND).apply {
                     type = "image/png"
