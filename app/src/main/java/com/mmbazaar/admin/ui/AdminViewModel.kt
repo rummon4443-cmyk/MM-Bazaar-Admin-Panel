@@ -9,6 +9,13 @@ import com.mmbazaar.admin.data.repository.AdminRepository
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -130,14 +137,40 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun refreshAll() = viewModelScope.launch {
+        if (isRefreshing.value) return@launch
+
         isRefreshing.value = true
-        listOf("orders","products","categories","suppliers","expenses","chats","settings","banners","coupons","users","reviews","bundles","staff","activity_logs")
-            .forEach { t -> launch { runCatching { refreshTable(t) } } }
-        delay(500)
-        isRefreshing.value = false
+        try {
+            coroutineScope {
+                // প্রথমে Dashboard-এর প্রয়োজনীয় ডেটা
+                listOf("orders", "products", "categories").map { table ->
+                    async {
+                        runCatching { refreshTable(table) }
+                    }
+                }.awaitAll()
+
+                // এরপর বাকি ডেটা, সর্বোচ্চ ৩টি Request একসঙ্গে
+                val remaining = listOf(
+                    "suppliers", "expenses", "chats", "settings",
+                    "banners", "coupons", "users", "reviews",
+                    "bundles", "staff", "activity_logs"
+                )
+                val semaphore = Semaphore(3)
+
+                remaining.map { table ->
+                    async {
+                        semaphore.withPermit {
+                            runCatching { refreshTable(table) }
+                        }
+                    }
+                }.awaitAll()
+            }
+        } finally {
+            isRefreshing.value = false
+        }
     }
 
-    suspend fun refreshTable(table: String) {
+    suspend fun refreshTable(table: String) = withContext(Dispatchers.Default) {
         when (table) {
             "orders" -> orders.value = repo.fetchOrders()
             "products" -> products.value = repo.fetchProducts()
@@ -151,7 +184,10 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
             "reviews" -> reviews.value = repo.fetchReviews()
             "expenses" -> expenses.value = repo.fetchExpenses()
             "activity_logs" -> logs.value = repo.fetchLogs()
-            "settings" -> repo.fetchSettings().let { (gs, ft) -> settings.value = gs; toggles.value = ft }
+            "settings" -> repo.fetchSettings().let { (gs, ft) ->
+                settings.value = gs
+                toggles.value = ft
+            }
             "chats" -> {
                 val cList = repo.fetchChats()
                 chats.value = cList
