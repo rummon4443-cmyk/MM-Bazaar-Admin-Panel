@@ -11,7 +11,7 @@
         android:id="@+id/fragmentContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginBottom="88dp"
+        android:layout_marginBottom="64dp"
         android:background="@android:color/transparent" />
 
     <FrameLayout
