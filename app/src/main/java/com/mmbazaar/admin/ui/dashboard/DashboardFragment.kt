@@ -163,10 +163,13 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
     private fun startHeaderAnimations() {
         val b = binding
+
         b.viewHeaderGlass.post {
             if (_binding !== b) return@post
+
             val shimmer = ObjectAnimator.ofFloat(
-                b.viewHeaderGlass, View.TRANSLATION_X,
+                b.viewHeaderGlass,
+                View.TRANSLATION_X,
                 -b.viewHeaderGlass.width.toFloat(),
                 (b.headerCard.width + b.viewHeaderGlass.width).toFloat()
             ).apply {
@@ -179,32 +182,69 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         }
 
         listOf(View.SCALE_X, View.SCALE_Y).forEach { property ->
-            val logoPulse = ObjectAnimator.ofFloat(
-                b.headerLogoFrame, property, 1f, 1.045f, 1f
+            val pulse = ObjectAnimator.ofFloat(
+                b.headerLogoFrame, property, 1f, 1.055f, 1f
             ).apply {
-                duration = 2700L
+                duration = 2600L
                 repeatCount = ObjectAnimator.INFINITE
                 interpolator = AccelerateDecelerateInterpolator()
             }
-            headerAnimators.add(logoPulse)
-            logoPulse.start()
+            headerAnimators.add(pulse)
+            pulse.start()
         }
 
-        b.headerCard.alpha = 0.86f
-        b.headerCard.translationY = -12f
-        b.headerCard.animate().alpha(1f).translationY(0f)
-            .setDuration(520L)
+        val logoFloat = ObjectAnimator.ofFloat(
+            b.headerLogoFrame, View.TRANSLATION_Y, 0f, -3f, 0f
+        ).apply {
+            duration = 2200L
+            repeatCount = ObjectAnimator.INFINITE
+            interpolator = AccelerateDecelerateInterpolator()
+        }
+        headerAnimators.add(logoFloat)
+        logoFloat.start()
+
+        val logoRotation = ObjectAnimator.ofFloat(
+            b.headerLogoFrame, View.ROTATION_Y, 0f, 9f, 0f, -5f, 0f
+        ).apply {
+            duration = 4200L
+            repeatCount = ObjectAnimator.INFINITE
+            interpolator = AccelerateDecelerateInterpolator()
+        }
+        headerAnimators.add(logoRotation)
+        logoRotation.start()
+
+        b.headerCard.alpha = 0.82f
+        b.headerCard.translationY = -14f
+        b.headerCard.animate()
+            .alpha(1f)
+            .translationY(0f)
+            .setDuration(600L)
             .setInterpolator(AccelerateDecelerateInterpolator())
             .start()
 
-        listOf(b.btnHeaderMessages, b.btnHeaderLogout).forEach { button ->
-            val softGlow = ObjectAnimator.ofFloat(button, View.ALPHA, 1f, 0.78f, 1f).apply {
-                duration = 1900L
+        listOf(b.btnHeaderMessages, b.btnHeaderLogout).forEachIndexed { index, button ->
+            button.alpha = 0f
+            button.scaleX = 0.82f
+            button.scaleY = 0.82f
+            button.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setStartDelay(index * 100L)
+                .setDuration(420L)
+                .setInterpolator(AccelerateDecelerateInterpolator())
+                .start()
+
+            val softPulse = ObjectAnimator.ofFloat(
+                button, View.ALPHA, 1f, 0.82f, 1f
+            ).apply {
+                duration = 2100L
+                startDelay = 600L + index * 180L
                 repeatCount = ObjectAnimator.INFINITE
                 interpolator = AccelerateDecelerateInterpolator()
             }
-            headerAnimators.add(softGlow)
-            softGlow.start()
+            headerAnimators.add(softPulse)
+            softPulse.start()
         }
     }
 
