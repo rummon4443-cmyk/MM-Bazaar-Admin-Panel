@@ -27,6 +27,7 @@ import com.mmbazaar.admin.ui.MainActivity
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
 import com.mmbazaar.admin.ui.HeaderWaveDrawable
+import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
 
 class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
@@ -37,15 +38,21 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentDashboardBinding.bind(view)
-        binding.headerCard.background = HeaderWaveDrawable(borderWidth = 1.5f * resources.displayMetrics.density)
+        binding.headerCard.background = HeaderWaveDrawable(
+            borderWidth = 1.5f * resources.displayMetrics.density
+        )
 
+        setupStatCards()
+        setupChartStyle()
         binding.swipeRefreshDash.setOnRefreshListener { viewModel.refreshAll() }
 
-        // Header action buttons
-        binding.btnHeaderMessages.setOnClickListener { (activity as? MainActivity)?.openMessages() }
-        binding.btnHeaderLogout.setOnClickListener { (activity as? MainActivity)?.doLogout() }
+        binding.btnHeaderMessages.setOnClickListener {
+            (activity as? MainActivity)?.openMessages()
+        }
+        binding.btnHeaderLogout.setOnClickListener {
+            (activity as? MainActivity)?.doLogout()
+        }
 
-        // Search
         binding.etDashSearch.setOnEditorActionListener { v, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 val q = v.text.toString().trim()
@@ -74,7 +81,6 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             } else false
         }
 
-        // Add expense
         binding.btnAddExpense.setOnClickListener {
             val title = binding.etExpTitle.text?.toString()?.trim().orEmpty()
             val amount = binding.etExpAmount.text?.toString()?.toDoubleOrNull() ?: 0.0
@@ -82,34 +88,55 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 viewModel.showMsg("সঠিক বিবরণ ও টাকা দিন", true)
                 return@setOnClickListener
             }
-            viewModel.runTask("খরচ যোগ হয়েছে", "expenses") { viewModel.repo.addExpense(title, amount) }
+            viewModel.runTask("খরচ যোগ হয়েছে", "expenses") {
+                viewModel.repo.addExpense(title, amount)
+            }
             binding.etExpTitle.text?.clear()
             binding.etExpAmount.text?.clear()
         }
 
-        // Expenses list
         val expAdapter = ExpenseAdapter { exp ->
-            viewModel.runTask("খরচ ডিলিট হয়েছে", "expenses") { viewModel.repo.deleteExpense(exp.id) }
+            viewModel.runTask("খরচ ডিলিট হয়েছে", "expenses") {
+                viewModel.repo.deleteExpense(exp.id)
+            }
         }
         binding.rvExpenses.layoutManager = LinearLayoutManager(requireContext())
         binding.rvExpenses.adapter = expAdapter
 
-        // Collect flows
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.isRefreshing.collect { binding.swipeRefreshDash.isRefreshing = it } }
-                launch { viewModel.adminName.collect { binding.tvWelcomeAdmin.text = "স্বাগতম, $it!" } }
+                launch {
+                    viewModel.isRefreshing.collect {
+                        binding.swipeRefreshDash.isRefreshing = it
+                    }
+                }
+                launch {
+                    viewModel.adminName.collect {
+                        binding.tvWelcomeAdmin.text = "Welcome back, $it"
+                    }
+                }
                 launch {
                     viewModel.dashboardStats.collect { s ->
-                        binding.tvStatSales.text = "৳${s.totalSales.toInt()}"
-                        binding.tvStatOrders.text = s.totalOrders.toString()
-                        binding.tvStatProfit.text = "৳${s.netProfit.toInt()}"
-                        binding.tvStatPending.text = s.pendingOrders.toString()
-                        binding.tvStatExpense.text = "৳${s.totalExpenses.toInt()}"
-                        binding.tvStatSupDue.text = "৳${s.supplierDue.toInt()}"
-                        binding.tvStatUsers.text = s.totalCustomers.toString()
-                        binding.tvStatBlocked.text = s.blockedCustomers.toString()
+                        binding.statSales.tvStatValue.text = "৳${s.totalSales.toInt()}"
+                        binding.statOrders.tvStatValue.text = s.totalOrders.toString()
+                        binding.statProfit.tvStatValue.text = "৳${s.netProfit.toInt()}"
+                        binding.statPending.tvStatValue.text = s.pendingOrders.toString()
+                        binding.statExpense.tvStatValue.text = "৳${s.totalExpenses.toInt()}"
+                        binding.statSupplierDue.tvStatValue.text = "৳${s.supplierDue.toInt()}"
+                        binding.statUsers.tvStatValue.text = s.totalCustomers.toString()
+                        binding.statBlocked.tvStatValue.text = s.blockedCustomers.toString()
+
                         binding.tvOtherCostTotal.text = "৳${s.otherExpensesTotal.toInt()}"
+                        val todayOrders = viewModel.orders.value.filter {
+                            it.created_at.startsWith(AdminUtils.todayLocalDate())
+                        }
+                        val delivered = todayOrders.count { it.status == "delivered" }
+                        val processing = todayOrders.count {
+                            it.status !in listOf("delivered", "cancelled", "refunded")
+                        }
+                        binding.tvTodayOrders.text = s.todayOrders.toString()
+                        binding.tvTodayDelivered.text = delivered.toString()
+                        binding.tvTodayProcessing.text = processing.toString()
                         updateLiveReport(s.todayOrders, s.todaySales)
                     }
                 }
@@ -118,15 +145,61 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             }
         }
 
-        // Unread messages badge
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.chats.collect { threads ->
                     val unread = threads.count { it.unread_for_admin }
-                    binding.tvMessagesBadge.text = if (unread > 99) "99+" else unread.toString()
+                    binding.tvMessagesBadge.text =
+                        if (unread > 99) "99+" else unread.toString()
                     binding.tvMessagesBadge.visibility =
                         if (unread > 0) View.VISIBLE else View.GONE
                 }
+            }
+        }
+    }
+
+    private fun setupStatCards() {
+        binding.statSales.tvStatLabel.text = "Total Sales"
+        binding.statSales.tvStatIcon.text = "▥"
+        binding.statOrders.tvStatLabel.text = "Total Orders"
+        binding.statOrders.tvStatIcon.text = "🛒"
+        binding.statProfit.tvStatLabel.text = "Net Profit"
+        binding.statProfit.tvStatIcon.text = "＄"
+        binding.statPending.tvStatLabel.text = "Pending"
+        binding.statPending.tvStatIcon.text = "⌛"
+        binding.statExpense.tvStatLabel.text = "Total Expense"
+        binding.statExpense.tvStatIcon.text = "▣"
+        binding.statSupplierDue.tvStatLabel.text = "Supplier Due"
+        binding.statSupplierDue.tvStatIcon.text = "🤝"
+        binding.statUsers.tvStatLabel.text = "Customers"
+        binding.statUsers.tvStatIcon.text = "♟"
+        binding.statBlocked.tvStatLabel.text = "Blocked"
+        binding.statBlocked.tvStatIcon.text = "⊘"
+    }
+
+    private fun setupChartStyle() {
+        binding.salesChart.apply {
+            description.isEnabled = false
+            legend.isEnabled = false
+            setTouchEnabled(true)
+            setPinchZoom(false)
+            setScaleEnabled(false)
+            axisRight.isEnabled = false
+            axisLeft.apply {
+                textColor = Color.rgb(65, 43, 49)
+                textSize = 10f
+                setDrawGridLines(true)
+                gridColor = Color.rgb(231, 213, 202)
+                axisMinimum = 0f
+                setDrawAxisLine(false)
+            }
+            xAxis.apply {
+                textColor = Color.rgb(65, 43, 49)
+                textSize = 10f
+                setDrawGridLines(true)
+                gridColor = Color.rgb(231, 213, 202)
+                setDrawAxisLine(false)
+                granularity = 1f
             }
         }
     }
@@ -157,6 +230,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             .joinToString("\n") { "• ${it.title} (স্টক: ${it.stock})" }
             .ifEmpty { "সব প্রোডাক্টের স্টক ঠিক আছে" }
 
+        // Kept for compatibility with the existing live-report data pipeline.
         binding.tvLiveReport.text =
             "আজকের অর্ডার: $todayOrders টি | আজকের বিক্রয়: ৳${todaySales.toInt()}\n\n" +
                 "🔥 টপ সেলিং:\n$topProds\n\n👑 VIP কাস্টমার:\n$vipUsers\n\n⚠️ লো স্টক:\n$lowStock"
@@ -164,23 +238,33 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
     private fun updateChart(orders: List<Order>) {
         val grouped = orders
-            .filter { it.status != "cancelled" && it.status != "refunded" && it.created_at.length >= 10 }
+            .filter {
+                it.status != "cancelled" && it.status != "refunded" &&
+                    it.created_at.length >= 10
+            }
             .groupBy { it.created_at.substring(0, 10) }
             .toSortedMap().entries.toList().takeLast(7)
-        val entries = grouped.mapIndexed { idx, e ->
-            Entry(idx.toFloat(), e.value.sumOf { it.total_amount }.toFloat())
+
+        val entries = grouped.mapIndexed { idx, entry ->
+            Entry(idx.toFloat(), entry.value.sumOf { it.total_amount }.toFloat())
         }
-        val ds = LineDataSet(entries.ifEmpty { listOf(Entry(0f, 0f)) }, "বিক্রয় (৳)").apply {
-            color = requireContext().getColor(R.color.palette_gold)
-            setCircleColor(requireContext().getColor(R.color.palette_gold))
+        val dataSet = LineDataSet(
+            entries.ifEmpty { listOf(Entry(0f, 0f)) },
+            "Sales"
+        ).apply {
+            color = Color.rgb(126, 31, 57)
+            setCircleColor(Color.rgb(126, 31, 57))
+            circleRadius = 4f
+            circleHoleRadius = 2f
             lineWidth = 2.5f
+            setDrawValues(false)
             setDrawFilled(true)
-            fillColor = requireContext().getColor(R.color.palette_mint)
+            fillColor = Color.rgb(224, 143, 137)
+            fillAlpha = 90
             mode = LineDataSet.Mode.CUBIC_BEZIER
         }
         binding.salesChart.apply {
-            data = LineData(ds)
-            description.isEnabled = false
+            data = LineData(dataSet)
             invalidate()
         }
     }
@@ -203,25 +287,25 @@ private class ExpenseAdapter(private val onDelete: (Expense) -> Unit) :
 
     inner class VH(val b: ItemSimpleRowBinding) : RecyclerView.ViewHolder(b.root)
 
-    override fun onCreateViewHolder(p: ViewGroup, t: Int) =
-        VH(ItemSimpleRowBinding.inflate(LayoutInflater.from(p.context), p, false))
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+        VH(ItemSimpleRowBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun getItemCount() = list.size
 
-    override fun onBindViewHolder(h: VH, pos: Int) {
-        val e = list[pos]
-        h.b.tvRowTitle.text = e.title
-        h.b.tvRowSubtitle.text = "৳${e.amount.toInt()} • ${e.created_at.take(10)}"
-        h.b.llRowActions.removeAllViews()
-        h.b.llRowActions.addView(
+    override fun onBindViewHolder(holder: VH, position: Int) {
+        val expense = list[position]
+        holder.b.tvRowTitle.text = expense.title
+        holder.b.tvRowSubtitle.text = "৳${expense.amount.toInt()} • ${expense.created_at.take(10)}"
+        holder.b.llRowActions.removeAllViews()
+        holder.b.llRowActions.addView(
             MaterialButton(
-                h.b.root.context,
+                holder.b.root.context,
                 null,
                 com.google.android.material.R.attr.materialButtonOutlinedStyle
             ).apply {
                 text = "ডিলিট"
                 textSize = 11f
-                setOnClickListener { onDelete(e) }
+                setOnClickListener { onDelete(expense) }
             }
         )
     }

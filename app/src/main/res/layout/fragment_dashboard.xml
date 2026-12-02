@@ -5,27 +5,28 @@
     android:id="@+id/swipeRefreshDash"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFF6F0">
+    android:background="#FFF4EE">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
 
+        <!-- Premium burgundy wave header -->
         <FrameLayout
             android:id="@+id/headerCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:elevation="8dp">
+            android:elevation="5dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingStart="16dp"
-                android:paddingTop="17dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="24dp">
+                android:paddingStart="14dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="25dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -37,12 +38,12 @@
                         android:layout_width="76dp"
                         android:layout_height="76dp"
                         android:background="@drawable/bg_header_logo_square"
-                        android:padding="5dp">
+                        android:padding="4dp">
 
                         <ImageView
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:contentDescription="MM Bazaar brand logo"
+                            android:contentDescription="MM Bazaar Logo"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_mm_logo" />
                     </FrameLayout>
@@ -50,60 +51,65 @@
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="11dp"
+                        android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif"
-                            android:letterSpacing="0.02"
                             android:maxLines="1"
                             android:text="MM BAZAAR"
                             android:textColor="#FFF9F3"
-                            android:textSize="29sp"
-                            android:textStyle="bold"
-                            app:autoSizeMaxTextSize="29sp"
-                            app:autoSizeMinTextSize="18sp"
-                            app:autoSizeTextType="uniform" />
+                            android:textSize="27sp"
+                            android:textStyle="bold" />
 
                         <TextView
                             android:id="@+id/tvAdminBadge"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="5dp"
+                            android:layout_marginTop="3dp"
                             android:background="@drawable/bg_admin_badge"
-                            android:letterSpacing="0.08"
-                            android:paddingStart="12dp"
+                            android:paddingStart="11dp"
                             android:paddingTop="3dp"
-                            android:paddingEnd="12dp"
+                            android:paddingEnd="11dp"
                             android:paddingBottom="3dp"
-                            android:text="ADMIN"
-                            android:textColor="@color/header_badge_text"
-                            android:textSize="10sp"
+                            android:text="♛  ADMIN"
+                            android:textColor="#4A1024"
+                            android:textSize="11sp"
                             android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvWelcomeAdmin"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:maxLines="1"
+                            android:text="Welcome back, Admin"
+                            android:textColor="#FFF4EE"
+                            android:textSize="14sp"
+                            android:textStyle="italic" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:gravity="center"
-                        android:orientation="vertical">
+                        android:orientation="horizontal">
 
                         <FrameLayout
-                            android:layout_width="42dp"
-                            android:layout_height="42dp">
+                            android:layout_width="48dp"
+                            android:layout_height="48dp">
 
                             <ImageButton
                                 android:id="@+id/btnHeaderMessages"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:background="@drawable/bg_header_icon_circle"
-                                android:contentDescription="মেসেজ"
-                                android:padding="9dp"
+                                android:contentDescription="Messages"
+                                android:padding="11dp"
                                 android:src="@drawable/ic_action_messages"
-                                app:tint="#F5C98B" />
+                                app:tint="#FFE0B4" />
 
                             <TextView
                                 android:id="@+id/tvMessagesBadge"
@@ -112,11 +118,11 @@
                                 android:layout_gravity="top|end"
                                 android:background="@drawable/bg_unread_badge"
                                 android:gravity="center"
-                                android:minWidth="16dp"
-                                android:minHeight="16dp"
+                                android:minWidth="17dp"
+                                android:minHeight="17dp"
                                 android:paddingStart="3dp"
                                 android:paddingEnd="3dp"
-                                android:textColor="@color/palette_ivory"
+                                android:textColor="#FFFFFF"
                                 android:textSize="9sp"
                                 android:textStyle="bold"
                                 android:visibility="gone" />
@@ -124,42 +130,16 @@
 
                         <ImageButton
                             android:id="@+id/btnHeaderLogout"
-                            android:layout_width="42dp"
-                            android:layout_height="42dp"
-                            android:layout_marginTop="7dp"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="7dp"
                             android:background="@drawable/bg_header_icon_circle"
-                            android:contentDescription="লগআউট"
-                            android:padding="9dp"
+                            android:contentDescription="Logout"
+                            android:padding="11dp"
                             android:src="@drawable/ic_action_logout"
-                            app:tint="#F5C98B" />
+                            app:tint="#FFE0B4" />
                     </LinearLayout>
                 </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="13dp"
-                    android:layout_marginBottom="10dp"
-                    android:background="#55F5C98B" />
-
-                <TextView
-                    android:id="@+id/tvWelcomeAdmin"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="স্বাগতম!"
-                    android:textColor="#FFF9F3"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:text="আজকের ব্যবসার লাইভ চিত্র এখানে দেখুন।"
-                    android:textColor="#F8DCCB"
-                    android:textSize="12sp" />
             </LinearLayout>
         </FrameLayout>
 
@@ -170,42 +150,65 @@
             android:clipToPadding="false"
             android:fillViewport="false"
             android:paddingStart="12dp"
-            android:paddingTop="12dp"
+            android:paddingTop="10dp"
             android:paddingEnd="12dp"
-            android:paddingBottom="100dp">
+            android:paddingBottom="98dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/MMBazaarTextInput"
+                <!-- Search and filter -->
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="52dp"
                     android:layout_marginBottom="13dp"
-                    android:hint="পণ্য, ফোন বা অর্ডার আইডি খুঁজুন..."
-                    app:startIconDrawable="@android:drawable/ic_menu_search">
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etDashSearch"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:imeOptions="actionSearch"
-                        android:inputType="text" />
-                </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/MMBazaarTextInput"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:hint="Search anything..."
+                        app:startIconDrawable="@android:drawable/ic_menu_search">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/etDashSearch"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:imeOptions="actionSearch"
+                            android:inputType="text"
+                            android:paddingTop="0dp"
+                            android:paddingBottom="0dp"
+                            android:textSize="14sp" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <ImageView
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:layout_marginStart="9dp"
+                        android:background="@drawable/bg_dashboard_filter"
+                        android:contentDescription="Filter"
+                        android:padding="11dp"
+                        android:src="@android:drawable/ic_menu_sort_by_size"
+                        app:tint="#FFF4EE" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="3dp"
                     android:layout_marginBottom="7dp"
-                    android:letterSpacing="0.10"
                     android:text="BUSINESS OVERVIEW"
                     android:textColor="#762039"
                     android:textSize="12sp"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    android:letterSpacing="0.08" />
 
+                <!-- Eight compact horizontal metric cards -->
                 <androidx.gridlayout.widget.GridLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -214,565 +217,462 @@
                     app:columnCount="2"
                     app:useDefaultMargins="false">
 
-                    <com.google.android.material.card.MaterialCardView
+                    <include
+                        layout="@layout/item_dashboard_stat"
+                        android:id="@+id/statSales"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_margin="4dp"
-                        app:cardBackgroundColor="#762039"
-                        app:cardCornerRadius="17dp"
-                        app:cardElevation="4dp"
-                        app:layout_columnWeight="1"
-                        app:strokeColor="#DFAE79"
-                        app:strokeWidth="1dp">
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:minHeight="100dp"
-                            android:orientation="horizontal"
-                            android:padding="11dp">
-                            <TextView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:background="@drawable/bg_header_logo_square"
-                                android:gravity="center"
-                                android:text="▥"
-                                android:textColor="#762039"
-                                android:textSize="22sp"/>
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="9dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="মোট বিক্রয়"
-                                    android:textColor="#F8DCCB"
-                                    android:textSize="12sp"/>
-                                <TextView
-                                    android:id="@+id/tvStatSales"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="৳0"
-                                    android:textColor="#FFFFFF"
-                                    android:textSize="18sp"
-                                    android:textStyle="bold"/>
-                            </LinearLayout>
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
+                        app:layout_columnWeight="1" />
+                    <include
+                        layout="@layout/item_dashboard_stat"
+                        android:id="@+id/statOrders"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_margin="4dp"
-                        app:cardBackgroundColor="#8D2944"
-                        app:cardCornerRadius="17dp"
-                        app:cardElevation="4dp"
-                        app:layout_columnWeight="1"
-                        app:strokeColor="#DFAE79"
-                        app:strokeWidth="1dp">
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:minHeight="100dp"
-                            android:orientation="horizontal"
-                            android:padding="11dp">
-                            <TextView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:background="@drawable/bg_header_logo_square"
-                                android:gravity="center"
-                                android:text="🛒"
-                                android:textSize="19sp"/>
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="9dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="মোট অর্ডার"
-                                    android:textColor="#F8DCCB"
-                                    android:textSize="12sp"/>
-                                <TextView
-                                    android:id="@+id/tvStatOrders"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="0"
-                                    android:textColor="#FFFFFF"
-                                    android:textSize="18sp"
-                                    android:textStyle="bold"/>
-                            </LinearLayout>
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
+                        app:layout_columnWeight="1" />
+                    <include
+                        layout="@layout/item_dashboard_stat"
+                        android:id="@+id/statProfit"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_margin="4dp"
-                        app:cardBackgroundColor="#762039"
-                        app:cardCornerRadius="17dp"
-                        app:cardElevation="4dp"
-                        app:layout_columnWeight="1"
-                        app:strokeColor="#DFAE79"
-                        app:strokeWidth="1dp">
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:minHeight="100dp"
-                            android:orientation="horizontal"
-                            android:padding="11dp">
-                            <TextView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:background="@drawable/bg_header_logo_square"
-                                android:gravity="center"
-                                android:text="৳"
-                                android:textColor="#762039"
-                                android:textSize="22sp"
-                                android:textStyle="bold"/>
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="9dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="নিট প্রফিট"
-                                    android:textColor="#F8DCCB"
-                                    android:textSize="12sp"/>
-                                <TextView
-                                    android:id="@+id/tvStatProfit"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="৳0"
-                                    android:textColor="#FFFFFF"
-                                    android:textSize="18sp"
-                                    android:textStyle="bold"/>
-                            </LinearLayout>
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
+                        app:layout_columnWeight="1" />
+                    <include
+                        layout="@layout/item_dashboard_stat"
+                        android:id="@+id/statPending"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_margin="4dp"
-                        app:cardBackgroundColor="#8D2944"
-                        app:cardCornerRadius="17dp"
-                        app:cardElevation="4dp"
-                        app:layout_columnWeight="1"
-                        app:strokeColor="#DFAE79"
-                        app:strokeWidth="1dp">
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:minHeight="100dp"
-                            android:orientation="horizontal"
-                            android:padding="11dp">
-                            <TextView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:background="@drawable/bg_header_logo_square"
-                                android:gravity="center"
-                                android:text="⌛"
-                                android:textColor="#762039"
-                                android:textSize="21sp"/>
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="9dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="পেন্ডিং"
-                                    android:textColor="#F8DCCB"
-                                    android:textSize="12sp"/>
-                                <TextView
-                                    android:id="@+id/tvStatPending"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="0"
-                                    android:textColor="#FFFFFF"
-                                    android:textSize="18sp"
-                                    android:textStyle="bold"/>
-                            </LinearLayout>
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
+                        app:layout_columnWeight="1" />
+                    <include
+                        layout="@layout/item_dashboard_stat"
+                        android:id="@+id/statExpense"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_margin="4dp"
-                        app:cardBackgroundColor="#762039"
-                        app:cardCornerRadius="17dp"
-                        app:cardElevation="4dp"
-                        app:layout_columnWeight="1"
-                        app:strokeColor="#DFAE79"
-                        app:strokeWidth="1dp">
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:minHeight="100dp"
-                            android:orientation="horizontal"
-                            android:padding="11dp">
-                            <TextView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:background="@drawable/bg_header_logo_square"
-                                android:gravity="center"
-                                android:text="▣"
-                                android:textColor="#762039"
-                                android:textSize="21sp"/>
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="9dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="মোট খরচ"
-                                    android:textColor="#F8DCCB"
-                                    android:textSize="12sp"/>
-                                <TextView
-                                    android:id="@+id/tvStatExpense"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="৳0"
-                                    android:textColor="#FFFFFF"
-                                    android:textSize="18sp"
-                                    android:textStyle="bold"/>
-                            </LinearLayout>
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
+                        app:layout_columnWeight="1" />
+                    <include
+                        layout="@layout/item_dashboard_stat"
+                        android:id="@+id/statSupplierDue"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_margin="4dp"
-                        app:cardBackgroundColor="#8D2944"
-                        app:cardCornerRadius="17dp"
-                        app:cardElevation="4dp"
-                        app:layout_columnWeight="1"
-                        app:strokeColor="#DFAE79"
-                        app:strokeWidth="1dp">
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:minHeight="100dp"
-                            android:orientation="horizontal"
-                            android:padding="11dp">
-                            <TextView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:background="@drawable/bg_header_logo_square"
-                                android:gravity="center"
-                                android:text="🤝"
-                                android:textSize="19sp"/>
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="9dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="সাপ্লায়ার বাকি"
-                                    android:textColor="#F8DCCB"
-                                    android:textSize="12sp"/>
-                                <TextView
-                                    android:id="@+id/tvStatSupDue"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="৳0"
-                                    android:textColor="#FFFFFF"
-                                    android:textSize="18sp"
-                                    android:textStyle="bold"/>
-                            </LinearLayout>
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
+                        app:layout_columnWeight="1" />
+                    <include
+                        layout="@layout/item_dashboard_stat"
+                        android:id="@+id/statUsers"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_margin="4dp"
-                        app:cardBackgroundColor="#762039"
-                        app:cardCornerRadius="17dp"
-                        app:cardElevation="4dp"
-                        app:layout_columnWeight="1"
-                        app:strokeColor="#DFAE79"
-                        app:strokeWidth="1dp">
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:minHeight="100dp"
-                            android:orientation="horizontal"
-                            android:padding="11dp">
-                            <TextView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:background="@drawable/bg_header_logo_square"
-                                android:gravity="center"
-                                android:text="♟"
-                                android:textColor="#762039"
-                                android:textSize="21sp"/>
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="9dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="কাস্টমার"
-                                    android:textColor="#F8DCCB"
-                                    android:textSize="12sp"/>
-                                <TextView
-                                    android:id="@+id/tvStatUsers"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="0"
-                                    android:textColor="#FFFFFF"
-                                    android:textSize="18sp"
-                                    android:textStyle="bold"/>
-                            </LinearLayout>
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
+                        app:layout_columnWeight="1" />
+                    <include
+                        layout="@layout/item_dashboard_stat"
+                        android:id="@+id/statBlocked"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_margin="4dp"
-                        app:cardBackgroundColor="#8D2944"
-                        app:cardCornerRadius="17dp"
-                        app:cardElevation="4dp"
-                        app:layout_columnWeight="1"
-                        app:strokeColor="#DFAE79"
-                        app:strokeWidth="1dp">
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:minHeight="100dp"
-                            android:orientation="horizontal"
-                            android:padding="11dp">
-                            <TextView
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:background="@drawable/bg_header_logo_square"
-                                android:gravity="center"
-                                android:text="⊘"
-                                android:textColor="#762039"
-                                android:textSize="23sp"/>
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="9dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-                                <TextView
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="ব্লকড"
-                                    android:textColor="#F8DCCB"
-                                    android:textSize="12sp"/>
-                                <TextView
-                                    android:id="@+id/tvStatBlocked"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:text="0"
-                                    android:textColor="#FFFFFF"
-                                    android:textSize="18sp"
-                                    android:textStyle="bold"/>
-                            </LinearLayout>
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
+                        app:layout_columnWeight="1" />
                 </androidx.gridlayout.widget.GridLayout>
 
+                <!-- Sales analytics -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="13dp"
-                    app:cardBackgroundColor="#FFFAF6"
-                    app:cardCornerRadius="19dp"
-                    app:cardElevation="4dp"
-                    app:strokeColor="#E8B99B"
+                    app:cardBackgroundColor="#FFF9F4"
+                    app:cardCornerRadius="17dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="#E7B995"
                     app:strokeWidth="1dp">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
-                        <TextView
+
+                        <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:background="#762039"
-                            android:padding="13dp"
-                            android:text="▥  Sales Analytics"
-                            android:textColor="#FFF9F3"
-                            android:textSize="17sp"
-                            android:textStyle="bold"/>
+                            android:layout_height="48dp"
+                            android:background="#761B38"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="12dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="▥  Sales Analytics"
+                                android:textColor="#FFF8F1"
+                                android:textSize="17sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_dashboard_period"
+                                android:paddingStart="11dp"
+                                android:paddingTop="5dp"
+                                android:paddingEnd="11dp"
+                                android:paddingBottom="5dp"
+                                android:text="This Month  ▾"
+                                android:textColor="#FFF8F1"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
                         <com.github.mikephil.charting.charts.LineChart
                             android:id="@+id/salesChart"
                             android:layout_width="match_parent"
-                            android:layout_height="205dp"
-                            android:layout_margin="10dp"
-                            android:background="#FFFAF6" />
+                            android:layout_height="180dp"
+                            android:layout_margin="8dp"
+                            android:background="#FFF9F4" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <!-- Live report -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="13dp"
-                    app:cardBackgroundColor="#FFFAF6"
-                    app:cardCornerRadius="19dp"
-                    app:cardElevation="4dp"
-                    app:strokeColor="#E8B99B"
+                    app:cardBackgroundColor="#FFF9F4"
+                    app:cardCornerRadius="17dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="#E7B995"
                     app:strokeWidth="1dp">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
-                        <TextView
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="44dp"
+                            android:background="#761B38"
+                            android:gravity="center_vertical"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="12dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="⚡  Live Report"
+                                android:textColor="#FFF8F1"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_dashboard_period"
+                                android:paddingStart="10dp"
+                                android:paddingTop="4dp"
+                                android:paddingEnd="10dp"
+                                android:paddingBottom="4dp"
+                                android:text="Today  ▾"
+                                android:textColor="#FFF8F1"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:background="#762039"
-                            android:padding="13dp"
-                            android:text="⚡  Live Report"
-                            android:textColor="#FFF9F3"
-                            android:textSize="17sp"
-                            android:textStyle="bold"/>
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingTop="12dp"
+                            android:paddingBottom="12dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center"
+                                android:orientation="horizontal">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="🛒"
+                                    android:textSize="23sp" />
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="7dp"
+                                    android:orientation="vertical">
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Orders Today"
+                                        android:textColor="#3C3032"
+                                        android:textSize="10sp" />
+                                    <TextView
+                                        android:id="@+id/tvTodayOrders"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="0"
+                                        android:textColor="#351A25"
+                                        android:textSize="18sp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <View
+                                android:layout_width="1dp"
+                                android:layout_height="42dp"
+                                android:background="#C99A9B" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center"
+                                android:orientation="horizontal">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="●"
+                                    android:textColor="#32864C"
+                                    android:textSize="27sp" />
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="7dp"
+                                    android:orientation="vertical">
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Delivered"
+                                        android:textColor="#3C3032"
+                                        android:textSize="10sp" />
+                                    <TextView
+                                        android:id="@+id/tvTodayDelivered"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="0"
+                                        android:textColor="#351A25"
+                                        android:textSize="18sp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                            </LinearLayout>
+
+                            <View
+                                android:layout_width="1dp"
+                                android:layout_height="42dp"
+                                android:background="#C99A9B" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center"
+                                android:orientation="horizontal">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="◷"
+                                    android:textColor="#8D2944"
+                                    android:textSize="27sp" />
+                                <LinearLayout
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="7dp"
+                                    android:orientation="vertical">
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Processing"
+                                        android:textColor="#3C3032"
+                                        android:textSize="10sp" />
+                                    <TextView
+                                        android:id="@+id/tvTodayProcessing"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="0"
+                                        android:textColor="#351A25"
+                                        android:textSize="18sp"
+                                        android:textStyle="bold" />
+                                </LinearLayout>
+                            </LinearLayout>
+                        </LinearLayout>
+
                         <TextView
                             android:id="@+id/tvLiveReport"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:padding="15dp"
-                            android:text="লোড হচ্ছে..."
-                            android:textColor="#33232A"
-                            android:textSize="13sp"
-                            android:lineSpacingExtra="3dp"/>
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:paddingBottom="8dp"
+                            android:textColor="#5D4850"
+                            android:textSize="10sp"
+                            android:visibility="gone" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <!-- Expense summary -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="13dp"
-                    app:cardBackgroundColor="#FFFAF6"
-                    app:cardCornerRadius="19dp"
-                    app:cardElevation="4dp"
-                    app:strokeColor="#E8B99B"
+                    app:cardBackgroundColor="#FFF9F4"
+                    app:cardCornerRadius="15dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="#E7B995"
                     app:strokeWidth="1dp">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="12dp">
+                        android:orientation="vertical">
+
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="44dp"
+                            android:background="#761B38"
                             android:gravity="center_vertical"
-                            android:layout_marginBottom="10dp"
-                            android:orientation="horizontal">
+                            android:paddingStart="13dp"
+                            android:paddingEnd="13dp">
+
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="▣  Expense Summary"
-                                android:textColor="#762039"
-                                android:textSize="17sp"
-                                android:textStyle="bold"/>
+                                android:textColor="#FFF8F1"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Other Costs :"
+                                android:textColor="#FFF8F1"
+                                android:textSize="11sp" />
+
                             <TextView
                                 android:id="@+id/tvOtherCostTotal"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
                                 android:text="৳0"
-                                android:textColor="#A52B43"
-                                android:textSize="15sp"
-                                android:textStyle="bold"/>
+                                android:textColor="#FFD77C"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            style="@style/MMBazaarTextInput"
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginBottom="7dp"
-                            android:hint="খরচের বিবরণ">
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/etExpTitle"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="textCapSentences"/>
-                        </com.google.android.material.textfield.TextInputLayout>
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="8dp">
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            style="@style/MMBazaarTextInput"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginBottom="8dp"
-                            android:hint="টাকা (৳)">
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/etExpAmount"
-                                android:layout_width="match_parent"
+                            <com.google.android.material.textfield.TextInputLayout
+                                style="@style/MMBazaarTextInput"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:inputType="numberDecimal"/>
-                        </com.google.android.material.textfield.TextInputLayout>
+                                android:layout_weight="1.1"
+                                android:layout_marginEnd="6dp"
+                                android:hint="Expense title">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnAddExpense"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="＋  খরচ যোগ করুন"
-                            android:textStyle="bold"
-                            app:backgroundTint="#762039"
-                            app:cornerRadius="12dp"/>
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/etExpTitle"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:inputType="textCapSentences"
+                                    android:paddingStart="8dp"
+                                    android:paddingEnd="8dp"
+                                    android:textSize="12sp" />
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                style="@style/MMBazaarTextInput"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginEnd="6dp"
+                                android:hint="Amount (৳)">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/etExpAmount"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:inputType="numberDecimal"
+                                    android:paddingStart="8dp"
+                                    android:paddingEnd="8dp"
+                                    android:textSize="12sp" />
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnAddExpense"
+                                android:layout_width="0dp"
+                                android:layout_height="48dp"
+                                android:layout_weight="1.05"
+                                android:insetTop="0dp"
+                                android:insetBottom="0dp"
+                                android:minHeight="0dp"
+                                android:text="＋ ADD"
+                                android:textAllCaps="true"
+                                android:textSize="10sp"
+                                android:textStyle="bold"
+                                app:backgroundTint="#761B38"
+                                app:cornerRadius="10dp"
+                                app:iconTint="#FFE0B4" />
+                        </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <!-- Recent expenses -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    app:cardBackgroundColor="#FFFAF6"
-                    app:cardCornerRadius="19dp"
-                    app:cardElevation="4dp"
-                    app:strokeColor="#E8B99B"
+                    android:layout_marginBottom="14dp"
+                    app:cardBackgroundColor="#FFF9F4"
+                    app:cardCornerRadius="15dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="#E7B995"
                     app:strokeWidth="1dp">
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="12dp">
-                        <TextView
+                        android:orientation="vertical">
+
+                        <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginBottom="7dp"
-                            android:text="▤  Recent Expenses"
-                            android:textColor="#762039"
-                            android:textSize="17sp"
-                            android:textStyle="bold"/>
+                            android:layout_height="42dp"
+                            android:background="#761B38"
+                            android:gravity="center_vertical"
+                            android:paddingStart="13dp"
+                            android:paddingEnd="13dp">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="▤  Recent Expenses"
+                                android:textColor="#FFF8F1"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="View All  →"
+                                android:textColor="#FFF8F1"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
                         <androidx.recyclerview.widget.RecyclerView
                             android:id="@+id/rvExpenses"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:nestedScrollingEnabled="false"/>
+                            android:nestedScrollingEnabled="false"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
+                            android:paddingTop="4dp"
+                            android:paddingBottom="4dp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
