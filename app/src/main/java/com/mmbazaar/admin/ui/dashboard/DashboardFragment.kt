@@ -26,7 +26,6 @@ import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.ui.MainActivity
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
-import com.mmbazaar.admin.ui.HeaderWaveDrawable
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
 
@@ -38,9 +37,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentDashboardBinding.bind(view)
-        binding.headerCard.background = HeaderWaveDrawable(
-            borderWidth = 1.5f * resources.displayMetrics.density
-        )
+        binding.headerCard.setBackgroundResource(R.drawable.bg_dashboard_header)
 
         setupStatCards()
         setupChartStyle()
@@ -127,6 +124,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                         binding.statBlocked.tvStatValue.text = s.blockedCustomers.toString()
 
                         binding.tvOtherCostTotal.text = "৳${s.otherExpensesTotal.toInt()}"
+                        binding.tvAnalyticsTotal.text = "৳${s.totalSales.toInt()}"
                         val todayOrders = viewModel.orders.value.filter {
                             it.created_at.startsWith(AdminUtils.todayLocalDate())
                         }
@@ -194,13 +192,20 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 setDrawAxisLine(false)
             }
             xAxis.apply {
-                textColor = Color.rgb(65, 43, 49)
-                textSize = 10f
-                setDrawGridLines(true)
-                gridColor = Color.rgb(231, 213, 202)
+                isEnabled = false
+                setDrawGridLines(false)
                 setDrawAxisLine(false)
-                granularity = 1f
             }
+            axisLeft.apply {
+                setLabelCount(4, true)
+                valueFormatter = object : com.github.mikephil.charting.formatter.ValueFormatter() {
+                    override fun getFormattedValue(value: Float): String =
+                        "৳" + value.toInt().toString()
+                }
+            }
+            setExtraOffsets(8f, 8f, 8f, 4f)
+            setNoDataText("এখনো বিক্রির তথ্য নেই")
+            setNoDataTextColor(Color.rgb(126, 31, 57))
         }
     }
 

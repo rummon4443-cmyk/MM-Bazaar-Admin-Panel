@@ -12,135 +12,140 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <!-- Premium burgundy wave header -->
+        <!-- Premium branded header -->
         <FrameLayout
             android:id="@+id/headerCard"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:elevation="5dp">
+            android:layout_height="156dp"
+            android:background="@drawable/bg_dashboard_header"
+            android:elevation="4dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:paddingStart="14dp"
-                android:paddingTop="12dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="25dp">
+                android:paddingTop="10dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="17dp">
+
+                <FrameLayout
+                    android:layout_width="68dp"
+                    android:layout_height="68dp"
+                    android:background="@drawable/bg_header_logo_square"
+                    android:padding="4dp">
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="MM Bazaar Logo"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_mm_logo" />
+                </FrameLayout>
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <FrameLayout
-                        android:layout_width="76dp"
-                        android:layout_height="76dp"
-                        android:background="@drawable/bg_header_logo_square"
-                        android:padding="4dp">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:contentDescription="MM Bazaar Logo"
-                            android:scaleType="fitCenter"
-                            android:src="@drawable/ic_mm_logo" />
-                    </FrameLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:maxLines="1"
-                            android:text="MM BAZAAR"
-                            android:textColor="#FFF9F3"
-                            android:textSize="27sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tvAdminBadge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:background="@drawable/bg_admin_badge"
-                            android:paddingStart="11dp"
-                            android:paddingTop="3dp"
-                            android:paddingEnd="11dp"
-                            android:paddingBottom="3dp"
-                            android:text="♛  ADMIN"
-                            android:textColor="#4A1024"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tvWelcomeAdmin"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="5dp"
-                            android:maxLines="1"
-                            android:text="Welcome back, Admin"
-                            android:textColor="#FFF4EE"
-                            android:textSize="14sp"
-                            android:textStyle="italic" />
-                    </LinearLayout>
-
-                    <LinearLayout
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="MM BAZAAR"
+                        android:textColor="#FFF9F3"
+                        android:textSize="21sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:maxLines="1"
+                        android:text="PREMIUM SHOPPING"
+                        android:textColor="#F3C98B"
+                        android:textSize="8sp"
+                        android:letterSpacing="0.16"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/tvAdminBadge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:orientation="horizontal">
+                        android:layout_marginTop="5dp"
+                        android:background="@drawable/bg_admin_badge"
+                        android:paddingStart="10dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="3dp"
+                        android:text="♛  ADMIN"
+                        android:textColor="#4A1024"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/tvWelcomeAdmin"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="Welcome back, Admin"
+                        android:textColor="#FFF4EE"
+                        android:textSize="13sp"
+                        android:textStyle="italic" />
+                </LinearLayout>
 
-                        <FrameLayout
-                            android:layout_width="48dp"
-                            android:layout_height="48dp">
-
-                            <ImageButton
-                                android:id="@+id/btnHeaderMessages"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:background="@drawable/bg_header_icon_circle"
-                                android:contentDescription="Messages"
-                                android:padding="11dp"
-                                android:src="@drawable/ic_action_messages"
-                                app:tint="#FFE0B4" />
-
-                            <TextView
-                                android:id="@+id/tvMessagesBadge"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="top|end"
-                                android:background="@drawable/bg_unread_badge"
-                                android:gravity="center"
-                                android:minWidth="17dp"
-                                android:minHeight="17dp"
-                                android:paddingStart="3dp"
-                                android:paddingEnd="3dp"
-                                android:textColor="#FFFFFF"
-                                android:textSize="9sp"
-                                android:textStyle="bold"
-                                android:visibility="gone" />
-                        </FrameLayout>
-
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:gravity="center"
+                    android:orientation="vertical">
+                    <FrameLayout
+                        android:layout_width="42dp"
+                        android:layout_height="42dp">
                         <ImageButton
-                            android:id="@+id/btnHeaderLogout"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:layout_marginStart="7dp"
+                            android:id="@+id/btnHeaderMessages"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
                             android:background="@drawable/bg_header_icon_circle"
-                            android:contentDescription="Logout"
-                            android:padding="11dp"
-                            android:src="@drawable/ic_action_logout"
+                            android:contentDescription="Messages"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_action_messages"
                             app:tint="#FFE0B4" />
-                    </LinearLayout>
+                        <TextView
+                            android:id="@+id/tvMessagesBadge"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="top|end"
+                            android:background="@drawable/bg_unread_badge"
+                            android:gravity="center"
+                            android:minWidth="16dp"
+                            android:minHeight="16dp"
+                            android:paddingStart="3dp"
+                            android:paddingEnd="3dp"
+                            android:textColor="#FFFFFF"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+                    </FrameLayout>
+                    <ImageButton
+                        android:id="@+id/btnHeaderLogout"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:layout_marginTop="7dp"
+                        android:background="@drawable/bg_header_icon_circle"
+                        android:contentDescription="Logout"
+                        android:padding="10dp"
+                        android:src="@drawable/ic_action_logout"
+                        app:tint="#FFE0B4" />
                 </LinearLayout>
             </LinearLayout>
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="2dp"
+                android:layout_gravity="bottom"
+                android:background="#D9A96F" />
         </FrameLayout>
 
         <androidx.core.widget.NestedScrollView
@@ -275,59 +280,116 @@
                         app:layout_columnWeight="1" />
                 </androidx.gridlayout.widget.GridLayout>
 
-                <!-- Sales analytics -->
+                <!-- Premium sales analytics -->
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="13dp"
-                    app:cardBackgroundColor="#FFF9F4"
-                    app:cardCornerRadius="17dp"
-                    app:cardElevation="3dp"
-                    app:strokeColor="#E7B995"
+                    app:cardBackgroundColor="#FFFAF6"
+                    app:cardCornerRadius="20dp"
+                    app:cardElevation="4dp"
+                    app:strokeColor="#E8C9A9"
                     app:strokeWidth="1dp">
-
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
-
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="48dp"
-                            android:background="#761B38"
+                            android:layout_height="62dp"
+                            android:background="@drawable/bg_dashboard_header"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
-                            android:paddingStart="14dp"
+                            android:paddingStart="16dp"
                             android:paddingEnd="12dp">
-
-                            <TextView
+                            <LinearLayout
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="▥  Sales Analytics"
-                                android:textColor="#FFF8F1"
-                                android:textSize="17sp"
-                                android:textStyle="bold" />
-
+                                android:orientation="vertical">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="REVENUE OVERVIEW"
+                                    android:textColor="#F4D5AD"
+                                    android:textSize="9sp"
+                                    android:letterSpacing="0.15"
+                                    android:textStyle="bold" />
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:text="Sales Analytics"
+                                    android:textColor="#FFF9F3"
+                                    android:textSize="19sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:background="@drawable/bg_dashboard_period"
                                 android:paddingStart="11dp"
-                                android:paddingTop="5dp"
+                                android:paddingTop="7dp"
                                 android:paddingEnd="11dp"
-                                android:paddingBottom="5dp"
+                                android:paddingBottom="7dp"
                                 android:text="This Month  ▾"
                                 android:textColor="#FFF8F1"
                                 android:textSize="11sp" />
                         </LinearLayout>
-
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingStart="16dp"
+                            android:paddingTop="14dp"
+                            android:paddingEnd="16dp"
+                            android:paddingBottom="2dp">
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="TOTAL REVENUE"
+                                    android:textColor="#987A70"
+                                    android:textSize="10sp"
+                                    android:letterSpacing="0.10"
+                                    android:textStyle="bold" />
+                                <TextView
+                                    android:id="@+id/tvAnalyticsTotal"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="3dp"
+                                    android:text="৳0"
+                                    android:textColor="#701A36"
+                                    android:textSize="25sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/bg_admin_badge"
+                                android:paddingStart="10dp"
+                                android:paddingTop="6dp"
+                                android:paddingEnd="10dp"
+                                android:paddingBottom="6dp"
+                                android:text="●  SALES TREND"
+                                android:textColor="#701A36"
+                                android:textSize="9sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
                         <com.github.mikephil.charting.charts.LineChart
                             android:id="@+id/salesChart"
                             android:layout_width="match_parent"
-                            android:layout_height="180dp"
-                            android:layout_margin="8dp"
-                            android:background="#FFF9F4" />
+                            android:layout_height="174dp"
+                            android:layout_marginStart="8dp"
+                            android:layout_marginTop="4dp"
+                            android:layout_marginEnd="12dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="@android:color/transparent" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
