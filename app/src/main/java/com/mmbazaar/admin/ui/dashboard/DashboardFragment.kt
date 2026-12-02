@@ -1,11 +1,14 @@
 package com.mmbazaar.admin.ui.dashboard
 
+import android.animation.Animator
+import android.animation.ObjectAnimator
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -33,11 +36,13 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
     private val viewModel: AdminViewModel by activityViewModels()
+    private val headerAnimators = mutableListOf<Animator>()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentDashboardBinding.bind(view)
         binding.headerCard.setBackgroundResource(R.drawable.bg_dashboard_header)
+        startHeaderAnimations()
 
         setupStatCards()
         setupChartStyle()
@@ -153,6 +158,53 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                         if (unread > 0) View.VISIBLE else View.GONE
                 }
             }
+        }
+    }
+
+    private fun startHeaderAnimations() {
+        val b = binding
+        b.viewHeaderGlass.post {
+            if (_binding !== b) return@post
+            val shimmer = ObjectAnimator.ofFloat(
+                b.viewHeaderGlass, View.TRANSLATION_X,
+                -b.viewHeaderGlass.width.toFloat(),
+                (b.headerCard.width + b.viewHeaderGlass.width).toFloat()
+            ).apply {
+                duration = 3200L
+                repeatCount = ObjectAnimator.INFINITE
+                interpolator = AccelerateDecelerateInterpolator()
+            }
+            headerAnimators.add(shimmer)
+            shimmer.start()
+        }
+
+        listOf(View.SCALE_X, View.SCALE_Y).forEach { property ->
+            val logoPulse = ObjectAnimator.ofFloat(
+                b.headerLogoFrame, property, 1f, 1.045f, 1f
+            ).apply {
+                duration = 2700L
+                repeatCount = ObjectAnimator.INFINITE
+                interpolator = AccelerateDecelerateInterpolator()
+            }
+            headerAnimators.add(logoPulse)
+            logoPulse.start()
+        }
+
+        b.headerCard.alpha = 0.86f
+        b.headerCard.translationY = -12f
+        b.headerCard.animate().alpha(1f).translationY(0f)
+            .setDuration(520L)
+            .setInterpolator(AccelerateDecelerateInterpolator())
+            .start()
+
+        listOf(b.btnHeaderMessages, b.btnHeaderLogout).forEach { button ->
+            val softGlow = ObjectAnimator.ofFloat(button, View.ALPHA, 1f, 0.78f, 1f).apply {
+                duration = 1900L
+                repeatCount = ObjectAnimator.INFINITE
+                interpolator = AccelerateDecelerateInterpolator()
+            }
+            headerAnimators.add(softGlow)
+            softGlow.start()
         }
     }
 
@@ -275,6 +327,9 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     }
 
     override fun onDestroyView() {
+        headerAnimators.forEach { it.cancel() }
+        headerAnimators.clear()
+        _binding?.headerCard?.animate()?.cancel()
         super.onDestroyView()
         _binding = null
     }
