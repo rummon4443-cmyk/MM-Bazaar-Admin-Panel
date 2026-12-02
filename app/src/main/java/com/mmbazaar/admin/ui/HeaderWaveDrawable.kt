@@ -10,10 +10,10 @@ import android.graphics.drawable.Drawable
 import androidx.annotation.ColorInt
 
 class HeaderWaveDrawable(
-    @ColorInt private val baseColor: Int = Color.rgb(8, 61, 50),
-    @ColorInt private val waveColor: Int = Color.rgb(18, 100, 71),
-    @ColorInt private val upperWaveColor: Int = Color.rgb(23, 107, 80),
-    @ColorInt private val goldColor: Int = Color.rgb(229, 201, 135),
+    @ColorInt private val baseColor: Int = Color.rgb(91, 18, 42),
+    @ColorInt private val waveColor: Int = Color.rgb(126, 31, 57),
+    @ColorInt private val upperWaveColor: Int = Color.rgb(151, 43, 67),
+    @ColorInt private val goldColor: Int = Color.rgb(245, 201, 139),
     private val borderWidth: Float
 ) : Drawable() {
 
