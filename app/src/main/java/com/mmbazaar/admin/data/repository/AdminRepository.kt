@@ -127,7 +127,7 @@ class AdminRepository(val client: SupabaseClient) {
             put("status", "shipped"); put("status_history", j.encodeToJsonElement(hist))
             put("courier_info", j.encodeToJsonElement(info))
         }.toString()
-        client.patch("orders?id=eq.${order.id}", body)
+        client.patch("orders?id=eq.${order.id}", body, returnRepresentation = false)
         logActivity("কুরিয়ার ($service): #${order.id.take(8)} ($trackingId)")
     }
 
