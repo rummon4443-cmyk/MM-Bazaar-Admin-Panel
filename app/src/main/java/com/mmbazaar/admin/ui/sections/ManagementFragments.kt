@@ -181,12 +181,11 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                     adapter.submit(filterRows(merged.map { u ->
                         val acts = mutableListOf("📋 অর্ডার" to { showCustomerOrders(u) })
                         if (!u.isGuest) {
-                            acts.add("💰 ওয়ালেট" to { showWalletDialog(u) })
                             acts.add((if (u.is_blocked) "আনব্লক" else "ব্লক") to {
                                 viewModel.runTask("আপডেট হয়েছে", "users") { viewModel.repo.toggleBlockUser(u.id, u.is_blocked) }
                             })
                         }
-                        RowUi("${u.name}${if (u.is_blocked) " (ব্লকড)" else ""}", "📞 ${u.phone} • ⭐${u.loyalty_points} • ৳${u.wallet_balance.toInt()}", badge = if (u.isGuest) "গেস্ট" else null, actions = acts)
+                        RowUi("${u.name}${if (u.is_blocked) " (ব্লকড)" else ""}", "📞 ${u.phone} • ⭐${u.loyalty_points}", badge = if (u.isGuest) "গেস্ট" else null, actions = acts)
                     }))
                 }
                 "reviews" -> viewModel.reviews.collectLatest { list ->
@@ -369,19 +368,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                 offer3_title = o3t.text.toString(), offer3_sub = o3s.text.toString()
             )
             viewModel.runTask("অফার সেভ", "settings") { viewModel.repo.saveSettings(updated) }
-        }.setNegativeButton("বাতিল", null).show()
-    }
-
-    private fun showWalletDialog(u: AppUser) {
-        val box = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 24, 48, 0) }
-        val etPts = EditText(requireContext()).apply { hint = "পয়েন্ট"; setText(u.loyalty_points.toString()) }
-        val etBal = EditText(requireContext()).apply { hint = "ওয়ালেট (৳)"; setText(u.wallet_balance.toInt().toString()) }
-        val etNote = EditText(requireContext()).apply { hint = "কারণ/নোট" }
-        listOf(etPts, etBal, etNote).forEach { box.addView(it) }
-        AlertDialog.Builder(requireContext()).setTitle("ওয়ালেট: ${u.name}").setView(box).setPositiveButton("সেভ") { _, _ ->
-            viewModel.runTask("আপডেট হয়েছে", "users") {
-                viewModel.repo.adjustUserWallet(u, etPts.text.toString().toIntOrNull() ?: u.loyalty_points, etBal.text.toString().toDoubleOrNull() ?: u.wallet_balance, etNote.text.toString().trim())
-            }
         }.setNegativeButton("বাতিল", null).show()
     }
 

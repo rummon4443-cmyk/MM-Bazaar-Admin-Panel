@@ -55,7 +55,6 @@ data class Order(
     val subtotal: Double = 0.0,
     val discount: Double = 0.0,
     val tax: Double = 0.0,
-    val wallet_used: Double = 0.0,
     val payable_amount: Double = 0.0,
     val total_amount: Double = 0.0,
     val payment_method: String = "cod",
@@ -180,8 +179,6 @@ data class AppUser(
     val address: String = "",
     val role: String = "customer",
     val loyalty_points: Int = 0,
-    val wallet_balance: Double = 0.0,
-    val wallet_log: List<JsonElement> = emptyList(),
     val is_blocked: Boolean = false,
     val created_at: String = "",
     val isGuest: Boolean = false
