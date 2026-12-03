@@ -32,3 +32,5 @@ jobs:
 
       - name: Confirm target project
         run: echo "Configured Supabase project: $SUPABASE_PROJECT_ID"
+
+# Trigger a fresh run from the main branch.
