@@ -62,7 +62,7 @@ class AdminRepository(val client: SupabaseClient) {
         return all
     }
     suspend fun fetchProducts(): List<Product> {
-        val all = fetchAllRows<Product>("products?select=*&order=created_at.desc")
+        val all = fetchAllRows<Product>("rpc/admin_get_products")
         client.saveCache("products", j.encodeToString(all))
         return all
     }
@@ -132,7 +132,7 @@ class AdminRepository(val client: SupabaseClient) {
     }
 
     suspend fun adjustSimpleStock(id: String, current: Int, delta: Int) {
-        client.patch("products?id=eq.$id", buildJsonObject { put("stock", max(0, current + delta)) }.toString())
+        client.patch("products?id=eq.$id", buildJsonObject { put("stock", max(0, current + delta)) }.toString(), returnRepresentation = false)
     }
 
     suspend fun adjustVariantStock(p: Product, variantKey: String, delta: Int) {
@@ -145,12 +145,12 @@ class AdminRepository(val client: SupabaseClient) {
             put("variant_stock", j.encodeToJsonElement(vs))
             put("stock", max(0, p.stock + diff))
         }.toString()
-        client.patch("products?id=eq.${p.id}", body)
+        client.patch("products?id=eq.${p.id}", body, returnRepresentation = false)
     }
 
     suspend fun saveProduct(id: String?, payload: JsonObject) {
-        if (id == null) client.post("products", payload.toString())
-        else client.patch("products?id=eq.$id", payload.toString())
+        if (id == null) client.post("products", payload.toString(), returnRepresentation = false)
+        else client.patch("products?id=eq.$id", payload.toString(), returnRepresentation = false)
         logActivity("প্রোডাক্ট সেভ: ${payload["title"]?.jsonPrimitive?.contentOrNull ?: ""}")
     }
 
@@ -164,7 +164,7 @@ class AdminRepository(val client: SupabaseClient) {
         if (id == null) client.post("suppliers", payload.toString()) else client.patch("suppliers?id=eq.$id", payload.toString())
     }
     suspend fun deleteSupplier(id: String) {
-        client.patch("products?supplier_id=eq.$id", """{"supplier_id":"own"}""")
+        client.rpc("admin_detach_supplier_products", buildJsonObject { put("p_supplier_id", id) }.toString())
         client.delete("suppliers?id=eq.$id")
     }
     suspend fun paySupplier(s: Supplier, amount: Double, note: String) {
@@ -212,7 +212,7 @@ class AdminRepository(val client: SupabaseClient) {
                         put("supplier_id", sup.id); if (rhId.isNotBlank()) put("supplier_product_id", rhId)
                         if (calcPrice > 0) put("price", calcPrice); if (ws > 0) put("purchase_price", ws)
                     }
-                    client.patch("products?id=eq.${match.id}", upd.toString()); updated++
+                    client.patch("products?id=eq.${match.id}", upd.toString(), returnRepresentation = false); updated++
                 } else {
                     val np = buildJsonObject {
                         put("title", title); put("price", if (calcPrice > 0) calcPrice else retail)
@@ -290,7 +290,7 @@ class AdminRepository(val client: SupabaseClient) {
         client.delete("reviews?id=eq.$id")
         val rem = j.decodeFromString<List<Review>>(client.get("reviews?select=rating&product_id=eq.$productId"))
         val avg = if (rem.isEmpty()) 0.0 else rem.sumOf { it.rating } / rem.size
-        client.patch("products?id=eq.$productId", buildJsonObject { put("avg_rating", avg); put("review_count", rem.size) }.toString())
+        client.patch("products?id=eq.$productId", buildJsonObject { put("avg_rating", avg); put("review_count", rem.size) }.toString(), returnRepresentation = false)
     }
 
     suspend fun fetchChatMessages(chatId: String): List<ChatMessage> =
