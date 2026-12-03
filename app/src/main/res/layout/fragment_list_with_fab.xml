@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@android:color/transparent">
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingStart="12dp" android:paddingTop="12dp" android:paddingEnd="12dp" android:paddingBottom="8dp">
         <TextView android:id="@+id/tvSecHeader" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/palette_navy" />
 
         <com.google.android.material.textfield.TextInputLayout style="@style/MMBazaarTextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:hint="খুঁজুন..." app:endIconMode="clear_text" app:startIconDrawable="@android:drawable/ic_menu_search">
@@ -13,7 +13,7 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <androidx.swiperefreshlayout.widget.SwipeRefreshLayout android:id="@+id/swipeRefreshList" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-            <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvSecList" android:layout_width="match_parent" android:layout_height="match_parent" />
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvSecList" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:paddingBottom="12dp" android:overScrollMode="never" />
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
     </LinearLayout>
 
