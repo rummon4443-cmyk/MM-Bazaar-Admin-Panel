@@ -120,10 +120,12 @@ class SupabaseClient(context: Context) {
         }.getOrDefault(tok)
     }
 
-    suspend fun get(path: String): String = withContext(Dispatchers.IO) {
+    suspend fun get(path: String, range: String? = null): String = withContext(Dispatchers.IO) {
         val tok = ensureValidTokenSync()
-        val req = Request.Builder().url("$SUPABASE_URL/rest/v1/$path")
-            .addHeader("apikey", SUPABASE_KEY).addHeader("Authorization", "Bearer $tok").get().build()
+        val builder = Request.Builder().url("$SUPABASE_URL/rest/v1/$path")
+            .addHeader("apikey", SUPABASE_KEY).addHeader("Authorization", "Bearer $tok")
+        if (range != null) builder.addHeader("Range", range)
+        val req = builder.get().build()
         http.newCall(req).execute().use { res ->
             val body = res.body?.string() ?: "[]"
             if (!res.isSuccessful) throw Exception(parseRestErr(body))
