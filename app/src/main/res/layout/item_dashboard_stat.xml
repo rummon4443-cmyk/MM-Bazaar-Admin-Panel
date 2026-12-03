@@ -4,17 +4,17 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardBackgroundColor="#7A1D3A"
+    app:cardBackgroundColor="@color/palette_navy"
     app:cardCornerRadius="15dp"
     app:cardElevation="3dp"
-    app:strokeColor="#DFAE79"
+    app:strokeColor="@color/palette_gold"
     app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:minHeight="78dp"
+        android:minHeight="74dp"
         android:orientation="horizontal"
         android:paddingStart="9dp"
         android:paddingTop="8dp"
@@ -36,7 +36,7 @@
             android:layout_height="42dp"
             android:layout_marginStart="8dp"
             android:layout_marginEnd="8dp"
-            android:background="#BFEFD3B5" />
+            android:background="#66FFFDF5" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -49,8 +49,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Total Sales"
-                android:textColor="#FBE9DE"
-                android:textSize="11sp" />
+                android:textColor="@color/palette_cream"
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/tvStatValue"
