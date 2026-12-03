@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:padding="10dp"
+        android:padding="14dp"
         android:clipToPadding="false">
 
         <LinearLayout
@@ -22,12 +22,12 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="10dp"
-                app:cardBackgroundColor="@color/palette_charcoal"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="4dp"
+                android:layout_marginBottom="12dp"
+                app:cardBackgroundColor="@color/palette_navy"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="2dp"
                 app:strokeColor="@color/palette_gold"
-                app:strokeWidth="1dp">
+                app:strokeWidth="0dp">
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
