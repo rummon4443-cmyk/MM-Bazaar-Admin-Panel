@@ -99,35 +99,27 @@ class AdminRepository(val client: SupabaseClient) {
     }
 
     suspend fun handleRefund(order: Order, status: String) {
-        if (status == "approved") updateOrderStatus(order.id, "cancelled")
-        val next = if (status == "approved") "refunded" else if (order.status == "cancelled") "cancelled" else "delivered"
-        val hist = order.status_history + StatusHistory(next, AdminUtils.nowIso(), "admin")
-        val body = buildJsonObject {
-            put("refund_status", status); put("status", next)
-            put("status_history", j.encodeToJsonElement(hist))
-        }.toString()
-        client.patch("orders?id=eq.${order.id}", body, returnRepresentation = false)
+        client.rpc("admin_handle_order_refund", buildJsonObject {
+            put("p_order_id", order.id); put("p_refund_status", status)
+        }.toString())
         logActivity("রিফান্ড $status: #${order.id.take(8)}")
     }
 
     suspend fun deleteFullOrder(order: Order) {
-        if (order.status !in listOf("cancelled", "refunded")) updateOrderStatus(order.id, "cancelled")
-        client.delete("orders?id=eq.${order.id}")
+        client.rpc("admin_delete_order", buildJsonObject { put("p_order_id", order.id) }.toString())
         logActivity("অর্ডার ডিলিট: #${order.id.take(8)}")
     }
 
     suspend fun saveOrderNote(orderId: String, note: String) {
-        client.patch("orders?id=eq.$orderId", buildJsonObject { put("admin_note", note) }.toString(), returnRepresentation = false)
+        client.rpc("admin_save_order_note", buildJsonObject {
+            put("p_order_id", orderId); put("p_note", note)
+        }.toString())
     }
 
     suspend fun dispatchCourier(order: Order, service: String, trackingId: String) {
-        val hist = order.status_history + StatusHistory("shipped", AdminUtils.nowIso(), "admin")
-        val info = CourierInfo(service, trackingId, AdminUtils.nowIso())
-        val body = buildJsonObject {
-            put("status", "shipped"); put("status_history", j.encodeToJsonElement(hist))
-            put("courier_info", j.encodeToJsonElement(info))
-        }.toString()
-        client.patch("orders?id=eq.${order.id}", body, returnRepresentation = false)
+        client.rpc("admin_dispatch_order", buildJsonObject {
+            put("p_order_id", order.id); put("p_service", service); put("p_tracking_id", trackingId)
+        }.toString())
         logActivity("কুরিয়ার ($service): #${order.id.take(8)} ($trackingId)")
     }
 
