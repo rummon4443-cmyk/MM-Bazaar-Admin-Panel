@@ -1,6 +1,16 @@
 name: Build MM Bazaar Admin APK
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - '*.gradle'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - '.github/workflows/build_apk.yml'
   workflow_dispatch:
 
 jobs:
