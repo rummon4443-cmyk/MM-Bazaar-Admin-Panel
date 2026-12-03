@@ -48,9 +48,19 @@ class AdminRepository(val client: SupabaseClient) {
         return j.decodeFromString(raw)
     }
     suspend fun fetchProducts(): List<Product> {
-        val raw = client.get("products?select=*&order=created_at.desc&limit=1500")
-        client.saveCache("products", raw)
-        return j.decodeFromString(raw)
+        val pageSize = 500
+        val all = mutableListOf<Product>()
+        var offset = 0
+        while (true) {
+            val raw = client.get("products?select=*&order=created_at.desc", "$offset-${offset + pageSize - 1}")
+            val page = j.decodeFromString<List<Product>>(raw)
+            all.addAll(page)
+            if (page.size < pageSize) break
+            offset += pageSize
+        }
+        val complete = j.encodeToString(all)
+        client.saveCache("products", complete)
+        return all
     }
     suspend fun fetchCategories(): List<Category> {
         val raw = client.get("categories?select=*&order=sort_order.asc")
