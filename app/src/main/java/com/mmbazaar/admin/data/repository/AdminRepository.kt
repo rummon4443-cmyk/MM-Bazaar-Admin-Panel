@@ -262,13 +262,20 @@ class AdminRepository(val client: SupabaseClient) {
     suspend fun deleteExpense(id: String) = client.delete("expenses?id=eq.$id")
 
     suspend fun adjustUserWallet(u: AppUser, points: Int, balance: Double, note: String) {
-        val logEntry = buildJsonObject { put("at", AdminUtils.nowIso()); put("points", points); put("balance", balance); put("note", note); put("by", client.currentUserEmail ?: "admin") }
-        val newLog = (u.wallet_log.takeLast(19) + logEntry)
-        val body = buildJsonObject { put("loyalty_points", points); put("wallet_balance", balance); put("wallet_log", JsonArray(newLog)) }.toString()
-        client.patch("users?id=eq.${u.id}", body)
+        val params = buildJsonObject {
+            put("p_user_id", u.id)
+            put("p_points", points)
+            put("p_balance", balance)
+            put("p_note", note)
+        }.toString()
+        client.rpc("admin_adjust_user_wallet", params)
     }
     suspend fun toggleBlockUser(id: String, currentlyBlocked: Boolean) {
-        client.patch("users?id=eq.$id", buildJsonObject { put("is_blocked", !currentlyBlocked) }.toString())
+        val params = buildJsonObject {
+            put("p_user_id", id)
+            put("p_is_blocked", !currentlyBlocked)
+        }.toString()
+        client.rpc("admin_set_user_blocked", params)
     }
 
     suspend fun replyReview(id: String, reply: String) {
