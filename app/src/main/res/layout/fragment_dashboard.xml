@@ -372,7 +372,7 @@
                                 android:paddingEnd="11dp"
                                 android:paddingBottom="7dp"
                                 android:text="This Month  ▾"
-                                android:textColor="#FFF8F1"
+                                android:textColor="@color/palette_ivory"
                                 android:textSize="11sp" />
                         </LinearLayout>
                         <LinearLayout
@@ -437,10 +437,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="13dp"
-                    app:cardBackgroundColor="#FFF9F4"
+                    app:cardBackgroundColor="@color/palette_ivory"
                     app:cardCornerRadius="17dp"
                     app:cardElevation="3dp"
-                    app:strokeColor="#E7B995"
+                    app:strokeColor="@color/palette_gold"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -451,7 +451,7 @@
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="44dp"
-                            android:background="#761B38"
+                            android:background="@color/palette_navy"
                             android:gravity="center_vertical"
                             android:paddingStart="14dp"
                             android:paddingEnd="12dp">
@@ -657,7 +657,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="4dp"
                                 android:text="৳0"
-                                android:textColor="#FFD77C"
+                                android:textColor="@color/palette_gold"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -717,7 +717,7 @@
                                 android:textAllCaps="true"
                                 android:textSize="10sp"
                                 android:textStyle="bold"
-                                app:backgroundTint="#761B38"
+                                app:backgroundTint="@color/palette_emerald"
                                 app:cornerRadius="10dp"
                                 app:iconTint="#FFE0B4" />
                         </LinearLayout>
