@@ -5,7 +5,7 @@
     style="@style/Widget.Material3.CardView.Elevated"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
+    android:layout_margin="5dp"
     app:cardBackgroundColor="@color/bg_card"
     app:cardCornerRadius="14dp"
     app:cardElevation="3dp"
@@ -16,12 +16,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="5dp">
+        android:padding="8dp">
 
         <ImageView
             android:id="@+id/ivProduct"
             android:layout_width="match_parent"
-            android:layout_height="210dp"
+            android:layout_height="148dp"
             android:background="@color/palette_cream"
             android:contentDescription="প্রোডাক্টের ছবি, বড় করে দেখতে চাপ দিন"
             android:clickable="true"
@@ -32,13 +32,13 @@
             android:id="@+id/tvProdTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="8dp"
             android:ellipsize="end"
             android:maxLines="2"
             android:minLines="2"
             android:gravity="center_vertical"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <TextView
@@ -49,25 +49,25 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="@color/text_muted"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="5dp"
+            android:layout_height="46dp"
+            android:layout_marginTop="7dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnStockMinus"
                 style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="48dp"
-                android:layout_height="44dp"
+                android:layout_width="44dp"
+                android:layout_height="42dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:minWidth="48dp"
-                android:minHeight="44dp"
+                android:minWidth="44dp"
+                android:minHeight="42dp"
                 android:padding="0dp"
                 android:text="−"
                 android:textColor="@color/text_main"
