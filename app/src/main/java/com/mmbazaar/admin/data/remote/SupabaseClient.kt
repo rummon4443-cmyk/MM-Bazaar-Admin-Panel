@@ -133,9 +133,10 @@ class SupabaseClient(context: Context) {
         }
     }
 
-    suspend fun post(path: String, jsonBody: String, upsert: Boolean = false): String = withContext(Dispatchers.IO) {
+    suspend fun post(path: String, jsonBody: String, upsert: Boolean = false, returnRepresentation: Boolean = true): String = withContext(Dispatchers.IO) {
         val tok = ensureValidTokenSync()
-        val prefer = if (upsert) "resolution=merge-duplicates,return=representation" else "return=representation"
+        val returnMode = if (returnRepresentation) "return=representation" else "return=minimal"
+        val prefer = if (upsert) "resolution=merge-duplicates,$returnMode" else returnMode
         val req = Request.Builder().url("$SUPABASE_URL/rest/v1/$path")
             .addHeader("apikey", SUPABASE_KEY).addHeader("Authorization", "Bearer $tok")
             .addHeader("Prefer", prefer).post(jsonBody.toRequestBody(jsonMedia)).build()
@@ -146,11 +147,11 @@ class SupabaseClient(context: Context) {
         }
     }
 
-    suspend fun patch(path: String, jsonBody: String): String = withContext(Dispatchers.IO) {
+    suspend fun patch(path: String, jsonBody: String, returnRepresentation: Boolean = true): String = withContext(Dispatchers.IO) {
         val tok = ensureValidTokenSync()
         val req = Request.Builder().url("$SUPABASE_URL/rest/v1/$path")
             .addHeader("apikey", SUPABASE_KEY).addHeader("Authorization", "Bearer $tok")
-            .addHeader("Prefer", "return=representation").patch(jsonBody.toRequestBody(jsonMedia)).build()
+            .addHeader("Prefer", if (returnRepresentation) "return=representation" else "return=minimal").patch(jsonBody.toRequestBody(jsonMedia)).build()
         http.newCall(req).execute().use { res ->
             val body = res.body?.string() ?: "[]"
             if (!res.isSuccessful) throw Exception(parseRestErr(body))
