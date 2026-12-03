@@ -21,6 +21,20 @@ class AdminRepository(val client: SupabaseClient) {
     private val j = client.json
     private val imgHttp = OkHttpClient()
 
+    private suspend inline fun <reified T> fetchAllRows(path: String): List<T> {
+        val pageSize = 500
+        val all = mutableListOf<T>()
+        var offset = 0
+        while (true) {
+            val raw = client.get(path, "$offset-${offset + pageSize - 1}")
+            val page = j.decodeFromString<List<T>>(raw)
+            all.addAll(page)
+            if (page.size < pageSize) break
+            offset += pageSize
+        }
+        return all
+    }
+
     suspend fun verifySessionOrLogin(email: String?, pass: String?): Result<Pair<String, AdminRole>> = runCatching {
         if (!email.isNullOrBlank() && !pass.isNullOrBlank()) client.signIn(email, pass)
         val uid = client.currentUserId ?: throw Exception("সেশন নেই")
@@ -43,39 +57,29 @@ class AdminRepository(val client: SupabaseClient) {
     fun readCachedCategories() = client.readCache("categories")?.let { runCatching { j.decodeFromString<List<Category>>(it) }.getOrNull() } ?: emptyList()
 
     suspend fun fetchOrders(): List<Order> {
-        val raw = client.get("orders?select=*&order=created_at.desc&limit=200")
-        client.saveCache("orders", raw)
-        return j.decodeFromString(raw)
+        val all = fetchAllRows<Order>("orders?select=*&order=created_at.desc")
+        client.saveCache("orders", j.encodeToString(all))
+        return all
     }
     suspend fun fetchProducts(): List<Product> {
-        val pageSize = 500
-        val all = mutableListOf<Product>()
-        var offset = 0
-        while (true) {
-            val raw = client.get("products?select=*&order=created_at.desc", "$offset-${offset + pageSize - 1}")
-            val page = j.decodeFromString<List<Product>>(raw)
-            all.addAll(page)
-            if (page.size < pageSize) break
-            offset += pageSize
-        }
-        val complete = j.encodeToString(all)
-        client.saveCache("products", complete)
+        val all = fetchAllRows<Product>("products?select=*&order=created_at.desc")
+        client.saveCache("products", j.encodeToString(all))
         return all
     }
     suspend fun fetchCategories(): List<Category> {
-        val raw = client.get("categories?select=*&order=sort_order.asc")
-        client.saveCache("categories", raw)
-        return j.decodeFromString(raw)
+        val all = fetchAllRows<Category>("categories?select=*&order=sort_order.asc")
+        client.saveCache("categories", j.encodeToString(all))
+        return all
     }
-    suspend fun fetchSuppliers(): List<Supplier> = j.decodeFromString(client.get("suppliers?select=*&order=created_at.desc"))
-    suspend fun fetchBanners(): List<Banner> = j.decodeFromString(client.get("banners?select=*&order=sort_order.asc"))
-    suspend fun fetchCoupons(): List<Coupon> = j.decodeFromString(client.get("coupons?select=*&order=created_at.desc"))
-    suspend fun fetchBundles(): List<BundleOffer> = j.decodeFromString(client.get("bundles?select=*&order=created_at.desc"))
-    suspend fun fetchUsers(): List<AppUser> = j.decodeFromString(client.get("users?select=*&role=eq.customer&order=created_at.desc&limit=500"))
-    suspend fun fetchStaff(): List<StaffMember> = j.decodeFromString(client.get("staff?select=*&order=created_at.desc"))
-    suspend fun fetchReviews(): List<Review> = j.decodeFromString(client.get("reviews?select=*&order=created_at.desc&limit=200"))
-    suspend fun fetchChats(): List<ChatThread> = j.decodeFromString(client.get("chats?select=*&order=updated_at.desc"))
-    suspend fun fetchExpenses(): List<Expense> = j.decodeFromString(client.get("expenses?select=*&order=created_at.desc"))
+    suspend fun fetchSuppliers(): List<Supplier> = fetchAllRows("suppliers?select=*&order=created_at.desc")
+    suspend fun fetchBanners(): List<Banner> = fetchAllRows("banners?select=*&order=sort_order.asc")
+    suspend fun fetchCoupons(): List<Coupon> = fetchAllRows("coupons?select=*&order=created_at.desc")
+    suspend fun fetchBundles(): List<BundleOffer> = fetchAllRows("bundles?select=*&order=created_at.desc")
+    suspend fun fetchUsers(): List<AppUser> = fetchAllRows("users?select=*&role=eq.customer&order=created_at.desc")
+    suspend fun fetchStaff(): List<StaffMember> = fetchAllRows("staff?select=*&order=created_at.desc")
+    suspend fun fetchReviews(): List<Review> = fetchAllRows("reviews?select=*&order=created_at.desc")
+    suspend fun fetchChats(): List<ChatThread> = fetchAllRows("chats?select=*&order=updated_at.desc")
+    suspend fun fetchExpenses(): List<Expense> = fetchAllRows("expenses?select=*&order=created_at.desc")
     suspend fun fetchLogs(): List<ActivityLog> = j.decodeFromString(client.get("activity_logs?select=*&order=at.desc&limit=60"))
 
     suspend fun fetchSettings(): Pair<GlobalSettings, FeatureToggles> {
