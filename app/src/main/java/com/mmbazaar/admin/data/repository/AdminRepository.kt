@@ -57,7 +57,7 @@ class AdminRepository(val client: SupabaseClient) {
     fun readCachedCategories() = client.readCache("categories")?.let { runCatching { j.decodeFromString<List<Category>>(it) }.getOrNull() } ?: emptyList()
 
     suspend fun fetchOrders(): List<Order> {
-        val all = fetchAllRows<Order>("orders?select=*&order=created_at.desc")
+        val all = fetchAllRows<Order>("rpc/admin_get_orders?select=*")
         client.saveCache("orders", j.encodeToString(all))
         return all
     }
@@ -106,7 +106,7 @@ class AdminRepository(val client: SupabaseClient) {
             put("refund_status", status); put("status", next)
             put("status_history", j.encodeToJsonElement(hist))
         }.toString()
-        client.patch("orders?id=eq.${order.id}", body)
+        client.patch("orders?id=eq.${order.id}", body, returnRepresentation = false)
         logActivity("রিফান্ড $status: #${order.id.take(8)}")
     }
 
@@ -117,7 +117,7 @@ class AdminRepository(val client: SupabaseClient) {
     }
 
     suspend fun saveOrderNote(orderId: String, note: String) {
-        client.patch("orders?id=eq.$orderId", buildJsonObject { put("admin_note", note) }.toString())
+        client.patch("orders?id=eq.$orderId", buildJsonObject { put("admin_note", note) }.toString(), returnRepresentation = false)
     }
 
     suspend fun dispatchCourier(order: Order, service: String, trackingId: String) {
