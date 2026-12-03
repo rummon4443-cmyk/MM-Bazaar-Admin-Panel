@@ -16,7 +16,7 @@
         <FrameLayout
             android:id="@+id/headerCard"
             android:layout_width="match_parent"
-            android:layout_height="132dp"
+            android:layout_height="118dp"
             android:background="@drawable/bg_dashboard_header"
             android:clipChildren="false"
             android:clipToPadding="false"
@@ -40,13 +40,13 @@
                 <TextView
                     android:id="@+id/tvHeaderBrandTitle"
                     android:layout_width="match_parent"
-                    android:layout_height="29dp"
+                    android:layout_height="27dp"
                     android:gravity="center"
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="MM BAZAAR"
                     android:textColor="#FFFFF5E8"
-                    android:textSize="25sp"
+                    android:textSize="22sp"
                     android:letterSpacing="0.22"
                     android:textStyle="bold"
                     android:shadowColor="#FFFFD58A"
@@ -64,8 +64,8 @@
 
                     <FrameLayout
                         android:id="@+id/headerLogoFrame"
-                        android:layout_width="58dp"
-                        android:layout_height="58dp"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
                         android:background="@drawable/bg_header_logo_square"
                         android:elevation="8dp"
                         android:padding="4dp">
@@ -194,7 +194,7 @@
             android:clipToPadding="false"
             android:fillViewport="false"
             android:paddingStart="12dp"
-            android:paddingTop="10dp"
+            android:paddingTop="8dp"
             android:paddingEnd="12dp"
             android:paddingBottom="98dp">
 
@@ -206,8 +206,8 @@
                 <!-- Search and filter -->
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
-                    android:layout_marginBottom="13dp"
+                    android:layout_height="48dp"
+                    android:layout_marginBottom="11dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -247,7 +247,7 @@
                     android:layout_marginStart="3dp"
                     android:layout_marginBottom="7dp"
                     android:text="BUSINESS OVERVIEW"
-                    android:textColor="#762039"
+                    android:textColor="@color/palette_emerald"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:letterSpacing="0.08" />
