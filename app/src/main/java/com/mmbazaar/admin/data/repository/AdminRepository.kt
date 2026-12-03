@@ -83,7 +83,7 @@ class AdminRepository(val client: SupabaseClient) {
     suspend fun fetchLogs(): List<ActivityLog> = j.decodeFromString(client.get("activity_logs?select=*&order=at.desc&limit=60"))
 
     suspend fun fetchSettings(): Pair<GlobalSettings, FeatureToggles> {
-        val rows = j.decodeFromString<List<SettingRow>>(client.get("settings?select=*"))
+        val rows = j.decodeFromString<List<SettingRow>>(client.rpc("admin_get_settings", "{}"))
         var gs = GlobalSettings(); var ft = FeatureToggles()
         rows.forEach { r ->
             if (r.id == "global_config") runCatching { gs = j.decodeFromJsonElement(r.data) }
@@ -338,14 +338,20 @@ class AdminRepository(val client: SupabaseClient) {
     }
 
     suspend fun saveSettings(gs: GlobalSettings) {
-        val body = buildJsonObject { put("id", "global_config"); put("data", j.encodeToJsonElement(gs)); put("updated_at", AdminUtils.nowIso()) }.toString()
-        client.post("settings", body, upsert = true)
+        val params = buildJsonObject {
+            put("p_id", "global_config")
+            put("p_data", j.encodeToJsonElement(gs))
+        }.toString()
+        client.rpc("admin_save_settings", params)
         logActivity("গ্লোবাল সেটিংস আপডেট")
     }
 
     suspend fun saveToggles(ft: FeatureToggles) {
-        val body = buildJsonObject { put("id", "feature_toggles"); put("data", j.encodeToJsonElement(ft)); put("updated_at", AdminUtils.nowIso()) }.toString()
-        client.post("settings", body, upsert = true)
+        val params = buildJsonObject {
+            put("p_id", "feature_toggles")
+            put("p_data", j.encodeToJsonElement(ft))
+        }.toString()
+        client.rpc("admin_save_settings", params)
     }
 
     suspend fun uploadImageToImgBB(bitmap: Bitmap): Result<String> = withContext(Dispatchers.IO) {
