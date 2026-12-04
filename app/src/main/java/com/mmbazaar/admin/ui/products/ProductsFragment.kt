@@ -1,6 +1,14 @@
 
 package com.mmbazaar.admin.ui.products
 
+import android.graphics.Color
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.Spinner
+import android.widget.TextView
 import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -259,6 +267,9 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
             }
 
             val productsById = viewModel.products.value.associateBy { it.id }
+            fun dp(value: Int): Int =
+                (value * resources.displayMetrics.density).toInt()
+
             fun showReview(index: Int) {
                 if (!isAdded) return
                 if (index >= reviews.size) {
@@ -269,29 +280,129 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
                         .show()
                     return
                 }
+
                 val review = reviews[index]
                 val product = productsById[review.product_id]
                 val title = product?.title?.ifBlank { "নাম পাওয়া যায়নি" } ?: "পণ্য পাওয়া যায়নি"
-                val confidence = ((review.confidence ?: 0.0) * 100).toInt()
+                val confidence = ((review.confidence ?: 0.0) * 100).toInt().coerceIn(0, 100)
                 val previousCategory = categories.firstOrNull { it.id == review.previous_category_id }?.name ?: "নির্ধারিত ছিল না"
-                val message = "পণ্য: $title\nআগের ক্যাটাগরি (শুধু রেফারেন্স): $previousCategory\nSupplier Category: ${review.raw_category.orEmpty()}\nAI প্রস্তাব: ${categories.firstOrNull { it.id == review.suggested_category_id }?.name ?: "নিশ্চিত নয়"}\nConfidence: $confidence%\n\nসঠিক ক্যাটাগরি নির্বাচন করুন।"
-                AlertDialog.Builder(requireContext())
-                    .setTitle("ক্যাটাগরি রিভিউ ${index + 1}/${reviews.size}")
-                    .setMessage(message)
-                    .setItems(categories.map { it.name }.toTypedArray()) { _, which ->
+                val suggestedCategory = categories.firstOrNull { it.id == review.suggested_category_id }
+                val imageUrl = product?.image_url?.takeIf { it.isNotBlank() }
+                    ?: product?.image_gallery?.firstOrNull()?.takeIf { it.isNotBlank() }
+
+                val content = LinearLayout(requireContext()).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(20), dp(8), dp(20), dp(8))
+                }
+                val image = ImageView(requireContext()).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, dp(176)
+                    ).apply { bottomMargin = dp(12) }
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    setBackgroundColor(Color.rgb(242, 242, 242))
+                    contentDescription = "পণ্যের ছবি"
+                }
+                val imageFallback = TextView(requireContext()).apply {
+                    text = if (imageUrl.isNullOrBlank()) "এই পণ্যের কোনো ছবি সংরক্ষিত নেই"
+                    else "ছবি লোড করা যাচ্ছে না"
+                    gravity = Gravity.CENTER
+                    textSize = 14f
+                    setTextColor(Color.DKGRAY)
+                    visibility = View.GONE
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, dp(176)
+                    ).apply { bottomMargin = dp(12) }
+                }
+                if (imageUrl.isNullOrBlank()) {
+                    image.visibility = View.GONE
+                    imageFallback.visibility = View.VISIBLE
+                } else {
+                    image.load(imageUrl) {
+                        crossfade(true)
+                        listener(
+                            onError = { _, _ ->
+                                image.visibility = View.GONE
+                                imageFallback.visibility = View.VISIBLE
+                            }
+                        )
+                    }
+                }
+                content.addView(image)
+                content.addView(imageFallback)
+
+                val details = TextView(requireContext()).apply {
+                    text = buildString {
+                        append("পণ্য: ").append(title)
+                        append("\nআগের ক্যাটাগরি: ").append(previousCategory)
+                        append("\nSupplier Category: ").append(review.raw_category?.takeIf { it.isNotBlank() } ?: "নেই")
+                        append("\nAI প্রস্তাব: ").append(suggestedCategory?.name ?: "নিশ্চিত নয়")
+                        append("\nConfidence: ").append(confidence).append("%")
+                        append("\nMatch: ").append(review.match_type ?: "তথ্য নেই")
+                        append("\nরিভিউ: ").append(index + 1).append("/").append(reviews.size)
+                    }
+                    textSize = 15f
+                    setTextColor(Color.rgb(35, 35, 35))
+                    setLineSpacing(dp(3).toFloat(), 1f)
+                    setPadding(0, 0, 0, dp(12))
+                }
+                content.addView(details)
+
+                val categoryLabel = TextView(requireContext()).apply {
+                    text = "সঠিক ক্যাটাগরি নির্বাচন করুন"
+                    textSize = 14f
+                    setTextColor(Color.DKGRAY)
+                    setPadding(0, dp(4), 0, dp(6))
+                }
+                content.addView(categoryLabel)
+
+                val spinner = Spinner(requireContext()).apply {
+                    adapter = ArrayAdapter(
+                        requireContext(),
+                        android.R.layout.simple_spinner_dropdown_item,
+                        categories.map { it.name }
+                    )
+                    val suggestedIndex = categories.indexOfFirst { it.id == review.suggested_category_id }
+                    setSelection(if (suggestedIndex >= 0) suggestedIndex else 0)
+                }
+                content.addView(
+                    spinner,
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                    )
+                )
+
+                val dialog = AlertDialog.Builder(requireContext())
+                    .setTitle("ক্যাটাগরি রিভিউ")
+                    .setView(content)
+                    .setPositiveButton("ক্যাটাগরি সেভ", null)
+                    .setNeutralButton("স্কিপ", null)
+                    .setNegativeButton("পরে", null)
+                    .create()
+
+                dialog.setOnShowListener {
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                        val selected = categories.getOrNull(spinner.selectedItemPosition) ?: return@setOnClickListener
+                        dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
+                        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).isEnabled = false
                         viewLifecycleOwner.lifecycleScope.launch {
                             runCatching {
-                                viewModel.repo.approveCategoryReview(review.product_id, categories[which].id)
+                                viewModel.repo.approveCategoryReview(review.product_id, selected.id)
                                 viewModel.refreshTable("products")
+                                dialog.dismiss()
                                 showReview(index + 1)
                             }.onFailure {
+                                dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true
+                                dialog.getButton(AlertDialog.BUTTON_NEUTRAL).isEnabled = true
                                 viewModel.showMsg("ক্যাটাগরি সেভ হয়নি: ${it.message}", true)
                             }
                         }
                     }
-                    .setNeutralButton("স্কিপ") { _, _ -> showReview(index + 1) }
-                    .setNegativeButton("পরে", null)
-                    .show()
+                    dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                        dialog.dismiss()
+                        showReview(index + 1)
+                    }
+                }
+                dialog.show()
             }
             showReview(0)
         }
