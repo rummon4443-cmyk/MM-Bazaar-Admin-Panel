@@ -71,7 +71,7 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
             }
             if (!okFilter) return@filter false
             if (tokens.isEmpty()) return@filter true
-            val hay = AdminUtils.nfc("${p.title} ${p.brand} ${p.description} ${catMap[p.category_id] ?: ""} ${p.price.toInt()}")
+            val hay = AdminUtils.nfc("${p.title} ${p.brand} ${p.description} ${p.category_id?.let { catMap[it] }.orEmpty()} ${p.price.toInt()}")
             tokens.any { hay.contains(it) }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

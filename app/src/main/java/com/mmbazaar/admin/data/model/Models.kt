@@ -81,7 +81,12 @@ data class Product(
     val purchase_price: Double = 0.0,
     val brand: String = "",
     val description: String = "",
-    val category_id: String = "",
+    val category_id: String? = null,
+    val category_locked: Boolean = false,
+    val category_confidence: Double? = null,
+    val category_match_type: String? = null,
+    val category_review_status: String = "unreviewed",
+    val supplier_category_raw: String? = null,
     val supplier_id: String? = "own",
     val supplier_product_id: String? = null,
     val stock: Int = 0,
@@ -128,9 +133,22 @@ data class Supplier(
 data class Category(
     val id: String = "",
     val name: String = "",
+    val parent_id: String? = null,
     val icon_url: String = "",
     val sort_order: Int = 1,
     val is_active: Boolean = true,
+    val created_at: String = ""
+)
+
+@Serializable
+data class ProductCategoryReview(
+    val product_id: String = "",
+    val raw_category: String? = null,
+    val suggested_category_id: String? = null,
+    val confidence: Double? = null,
+    val match_type: String? = null,
+    val candidates: JsonElement? = null,
+    val status: String = "pending",
     val created_at: String = ""
 )
 
