@@ -118,6 +118,19 @@
                 android:textColor="@color/palette_ivory"
                 app:strokeColor="@color/palette_gold" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCategoryAiAudit"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:layout_marginTop="5dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="🖼️ ছবি দিয়ে AI ক্যাটাগরি যাচাই"
+                android:textSize="11sp"
+                android:textColor="@color/palette_ivory"
+                app:strokeColor="@color/palette_gold" />
+
         </LinearLayout>
 
     </com.google.android.material.card.MaterialCardView>
