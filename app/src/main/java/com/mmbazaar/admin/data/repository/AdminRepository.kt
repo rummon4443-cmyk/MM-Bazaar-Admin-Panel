@@ -66,6 +66,17 @@ class AdminRepository(val client: SupabaseClient) {
         client.saveCache("products", j.encodeToString(all))
         return all
     }
+    suspend fun searchProductIds(query: String): List<String> {
+        if (query.isBlank()) return emptyList()
+        val payload = buildJsonObject {
+            put("p_query", query); put("p_limit", 500); put("p_offset", 0)
+            put("p_category_id", JsonNull); put("p_min_price", JsonNull)
+            put("p_max_price", JsonNull); put("p_in_stock_only", false)
+        }.toString()
+        return j.decodeFromString<List<JsonObject>>(client.rpc("mmb_search_products", payload))
+            .mapNotNull { it["product_id"]?.jsonPrimitive?.contentOrNull }
+    }
+
     suspend fun fetchCategories(): List<Category> {
         val all = fetchAllRows<Category>("categories?select=*&order=sort_order.asc")
         client.saveCache("categories", j.encodeToString(all))
