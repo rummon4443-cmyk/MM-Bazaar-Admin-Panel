@@ -120,7 +120,7 @@ class SupplierDashboardFragment : Fragment() {
         statusText = addCard("সংযোগের অবস্থা", "ডেটা লোড হচ্ছে…")
         supplierText = addCard("Supplier Configuration", "API সংযোগ যাচাই হচ্ছে…")
         syncButton = MaterialButton(requireContext()).apply {
-            text = "⟳  এখনই Sync করুন"
+            text = "⟳  ১০টি পণ্যের Pilot Sync"
             isAllCaps = false
             cornerRadius = dp(14)
             setBackgroundColor(Color.rgb(19, 48, 91))
@@ -201,7 +201,7 @@ class SupplierDashboardFragment : Fragment() {
         syncButton.isEnabled = false
         syncButton.text = "Sync চলছে…"
         viewLifecycleOwner.lifecycleScope.launch {
-            runCatching { viewModel.repo.triggerResellhatSync() }
+            runCatching { viewModel.repo.triggerResellhatSync("pilot") }
                 .onSuccess {
                     viewModel.showMsg("Resellhat Sync সম্পন্ন", false)
                     viewModel.refreshTable("resellhat_sync_runs")
@@ -213,7 +213,7 @@ class SupplierDashboardFragment : Fragment() {
                 }
             if (isAdded) {
                 syncButton.isEnabled = true
-                syncButton.text = "⟳  এখনই Sync করুন"
+                syncButton.text = "⟳  ১০টি পণ্যের Pilot Sync"
             }
         }
     }

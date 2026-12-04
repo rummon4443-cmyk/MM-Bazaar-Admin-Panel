@@ -44,6 +44,11 @@ function safeImage(value: unknown): string {
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "POST required" }, 405);
+  let requestBody: Record<string, unknown> = {};
+  try { requestBody = await req.json(); } catch { return reply({ error: "Invalid JSON body" }, 400); }
+  const mode = String(requestBody.mode || "pilot");
+  if (mode !== "pilot" && mode !== "full") return reply({ error: "mode must be pilot or full" }, 400);
+
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) return reply({ error: "Authentication required" }, 401);
 
@@ -114,7 +119,12 @@ Deno.serve(async (req: Request) => {
     if (pages === 0) throw new Error("API থেকে কোনো পৃষ্ঠা পাওয়া যায়নি");
     if (all.length === 0) throw new Error("API-তে কোনো বৈধ পণ্য পাওয়া যায়নি; কোনো ডেটা লেখা হয়নি");
 
-    const ids = all.map(p => p.id);
+    const importProducts = mode === "pilot" ? all.slice(0, 10) : all;
+    if (mode === "pilot" && all.length > importProducts.length) {
+      skipped += all.length - importProducts.length;
+      event("info", "pilot_limit", `Pilot mode: প্রথম ১০টি পণ্য Sync হবে; বাকি ${all.length - importProducts.length}টি পণ্য পরবর্তী Full Sync-এর জন্য রাখা হয়েছে`);
+    }
+    const ids = importProducts.map(p => p.id);
     const existingRows: any[] = [];
     for (let i = 0; i < ids.length; i += 100) {
       const { data, error } = await admin.from("products").select("*")
@@ -124,7 +134,7 @@ Deno.serve(async (req: Request) => {
     }
     const existingById = new Map(existingRows.map(p => [String(p.supplier_product_id), p]));
 
-    const resolverPayload = all.map((p, i) => ({
+    const resolverPayload = importProducts.map((p, i) => ({
       key: String(i), external_category: p.category, title: p.title, description: p.description.slice(0, 2000)
     }));
     const { data: resolved, error: resolveError } = await admin.rpc("resolve_product_categories", {
@@ -134,7 +144,7 @@ Deno.serve(async (req: Request) => {
     const resolutionByIndex = new Map((resolved || []).map((r: any) => [String(r.key), r.result || {}]));
 
     const now = new Date().toISOString();
-    const rowsToUpsert = all.map((p, i) => {
+    const rowsToUpsert = importProducts.map((p, i) => {
       const old = existingById.get(p.id);
       const resolution: any = resolutionByIndex.get(String(i)) || {};
       const categoryLocked = old?.category_locked === true;
@@ -188,7 +198,7 @@ Deno.serve(async (req: Request) => {
     if (events.length) await admin.from("resellhat_sync_events").insert(events);
 
     const status = failed > 0 ? (added + updated > 0 ? "partial" : "failed") : (skipped > 0 || duplicates > 0 || imageErrors > 0 ? "partial" : "success");
-    const message = `সম্পন্ন: নতুন ${added}, আপডেট ${updated}, বাদ ${skipped}, ব্যর্থ ${failed}`;
+    const message = `${mode === "pilot" ? "Pilot Sync" : "Full Sync"} সম্পন্ন: নতুন ${added}, আপডেট ${updated}, বাদ ${skipped}, ব্যর্থ ${failed}`;
     await admin.from("resellhat_sync_runs").update({
       status, completed_at: new Date().toISOString(), total_api: totalApi, pages_fetched: pages,
       added, updated, skipped, failed, duplicates, image_errors: imageErrors, message

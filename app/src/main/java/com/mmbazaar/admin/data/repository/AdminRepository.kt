@@ -183,8 +183,8 @@ class AdminRepository(val client: SupabaseClient) {
     suspend fun fetchResellhatSyncEvents(runId: String): List<ResellhatSyncEvent> =
         fetchAllRows("resellhat_sync_events?select=*&run_id=eq.$runId&order=created_at.desc&limit=100")
 
-    suspend fun triggerResellhatSync(): JsonObject {
-        val response = client.invokeFunction("resellhat-sync", """{"action":"sync"}""")
+    suspend fun triggerResellhatSync(mode: String = "pilot"): JsonObject {
+        val response = client.invokeFunction("resellhat-sync", """{"action":"sync","mode":"$mode"}""")
         return j.parseToJsonElement(response).jsonObject
     }
 
