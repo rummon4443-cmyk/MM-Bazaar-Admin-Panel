@@ -29,6 +29,64 @@ function num(value: unknown): number {
   const n = typeof value === "number" ? value : Number(String(value ?? "").replace(/[^0-9.\-]/g, ""));
   return Number.isFinite(n) ? n : 0;
 }
+
+function decodeHtmlEntities(value: string): string {
+  return value
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#(\d+);/g, (_m, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_m, n) => String.fromCodePoint(parseInt(n, 16)));
+}
+
+function descriptionToText(value: unknown): string {
+  return decodeHtmlEntities(String(value || "")
+    .replace(/<\s*br\s*\/?\s*>/gi, "\n")
+    .replace(/<\s*\/?(?:p|div|li|ul|ol|tr|h[1-6])\b[^>]*>/gi, "\n")
+    .replace(/<\s*\/td\s*>/gi, ": ")
+    .replace(/<[^>]*>/g, " "))
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n[ \t]+/g, "\n")
+    .trim();
+}
+
+function normalizeOptionValues(value: unknown): string[] {
+  const raw = Array.isArray(value) ? value.join(",") : String(value || "");
+  const values = raw.split(/[,;\n|/•]+/g)
+    .map(v => v.replace(/^\s*(?:[-:*]|available)\s*/i, "").trim())
+    .filter(v => v.length > 0 && v.length <= 48 &&
+      !/^(?:n\/?a|none|null|not available|not specified|unknown)$/i.test(v));
+  const seen = new Set<string>();
+  return values.filter(v => {
+    const key = v.toLocaleLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function extractDescriptionOptions(description: string, kind: "size" | "color"): string[] {
+  const text = descriptionToText(description);
+  const sizeLabels = "available\\s+sizes?|sizes?|size|measurements?|সাইজ|মাপ";
+  const colorLabels = "available\\s+colou?rs?|colou?rs?|shades?|colour|color|রং|কালার";
+  const ownLabels = kind === "size" ? sizeLabels : colorLabels;
+  const otherLabels = kind === "size" ? colorLabels : sizeLabels;
+  const pattern = new RegExp(
+    "(?:^|\\s)(?:" + ownLabels + ")\\s*[:：=\\-]\\s*([^\\n;]*?)(?=\\s+(?:" + otherLabels + ")\\s*[:：=\\-]|[\\n;]|$)",
+    "gi"
+  );
+  const found: string[] = [];
+  for (const match of text.matchAll(pattern)) found.push(...normalizeOptionValues(match[1]));
+  return normalizeOptionValues(found);
+}
+
+function uniqueOptions(primary: unknown, fallback: unknown): string[] {
+  return normalizeOptionValues([...normalizeOptionValues(primary), ...normalizeOptionValues(fallback)]);
+}
+
 function safeImage(value: unknown): string {
   const raw = String(value || "").trim();
   if (!raw) return "";
@@ -110,6 +168,8 @@ Deno.serve(async (req: Request) => {
         const image = safeImage(row.image_url || row.image);
         if (!image) imageErrors++;
         all.push({ id, title, description: String(row.description || "").slice(0, 2000), category: categoryName(row.category, row),
+          sizes: uniqueOptions(row.sizes, extractDescriptionOptions(String(row.description || ""), "size")),
+          colors: uniqueOptions(row.colors, extractDescriptionOptions(String(row.description || ""), "color")),
           wholesale, retail: num(row.retail_price || row.price), image, raw: row });
       }
       if (rows.length < 200) break;
@@ -135,10 +195,12 @@ Deno.serve(async (req: Request) => {
     const existingById = new Map(existingRows.map(p => [String(p.supplier_product_id), p]));
 
     const resolverPayload = importProducts.map((p, i) => ({
-      key: String(i), external_category: p.category, title: p.title, description: p.description.slice(0, 2000)
+      key: String(i), external_category: "", title: p.title, description: p.description.slice(0, 2000)
     }));
+    // Null supplier ID disables supplier-specific category mappings.
+    // Only MM BAZAAR global title/description keyword rules may assign a category.
     const { data: resolved, error: resolveError } = await admin.rpc("resolve_product_categories", {
-      p_supplier_id: supplierId, p_products: resolverPayload
+      p_supplier_id: null, p_products: resolverPayload
     });
     if (resolveError) throw new Error(`Category resolver failed: ${resolveError.message}`);
     const resolutionByIndex = new Map((resolved || []).map((r: any) => [String(r.key), r.result || {}]));
@@ -159,6 +221,8 @@ Deno.serve(async (req: Request) => {
         stock: old ? old.stock : 50,
         image_url: p.image || old?.image_url || "",
         description: p.description || old?.description || "",
+        sizes: p.sizes.length ? p.sizes : (Array.isArray(old?.sizes) ? old.sizes : []),
+        colors: p.colors.length ? p.colors : (Array.isArray(old?.colors) ? old.colors : []),
         category_id: categoryId,
         category_locked: categoryLocked,
         category_confidence: categoryLocked ? old.category_confidence : num(resolution.confidence),
@@ -172,6 +236,22 @@ Deno.serve(async (req: Request) => {
       };
     });
 
+    const reviewRows = rowsToUpsert.map((product, i) => {
+      if (product.category_locked || product.category_id) return null;
+      const resolution: any = resolutionByIndex.get(String(i)) || {};
+      const candidates = Array.isArray(resolution.candidates) ? resolution.candidates : [];
+      return {
+        product_id: product.id,
+        raw_category: importProducts[i].category || "",
+        suggested_category_id: resolution.suggested_category_id || candidates[0]?.category_id || null,
+        confidence: num(resolution.confidence),
+        match_type: String(resolution.match_type || "manual_review"),
+        candidates,
+        status: "pending",
+        updated_at: now
+      };
+    }).filter(Boolean) as any[];
+
     for (let i = 0; i < rowsToUpsert.length; i += 25) {
       const chunk = rowsToUpsert.slice(i, i + 25);
       const { error } = await admin.from("products").upsert(chunk, { onConflict: "supplier_id,supplier_product_id" });
@@ -181,10 +261,40 @@ Deno.serve(async (req: Request) => {
       } else {
         for (const item of chunk) {
           if (existingById.has(item.supplier_product_id)) updated++; else added++;
-          event(existingById.has(item.supplier_product_id) ? "success" : "success",
+          const sourceProduct = importProducts.find(product => product.id === item.supplier_product_id);
+          const sizeReport = sourceProduct?.sizes?.length ? sourceProduct.sizes.join(", ") : "বর্ণনায় পাওয়া যায়নি";
+          const colorReport = sourceProduct?.colors?.length ? sourceProduct.colors.join(", ") : "বর্ণনায় পাওয়া যায়নি";
+          const categoryReport = item.category_id ? "MM BAZAAR Category auto matched" : "Category review pending";
+          event("success",
             existingById.has(item.supplier_product_id) ? "product_updated" : "product_added",
-            existingById.has(item.supplier_product_id) ? "পণ্য আপডেট হয়েছে" : "নতুন পণ্য যোগ হয়েছে",
+            (existingById.has(item.supplier_product_id) ? "পণ্য আপডেট হয়েছে" : "নতুন পণ্য যোগ হয়েছে") +
+              ` • Size: ${sizeReport} • Color: ${colorReport} • ${categoryReport}`,
             item.supplier_product_id, item.title);
+        }
+
+        const chunkIds = new Set(chunk.map(item => item.id));
+        const pendingReviews = reviewRows.filter(item => chunkIds.has(item.product_id));
+        if (pendingReviews.length) {
+          const { error: reviewError } = await admin.from("product_category_reviews")
+            .upsert(pendingReviews, { onConflict: "product_id" });
+          if (reviewError) {
+            failed += pendingReviews.length;
+            event("error", "category_review_write_failed", reviewError.message);
+          } else {
+            for (const review of pendingReviews) {
+              const product = chunk.find(item => item.id === review.product_id);
+              event("warning", "category_review_required",
+                "MM BAZAAR-এর Category নিয়মে নিশ্চিত মিল পাওয়া যায়নি; Admin Review Queue-তে পাঠানো হয়েছে",
+                String(product?.supplier_product_id || ""), String(product?.title || ""));
+            }
+          }
+        }
+
+        const resolvedIds = chunk.filter(item => item.category_id && !item.category_locked).map(item => item.id);
+        if (resolvedIds.length) {
+          const { error: clearError } = await admin.from("product_category_reviews")
+            .delete().in("product_id", resolvedIds).eq("status", "pending");
+          if (clearError) event("warning", "stale_review_cleanup_failed", clearError.message);
         }
       }
       await admin.from("resellhat_sync_runs").update({
