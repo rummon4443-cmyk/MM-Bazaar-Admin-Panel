@@ -24,6 +24,8 @@ import com.mmbazaar.admin.databinding.ItemProductBinding
 import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.ui.ProductFilter
 import com.mmbazaar.admin.util.AdminUtils
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
@@ -35,6 +37,7 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
     private val binding get() = _binding!!
 
     private val viewModel: AdminViewModel by activityViewModels()
+    private var categoryAuditJob: Job? = null
 
     companion object {
         fun newInstance(onlyOwn: Boolean) = ProductsFragment().apply {
@@ -131,9 +134,9 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
 
         binding.btnCategoryAiAudit.setOnClickListener {
             AlertDialog.Builder(requireContext())
-                .setTitle("ছবি দিয়ে AI ক্যাটাগরি যাচাই")
-                .setMessage("পরবর্তী ৫টি পণ্যের ছবি, নাম ও বিবরণ মিলিয়ে যাচাই হবে। নিশ্চিত মিল না পেলে পণ্যটি ভুল ক্যাটাগরিতে না রেখে Admin review-তে পাঠানো হবে। প্রথমবার চালানোর আগে Supabase Edge Function secret হিসেবে GEMINI_API_KEY যোগ থাকতে হবে।")
-                .setPositiveButton("যাচাই শুরু") { _, _ -> runCategoryAiBatch() }
+                .setTitle("সব পণ্যের ছবি দিয়ে AI ক্যাটাগরি যাচাই")
+                .setMessage("এটি সব ২,১৭২টি পণ্যকে ৫টি করে ব্যাচে যাচাই করবে। প্রতিটি পণ্যের জন্য আলাদা image-only ও text-only AI পরীক্ষা হবে। নিশ্চিত মিল না পেলে পণ্যটি ভুল ক্যাটাগরিতে না রেখে Admin review-তে পাঠানো হবে। স্ক্রিন খোলা রাখুন। Gemini API quota/billing প্রযোজ্য হতে পারে। প্রথমে Supabase Edge Function secret হিসেবে GEMINI_API_KEY যোগ করুন।")
+                .setPositiveButton("সম্পূর্ণ অডিট শুরু") { _, _ -> runFullCategoryAiAudit() }
                 .setNegativeButton("বাতিল", null)
                 .show()
         }
@@ -178,33 +181,58 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
 
 
 
-    private fun runCategoryAiBatch() {
+    private fun runFullCategoryAiAudit() {
         binding.btnCategoryAiAudit.isEnabled = false
-        binding.btnCategoryAiAudit.text = "AI যাচাই চলছে..."
-        viewLifecycleOwner.lifecycleScope.launch {
+        binding.btnCategoryAiAudit.text = "সম্পূর্ণ AI অডিট চলছে..."
+        val progress = AlertDialog.Builder(requireContext())
+            .setTitle("ছবি ও লেখা মিলিয়ে ক্যাটাগরি যাচাই")
+            .setMessage("অডিট শুরু হচ্ছে...")
+            .setCancelable(false)
+            .setNegativeButton("থামান") { _, _ -> categoryAuditJob?.cancel() }
+            .create()
+        progress.show()
+
+        categoryAuditJob = viewLifecycleOwner.lifecycleScope.launch {
+            var total = 0
+            var verified = 0
+            var review = 0
+            var failed = 0
+            var remaining = Int.MAX_VALUE
             try {
-                val result = viewModel.repo.runCategoryVisionBatch(5)
-                val processed = result["processed"]?.jsonPrimitive?.intOrNull ?: 0
-                val verified = result["verified"]?.jsonPrimitive?.intOrNull ?: 0
-                val review = result["needs_review"]?.jsonPrimitive?.intOrNull ?: 0
-                val failed = result["failed"]?.jsonPrimitive?.intOrNull ?: 0
-                val remaining = result["remaining"]?.jsonPrimitive?.intOrNull ?: 0
+                while (remaining > 0) {
+                    val result = viewModel.repo.runCategoryVisionBatch(5)
+                    val processed = result["processed"]?.jsonPrimitive?.intOrNull ?: 0
+                    verified += result["verified"]?.jsonPrimitive?.intOrNull ?: 0
+                    review += result["needs_review"]?.jsonPrimitive?.intOrNull ?: 0
+                    failed += result["failed"]?.jsonPrimitive?.intOrNull ?: 0
+                    remaining = result["remaining"]?.jsonPrimitive?.intOrNull ?: 0
+                    total += processed
+                    if (processed == 0) break
+                    progress.setMessage(
+                        "যাচাই হয়েছে: $total\nসঠিকভাবে মিলেছে: $verified\nAdmin review: $review\nব্যর্থ: $failed\nবাকি: $remaining\n\nচলমান রাখুন, স্ক্রিন বন্ধ করবেন না।"
+                    )
+                }
                 viewModel.refreshTable("products")
+                progress.dismiss()
                 AlertDialog.Builder(requireContext())
-                    .setTitle("AI ক্যাটাগরি যাচাই সম্পন্ন")
-                    .setMessage("এই ব্যাচে যাচাই: $processed\nনিশ্চিত ক্যাটাগরি: $verified\nAdmin review: $review\nব্যর্থ: $failed\nবাকি পণ্য: $remaining\n\nবাকি পণ্য যাচাই করতে আবার AI যাচাই বাটনে চাপ দিন।")
+                    .setTitle("ক্যাটাগরি অডিটের বর্তমান ফলাফল")
+                    .setMessage("মোট যাচাই: $total\nনিশ্চিত ক্যাটাগরি: $verified\nAdmin review: $review\nব্যর্থ: $failed\nএখনো বাকি: $remaining\n\nঅনিশ্চিত পণ্যগুলো Admin-এর ক্যাটাগরি রিভিউ তালিকায় আছে।")
                     .setPositiveButton("ঠিক আছে", null)
                     .show()
             } catch (error: Exception) {
-                AlertDialog.Builder(requireContext())
-                    .setTitle("AI যাচাই চালু হয়নি")
-                    .setMessage(error.message ?: "অজানা সমস্যা")
-                    .setPositiveButton("ঠিক আছে", null)
-                    .show()
+                progress.dismiss()
+                if (error !is CancellationException) {
+                    AlertDialog.Builder(requireContext())
+                        .setTitle("AI অডিট থেমে গেছে")
+                        .setMessage(error.message ?: "অজানা সমস্যা")
+                        .setPositiveButton("ঠিক আছে", null)
+                        .show()
+                }
             } finally {
+                categoryAuditJob = null
                 if (_binding != null) {
                     binding.btnCategoryAiAudit.isEnabled = true
-                    binding.btnCategoryAiAudit.text = "🖼️ ছবি দিয়ে AI ক্যাটাগরি যাচাই"
+                    binding.btnCategoryAiAudit.text = "🖼️ সব পণ্যের AI ক্যাটাগরি যাচাই"
                 }
             }
         }
