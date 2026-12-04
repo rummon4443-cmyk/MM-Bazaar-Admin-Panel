@@ -122,6 +122,10 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
                 .show(parentFragmentManager, "prodForm")
         }
 
+        binding.btnCategoryReview.setOnClickListener {
+            showCategoryReviewQueue()
+        }
+
         binding.btnExportCatalog.setOnClickListener {
             AdminUtils.shareCatalogImages(
                 requireContext(),
@@ -157,6 +161,66 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
                     adapter.submitList(it)
                 }
             }
+        }
+    }
+
+
+    private fun showCategoryReviewQueue() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val reviews = runCatching { viewModel.repo.fetchCategoryReviews() }
+                .getOrElse {
+                    viewModel.showMsg("ক্যাটাগরি রিভিউ লোড হয়নি: @@{it.message}", true)
+                    return@launch
+                }
+            val categories = viewModel.categories.value.filter { it.is_active }
+            if (reviews.isEmpty()) {
+                AlertDialog.Builder(requireContext())
+                    .setTitle("ক্যাটাগরি রিভিউ")
+                    .setMessage("এখন কোনো অনিশ্চিত ক্যাটাগরির পণ্য নেই।")
+                    .setPositiveButton("ঠিক আছে", null)
+                    .show()
+                return@launch
+            }
+            if (categories.isEmpty()) {
+                viewModel.showMsg("আগে সক্রিয় ক্যাটাগরি তৈরি করুন", true)
+                return@launch
+            }
+
+            val productsById = viewModel.products.value.associateBy { it.id }
+            fun showReview(index: Int) {
+                if (!isAdded) return
+                if (index >= reviews.size) {
+                    AlertDialog.Builder(requireContext())
+                        .setTitle("রিভিউ সম্পন্ন")
+                        .setMessage("@@{reviews.size}টি পণ্যের রিভিউ শেষ হয়েছে।")
+                        .setPositiveButton("ঠিক আছে", null)
+                        .show()
+                    return
+                }
+                val review = reviews[index]
+                val product = productsById[review.product_id]
+                val title = product?.title?.ifBlank { "নাম পাওয়া যায়নি" } ?: "পণ্য পাওয়া যায়নি"
+                val confidence = ((review.confidence ?: 0.0) * 100).toInt()
+                val message = "পণ্য: $title\\nSupplier Category: @@{review.raw_category.orEmpty()}\\nবর্তমান প্রস্তাব: @@{categories.firstOrNull { it.id == review.suggested_category_id }?.name ?: "নিশ্চিত নয়"}\\nConfidence: $confidence%\\n\\nসঠিক ক্যাটাগরি নির্বাচন করুন।"
+                AlertDialog.Builder(requireContext())
+                    .setTitle("ক্যাটাগরি রিভিউ @@{index + 1}/@@{reviews.size}")
+                    .setMessage(message)
+                    .setItems(categories.map { it.name }.toTypedArray()) { _, which ->
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            runCatching {
+                                viewModel.repo.approveCategoryReview(review.product_id, categories[which].id)
+                                viewModel.refreshTable("products")
+                                showReview(index + 1)
+                            }.onFailure {
+                                viewModel.showMsg("ক্যাটাগরি সেভ হয়নি: @@{it.message}", true)
+                            }
+                        }
+                    }
+                    .setNeutralButton("স্কিপ") { _, _ -> showReview(index + 1) }
+                    .setNegativeButton("পরে", null)
+                    .show()
+            }
+            showReview(0)
         }
     }
 
