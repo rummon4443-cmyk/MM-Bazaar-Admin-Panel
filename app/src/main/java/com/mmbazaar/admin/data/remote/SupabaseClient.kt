@@ -181,6 +181,31 @@ class SupabaseClient(context: Context) {
         }
     }
 
+    suspend fun invokeFunction(name: String, jsonBody: String): String = withContext(Dispatchers.IO) {
+        val tok = ensureValidTokenSync()
+        val longHttp = http.newBuilder()
+            .readTimeout(120, TimeUnit.SECONDS)
+            .callTimeout(140, TimeUnit.SECONDS)
+            .build()
+        val req = Request.Builder().url("$SUPABASE_URL/functions/v1/$name")
+            .addHeader("apikey", SUPABASE_KEY)
+            .addHeader("Authorization", "Bearer $tok")
+            .addHeader("Content-Type", "application/json")
+            .post(jsonBody.toRequestBody(jsonMedia))
+            .build()
+        longHttp.newCall(req).execute().use { res ->
+            val body = res.body?.string() ?: "{}"
+            if (!res.isSuccessful) {
+                val message = runCatching {
+                    json.parseToJsonElement(body).jsonObject["error"]?.jsonPrimitive?.contentOrNull
+                        ?: json.parseToJsonElement(body).jsonObject["message"]?.jsonPrimitive?.contentOrNull
+                }.getOrNull()
+                throw Exception(message ?: "AI category audit failed: HTTP ${res.code}")
+            }
+            body
+        }
+    }
+
     fun connectRealtime(scope: CoroutineScope, onTableEvent: (String) -> Unit) {
         disconnectRealtime()
         val wsUrl = SUPABASE_URL.replace("https://", "wss://") + "/realtime/v1/websocket?apikey=$SUPABASE_KEY&vsn=1.0.0"
