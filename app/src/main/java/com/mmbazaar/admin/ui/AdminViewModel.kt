@@ -20,7 +20,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-enum class ProductFilter { ALL, OUT_OF_STOCK, OWN, SUPPLIER }
+enum class ProductFilter { ALL, OUT_OF_STOCK, OWN }
 
 @OptIn(FlowPreview::class)
 class AdminViewModel(app: Application) : AndroidViewModel(app) {
@@ -67,7 +67,6 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
                 ProductFilter.ALL -> true
                 ProductFilter.OUT_OF_STOCK -> p.stock <= 0
                 ProductFilter.OWN -> p.supplier_id.isNullOrBlank() || p.supplier_id == "own"
-                ProductFilter.SUPPLIER -> !p.supplier_id.isNullOrBlank() && p.supplier_id != "own"
             }
             if (!okFilter) return@filter false
             if (tokens.isEmpty()) return@filter true

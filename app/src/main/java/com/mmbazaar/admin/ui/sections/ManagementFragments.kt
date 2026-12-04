@@ -123,15 +123,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                         val count = prods.count { it.supplier_id == s.id }
                         val acts = mutableListOf<Pair<String, () -> Unit>>()
                         if (s.whatsapp.isNotBlank()) acts.add("🟢 WA" to { AdminUtils.openWhatsApp(requireContext(), s.whatsapp, "হ্যালো ${s.name}") })
-                        if (s.api_endpoint.isNotBlank() && s.api_key.isNotBlank()) {
-                            acts.add("🔄 সিঙ্ক" to {
-                                viewModel.showMsg("⏳ ResellHat সিঙ্ক চলছে...")
-                                viewModel.runTask("API সিঙ্ক সম্পন্ন", "products") {
-                                    val (a, u) = viewModel.repo.syncSupplierProducts(s, viewModel.categories.value, viewModel.products.value)
-                                    viewModel.showMsg("✅ $a টি নতুন, $u টি আপডেট")
-                                }
-                            })
-                        }
                         acts.add("💰 পেমেন্ট" to { showSupplierPayDialog(s) })
                         acts.add("এডিট" to { showSupplierDialog(s) })
                         acts.add("রিসেট" to { viewModel.runTask("ব্যালেন্স রিসেট", "suppliers") { viewModel.repo.resetSupplierBalance(s.id) } })

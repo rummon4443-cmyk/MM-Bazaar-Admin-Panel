@@ -182,14 +182,6 @@
                 android:text="নিজস্ব পণ্য"
                 android:textSize="12sp" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipSup"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="34dp"
-                android:text="সাপ্লায়ার"
-                android:textSize="12sp" />
-
         </com.google.android.material.chip.ChipGroup>
 
     </HorizontalScrollView>
