@@ -145,6 +145,7 @@ data class ProductCategoryReview(
     val product_id: String = "",
     val raw_category: String? = null,
     val suggested_category_id: String? = null,
+    val previous_category_id: String? = null,
     val confidence: Double? = null,
     val match_type: String? = null,
     val candidates: JsonElement? = null,
