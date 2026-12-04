@@ -130,6 +130,38 @@ data class Supplier(
 }
 
 @Serializable
+data class ResellhatSyncRun(
+    val id: String = "",
+    val supplier_id: String = "",
+    val status: String = "queued",
+    val started_at: String = "",
+    val completed_at: String? = null,
+    val total_api: Int = 0,
+    val pages_fetched: Int = 0,
+    val added: Int = 0,
+    val updated: Int = 0,
+    val skipped: Int = 0,
+    val failed: Int = 0,
+    val duplicates: Int = 0,
+    val image_errors: Int = 0,
+    val message: String = "",
+    val triggered_by: String = "admin",
+    val created_at: String = ""
+)
+
+@Serializable
+data class ResellhatSyncEvent(
+    val id: Long = 0,
+    val run_id: String = "",
+    val level: String = "info",
+    val event_type: String = "",
+    val message: String = "",
+    val supplier_product_id: String? = null,
+    val product_title: String? = null,
+    val created_at: String = ""
+)
+
+@Serializable
 data class Category(
     val id: String = "",
     val name: String = "",
