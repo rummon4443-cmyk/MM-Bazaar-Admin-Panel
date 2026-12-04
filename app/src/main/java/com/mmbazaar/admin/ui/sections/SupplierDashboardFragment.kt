@@ -68,11 +68,20 @@ class SupplierDashboardFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // Dashboard data is remote and may be unavailable (for example, a reporting
+        // table permission or network error). Never let an uncaught fetch exception
+        // terminate the Android process while this screen is opening.
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.refreshTable("suppliers")
-            viewModel.refreshTable("products")
-            viewModel.refreshTable("orders")
-            viewModel.refreshTable("resellhat_sync_runs")
+            listOf("suppliers", "products", "orders", "resellhat_sync_runs").forEach { table ->
+                runCatching { viewModel.refreshTable(table) }
+                    .onFailure { error ->
+                        viewModel.showMsg(
+                            if (table.startsWith("resellhat_sync")) "Sync রিপোর্ট লোড হয়নি: ${error.message}"
+                            else "ড্যাশবোর্ড ডেটা লোড হয়নি: ${error.message}",
+                            true
+                        )
+                    }
+            }
         }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -193,7 +202,10 @@ class SupplierDashboardFragment : Fragment() {
         val currentId = viewModel.selectedResellhatRunId.value
         if (currentId != latest.id) {
             viewModel.selectedResellhatRunId.value = latest.id
-            viewLifecycleOwner.lifecycleScope.launch { viewModel.refreshTable("resellhat_sync_events") }
+            viewLifecycleOwner.lifecycleScope.launch {
+                runCatching { viewModel.refreshTable("resellhat_sync_events") }
+                    .onFailure { viewModel.showMsg("Sync event লোড হয়নি: ${it.message}", true) }
+            }
         }
     }
 
@@ -204,12 +216,15 @@ class SupplierDashboardFragment : Fragment() {
             runCatching { viewModel.repo.triggerResellhatSync("pilot") }
                 .onSuccess {
                     viewModel.showMsg("Resellhat Sync সম্পন্ন", false)
-                    viewModel.refreshTable("resellhat_sync_runs")
-                    viewModel.refreshTable("products")
+                    runCatching { viewModel.refreshTable("resellhat_sync_runs") }
+                        .onFailure { viewModel.showMsg("Sync রিপোর্ট রিফ্রেশ হয়নি: ${it.message}", true) }
+                    runCatching { viewModel.refreshTable("products") }
+                        .onFailure { viewModel.showMsg("পণ্য তালিকা রিফ্রেশ হয়নি: ${it.message}", true) }
                 }
                 .onFailure {
                     viewModel.showMsg("Sync ব্যর্থ: ${it.message}", true)
-                    viewModel.refreshTable("resellhat_sync_runs")
+                    runCatching { viewModel.refreshTable("resellhat_sync_runs") }
+                        .onFailure { viewModel.showMsg("Sync রিপোর্ট রিফ্রেশ হয়নি: ${it.message}", true) }
                 }
             if (isAdded) {
                 syncButton.isEnabled = true
