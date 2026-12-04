@@ -246,7 +246,8 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
                 val product = productsById[review.product_id]
                 val title = product?.title?.ifBlank { "নাম পাওয়া যায়নি" } ?: "পণ্য পাওয়া যায়নি"
                 val confidence = ((review.confidence ?: 0.0) * 100).toInt()
-                val message = "পণ্য: $title\nSupplier Category: ${review.raw_category.orEmpty()}\nবর্তমান প্রস্তাব: ${categories.firstOrNull { it.id == review.suggested_category_id }?.name ?: "নিশ্চিত নয়"}\nConfidence: $confidence%\n\nসঠিক ক্যাটাগরি নির্বাচন করুন।"
+                val previousCategory = categories.firstOrNull { it.id == review.previous_category_id }?.name ?: "নির্ধারিত ছিল না"
+                val message = "পণ্য: $title\nআগের ক্যাটাগরি (শুধু রেফারেন্স): $previousCategory\nSupplier Category: ${review.raw_category.orEmpty()}\nAI প্রস্তাব: ${categories.firstOrNull { it.id == review.suggested_category_id }?.name ?: "নিশ্চিত নয়"}\nConfidence: $confidence%\n\nসঠিক ক্যাটাগরি নির্বাচন করুন।"
                 AlertDialog.Builder(requireContext())
                     .setTitle("ক্যাটাগরি রিভিউ ${index + 1}/${reviews.size}")
                     .setMessage(message)
