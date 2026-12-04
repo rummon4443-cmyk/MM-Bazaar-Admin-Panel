@@ -25,6 +25,9 @@ import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.ui.ProductFilter
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonPrimitive
 
 class ProductsFragment : Fragment(R.layout.fragment_products) {
 
@@ -126,6 +129,15 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
             showCategoryReviewQueue()
         }
 
+        binding.btnCategoryAiAudit.setOnClickListener {
+            AlertDialog.Builder(requireContext())
+                .setTitle("ছবি দিয়ে AI ক্যাটাগরি যাচাই")
+                .setMessage("পরবর্তী ৫টি পণ্যের ছবি, নাম ও বিবরণ মিলিয়ে যাচাই হবে। নিশ্চিত মিল না পেলে পণ্যটি ভুল ক্যাটাগরিতে না রেখে Admin review-তে পাঠানো হবে। প্রথমবার চালানোর আগে Supabase Edge Function secret হিসেবে GEMINI_API_KEY যোগ থাকতে হবে।")
+                .setPositiveButton("যাচাই শুরু") { _, _ -> runCategoryAiBatch() }
+                .setNegativeButton("বাতিল", null)
+                .show()
+        }
+
         binding.btnExportCatalog.setOnClickListener {
             AdminUtils.shareCatalogImages(
                 requireContext(),
@@ -164,6 +176,39 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
         }
     }
 
+
+
+    private fun runCategoryAiBatch() {
+        binding.btnCategoryAiAudit.isEnabled = false
+        binding.btnCategoryAiAudit.text = "AI যাচাই চলছে..."
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val result = viewModel.repo.runCategoryVisionBatch(5)
+                val processed = result["processed"]?.jsonPrimitive?.intOrNull ?: 0
+                val verified = result["verified"]?.jsonPrimitive?.intOrNull ?: 0
+                val review = result["needs_review"]?.jsonPrimitive?.intOrNull ?: 0
+                val failed = result["failed"]?.jsonPrimitive?.intOrNull ?: 0
+                val remaining = result["remaining"]?.jsonPrimitive?.intOrNull ?: 0
+                viewModel.refreshTable("products")
+                AlertDialog.Builder(requireContext())
+                    .setTitle("AI ক্যাটাগরি যাচাই সম্পন্ন")
+                    .setMessage("এই ব্যাচে যাচাই: $processed\nনিশ্চিত ক্যাটাগরি: $verified\nAdmin review: $review\nব্যর্থ: $failed\nবাকি পণ্য: $remaining\n\nবাকি পণ্য যাচাই করতে আবার AI যাচাই বাটনে চাপ দিন।")
+                    .setPositiveButton("ঠিক আছে", null)
+                    .show()
+            } catch (error: Exception) {
+                AlertDialog.Builder(requireContext())
+                    .setTitle("AI যাচাই চালু হয়নি")
+                    .setMessage(error.message ?: "অজানা সমস্যা")
+                    .setPositiveButton("ঠিক আছে", null)
+                    .show()
+            } finally {
+                if (_binding != null) {
+                    binding.btnCategoryAiAudit.isEnabled = true
+                    binding.btnCategoryAiAudit.text = "🖼️ ছবি দিয়ে AI ক্যাটাগরি যাচাই"
+                }
+            }
+        }
+    }
 
     private fun showCategoryReviewQueue() {
         viewLifecycleOwner.lifecycleScope.launch {
