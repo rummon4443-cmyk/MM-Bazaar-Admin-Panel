@@ -141,8 +141,13 @@ class AdminRepository(val client: SupabaseClient) {
     }
 
     suspend fun saveProduct(id: String?, payload: JsonObject) {
-        if (id == null) client.post("products", payload.toString(), returnRepresentation = false)
-        else client.patch("products?id=eq.$id", payload.toString(), returnRepresentation = false)
+        // A category chosen by an admin is authoritative and must not be overwritten by supplier sync.
+        val safePayload = buildJsonObject {
+            payload.forEach { (key, value) -> put(key, value) }
+            if ("category_id" in payload) put("category_locked", true)
+        }
+        if (id == null) client.post("products", safePayload.toString(), returnRepresentation = false)
+        else client.patch("products?id=eq.$id", safePayload.toString(), returnRepresentation = false)
         logActivity("প্রোডাক্ট সেভ: ${payload["title"]?.jsonPrimitive?.contentOrNull ?: ""}")
     }
 
@@ -174,55 +179,169 @@ class AdminRepository(val client: SupabaseClient) {
 
     suspend fun syncSupplierProducts(sup: Supplier, categories: List<Category>, existing: List<Product>): Pair<Int, Int> = withContext(Dispatchers.IO) {
         if (sup.api_endpoint.isBlank() || sup.api_key.isBlank()) throw Exception("API Endpoint ও Key দিন")
-        val bySupId = existing.filter { !it.supplier_product_id.isNullOrBlank() }.associateBy { it.supplier_product_id!! }.toMutableMap()
-        val byTitle = existing.associateBy { it.title.lowercase().replace(Regex("[^a-z0-9\\u0980-\\u09FF]"), "") }.toMutableMap()
-        var page = 1; var added = 0; var updated = 0
+
+        // Never match a product owned by another supplier or by the store.
+        val bySupId = existing
+            .filter { it.supplier_id == sup.id && !it.supplier_product_id.isNullOrBlank() }
+            .associateBy { it.supplier_product_id!! }
+            .toMutableMap()
+        val byTitle = existing
+            .filter { it.supplier_id == sup.id }
+            .associateBy { it.title.lowercase().replace(Regex("[^a-z0-9\\u0980-\\u09FF]"), "") }
+            .toMutableMap()
+
+        var page = 1
+        var added = 0
+        var updated = 0
+
         while (page <= 100) {
             val sep = if (sup.api_endpoint.contains("?")) "&" else "?"
-            val req = Request.Builder().url("${sup.api_endpoint.trim()}${sep}per_page=100&page=$page")
-                .addHeader("Authorization", "Bearer ${sup.api_key.trim()}").addHeader("Accept", "application/json").build()
-            val bodyStr = imgHttp.newCall(req).execute().use { res -> if (!res.isSuccessful) throw Exception("API Error: ${res.code}"); res.body?.string() ?: "{}" }
+            val req = Request.Builder()
+                .url("\${sup.api_endpoint.trim()}\${sep}per_page=100&page=\$page")
+                .addHeader("Authorization", "Bearer \${sup.api_key.trim()}")
+                .addHeader("Accept", "application/json")
+                .build()
+
+            val bodyStr = imgHttp.newCall(req).execute().use { res ->
+                if (!res.isSuccessful) throw Exception("API Error: \${res.code}")
+                res.body?.string() ?: "{}"
+            }
             val root = JSONObject(bodyStr)
             val dataObj = root.opt("data")
-            val arr = (dataObj as? JSONObject)?.optJSONArray("data") ?: root.optJSONArray("data") ?: root.optJSONArray("products")
+            val arr = (dataObj as? JSONObject)?.optJSONArray("data")
+                ?: root.optJSONArray("data")
+                ?: root.optJSONArray("products")
+
             if (arr == null || arr.length() == 0) break
+
+            fun externalCategory(rh: JSONObject): String {
+                val raw = rh.opt("category")
+                return when (raw) {
+                    is JSONObject -> raw.optString("name").ifBlank { raw.optString("title") }
+                    is String -> raw
+                    else -> rh.optString("category_name").ifBlank { rh.optString("category_title") }
+                }.trim()
+            }
+
+            // Resolve all products in one database round-trip per API page.
+            val resolverItems = buildJsonArray {
+                for (i in 0 until arr.length()) {
+                    val rh = arr.optJSONObject(i) ?: continue
+                    val title = rh.optString("name").ifBlank { rh.optString("title") }.trim()
+                    if (title.isBlank()) continue
+                    add(buildJsonObject {
+                        put("key", i.toString())
+                        put("external_category", externalCategory(rh))
+                        put("title", title)
+                        put("description", rh.optString("description").take(2000))
+                    })
+                }
+            }
+            val resolverResponse = client.rpc(
+                "resolve_product_categories",
+                buildJsonObject {
+                    put("p_supplier_id", sup.id)
+                    put("p_products", resolverItems)
+                }.toString()
+            )
+            val resolvedRows = j.decodeFromString<JsonArray>(resolverResponse)
+            val resolutionByIndex = resolvedRows.associate { row ->
+                val obj = row.jsonObject
+                (obj["key"]?.jsonPrimitive?.contentOrNull ?: "") to (obj["result"]?.jsonObject ?: JsonObject(emptyMap()))
+            }
+
             val toInsert = mutableListOf<JsonObject>()
             for (i in 0 until arr.length()) {
                 val rh = arr.getJSONObject(i)
-                val title = (rh.optString("name").ifBlank { rh.optString("title") }).trim()
+                val title = rh.optString("name").ifBlank { rh.optString("title") }.trim()
                 if (title.isEmpty()) continue
+
                 val rhId = rh.optString("id")
+                val externalCat = externalCategory(rh)
                 val clean = title.lowercase().replace(Regex("[^a-z0-9\\u0980-\\u09FF]"), "")
                 val match = (if (rhId.isNotBlank()) bySupId[rhId] else null) ?: byTitle[clean]
+
+                val resolution = resolutionByIndex[i.toString()] ?: JsonObject(emptyMap())
+                val categoryId = resolution["category_id"]?.jsonPrimitive?.contentOrNull
+                val confidence = resolution["confidence"]?.jsonPrimitive?.doubleOrNull ?: 0.0
+                val isAutoCategory = resolution["status"]?.jsonPrimitive?.contentOrNull == "auto" &&
+                    confidence >= 0.90 && !categoryId.isNullOrBlank()
+                val matchType = resolution["match_type"]?.jsonPrimitive?.contentOrNull ?: "manual_review"
+
                 val ws = rh.optDouble("wholesale_price", rh.optDouble("purchase_price", rh.optDouble("price", 0.0)))
                 val retail = rh.optDouble("retail_price", rh.optDouble("price", 0.0))
                 val calcPrice = if (ws > 0) ceil(ws + sup.delivery_cost + (ws * sup.profit_percent / 100.0)) else retail
-                val imgUrl = rh.optString("image_url").ifBlank { rh.optString("image").ifBlank { "https://via.placeholder.com/300" } }
-                val catId = categories.firstOrNull()?.id ?: ""
+                val imgUrl = rh.optString("image_url").ifBlank {
+                    rh.optString("image").ifBlank { "https://via.placeholder.com/300" }
+                }
+
                 if (match != null) {
                     val upd = buildJsonObject {
-                        put("supplier_id", sup.id); if (rhId.isNotBlank()) put("supplier_product_id", rhId)
-                        if (calcPrice > 0) put("price", calcPrice); if (ws > 0) put("purchase_price", ws)
+                        put("supplier_id", sup.id)
+                        if (rhId.isNotBlank()) put("supplier_product_id", rhId)
+                        if (calcPrice > 0) put("price", calcPrice)
+                        if (ws > 0) put("purchase_price", ws)
+                        put("supplier_category_raw", externalCat)
+                        if (!match.category_locked) {
+                            if (isAutoCategory) {
+                                put("category_id", categoryId!!)
+                                put("category_confidence", confidence)
+                                put("category_match_type", matchType)
+                                put("category_review_status", "auto")
+                            } else {
+                                put("category_id", JsonNull)
+                                put("category_confidence", confidence)
+                                put("category_match_type", matchType)
+                                put("category_review_status", "pending")
+                            }
+                        }
                     }
-                    client.patch("products?id=eq.${match.id}", upd.toString(), returnRepresentation = false); updated++
+                    client.patch("products?id=eq.\${match.id}", upd.toString(), returnRepresentation = false)
+                    updated++
                 } else {
                     val np = buildJsonObject {
-                        put("title", title); put("price", if (calcPrice > 0) calcPrice else retail)
-                        put("purchase_price", ws); put("stock", 50); put("image_url", imgUrl)
-                        put("description", rh.optString("description").take(500)); put("category_id", catId)
-                        put("supplier_id", sup.id); put("supplier_product_id", rhId); put("is_active", true)
+                        put("title", title)
+                        put("price", if (calcPrice > 0) calcPrice else retail)
+                        put("purchase_price", ws)
+                        put("stock", 50)
+                        put("image_url", imgUrl)
+                        put("description", rh.optString("description").take(500))
+                        put("category_id", if (isAutoCategory) JsonPrimitive(categoryId!!) else JsonNull)
+                        put("supplier_id", sup.id)
+                        put("supplier_product_id", rhId)
+                        put("supplier_category_raw", externalCat)
+                        put("category_confidence", confidence)
+                        put("category_match_type", matchType)
+                        put("category_review_status", if (isAutoCategory) "auto" else "pending")
+                        put("is_active", true)
                         put("created_at", AdminUtils.nowIso())
                     }
-                    toInsert.add(np); added++
+                    toInsert.add(np)
+                    added++
                 }
             }
+
             if (toInsert.isNotEmpty()) {
-                toInsert.chunked(25).forEach { ch -> client.post("products", JsonArray(ch).toString()) }
+                toInsert.chunked(25).forEach { chunk ->
+                    client.post("products", JsonArray(chunk).toString(), returnRepresentation = false)
+                }
             }
+
             if (arr.length() < 100) break
             page++
         }
         added to updated
+    }
+
+    suspend fun fetchCategoryReviews(): List<ProductCategoryReview> =
+        fetchAllRows("product_category_reviews?select=*&status=eq.pending&order=confidence.asc")
+
+    suspend fun approveCategoryReview(productId: String, categoryId: String) {
+        client.rpc("admin_review_product_category", buildJsonObject {
+            put("p_product_id", productId)
+            put("p_category_id", categoryId)
+        }.toString())
+        logActivity("প্রোডাক্ট ক্যাটাগরি অনুমোদন: #${productId.take(8)}")
     }
 
     suspend fun saveCategory(id: String?, name: String, order: Int, active: Boolean) {
