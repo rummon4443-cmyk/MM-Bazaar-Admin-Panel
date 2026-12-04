@@ -126,8 +126,20 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                         acts.add("💰 পেমেন্ট" to { showSupplierPayDialog(s) })
                         acts.add("এডিট" to { showSupplierDialog(s) })
                         acts.add("রিসেট" to { viewModel.runTask("ব্যালেন্স রিসেট", "suppliers") { viewModel.repo.resetSupplierBalance(s.id) } })
-                        acts.add("ডিলিট" to { viewModel.runTask("ডিলিট হয়েছে", "suppliers", "products") { viewModel.repo.deleteSupplier(s.id) } })
-                        RowUi(s.name, "📞 ${s.phone} • $count পণ্য • বাকি: ৳${s.dueAmount.toInt()}", actions = acts)
+                        val isResellhat = s.id == "fw2EDBdANABh1eilCTXd" ||
+                            s.name.contains("resell", ignoreCase = true)
+                        if (isResellhat) {
+                            acts.add(0, "📊 Sync রিপোর্ট" to { openResellhatDashboard(s.id) })
+                        } else {
+                            acts.add("ডিলিট" to { viewModel.runTask("ডিলিট হয়েছে", "suppliers", "products") { viewModel.repo.deleteSupplier(s.id) } })
+                        }
+                        RowUi(
+                            s.name,
+                            "📞 ${s.phone} • $count পণ্য • বাকি: ৳${s.dueAmount.toInt()}",
+                            badge = if (isResellhat) "LIVE REPORT" else null,
+                            actions = acts,
+                            onRowClick = if (isResellhat) ({ openResellhatDashboard(s.id) }) else null
+                        )
                     }))
                 }
                 "categories" -> viewModel.categories.collectLatest { cats ->
@@ -215,6 +227,13 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
     private fun showSimpleInput(title: String, onOk: (String) -> Unit) {
         val et = EditText(requireContext())
         AlertDialog.Builder(requireContext()).setTitle(title).setView(et).setPositiveButton("সেভ") { _, _ -> onOk(et.text.toString().trim()) }.setNegativeButton("বাতিল", null).show()
+    }
+
+    private fun openResellhatDashboard(supplierId: String) {
+        parentFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, com.mmbazaar.admin.ui.sections.SupplierDashboardFragment.newInstance(supplierId))
+            .addToBackStack("resellhat-dashboard")
+            .commit()
     }
 
     private fun showSupplierDialog(s: Supplier?) {
