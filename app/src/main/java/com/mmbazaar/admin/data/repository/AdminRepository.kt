@@ -197,7 +197,7 @@ class AdminRepository(val client: SupabaseClient) {
         while (page <= 100) {
             val sep = if (sup.api_endpoint.contains("?")) "&" else "?"
             val req = Request.Builder()
-                .url("${sup.api_endpoint.trim()}${sep}per_page=100&page=\$page")
+                .url("${sup.api_endpoint.trim()}${sep}per_page=100&page=$page")
                 .addHeader("Authorization", "Bearer ${sup.api_key.trim()}")
                 .addHeader("Accept", "application/json")
                 .build()
