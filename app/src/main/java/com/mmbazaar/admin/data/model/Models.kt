@@ -133,6 +133,7 @@ data class Supplier(
 data class Category(
     val id: String = "",
     val name: String = "",
+    val parent_id: String? = null,
     val icon_url: String = "",
     val sort_order: Int = 1,
     val is_active: Boolean = true,
