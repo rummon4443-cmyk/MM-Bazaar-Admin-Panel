@@ -105,6 +105,19 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCategoryReview"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="36dp"
+                android:layout_marginTop="6dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="🧠 ক্যাটাগরি রিভিউ / অনিশ্চিত পণ্য"
+                android:textSize="11sp"
+                android:textColor="@color/palette_ivory"
+                app:strokeColor="@color/palette_gold" />
+
         </LinearLayout>
 
     </com.google.android.material.card.MaterialCardView>
