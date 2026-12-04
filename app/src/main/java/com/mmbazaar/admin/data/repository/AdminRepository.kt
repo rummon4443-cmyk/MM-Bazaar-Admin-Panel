@@ -197,13 +197,13 @@ class AdminRepository(val client: SupabaseClient) {
         while (page <= 100) {
             val sep = if (sup.api_endpoint.contains("?")) "&" else "?"
             val req = Request.Builder()
-                .url("\${sup.api_endpoint.trim()}\${sep}per_page=100&page=\$page")
-                .addHeader("Authorization", "Bearer \${sup.api_key.trim()}")
+                .url("${sup.api_endpoint.trim()}${sep}per_page=100&page=\$page")
+                .addHeader("Authorization", "Bearer ${sup.api_key.trim()}")
                 .addHeader("Accept", "application/json")
                 .build()
 
             val bodyStr = imgHttp.newCall(req).execute().use { res ->
-                if (!res.isSuccessful) throw Exception("API Error: \${res.code}")
+                if (!res.isSuccessful) throw Exception("API Error: ${res.code}")
                 res.body?.string() ?: "{}"
             }
             val root = JSONObject(bodyStr)
@@ -296,7 +296,7 @@ class AdminRepository(val client: SupabaseClient) {
                             }
                         }
                     }
-                    client.patch("products?id=eq.\${match.id}", upd.toString(), returnRepresentation = false)
+                    client.patch("products?id=eq.${match.id}", upd.toString(), returnRepresentation = false)
                     updated++
                 } else {
                     val np = buildJsonObject {
