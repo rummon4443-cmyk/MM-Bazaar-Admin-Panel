@@ -336,6 +336,16 @@ class AdminRepository(val client: SupabaseClient) {
     suspend fun fetchCategoryReviews(): List<ProductCategoryReview> =
         fetchAllRows("product_category_reviews?select=*&status=eq.pending&order=confidence.asc")
 
+    suspend fun runCategoryVisionBatch(limit: Int = 5): JsonObject {
+        val body = buildJsonObject {
+            put("action", "batch")
+            put("limit", limit.coerceIn(1, 10))
+        }.toString()
+        return j.parseToJsonElement(
+            client.invokeFunction("audit-product-categories", body)
+        ).jsonObject
+    }
+
     suspend fun approveCategoryReview(productId: String, categoryId: String) {
         client.rpc("admin_review_product_category", buildJsonObject {
             put("p_product_id", productId)
