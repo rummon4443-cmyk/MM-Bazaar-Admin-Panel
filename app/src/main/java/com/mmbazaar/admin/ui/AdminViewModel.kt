@@ -40,6 +40,9 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
     val orders = MutableStateFlow<List<Order>>(emptyList())
     val products = MutableStateFlow<List<Product>>(emptyList())
     val suppliers = MutableStateFlow<List<Supplier>>(emptyList())
+    val resellhatSyncRuns = MutableStateFlow<List<ResellhatSyncRun>>(emptyList())
+    val resellhatSyncEvents = MutableStateFlow<List<ResellhatSyncEvent>>(emptyList())
+    val selectedResellhatRunId = MutableStateFlow("")
     val categories = MutableStateFlow<List<Category>>(emptyList())
     val banners = MutableStateFlow<List<Banner>>(emptyList())
     val coupons = MutableStateFlow<List<Coupon>>(emptyList())
@@ -175,6 +178,19 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
             "products" -> products.value = repo.fetchProducts()
             "categories" -> categories.value = repo.fetchCategories()
             "suppliers" -> suppliers.value = repo.fetchSuppliers()
+            "resellhat_sync_runs" -> {
+                resellhatSyncRuns.value = repo.fetchResellhatSyncRuns()
+                val latestId = resellhatSyncRuns.value.firstOrNull()?.id.orEmpty()
+                if (selectedResellhatRunId.value.isBlank()) selectedResellhatRunId.value = latestId
+                if (selectedResellhatRunId.value.isNotBlank()) {
+                    resellhatSyncEvents.value = repo.fetchResellhatSyncEvents(selectedResellhatRunId.value)
+                }
+            }
+            "resellhat_sync_events" -> {
+                if (selectedResellhatRunId.value.isNotBlank()) {
+                    resellhatSyncEvents.value = repo.fetchResellhatSyncEvents(selectedResellhatRunId.value)
+                }
+            }
             "banners" -> banners.value = repo.fetchBanners()
             "coupons" -> coupons.value = repo.fetchCoupons()
             "bundles" -> bundles.value = repo.fetchBundles()

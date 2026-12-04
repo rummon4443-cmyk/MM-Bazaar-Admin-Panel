@@ -177,6 +177,17 @@ class AdminRepository(val client: SupabaseClient) {
         client.patch("suppliers?id=eq.$id", """{"total_bill":0,"total_paid":0,"payment_history":[]}""")
     }
 
+    suspend fun fetchResellhatSyncRuns(): List<ResellhatSyncRun> =
+        fetchAllRows("resellhat_sync_runs?select=*&order=started_at.desc&limit=30")
+
+    suspend fun fetchResellhatSyncEvents(runId: String): List<ResellhatSyncEvent> =
+        fetchAllRows("resellhat_sync_events?select=*&run_id=eq.$runId&order=created_at.desc&limit=100")
+
+    suspend fun triggerResellhatSync(): JsonObject {
+        val response = client.invokeFunction("resellhat-sync", """{"action":"sync"}""")
+        return j.parseToJsonElement(response).jsonObject
+    }
+
     suspend fun fetchCategoryReviews(): List<ProductCategoryReview> =
         fetchAllRows("product_category_reviews?select=*&status=eq.pending&order=confidence.asc")
 
