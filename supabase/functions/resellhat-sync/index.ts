@@ -1,0 +1,209 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const reply = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+function productArray(root: any): any[] {
+  const data = root?.data;
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.data)) return data.data;
+  if (Array.isArray(data?.products)) return data.products;
+  if (Array.isArray(root?.products)) return root.products;
+  return [];
+}
+function categoryName(value: unknown, row: any): string {
+  if (typeof value === "string") return value.trim();
+  if (value && typeof value === "object") {
+    const item = value as Record<string, unknown>;
+    return String(item.name || item.title || "").trim();
+  }
+  return String(row.category_name || row.category_title || "").trim();
+}
+function num(value: unknown): number {
+  const n = typeof value === "number" ? value : Number(String(value ?? "").replace(/[^0-9.\-]/g, ""));
+  return Number.isFinite(n) ? n : 0;
+}
+function safeImage(value: unknown): string {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== "https:") return "";
+    if (!(u.hostname === "resellhat.com" || u.hostname.endsWith(".resellhat.com") ||
+          u.hostname === "i.ibb.co" || u.hostname.endsWith(".ibb.co"))) return "";
+    return u.toString();
+  } catch { return ""; }
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return reply({ error: "POST required" }, 405);
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader?.startsWith("Bearer ")) return reply({ error: "Authentication required" }, 401);
+
+  const url = Deno.env.get("SUPABASE_URL") || "";
+  const anon = Deno.env.get("SUPABASE_ANON_KEY") || "";
+  const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  if (!url || !anon || !service) return reply({ error: "Supabase function secrets are missing" }, 500);
+
+  const userClient = createClient(url, anon, { global: { headers: { Authorization: authHeader } } });
+  const { data: allowed, error: authError } = await userClient.rpc("admin_can_manage_products");
+  if (authError || allowed !== true) return reply({ error: "আপনার Sync চালানোর অনুমতি নেই" }, 403);
+
+  const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  const supplierId = "fw2EDBdANABh1eilCTXd";
+  const { data: supplier, error: supplierError } = await admin.from("suppliers")
+    .select("id,name,api_endpoint,api_key,profit_percent,delivery_cost").eq("id", supplierId).maybeSingle();
+  if (supplierError || !supplier) return reply({ error: supplierError?.message || "Resellhat supplier record not found" }, 404);
+  if (!supplier.api_endpoint || !supplier.api_key) return reply({ error: "Resellhat API Endpoint বা Key সেট করা নেই" }, 400);
+
+  let run: any;
+  const { data: newRun, error: runError } = await admin.from("resellhat_sync_runs").insert({
+    supplier_id: supplierId, status: "running", triggered_by: "admin", message: "API থেকে পণ্যের তালিকা যাচাই হচ্ছে"
+  }).select("*").single();
+  if (runError || !newRun) {
+    if (runError?.code === "23505") return reply({ error: "একটি Sync ইতিমধ্যে চলছে" }, 409);
+    return reply({ error: runError?.message || "Sync report তৈরি করা যায়নি" }, 500);
+  }
+  run = newRun;
+  let added = 0, updated = 0, skipped = 0, failed = 0, duplicates = 0, imageErrors = 0, pages = 0, totalApi = 0;
+  const events: any[] = [];
+  const event = (level: string, type: string, message: string, externalId = "", title = "") => {
+    events.push({ run_id: run.id, level, event_type: type, message, supplier_product_id: externalId || null, product_title: title || null });
+  };
+
+  try {
+    const all: any[] = [];
+    const seen = new Set<string>();
+    const endpoint = new URL(String(supplier.api_endpoint).trim());
+    for (let page = 1; page <= 25; page++) {
+      endpoint.searchParams.set("per_page", "200");
+      endpoint.searchParams.set("page", String(page));
+      const response = await fetch(endpoint.toString(), {
+        headers: { Authorization: `Bearer ${String(supplier.api_key).trim()}`, Accept: "application/json" },
+        signal: AbortSignal.timeout(30000),
+      });
+      if (!response.ok) throw new Error(`Resellhat API HTTP ${response.status}`);
+      const root = await response.json();
+      const rows = productArray(root);
+      pages++;
+      if (!rows.length) break;
+      for (const row of rows) {
+        const id = String(row?.id ?? "").trim();
+        const title = String(row?.name || row?.title || "").trim();
+        if (!id || !title) { skipped++; event("warning", "invalid_record", "ID অথবা পণ্যের নাম নেই, বাদ দেওয়া হয়েছে", id, title); continue; }
+        if (seen.has(id)) { duplicates++; event("warning", "duplicate_api_id", "API-তে একই Product ID একাধিকবার এসেছে", id, title); continue; }
+        seen.add(id);
+        const wholesale = num(row.wholesale_price ?? row.purchase_price ?? row.price);
+        if (wholesale <= 0) { skipped++; event("warning", "invalid_price", "Wholesale price বৈধ নয়, বাদ দেওয়া হয়েছে", id, title); continue; }
+        const image = safeImage(row.image_url || row.image);
+        if (!image) imageErrors++;
+        all.push({ id, title, description: String(row.description || "").slice(0, 2000), category: categoryName(row.category, row),
+          wholesale, retail: num(row.retail_price || row.price), image, raw: row });
+      }
+      if (rows.length < 200) break;
+      if (page === 25) throw new Error("নিরাপত্তার জন্য সর্বোচ্চ ২৫ পৃষ্ঠা পর্যন্ত পড়া হয়েছে; API pagination সম্পূর্ণ হয়নি");
+    }
+    totalApi = all.length;
+    if (pages === 0) throw new Error("API থেকে কোনো পৃষ্ঠা পাওয়া যায়নি");
+    if (all.length === 0) throw new Error("API-তে কোনো বৈধ পণ্য পাওয়া যায়নি; কোনো ডেটা লেখা হয়নি");
+
+    const ids = all.map(p => p.id);
+    const existingRows: any[] = [];
+    for (let i = 0; i < ids.length; i += 100) {
+      const { data, error } = await admin.from("products").select("*")
+        .eq("supplier_id", supplierId).in("supplier_product_id", ids.slice(i, i + 100));
+      if (error) throw error;
+      existingRows.push(...(data || []));
+    }
+    const existingById = new Map(existingRows.map(p => [String(p.supplier_product_id), p]));
+
+    const resolverPayload = all.map((p, i) => ({
+      key: String(i), external_category: p.category, title: p.title, description: p.description.slice(0, 2000)
+    }));
+    const { data: resolved, error: resolveError } = await admin.rpc("resolve_product_categories", {
+      p_supplier_id: supplierId, p_products: resolverPayload
+    });
+    if (resolveError) throw new Error(`Category resolver failed: ${resolveError.message}`);
+    const resolutionByIndex = new Map((resolved || []).map((r: any) => [String(r.key), r.result || {}]));
+
+    const now = new Date().toISOString();
+    const rowsToUpsert = all.map((p, i) => {
+      const old = existingById.get(p.id);
+      const resolution: any = resolutionByIndex.get(String(i)) || {};
+      const categoryLocked = old?.category_locked === true;
+      const wholesale = p.wholesale;
+      const sellingPrice = Math.ceil(wholesale + num(supplier.delivery_cost) + wholesale * num(supplier.profit_percent) / 100);
+      const categoryId = categoryLocked ? old.category_id : (resolution.status === "auto" && num(resolution.confidence) >= 0.90 ? resolution.category_id : null);
+      return {
+        id: old?.id || crypto.randomUUID(),
+        title: p.title,
+        price: sellingPrice > 0 ? sellingPrice : p.retail,
+        purchase_price: wholesale,
+        stock: old ? old.stock : 50,
+        image_url: p.image || old?.image_url || "",
+        description: p.description || old?.description || "",
+        category_id: categoryId,
+        category_locked: categoryLocked,
+        category_confidence: categoryLocked ? old.category_confidence : num(resolution.confidence),
+        category_match_type: categoryLocked ? old.category_match_type : String(resolution.match_type || "manual_review"),
+        category_review_status: categoryLocked ? old.category_review_status : (categoryId ? "auto" : "pending"),
+        supplier_id: supplierId,
+        supplier_product_id: p.id,
+        supplier_category_raw: p.category,
+        is_active: true,
+        created_at: old?.created_at || now
+      };
+    });
+
+    for (let i = 0; i < rowsToUpsert.length; i += 25) {
+      const chunk = rowsToUpsert.slice(i, i + 25);
+      const { error } = await admin.from("products").upsert(chunk, { onConflict: "supplier_id,supplier_product_id" });
+      if (error) {
+        failed += chunk.length;
+        for (const item of chunk) event("error", "upsert_failed", error.message, item.supplier_product_id, item.title);
+      } else {
+        for (const item of chunk) {
+          if (existingById.has(item.supplier_product_id)) updated++; else added++;
+          event(existingById.has(item.supplier_product_id) ? "success" : "success",
+            existingById.has(item.supplier_product_id) ? "product_updated" : "product_added",
+            existingById.has(item.supplier_product_id) ? "পণ্য আপডেট হয়েছে" : "নতুন পণ্য যোগ হয়েছে",
+            item.supplier_product_id, item.title);
+        }
+      }
+      await admin.from("resellhat_sync_runs").update({
+        total_api: totalApi, pages_fetched: pages, added, updated, skipped, failed, duplicates, image_errors: imageErrors,
+        message: `প্রসেসিং: ${Math.min(i + chunk.length, rowsToUpsert.length)}/${rowsToUpsert.length}`
+      }).eq("id", run.id);
+      if (events.length >= 100) {
+        await admin.from("resellhat_sync_events").insert(events.splice(0, events.length));
+      }
+    }
+    if (events.length) await admin.from("resellhat_sync_events").insert(events);
+
+    const status = failed > 0 ? (added + updated > 0 ? "partial" : "failed") : (skipped > 0 || duplicates > 0 || imageErrors > 0 ? "partial" : "success");
+    const message = `সম্পন্ন: নতুন ${added}, আপডেট ${updated}, বাদ ${skipped}, ব্যর্থ ${failed}`;
+    await admin.from("resellhat_sync_runs").update({
+      status, completed_at: new Date().toISOString(), total_api: totalApi, pages_fetched: pages,
+      added, updated, skipped, failed, duplicates, image_errors: imageErrors, message
+    }).eq("id", run.id);
+    return reply({ run_id: run.id, status, total_api: totalApi, pages_fetched: pages, added, updated, skipped, failed, duplicates, image_errors: imageErrors, message });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown sync error";
+    if (events.length) await admin.from("resellhat_sync_events").insert(events);
+    await admin.from("resellhat_sync_runs").update({
+      status: "failed", completed_at: new Date().toISOString(), total_api: totalApi, pages_fetched: pages,
+      added, updated, skipped, failed: failed + 1, duplicates, image_errors: imageErrors, message
+    }).eq("id", run.id);
+    await admin.from("resellhat_sync_events").insert({
+      run_id: run.id, level: "error", event_type: "sync_failed", message
+    });
+    return reply({ run_id: run.id, status: "failed", error: message }, 500);
+  }
+});
