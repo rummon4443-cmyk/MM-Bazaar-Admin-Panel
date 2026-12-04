@@ -169,7 +169,7 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
         viewLifecycleOwner.lifecycleScope.launch {
             val reviews = runCatching { viewModel.repo.fetchCategoryReviews() }
                 .getOrElse {
-                    viewModel.showMsg("ক্যাটাগরি রিভিউ লোড হয়নি: @@{it.message}", true)
+                    viewModel.showMsg("ক্যাটাগরি রিভিউ লোড হয়নি: ${it.message}", true)
                     return@launch
                 }
             val categories = viewModel.categories.value.filter { it.is_active }
@@ -192,7 +192,7 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
                 if (index >= reviews.size) {
                     AlertDialog.Builder(requireContext())
                         .setTitle("রিভিউ সম্পন্ন")
-                        .setMessage("@@{reviews.size}টি পণ্যের রিভিউ শেষ হয়েছে।")
+                        .setMessage("${reviews.size}টি পণ্যের রিভিউ শেষ হয়েছে।")
                         .setPositiveButton("ঠিক আছে", null)
                         .show()
                     return
@@ -201,9 +201,9 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
                 val product = productsById[review.product_id]
                 val title = product?.title?.ifBlank { "নাম পাওয়া যায়নি" } ?: "পণ্য পাওয়া যায়নি"
                 val confidence = ((review.confidence ?: 0.0) * 100).toInt()
-                val message = "পণ্য: $title\\nSupplier Category: @@{review.raw_category.orEmpty()}\\nবর্তমান প্রস্তাব: @@{categories.firstOrNull { it.id == review.suggested_category_id }?.name ?: "নিশ্চিত নয়"}\\nConfidence: $confidence%\\n\\nসঠিক ক্যাটাগরি নির্বাচন করুন।"
+                val message = "পণ্য: $title\nSupplier Category: ${review.raw_category.orEmpty()}\nবর্তমান প্রস্তাব: ${categories.firstOrNull { it.id == review.suggested_category_id }?.name ?: "নিশ্চিত নয়"}\nConfidence: $confidence%\n\nসঠিক ক্যাটাগরি নির্বাচন করুন।"
                 AlertDialog.Builder(requireContext())
-                    .setTitle("ক্যাটাগরি রিভিউ @@{index + 1}/@@{reviews.size}")
+                    .setTitle("ক্যাটাগরি রিভিউ ${index + 1}/${reviews.size}")
                     .setMessage(message)
                     .setItems(categories.map { it.name }.toTypedArray()) { _, which ->
                         viewLifecycleOwner.lifecycleScope.launch {
@@ -212,7 +212,7 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
                                 viewModel.refreshTable("products")
                                 showReview(index + 1)
                             }.onFailure {
-                                viewModel.showMsg("ক্যাটাগরি সেভ হয়নি: @@{it.message}", true)
+                                viewModel.showMsg("ক্যাটাগরি সেভ হয়নি: ${it.message}", true)
                             }
                         }
                     }
