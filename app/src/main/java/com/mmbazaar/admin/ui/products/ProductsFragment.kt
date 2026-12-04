@@ -135,7 +135,7 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
         binding.btnCategoryAiAudit.setOnClickListener {
             AlertDialog.Builder(requireContext())
                 .setTitle("সব পণ্যের ছবি দিয়ে AI ক্যাটাগরি যাচাই")
-                .setMessage("এটি সব ২,১৭২টি পণ্যকে ৫টি করে ব্যাচে যাচাই করবে। প্রতিটি পণ্যের জন্য আলাদা image-only ও text-only AI পরীক্ষা হবে। নিশ্চিত মিল না পেলে পণ্যটি ভুল ক্যাটাগরিতে না রেখে Admin review-তে পাঠানো হবে। স্ক্রিন খোলা রাখুন। Gemini API quota/billing প্রযোজ্য হতে পারে। প্রথমে Supabase Edge Function secret হিসেবে GEMINI_API_KEY যোগ করুন।")
+                .setMessage("এটি বর্তমানে থাকা পণ্যগুলোকে ৫টি করে ব্যাচে যাচাই করবে। প্রতিটি পণ্যের জন্য আলাদা image-only ও text-only AI পরীক্ষা হবে। নিশ্চিত মিল না পেলে পণ্যটি ভুল ক্যাটাগরিতে না রেখে Admin review-তে পাঠানো হবে। স্ক্রিন খোলা রাখুন। Gemini API quota/billing প্রযোজ্য হতে পারে। প্রথমে Supabase Edge Function secret হিসেবে GEMINI_API_KEY যোগ করুন।")
                 .setPositiveButton("সম্পূর্ণ অডিট শুরু") { _, _ -> runFullCategoryAiAudit() }
                 .setNegativeButton("বাতিল", null)
                 .show()
@@ -163,7 +163,6 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
             viewModel.productFilter.value = when (ids.firstOrNull()) {
                 R.id.chipOut -> ProductFilter.OUT_OF_STOCK
                 R.id.chipOwn -> ProductFilter.OWN
-                R.id.chipSup -> ProductFilter.SUPPLIER
                 else -> ProductFilter.ALL
             }
         }
