@@ -1370,7 +1370,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Offline Read-only"
+            android:text="Offline Cache Status"
             android:textColor="@color/text_main"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -1462,7 +1462,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Backup &amp; Restore"
+            android:text="Backup Export"
             android:textColor="@color/text_main"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -1470,7 +1470,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
-            android:text="সেটিংস/রিপোর্টের নিরাপদ কপি"
+            android:text="লোকাল সেটিংসের কপি শেয়ার"
             android:textColor="#77808B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
@@ -1797,7 +1797,7 @@
                     android:id="@+id/featureNotificationInbox">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="112dp" android:orientation="vertical" android:padding="11dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📥" android:textSize="19sp" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Notification Inbox" android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Activity Inbox" android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="সব অ্যাডমিন অ্যালার্ট এক জায়গায়" android:textColor="#77808B" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="নোটিফিকেশন সেটআপ" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
                     </LinearLayout>
@@ -1812,7 +1812,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="4dp"
         android:layout_marginBottom="12dp"
-        android:text="নোট: এই মডিউল কার্ডগুলো ডিজাইন ও রোডম্যাপ হিসেবে দেখানো হয়েছে। যেসব ফিচারে নতুন ডেটা, অনুমতি বা backend দরকার, সেগুলো আলাদা করে বাস্তবায়ন করতে হবে।"
+        android:text="নোট: লোকাল ও বিদ্যমান ডেটা-নির্ভর কার্ডগুলো থেকে টুল চালু হবে। Backend, Android API বা অতিরিক্ত অনুমতি প্রয়োজন এমন ফিচারগুলো নিরাপদ ইন্টিগ্রেশন না হওয়া পর্যন্ত সীমিত থাকবে।"
         android:textColor="#7B8490"
         android:textSize="10sp"
         android:lineSpacingExtra="2dp" />
