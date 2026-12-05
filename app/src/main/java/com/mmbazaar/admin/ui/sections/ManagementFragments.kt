@@ -691,6 +691,15 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         setupSettingsSearch()
         setupLivePreview()
         setupDirtyTracking()
+        SettingsControlCenter(this, viewModel) { target ->
+            when (target) {
+                "store" -> scrollToSection(binding.sectionStoreProfile)
+                "payment" -> scrollToSection(binding.sectionPaymentConfig)
+                "delivery" -> scrollToSection(binding.sectionDeliveryPricing)
+                "system" -> scrollToSection(binding.sectionSystemControls)
+                "policies" -> scrollToSection(binding.sectionStorePolicies)
+            }
+        }.bind(view)
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.settings.collect { s ->
