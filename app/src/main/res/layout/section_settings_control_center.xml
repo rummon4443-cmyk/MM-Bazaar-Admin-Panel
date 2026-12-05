@@ -120,7 +120,8 @@
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
     app:strokeColor="#E9E4D9"
-    app:strokeWidth="1dp">
+    app:strokeWidth="1dp"
+                    android:id="@+id/featureStoreHours">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -171,7 +172,7 @@
     app:cardBackgroundColor="#F8F7F3"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+                    android:id="@+id/featureDeliveryCalculator">    app:strokeColor="#E9E4D9"
     app:strokeWidth="1dp">
     <LinearLayout
         android:layout_width="match_parent"
@@ -227,7 +228,8 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#F8F
+                    android:id="@+id/featureDeliveryZones">F3"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
     app:strokeColor="#E9E4D9"
@@ -278,7 +280,8 @@
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:layout_weight="1"
-    android:layout_marginEnd="0dp"
+    andro
+                    android:id="@+id/featureAnnouncements">d:layout_marginEnd="0dp"
     app:cardBackgroundColor="#F8F7F3"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
@@ -335,7 +338,8 @@
             android:layout_marginBottom="7dp">
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
-    android:layout_height="wrap_content"
+    android:layout_he
+                    android:id="@+id/featureNotifications">ght="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="#F8F7F3"
@@ -385,7 +389,8 @@
             android:textStyle="bold" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.card.MaterialCardView
+            <com.google.android.material.card.MaterialCa
+                    android:id="@+id/featureCheckout">dView
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:layout_weight="1"
@@ -476,7 +481,8 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:layout_marginBottom="7dp">
-            <com.google.android.material.card.MaterialCardView
+  
+                    android:id="@+id/featureSales">         <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:layout_weight="1"
@@ -527,7 +533,8 @@
             android:textSize="9sp"
             android:textStyle="bold" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</co
+                    android:id="@+id/featureLowStock">.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
     android:layout_height="wrap_content"
@@ -584,7 +591,8 @@
 
 <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="wra
+                    android:id="@+id/featureOrderIntel">_content"
             android:orientation="horizontal"
             android:layout_marginBottom="7dp">
             <com.google.android.material.card.MaterialCardView
@@ -634,7 +642,8 @@
             android:paddingEnd="7dp"
             android:paddingBottom="3dp"
             android:text="অর্ডার ডেটা"
-            android:textColor="@color/palette_navy"
+            android:textColor="@color/pal
+                    android:id="@+id/featureCustomerInsights">tte_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -691,7 +700,8 @@
             android:textStyle="bold" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
-        </LinearLayout>
+       
+                    android:id="@+id/featureProfitExpense"></LinearLayout>
 
 <LinearLayout
             android:layout_width="match_parent"
@@ -782,7 +792,8 @@
             android:layout_marginTop="3dp"
             android:layout_marginBottom="10dp"
             android:text="কম ধাপে বেশি কাজ, রিপোর্ট এবং দ্রুত অ্যাক্সেস"
-            android:textColor="#7B8490"
+          
+                    android:id="@+id/featureQuickActions"> android:textColor="#7B8490"
             android:textSize="10sp" />
         <LinearLayout
             android:layout_width="match_parent"
@@ -832,7 +843,8 @@
             android:layout_marginTop="7dp"
             android:background="@drawable/bg_order_count_pill"
             android:paddingStart="7dp"
-            android:paddingTop="3dp"
+            
+                    android:id="@+id/featureGlobalSearch">ndroid:paddingTop="3dp"
             android:paddingEnd="7dp"
             android:paddingBottom="3dp"
             android:text="লোকাল UI"
@@ -888,7 +900,8 @@
             android:paddingEnd="7dp"
             android:paddingBottom="3dp"
             android:text="ডেটা কোয়েরি"
-            android:textColor="@color/palette_navy"
+            android:textColor="@
+                    android:id="@+id/featureReportExport">olor/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -941,7 +954,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="7dp"
-            android:background="@drawable/bg_order_count_pill"
+
+                    android:id="@+id/featureInvoice">           android:background="@drawable/bg_order_count_pill"
             android:paddingStart="7dp"
             android:paddingTop="3dp"
             android:paddingEnd="7dp"
@@ -996,7 +1010,8 @@
             android:background="@drawable/bg_order_count_pill"
             android:paddingStart="7dp"
             android:paddingTop="3dp"
-            android:paddingEnd="7dp"
+            android:paddingEnd="7dp
+                    android:id="@+id/featureAdminGuide">
             android:paddingBottom="3dp"
             android:text="লোকাল PDF"
             android:textColor="@color/palette_navy"
@@ -1053,7 +1068,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="7dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
+         
+                    android:id="@+id/featureOffline">  android:paddingStart="7dp"
             android:paddingTop="3dp"
             android:paddingEnd="7dp"
             android:paddingBottom="3dp"
@@ -1090,7 +1106,8 @@
             android:textSize="14sp"
             android:textStyle="bold" />
         <TextView
-            android:layout_width="match_parent"
+  
+                    android:id="@+id/featureBiometric">         android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:layout_marginBottom="10dp"
@@ -1138,7 +1155,8 @@
             android:text="ফিঙ্গারপ্রিন্ট/ডিভাইস অথেনটিকেশন"
             android:textColor="#77808B"
             android:textSize="10sp"
-            android:lineSpacingExtra="2dp" />
+            android:lineSpacingExtra="2dp
+                    android:id="@+id/featureRoles"> />
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -1195,7 +1213,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="7dp"
-            android:background="@drawable/bg_order_count_pill"
+            android:b
+                    android:id="@+id/featureActivity">ckground="@drawable/bg_order_count_pill"
             android:paddingStart="7dp"
             android:paddingTop="3dp"
             android:paddingEnd="7dp"
@@ -1247,7 +1266,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="কে কখন কী পরিবর্তন করেছে"
-            android:textColor="#77808B"
+        
+                    android:id="@+id/featureSyncHealth">   android:textColor="#77808B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -1360,7 +1380,8 @@
             android:text="নেট ছাড়াই সংরক্ষিত তথ্য দেখা"
             android:textColor="#77808B"
             android:textSize="10sp"
-            android:lineSpacingExtra="2dp" />
+     
+                    android:id="@+id/featureInventoryRules">      android:lineSpacingExtra="2dp" />
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -1447,7 +1468,8 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+
+                    android:id="@+id/featureBackup">           android:layout_marginTop="3dp"
             android:text="সেটিংস/রিপোর্টের নিরাপদ কপি"
             android:textColor="#77808B"
             android:textSize="10sp"
@@ -1555,7 +1577,8 @@
             android:textColor="@color/text_main"
             android:textSize="12sp"
             android:textStyle="bold" />
-        <TextView
+        <TextVie
+                    android:id="@+id/featureSeo">
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
@@ -1609,7 +1632,8 @@
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+    
+                    android:id="@+id/featureChangeHistory">       android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="সেটিংস পরিবর্তনের আগের মান দেখা"
             android:textColor="#77808B"
@@ -1685,7 +1709,8 @@
                         android:orientation="vertical"
                         android:padding="11dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌙" android:textSize="19sp" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Dark Mode" android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
+                        <TextView android:layout_widt
+                    android:id="@+id/featureDarkMode">="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Dark Mode" android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="অ্যাডমিন অ্যাপের light/dark theme" android:textColor="#77808B" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="লোকাল UI" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
                     </LinearLayout>
@@ -1707,7 +1732,8 @@
                         android:padding="11dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🧩" android:textSize="19sp" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Custom Dashboard" android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="নিজের প্রয়োজনমতো উইজেট সাজানো" android:textColor="#77808B" android:textSize="10sp" />
+                        <TextView android:layout_widt
+                    android:id="@+id/featureDashboard">="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="নিজের প্রয়োজনমতো উইজেট সাজানো" android:textColor="#77808B" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="লোকাল UI" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -1728,7 +1754,8 @@
                     app:strokeColor="#E9E4D9"
                     app:strokeWidth="1dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="112dp" android:orientation="vertical" android:padding="11dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎧" android:textSize="19sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content
+                    android:id="@+id/featureSupport"> android:text="🎧" android:textSize="19sp" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Customer Support" android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="যোগাযোগ, FAQ ও সাপোর্ট চ্যানেল" android:textColor="#77808B" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="সেটআপ প্রয়োজন" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
@@ -1745,7 +1772,8 @@
                     app:strokeWidth="1dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="112dp" android:orientation="vertical" android:padding="11dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌐" android:textSize="19sp" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Website Control Center" android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Website Control Center"
+                    android:id="@+id/featureWebsite">android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="ওয়েবসাইটের ফিচার ও কনটেন্ট নিয়ন্ত্রণ" android:textColor="#77808B" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="বিদ্যমান সিস্টেম" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
                     </LinearLayout>
