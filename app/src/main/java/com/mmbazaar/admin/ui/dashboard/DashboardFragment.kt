@@ -52,6 +52,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentDashboardBinding.bind(view)
         binding.headerCard.setBackgroundResource(R.drawable.bg_dashboard_header)
+        binding.tvAdminBadge.text = "♛  ${viewModel.adminRole.value.label}"
         startHeaderAnimations()
 
         setupStatCards()
@@ -319,6 +320,15 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         binding.statUsers.tvStatIcon.text = "♟"
         binding.statBlocked.tvStatLabel.text = "Blocked"
         binding.statBlocked.tvStatIcon.text = "⊘"
+
+        binding.statSales.root.contentDescription = "Total sales. Tap to view orders."
+        binding.statOrders.root.contentDescription = "Total orders. Tap to view orders."
+        binding.statProfit.root.contentDescription = "Net profit. Tap to view orders."
+        binding.statPending.root.contentDescription = "Pending orders. Tap to view pending orders."
+        binding.statExpense.root.contentDescription = "Total expenses. Tap to view expenses."
+        binding.statSupplierDue.root.contentDescription = "Supplier due. Tap to view suppliers."
+        binding.statUsers.root.contentDescription = "Customers. Tap to view customers."
+        binding.statBlocked.root.contentDescription = "Blocked customers. Tap to view customer list."
     }
 
 
