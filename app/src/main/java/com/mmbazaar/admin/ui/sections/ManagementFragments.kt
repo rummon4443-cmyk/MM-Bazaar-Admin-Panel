@@ -562,14 +562,42 @@ private class SimpleRowAdapter : RecyclerView.Adapter<SimpleRowAdapter.VH>() {
     override fun onBindViewHolder(h: VH, pos: Int) {
         val r = list[pos]
         with(h.b) {
-            tvRowTitle.text = r.title; tvRowSubtitle.text = r.subtitle
+            val isResellhat = r.badge == "LIVE REPORT"
+            tvRowTitle.text = r.title
+            tvRowSubtitle.text = r.subtitle
+            tvRowTitle.setTextColor(if (isResellhat) android.graphics.Color.rgb(20, 43, 68) else android.graphics.Color.rgb(41, 45, 50))
             ivThumb.visibility = if (r.imageUrl != null) View.VISIBLE else View.GONE
             if (r.imageUrl != null) ivThumb.load(r.imageUrl)
-            tvRowBadge.visibility = if (r.badge != null) View.VISIBLE else View.GONE; tvRowBadge.text = r.badge
+            tvRowBadge.visibility = if (r.badge != null) View.VISIBLE else View.GONE
+            tvRowBadge.text = r.badge
+            if (isResellhat) {
+                tvRowBadge.setTextColor(android.graphics.Color.rgb(23, 107, 80))
+                tvRowBadge.setBackgroundColor(android.graphics.Color.rgb(220, 241, 231))
+                root.strokeColor = android.graphics.Color.rgb(190, 220, 203)
+                root.strokeWidth = (1 * root.resources.displayMetrics.density).toInt()
+                root.radius = 18f * root.resources.displayMetrics.density
+                root.cardElevation = 3f * root.resources.displayMetrics.density
+            }
             llRowActions.removeAllViews()
-            r.actions.forEach { (lbl, act) ->
-                llRowActions.addView(MaterialButton(root.context, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                    text = lbl; textSize = 11f
+            r.actions.forEachIndexed { index, pair ->
+                val (lbl, act) = pair
+                llRowActions.addView(MaterialButton(
+                    root.context,
+                    null,
+                    if (isResellhat && index == 0) com.google.android.material.R.attr.materialButtonStyle
+                    else com.google.android.material.R.attr.materialButtonOutlinedStyle
+                ).apply {
+                    text = lbl
+                    textSize = 11f
+                    isAllCaps = false
+                    cornerRadius = (12 * root.resources.displayMetrics.density).toInt()
+                    insetTop = 0
+                    insetBottom = 0
+                    minHeight = (38 * root.resources.displayMetrics.density).toInt()
+                    if (isResellhat && index == 0) {
+                        setBackgroundColor(android.graphics.Color.rgb(23, 107, 80))
+                        setTextColor(android.graphics.Color.WHITE)
+                    }
                     setOnClickListener { act() }
                 })
             }
