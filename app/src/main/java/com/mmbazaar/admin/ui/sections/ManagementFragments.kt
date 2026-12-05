@@ -237,49 +237,174 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
     }
 
     private fun showSupplierDialog(s: Supplier?) {
-        val box = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 24, 48, 0) }
-        val etN = EditText(requireContext()).apply { hint = "নাম *"; setText(s?.name ?: "") }
-        val etP = EditText(requireContext()).apply { hint = "ফোন *"; setText(s?.phone ?: "") }
-        val etW = EditText(requireContext()).apply { hint = "WhatsApp *"; setText(s?.whatsapp ?: "") }
-        val etA = EditText(requireContext()).apply { hint = "ঠিকানা"; setText(s?.address ?: "") }
-        val etK = EditText(requireContext()).apply { hint = "API Key"; setText(s?.api_key ?: "") }
-        val etE = EditText(requireContext()).apply { hint = "API Endpoint"; setText(s?.api_endpoint ?: "") }
-        val etPct = EditText(requireContext()).apply { hint = "লাভ (%)"; setText((s?.profit_percent ?: 30.0).toString()) }
         val isResellhat = s?.id == "fw2EDBdANABh1eilCTXd" ||
             s?.name?.contains("resell", ignoreCase = true) == true
-        val etDel = EditText(requireContext()).apply { hint = "ডেলিভারি চার্জ (৳)"; setText((s?.delivery_cost ?: 130.0).toString()) }
-        val etB = EditText(requireContext()).apply { hint = "মোট বিল"; setText((s?.total_bill ?: 0.0).toString()) }
-        listOf(etN, etP, etW, etA, etK, etE, etPct, etB).forEach { box.addView(it) }
-        if (!isResellhat) box.addView(etDel)
-        AlertDialog.Builder(requireContext()).setTitle("সাপ্লায়ার").setView(box).setPositiveButton("সেভ") { _, _ ->
-            val payload = buildJsonObject {
-                put("name", etN.text.toString().trim())
-                put("phone", etP.text.toString().trim())
-                put("whatsapp", etW.text.toString().trim().ifEmpty { etP.text.toString().trim() })
-                put("address", etA.text.toString().trim())
-                put("api_key", etK.text.toString().trim())
-                put("api_endpoint", etE.text.toString().trim())
-                put("profit_percent", etPct.text.toString().toDoubleOrNull() ?: 30.0)
-                if (isResellhat) put("delivery_cost", 0.0)
-                else put("delivery_cost", etDel.text.toString().toDoubleOrNull() ?: 130.0)
-                put("total_bill", etB.text.toString().toDoubleOrNull() ?: 0.0)
-                put("updated_at", AdminUtils.nowIso())
-                if (s == null) { put("total_paid", 0.0); put("payment_history", buildJsonArray {}); put("created_at", AdminUtils.nowIso()) }
+        val box = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 20, 48, 24)
+        }
+        val etN = supplierField(box, "সাপ্লায়ারের নাম", s?.name ?: "")
+        val etP = supplierField(box, "ফোন নম্বর", s?.phone ?: "", android.text.InputType.TYPE_CLASS_PHONE)
+        val etW = supplierField(box, "WhatsApp নম্বর", s?.whatsapp ?: "", android.text.InputType.TYPE_CLASS_PHONE)
+        val etA = supplierField(box, "ঠিকানা", s?.address ?: "", multiline = true)
+        val etK = supplierField(box, "API Key", s?.api_key ?: "")
+        val etE = supplierField(box, "API Endpoint", s?.api_endpoint ?: "")
+        val etPct = supplierField(box, "লাভের হার (%)", (s?.profit_percent ?: 30.0).toString(), android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.NUMBER_FLAG_DECIMAL)
+        val etB = supplierField(box, "মোট বিল (৳)", (s?.total_bill ?: 0.0).toString(), android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.NUMBER_FLAG_DECIMAL)
+        if (isResellhat) {
+            box.addView(TextView(requireContext()).apply {
+                text = "প্রাইসিং নিয়ম: ক্রয়মূল্য + নির্ধারিত লাভ (%)। অতিরিক্ত ডেলিভারি চার্জ যোগ হবে না।"
+                textSize = 12f
+                setTextColor(android.graphics.Color.rgb(23, 107, 80))
+                setPadding(24, 20, 24, 20)
+                background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_glass_card)
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 12 })
+        }
+        val etDel = supplierField(box, "ডেলিভারি চার্জ (৳)", (s?.delivery_cost ?: 130.0).toString(), android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.NUMBER_FLAG_DECIMAL)
+        if (isResellhat) box.removeView(etDel.parent as View)
+        val scroll = ScrollView(requireContext()).apply { isFillViewport = true; addView(box) }
+        val dialog = AlertDialog.Builder(requireContext())
+            .setTitle(if (s == null) "নতুন সাপ্লায়ার" else "সাপ্লায়ার এডিট")
+            .setView(scroll).setPositiveButton("সেভ", null).setNegativeButton("বাতিল", null).create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                if (etN.text.toString().trim().isEmpty() || etP.text.toString().trim().isEmpty()) {
+                    etN.error = if (etN.text.toString().trim().isEmpty()) "নাম লিখুন" else null
+                    etP.error = if (etP.text.toString().trim().isEmpty()) "ফোন নম্বর লিখুন" else null
+                    return@setOnClickListener
+                }
+                val payload = buildJsonObject {
+                    put("name", etN.text.toString().trim())
+                    put("phone", etP.text.toString().trim())
+                    put("whatsapp", etW.text.toString().trim().ifEmpty { etP.text.toString().trim() })
+                    put("address", etA.text.toString().trim())
+                    put("api_key", etK.text.toString().trim())
+                    put("api_endpoint", etE.text.toString().trim())
+                    put("profit_percent", etPct.text.toString().toDoubleOrNull() ?: 30.0)
+                    if (isResellhat) put("delivery_cost", 0.0)
+                    else put("delivery_cost", etDel.text.toString().toDoubleOrNull() ?: 130.0)
+                    put("total_bill", etB.text.toString().toDoubleOrNull() ?: 0.0)
+                    put("updated_at", AdminUtils.nowIso())
+                    if (s == null) {
+                        put("total_paid", 0.0)
+                        put("payment_history", buildJsonArray {})
+                        put("created_at", AdminUtils.nowIso())
+                    }
+                }
+                dialog.dismiss()
+                viewModel.runTask("সাপ্লায়ার সেভ হয়েছে", "suppliers") { viewModel.repo.saveSupplier(s?.id, payload) }
             }
-            viewModel.runTask("সাপ্লায়ার সেভ হয়েছে", "suppliers") { viewModel.repo.saveSupplier(s?.id, payload) }
-        }.setNegativeButton("বাতিল", null).show()
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(android.graphics.Color.rgb(23, 107, 80))
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(android.graphics.Color.rgb(100, 116, 139))
+        }
+        dialog.show()
     }
 
     private fun showSupplierPayDialog(s: Supplier) {
-        val box = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 24, 48, 0) }
-        val histTxt = s.payment_history.takeLast(5).reversed().joinToString("\n") { "• ৳${it.amount.toInt()} (${it.date.take(10)}) ${it.note}" }
-        val tv = TextView(requireContext()).apply { text = "মোট বিল: ৳${s.total_bill.toInt()} | বাকি: ৳${s.dueAmount.toInt()}\n\n$histTxt" }
-        val etAmt = EditText(requireContext()).apply { hint = "টাকা (৳)" }
-        val etNote = EditText(requireContext()).apply { hint = "নোট" }
-        box.addView(tv); box.addView(etAmt); box.addView(etNote)
-        AlertDialog.Builder(requireContext()).setTitle("পেমেন্ট: ${s.name}").setView(box).setPositiveButton("সেভ") { _, _ ->
-            viewModel.runTask("পেমেন্ট সেভ", "suppliers") { viewModel.repo.paySupplier(s, etAmt.text.toString().toDoubleOrNull() ?: 0.0, etNote.text.toString()) }
-        }.setNegativeButton("বাতিল", null).show()
+        val box = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(48, 20, 48, 24)
+        }
+        val summary = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(28, 24, 28, 24)
+            background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_luxury_header)
+        }
+        summary.addView(TextView(requireContext()).apply {
+            text = "বর্তমান বকেয়া"
+            textSize = 12f
+            setTextColor(android.graphics.Color.WHITE)
+        })
+        summary.addView(TextView(requireContext()).apply {
+            text = "৳\${s.dueAmount.toInt()}"
+            textSize = 27f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(android.graphics.Color.WHITE)
+            setPadding(0, 8, 0, 6)
+        })
+        summary.addView(TextView(requireContext()).apply {
+            text = "মোট বিল ৳\${s.total_bill.toInt()}   •   পরিশোধ ৳\${s.total_paid.toInt()}"
+            textSize = 11f
+            setTextColor(android.graphics.Color.rgb(235, 229, 211))
+        })
+        box.addView(summary, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 20 })
+        val histTxt = s.payment_history.takeLast(5).reversed().joinToString("\\n") {
+            "৳\${it.amount.toInt()}  •  \${it.date.take(10)}\\n\${it.note}"
+        }
+        if (histTxt.isNotBlank()) {
+            box.addView(TextView(requireContext()).apply {
+                text = "সাম্প্রতিক পেমেন্ট"
+                textSize = 13f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                setTextColor(android.graphics.Color.rgb(31, 47, 70))
+                setPadding(0, 0, 0, 8)
+            })
+            box.addView(TextView(requireContext()).apply {
+                text = histTxt
+                textSize = 12f
+                setTextColor(android.graphics.Color.rgb(100, 116, 139))
+                setLineSpacing(5f, 1f)
+                setPadding(22, 18, 22, 18)
+                background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_glass_card)
+            }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 18 })
+        }
+        val etAmt = supplierField(box, "পেমেন্টের পরিমাণ (৳)", "", android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.NUMBER_FLAG_DECIMAL)
+        val etNote = supplierField(box, "পেমেন্ট নোট", "", multiline = true)
+        val scroll = ScrollView(requireContext()).apply { isFillViewport = true; addView(box) }
+        val dialog = AlertDialog.Builder(requireContext())
+            .setTitle("পেমেন্ট • \${s.name}")
+            .setView(scroll).setPositiveButton("পেমেন্ট সেভ", null).setNegativeButton("বাতিল", null).create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val amount = etAmt.text.toString().toDoubleOrNull() ?: 0.0
+                if (amount <= 0.0) {
+                    etAmt.error = "সঠিক টাকার পরিমাণ লিখুন"
+                    return@setOnClickListener
+                }
+                dialog.dismiss()
+                viewModel.runTask("পেমেন্ট সেভ", "suppliers") {
+                    viewModel.repo.paySupplier(s, amount, etNote.text.toString())
+                }
+            }
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(android.graphics.Color.rgb(23, 107, 80))
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(android.graphics.Color.rgb(100, 116, 139))
+        }
+        dialog.show()
+    }
+
+    private fun supplierField(
+        parent: LinearLayout,
+        label: String,
+        value: String,
+        inputType: Int = android.text.InputType.TYPE_CLASS_TEXT,
+        multiline: Boolean = false
+    ): EditText {
+        val wrapper = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
+        wrapper.addView(TextView(requireContext()).apply {
+            text = label
+            textSize = 12f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(android.graphics.Color.rgb(71, 85, 105))
+            setPadding(2, 12, 2, 6)
+        })
+        val edit = EditText(requireContext()).apply {
+            setText(value)
+            this.inputType = inputType
+            textSize = 14f
+            setTextColor(android.graphics.Color.rgb(31, 41, 55))
+            setHintTextColor(android.graphics.Color.rgb(148, 163, 184))
+            setPadding(24, 16, 24, 16)
+            minHeight = 52
+            background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_login_field)
+            if (multiline) {
+                minLines = 2
+                maxLines = 4
+                gravity = android.view.Gravity.TOP or android.view.Gravity.START
+            } else isSingleLine = true
+        }
+        wrapper.addView(edit, LinearLayout.LayoutParams(-1, -2))
+        parent.addView(wrapper, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 4 })
+        return edit
     }
 
     private fun showCategoryDialog(c: Category?) {
