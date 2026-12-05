@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.ui.orders
 
 import android.app.AlertDialog
+import android.graphics.Color
 import android.os.Bundle
 import android.content.Intent
 import android.net.Uri
@@ -11,6 +12,7 @@ import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -19,7 +21,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.mmbazaar.admin.R
@@ -31,6 +33,10 @@ import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.ui.products.ProductImageViewer
 import com.mmbazaar.admin.util.AdminUtils
 import coil.load
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.launch
 
 class OrdersFragment : Fragment(R.layout.fragment_orders) {
@@ -46,11 +52,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         val adapter = OrderAdapter(
             isFraudPhone = { phone -> viewModel.orders.value.count { it.phone == phone && it.status == "cancelled" } >= 2 },
             onDetails = { showOrderDetailDialog(it) },
-            onStatusChange = { id, status ->
-                viewModel.runTask("স্ট্যাটাস: $status", "orders", "products", "suppliers") {
-                    viewModel.repo.updateOrderStatus(id, status)
-                }
-            },
+            onStatusChange = { id, status -> confirmStatusChange(id, status) },
             onBillClick = { AdminUtils.shareInvoiceImage(requireContext(), it, viewModel.settings.value.phone) },
             onCourierClick = { showCourierDialog(it) },
             onSupplierWaClick = { sendToSuppliers(it) },
@@ -59,11 +61,11 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             }
         )
 
-        binding.rvOrders.layoutManager = GridLayoutManager(requireContext(), 2)
+        binding.rvOrders.layoutManager = LinearLayoutManager(requireContext())
         binding.rvOrders.setHasFixedSize(false)
         binding.rvOrders.clipToPadding = false
-        val gridPadding = (3 * resources.displayMetrics.density).toInt()
-        binding.rvOrders.setPadding(gridPadding, gridPadding, gridPadding, gridPadding)
+        val listPadding = dp(3)
+        binding.rvOrders.setPadding(listPadding, listPadding, listPadding, listPadding)
         binding.rvOrders.adapter = adapter
 
         val refreshOrders: () -> Unit = {
@@ -93,60 +95,233 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.filteredOrders.collect { adapter.submitList(it) }
+                viewModel.filteredOrders.collect { orders ->
+                    adapter.submitList(orders)
+                    binding.tvOrderResultsCount.text = orders.size.toString() + " টি"
+                    binding.tvOrdersEmpty.visibility = if (orders.isEmpty()) View.VISIBLE else View.GONE
+                }
             }
         }
     }
 
     private fun showOrderDetailDialog(o: Order) {
-        val wrap = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 24, 48, 0) }
-        val itemsTxt = o.items.joinToString("\n") { "• ${it.title} (${it.selectedSize}/${it.selectedColor}) x${it.qty} = ৳${(it.price * it.qty).toInt()}" }
-        val timeline = o.status_history.joinToString("\n") { "✓ ${it.status} (${it.at.take(16)})" }
-        val tv = TextView(requireContext()).apply {
-            text = "গ্রাহক: ${o.customer_name}\nফোন: ${o.phone}\nঠিকানা: ${o.address}\n" +
-                (if (o.notes.isNotBlank()) "নোট: ${o.notes}\n" else "") +
-                "পেমেন্ট: ${o.payment_method} ${o.trx_id ?: ""}\n\nপণ্য:\n$itemsTxt\n\n" +
-                "সাবটোটাল: ৳${o.subtotal.toInt()} | ডেলিভারি: ৳${o.delivery_charge.toInt()}\nমোট: ৳${o.total_amount.toInt()}\n\nটাইমলাইন:\n$timeline"
+        val scroll = ScrollView(requireContext()).apply { isFillViewport = true }
+        val content = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(10), dp(18), dp(8))
         }
-        val etNote = EditText(requireContext()).apply { hint = "ইন্টারনাল নোট..."; setText(o.admin_note) }
-        wrap.addView(tv); wrap.addView(etNote)
+        scroll.addView(content)
 
-        AlertDialog.Builder(requireContext())
-            .setTitle("অর্ডার #${o.id.take(8).uppercase()}")
-            .setView(wrap)
+        val shortId = o.id.take(8).uppercase()
+        content.addView(dialogSection(
+            "অর্ডার #" + shortId,
+            "বর্তমান অবস্থা: " + statusLabel(o.status) +
+                "\nমোট পরিমাণ: " + o.items.sumOf { it.qty } + " পিস\nসর্বমোট: ৳" + o.total_amount.toInt(),
+            true
+        ))
+        content.addView(dialogSection(
+            "গ্রাহকের তথ্য",
+            "নাম: " + o.customer_name + "\nফোন: " + o.phone + "\nঠিকানা: " + o.address +
+                (if (o.notes.isNotBlank()) "\nগ্রাহকের নোট: " + o.notes else "")
+        ))
+        val itemsTxt = o.items.mapIndexed { index, item ->
+            (index + 1).toString() + ". " + item.title + "\n   " +
+                item.selectedSize.ifBlank { "সাইজ নেই" } + " / " +
+                item.selectedColor.ifBlank { "রং নেই" } + " · " + item.qty +
+                " পিস × ৳" + item.price.toInt() + " = ৳" + (item.price * item.qty).toInt()
+        }.joinToString("\n\n")
+        content.addView(dialogSection("অর্ডারের পণ্য", itemsTxt.ifBlank { "কোনো পণ্য পাওয়া যায়নি" }))
+        content.addView(dialogSection(
+            "পেমেন্ট ও হিসাব",
+            "পেমেন্ট পদ্ধতি: " + o.payment_method +
+                "\nট্রানজেকশন আইডি: " + (o.trx_id ?: "প্রযোজ্য নয়") +
+                "\nসাবটোটাল: ৳" + o.subtotal.toInt() +
+                "\nডেলিভারি চার্জ: ৳" + o.delivery_charge.toInt() +
+                "\nসর্বমোট: ৳" + o.total_amount.toInt()
+        ))
+        val timeline = o.status_history.joinToString("\n") {
+            "✓ " + statusLabel(it.status) + " · " + it.at.take(16).replace('T', ' ')
+        }.ifBlank { "এখনো কোনো স্ট্যাটাস ইতিহাস নেই" }
+        content.addView(dialogSection("অর্ডার টাইমলাইন", timeline))
+
+        val noteWrap = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(13), dp(12), dp(13), dp(13))
+            background = roundedBackground(Color.WHITE, dp(14), Color.rgb(224, 215, 198))
+        }
+        noteWrap.addView(dialogHeading("অ্যাডমিনের অভ্যন্তরীণ নোট"))
+        val noteInput = TextInputLayout(requireContext()).apply {
+            hint = "শুধু অ্যাডমিনের জন্য নোট লিখুন"
+            boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }
+        }
+        val etNote = TextInputEditText(requireContext()).apply {
+            setText(o.admin_note)
+            minLines = 2
+            maxLines = 4
+            textSize = 13f
+            gravity = android.view.Gravity.TOP
+        }
+        noteInput.addView(etNote)
+        noteWrap.addView(noteInput)
+        content.addView(noteWrap)
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("অর্ডার ব্যবস্থাপনা")
+            .setView(scroll)
             .setPositiveButton("নোট সেভ") { _, _ ->
-                viewModel.runTask("নোট সেভ হয়েছে", "orders") { viewModel.repo.saveOrderNote(o.id, etNote.text.toString()) }
+                viewModel.runTask("অ্যাডমিন নোট সেভ হয়েছে", "orders") {
+                    viewModel.repo.saveOrderNote(o.id, etNote.text?.toString().orEmpty().trim())
+                }
             }
             .setNeutralButton("✓ ডেলিভার্ড") { _, _ ->
-                viewModel.runTask("ডেলিভার্ড হয়েছে", "orders", "products", "suppliers") { viewModel.repo.updateOrderStatus(o.id, "delivered") }
+                confirmStatusChange(o.id, "delivered")
             }
-            .setNegativeButton("🗑️ ডিলিট") { _, _ ->
-                viewModel.runTask("অর্ডার ডিলিট হয়েছে", "orders", "products", "suppliers") { viewModel.repo.deleteFullOrder(o) }
+            .setNegativeButton("ডিলিট") { _, _ ->
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("অর্ডার স্থায়ীভাবে ডিলিট করবেন?")
+                    .setMessage("অর্ডার #" + shortId + " এবং এর সংশ্লিষ্ট তথ্য মুছে যাবে। এই কাজটি ফিরিয়ে আনা যাবে না।")
+                    .setNegativeButton("না, রাখুন", null)
+                    .setPositiveButton("হ্যাঁ, ডিলিট করুন") { _, _ ->
+                        viewModel.runTask("অর্ডার ডিলিট হয়েছে", "orders", "products", "suppliers") {
+                            viewModel.repo.deleteFullOrder(o)
+                        }
+                    }
+                    .show()
             }
             .show()
     }
 
     private fun showCourierDialog(order: Order) {
-        val layout = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 24, 48, 0) }
-        val spinner = Spinner(requireContext()).apply {
-            adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, listOf("Steadfast", "Pathao", "RedX", "Others"))
+        val content = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(8))
         }
-        val etTrk = EditText(requireContext()).apply { hint = "ট্র্যাকিং আইডি (যেমন: ST-982342)" }
-        layout.addView(spinner); layout.addView(etTrk)
+        content.addView(dialogSection(
+            "কুরিয়ার বুকিং",
+            "অর্ডার #" + order.id.take(8).uppercase() + " এর কুরিয়ার ও ট্র্যাকিং তথ্য দিন।"
+        ))
+        content.addView(dialogHeading("কুরিয়ার সার্ভিস"))
+        val spinner = Spinner(requireContext()).apply {
+            adapter = ArrayAdapter(
+                requireContext(),
+                android.R.layout.simple_spinner_dropdown_item,
+                listOf("Steadfast", "Pathao", "RedX", "Others")
+            )
+            layoutParams = LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(5) }
+        }
+        content.addView(spinner)
 
-        AlertDialog.Builder(requireContext())
-            .setTitle("🚚 কুরিয়ার ট্র্যাকিং এন্ট্রি")
-            .setView(layout)
-            .setPositiveButton("কনফার্ম") { _, _ ->
-                val trk = etTrk.text.toString().trim()
-                if (trk.isNotEmpty()) {
-                    viewModel.runTask("কুরিয়ারে বুকড", "orders") {
-                        viewModel.repo.dispatchCourier(order, spinner.selectedItem.toString(), trk)
+        val trackingLayout = TextInputLayout(requireContext()).apply {
+            hint = "ট্র্যাকিং আইডি"
+            boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14) }
+        }
+        val etTrk = TextInputEditText(requireContext()).apply {
+            hint = "যেমন: ST-982342"
+            singleLine = true
+            textSize = 14f
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+        }
+        trackingLayout.addView(etTrk)
+        content.addView(trackingLayout)
+
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle("🚚 কুরিয়ার ট্র্যাকিং")
+            .setView(content)
+            .setPositiveButton("বুকিং নিশ্চিত করুন", null)
+            .setNegativeButton("বাতিল", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val trackingId = etTrk.text?.toString()?.trim().orEmpty()
+                if (trackingId.isBlank()) {
+                    trackingLayout.error = "ট্র্যাকিং আইডি লিখুন"
+                    etTrk.requestFocus()
+                } else {
+                    trackingLayout.error = null
+                    dialog.dismiss()
+                    viewModel.runTask("কুরিয়ারে বুকিং তথ্য সেভ হয়েছে", "orders") {
+                        viewModel.repo.dispatchCourier(order, spinner.selectedItem.toString(), trackingId)
                     }
                 }
             }
-            .setNegativeButton("বাতিল", null)
+        }
+        dialog.show()
+    }
+
+    private fun confirmStatusChange(orderId: String, status: String) {
+        val order = viewModel.orders.value.firstOrNull { it.id == orderId } ?: return
+        val isCancel = status == "cancelled"
+        val title = if (isCancel) "অর্ডার বাতিল করবেন?" else if (status == "delivered") "ডেলিভারি সম্পন্ন হয়েছে?" else "অর্ডার কনফার্ম করবেন?"
+        val message = when (status) {
+            "cancelled" -> "অর্ডার #" + order.id.take(8).uppercase() + " বাতিল হিসেবে চিহ্নিত হবে।"
+            "delivered" -> "অর্ডার #" + order.id.take(8).uppercase() + " ডেলিভার্ড হিসেবে আপডেট হবে।"
+            else -> "অর্ডার #" + order.id.take(8).uppercase() + " কনফার্মড হিসেবে আপডেট হবে।"
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(title)
+            .setMessage(message)
+            .setNegativeButton("ফিরে যান", null)
+            .setPositiveButton(if (isCancel) "হ্যাঁ, বাতিল করুন" else "নিশ্চিত করুন") { _, _ ->
+                viewModel.runTask("স্ট্যাটাস আপডেট হয়েছে", "orders", "products", "suppliers") {
+                    viewModel.repo.updateOrderStatus(orderId, status)
+                }
+            }
             .show()
+    }
+
+    private fun dialogSection(title: String, body: String, prominent: Boolean = false): View {
+        val card = MaterialCardView(requireContext()).apply {
+            radius = dp(14).toFloat()
+            cardElevation = 0f
+            strokeWidth = dp(1)
+            setStrokeColor(Color.rgb(229, 220, 204))
+            setCardBackgroundColor(if (prominent) Color.rgb(244, 239, 228) else Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) }
+        }
+        val box = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(13), dp(11), dp(13), dp(12))
+        }
+        box.addView(dialogHeading(title))
+        val value = TextView(requireContext()).apply {
+            text = body
+            textSize = 12f
+            setTextColor(Color.rgb(69, 76, 86))
+            setLineSpacing(dp(3).toFloat(), 1f)
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) }
+        }
+        box.addView(value)
+        card.addView(box)
+        return card
+    }
+
+    private fun dialogHeading(value: String) = TextView(requireContext()).apply {
+        text = value
+        textSize = 13f
+        setTextColor(Color.rgb(24, 43, 65))
+        setTypeface(typeface, android.graphics.Typeface.BOLD)
+    }
+
+    private fun roundedBackground(fill: Int, radius: Int, stroke: Int) =
+        android.graphics.drawable.GradientDrawable().apply {
+            setColor(fill)
+            cornerRadius = radius.toFloat()
+            setStroke(dp(1), stroke)
+        }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    private fun statusLabel(status: String): String = when (status.lowercase()) {
+        "pending" -> "পেন্ডিং"
+        "confirmed" -> "কনফার্মড"
+        "processing" -> "প্রসেসিং"
+        "supplier_ordered" -> "সাপ্লায়ার অর্ডার"
+        "shipped" -> "শিপড"
+        "delivered" -> "ডেলিভার্ড"
+        "cancelled" -> "বাতিল"
+        else -> status.uppercase()
     }
 
     private fun sendToSuppliers(order: Order) {
@@ -168,11 +343,12 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             AdminUtils.openWhatsApp(requireContext(), ready.first().first.whatsapp, buildMsg(order, ready.first().second))
         } else {
             val names = ready.map { "${it.first.name} (${it.second.size} টি পণ্য)" }.toTypedArray()
-            AlertDialog.Builder(requireContext())
-                .setTitle("সাপ্লায়ার নির্বাচন করুন")
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle("কোন সাপ্লায়ারকে পাঠাবেন?")
                 .setItems(names) { _, idx ->
                     AdminUtils.openWhatsApp(requireContext(), ready[idx].first.whatsapp, buildMsg(order, ready[idx].second))
-                }.show()
+                }.setNegativeButton("বাতিল", null)
+                .show()
         }
     }
 
