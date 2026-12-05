@@ -82,6 +82,10 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <include
+                android:id="@+id/settingsFeatureHub"
+                layout="@layout/section_settings_control_center" />
+
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -178,6 +182,15 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="40dp"
                                 android:text="পলিসি"
+                                android:textAllCaps="false"
+                                android:textSize="11sp" />
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnNavFeatures"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="40dp"
+                                android:layout_marginStart="6dp"
+                                android:text="নতুন ফিচার"
                                 android:textAllCaps="false"
                                 android:textSize="11sp" />
                         </LinearLayout>
