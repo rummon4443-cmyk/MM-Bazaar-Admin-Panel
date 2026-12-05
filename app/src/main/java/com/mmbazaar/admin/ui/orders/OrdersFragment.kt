@@ -222,19 +222,34 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         MaterialAlertDialogBuilder(requireContext()).setTitle("Bulk update নিশ্চিত করবেন?")
             .setMessage("${ids.size} টি অর্ডার ${statusLabel(status)} হিসেবে আপডেট হবে।")
             .setNegativeButton("না", null).setPositiveButton("নিশ্চিত করুন") { _, _ ->
-                viewModel.runTask("${ids.size} টি অর্ডার আপডেট হয়েছে", "orders", "products", "suppliers") {
-                    ids.forEach { id ->
-                        if (status == "cancelled" && reason.isNotBlank()) {
-                            val oldNote = viewModel.orders.value.firstOrNull { it.id == id }?.admin_note.orEmpty()
-                            val newNote = listOf(oldNote, "বাতিলের কারণ: $reason").filter { it.isNotBlank() }.joinToString("\n")
-                            viewModel.repo.saveOrderNote(id, newNote)
-                        }
-                        viewModel.repo.updateOrderStatus(id, status)
-                    }
-                }
                 selectedOrderIds.clear()
                 (binding.rvOrders.adapter as? OrderAdapter)?.setSelectedIds(emptySet())
                 updateSelectionUi()
+                viewLifecycleOwner.lifecycleScope.launch {
+                    var updatedCount = 0
+                    val failedIds = mutableListOf<String>()
+                    ids.forEach { id ->
+                        try {
+                            if (status == "cancelled" && reason.isNotBlank()) {
+                                val oldNote = viewModel.orders.value.firstOrNull { it.id == id }?.admin_note.orEmpty()
+                                val newNote = listOf(oldNote, "বাতিলের কারণ: $reason").filter { it.isNotBlank() }.joinToString("\\n")
+                                viewModel.repo.saveOrderNote(id, newNote)
+                            }
+                            viewModel.repo.updateOrderStatus(id, status)
+                            updatedCount++
+                        } catch (_: Exception) {
+                            failedIds.add(id.take(8).uppercase())
+                        }
+                    }
+                    listOf("orders", "products", "suppliers").forEach { table ->
+                        runCatching { viewModel.refreshTable(table) }
+                    }
+                    if (failedIds.isEmpty()) {
+                        viewModel.showMsg("$updatedCount টি অর্ডার সফলভাবে আপডেট হয়েছে")
+                    } else {
+                        viewModel.showMsg("$updatedCount টি আপডেট হয়েছে, ${failedIds.size} টি ব্যর্থ (#${failedIds.joinToString(", #")})", true)
+                    }
+                }
             }.show()
     }
 
