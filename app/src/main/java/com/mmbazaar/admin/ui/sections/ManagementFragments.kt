@@ -694,6 +694,10 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.settings.collect { s ->
+                if (hasUnsavedChanges && !isSettingsUiMatching(s)) {
+                    updateHealthStatus()
+                    return@collect
+                }
                 isPopulatingSettings = true
                 binding.etStoreName.setText(s.store_name)
                 binding.etMarquee.setText(s.marquee)
@@ -757,6 +761,30 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                 viewModel.repo.saveSettings(updated)
             }
         }
+    }
+
+    private fun isSettingsUiMatching(s: com.mmbazaar.admin.data.model.GlobalSettings): Boolean {
+        fun number(text: CharSequence?) = text?.toString()?.trim()?.toDoubleOrNull()
+        return binding.etStoreName.text.toString().trim() == s.store_name &&
+            binding.etMarquee.text.toString().trim() == s.marquee &&
+            binding.etPhone.text.toString().trim() == s.phone &&
+            binding.etWa.text.toString().trim() == s.whatsapp &&
+            binding.etBkash.text.toString().trim() == s.bkash &&
+            binding.etNagad.text.toString().trim() == s.nagad &&
+            number(binding.etDelIn.text) == s.del_in &&
+            number(binding.etDelOut.text) == s.del_out &&
+            number(binding.etTax.text) == s.tax &&
+            number(binding.etMinOrder.text) == s.min_order &&
+            number(binding.etFreeDel.text) == s.free_delivery_threshold &&
+            binding.swBkashOn.isChecked == s.bkash_on &&
+            binding.swNagadOn.isChecked == s.nagad_on &&
+            binding.swCodOn.isChecked == s.cod_on &&
+            binding.swMaintenance.isChecked == s.maintenance &&
+            binding.swWelcomeEnabled.isChecked == s.auto_welcome_enabled &&
+            binding.etWelcomeMsg.text.toString().trim() == s.auto_welcome_message &&
+            binding.etPolAbout.text.toString() == s.policy_about &&
+            binding.etPolReturn.text.toString() == s.policy_return &&
+            binding.etPolPrivacy.text.toString() == s.policy_privacy
     }
 
     private fun setupSectionNavigation() {
