@@ -124,43 +124,113 @@ class SupplierDashboardFragment : Fragment() {
     }
 
     private fun buildUi() {
-        addText("Resellhat", 26f, Color.rgb(18, 35, 65), true)
-        addText("SUPPLIER CONTROL CENTER  •  LIVE REPORT", 11f, Color.rgb(92, 111, 139), true)
-        statusText = addCard("সংযোগের অবস্থা", "ডেটা লোড হচ্ছে…")
-        supplierText = addCard("Supplier Configuration", "API সংযোগ যাচাই হচ্ছে…")
+        addHeroHeader()
+        addSectionLabel("সংযোগ ও সাপ্লায়ার")
+        statusText = addCard("লাইভ সংযোগের অবস্থা", "ডেটা লোড হচ্ছে…")
+        supplierText = addCard("সাপ্লায়ার কনফিগারেশন", "API সংযোগ যাচাই হচ্ছে…")
+
         syncButton = MaterialButton(requireContext()).apply {
-            text = "⟳  সব পণ্যের Full Sync"
+            text = "⟳   সব পণ্যের Full Sync"
             isAllCaps = false
-            cornerRadius = dp(14)
-            setBackgroundColor(Color.rgb(19, 48, 91))
+            textSize = 15f
+            cornerRadius = dp(16)
+            setBackgroundColor(Color.rgb(23, 107, 80))
             setTextColor(Color.WHITE)
+            elevation = dp(3).toFloat()
+            minHeight = dp(54)
             setOnClickListener { startSync() }
         }
-        content.addView(syncButton, matchWidth(dp(52)).apply { topMargin = dp(12); bottomMargin = dp(14) })
-        addText("SYNC PERFORMANCE", 12f, Color.rgb(92, 111, 139), true)
+        content.addView(syncButton, matchWidth(dp(22)).apply { topMargin = dp(8) })
+
+        addSectionLabel("Sync পারফরম্যান্স")
         chart = BarChart(requireContext()).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(210))
-            setNoDataText("প্রথম Sync-এর পর চার্ট দেখা যাবে")
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(220))
+            setNoDataText("প্রথম Sync সম্পন্ন হলে এখানে রিপোর্ট দেখা যাবে")
+            setNoDataTextColor(Color.rgb(100, 116, 139))
             setDrawGridBackground(false)
             setDrawBarShadow(false)
             setFitBars(true)
+            setExtraOffsets(12f, 12f, 12f, 10f)
             description = Description().apply { isEnabled = false }
             axisRight.isEnabled = false
             axisLeft.axisMinimum = 0f
-            axisLeft.textColor = Color.DKGRAY
+            axisLeft.textColor = Color.rgb(100, 116, 139)
+            axisLeft.textSize = 10f
+            axisLeft.setDrawAxisLine(false)
+            axisLeft.gridColor = Color.rgb(235, 239, 245)
             xAxis.position = XAxis.XAxisPosition.BOTTOM
             xAxis.granularity = 1f
+            xAxis.textColor = Color.rgb(71, 85, 105)
+            xAxis.textSize = 10f
+            xAxis.setDrawGridLines(false)
             xAxis.valueFormatter = IndexAxisValueFormatter(listOf("নতুন", "আপডেট", "বাদ", "ব্যর্থ"))
             legend.isEnabled = false
+            animateY(450)
         }
         addCardView(chart)
+        addSectionLabel("পণ্যের সারসংক্ষেপ")
         metricsText = addCard("PRODUCT OVERVIEW", "পণ্যের তথ্য লোড হচ্ছে…")
-        ordersText = addCard("পুরোনো Resellhat অর্ডার", "অর্ডার রিপোর্ট লোড হচ্ছে…")
-        addText("LATEST SYNC", 12f, Color.rgb(92, 111, 139), true)
+        addSectionLabel("অর্ডার সারসংক্ষেপ")
+        ordersText = addCard("Resellhat অর্ডার", "অর্ডার রিপোর্ট লোড হচ্ছে…")
+        addSectionLabel("সর্বশেষ Sync")
         historyText = addCard("Sync History", "এখনো কোনো Sync হয়নি")
-        addText("LIVE ACTIVITY", 12f, Color.rgb(92, 111, 139), true)
+        addSectionLabel("লাইভ অ্যাক্টিভিটি")
         eventsText = addCard("Sync Events", "রিপোর্ট অপেক্ষমাণ…")
-        addText("রিপোর্ট Supabase Realtime থেকে আপডেট হবে। API Key এবং Endpoint নিরাপত্তার জন্য এখানে দেখানো হয় না।", 11f, Color.GRAY, false)
+        addFooterNote("রিপোর্ট Supabase থেকে আপডেট হয়। নিরাপত্তার জন্য API Key ও Endpoint গোপন রাখা হয়েছে।")
+    }
+
+    private fun addHeroHeader() {
+        val hero = MaterialCardView(requireContext()).apply {
+            radius = dp(24).toFloat()
+            cardElevation = dp(5).toFloat()
+            strokeWidth = 0
+            setCardBackgroundColor(Color.rgb(19, 48, 78))
+        }
+        val box = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(22), dp(20), dp(22))
+        }
+        box.addView(TextView(requireContext()).apply {
+            text = "SUPPLIER CONTROL CENTER"
+            textSize = 10f
+            letterSpacing = 1.2f
+            setTextColor(Color.rgb(211, 180, 112))
+            setTypeface(null, android.graphics.Typeface.BOLD)
+        })
+        box.addView(TextView(requireContext()).apply {
+            text = "Resell Hat"
+            textSize = 27f
+            setTextColor(Color.WHITE)
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setPadding(0, dp(7), 0, dp(3))
+        })
+        box.addView(TextView(requireContext()).apply {
+            text = "লাইভ সাপ্লায়ার রিপোর্ট ও পণ্য Sync"
+            textSize = 13f
+            setTextColor(Color.rgb(218, 228, 239))
+        })
+        hero.addView(box)
+        content.addView(hero, matchWidth(dp(18)))
+    }
+
+    private fun addSectionLabel(value: String) {
+        content.addView(TextView(requireContext()).apply {
+            text = value
+            textSize = 15f
+            setTextColor(Color.rgb(25, 43, 68))
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setPadding(dp(2), dp(8), dp(2), dp(8))
+        }, matchWidth(dp(4)))
+    }
+
+    private fun addFooterNote(value: String) {
+        content.addView(TextView(requireContext()).apply {
+            text = value
+            textSize = 11f
+            setTextColor(Color.rgb(112, 125, 144))
+            setLineSpacing(dp(2).toFloat(), 1f)
+            setPadding(dp(4), dp(12), dp(4), dp(8))
+        })
     }
 
     private fun renderSupplier(s: Supplier) {
@@ -235,43 +305,44 @@ class SupplierDashboardFragment : Fragment() {
 
     private fun addCard(title: String, body: String): TextView {
         val card = MaterialCardView(requireContext()).apply {
-            radius = dp(16).toFloat()
+            radius = dp(18).toFloat()
             cardElevation = dp(2).toFloat()
             setCardBackgroundColor(Color.WHITE)
-            strokeColor = Color.rgb(232, 237, 245)
+            strokeColor = Color.rgb(231, 236, 243)
             strokeWidth = dp(1)
-            val box = LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(16), dp(14), dp(16), dp(14))
-            }
-            box.addView(TextView(context).apply {
-                text = title
-                textSize = 12f
-                setTextColor(Color.rgb(102, 117, 139))
-                setTypeface(null, android.graphics.Typeface.BOLD)
-            })
-            val value = TextView(context).apply {
-                text = body
-                textSize = 14f
-                setTextColor(Color.rgb(31, 47, 70))
-                setPadding(0, dp(8), 0, 0)
-                setLineSpacing(dp(3).toFloat(), 1f)
-            }
-            box.addView(value)
-            addView(box)
-            tag = value
         }
+        val box = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(17), dp(15), dp(17), dp(16))
+        }
+        box.addView(TextView(requireContext()).apply {
+            text = title.uppercase(Locale.getDefault())
+            textSize = 10f
+            letterSpacing = 0.7f
+            setTextColor(Color.rgb(111, 126, 147))
+            setTypeface(null, android.graphics.Typeface.BOLD)
+        })
+        val value = TextView(requireContext()).apply {
+            text = body
+            textSize = 14f
+            setTextColor(Color.rgb(31, 47, 70))
+            setPadding(0, dp(9), 0, 0)
+            setLineSpacing(dp(4).toFloat(), 1f)
+        }
+        box.addView(value)
+        card.addView(box)
         content.addView(card, matchWidth(dp(10)))
-        return card.tag as TextView
+        return value
     }
 
     private fun addCardView(view: View) {
         val card = MaterialCardView(requireContext()).apply {
-            radius = dp(16).toFloat()
+            radius = dp(18).toFloat()
             cardElevation = dp(2).toFloat()
             setCardBackgroundColor(Color.WHITE)
-            strokeColor = Color.rgb(232, 237, 245)
+            strokeColor = Color.rgb(231, 236, 243)
             strokeWidth = dp(1)
+            setContentPadding(dp(8), dp(8), dp(8), dp(5))
             addView(view)
         }
         content.addView(card, matchWidth(dp(12)))
