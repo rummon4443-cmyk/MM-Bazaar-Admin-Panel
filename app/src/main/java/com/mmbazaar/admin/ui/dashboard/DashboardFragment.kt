@@ -411,7 +411,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             return
         }
         val labels = expenses.map {
-            "${it.title}  •  ৳${it.amount.toInt()}\\n${it.created_at.take(10)}"
+            "${it.title}  •  ৳${it.amount.toInt()}\n${it.created_at.take(10)}"
         }.toTypedArray()
         AlertDialog.Builder(requireContext())
             .setTitle("সব খরচ (${expenses.size})")
