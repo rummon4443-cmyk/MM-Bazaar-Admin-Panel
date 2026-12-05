@@ -277,6 +277,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         val etA = supplierField(box, "ঠিকানা", s?.address ?: "", multiline = true)
         val etK = supplierField(box, "API Key", s?.api_key ?: "")
         val etE = supplierField(box, "API Endpoint", s?.api_endpoint ?: "")
+        // Android decimal numeric fields use TYPE_NUMBER_FLAG_DECIMAL.
         val etPct = supplierField(box, "লাভের হার (%)", (s?.profit_percent ?: 30.0).toString(), android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL)
         val etB = supplierField(box, "মোট বিল (৳)", (s?.total_bill ?: 0.0).toString(), android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL)
         if (isResellhat) {
