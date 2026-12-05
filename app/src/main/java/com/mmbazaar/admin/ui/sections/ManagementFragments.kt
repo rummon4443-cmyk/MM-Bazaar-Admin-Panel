@@ -316,20 +316,20 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             setTextColor(android.graphics.Color.WHITE)
         })
         summary.addView(TextView(requireContext()).apply {
-            text = "৳\${s.dueAmount.toInt()}"
+            text = "৳${s.dueAmount.toInt()}"
             textSize = 27f
             setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(android.graphics.Color.WHITE)
             setPadding(0, 8, 0, 6)
         })
         summary.addView(TextView(requireContext()).apply {
-            text = "মোট বিল ৳\${s.total_bill.toInt()}   •   পরিশোধ ৳\${s.total_paid.toInt()}"
+            text = "মোট বিল ৳${s.total_bill.toInt()}   •   পরিশোধ ৳${s.total_paid.toInt()}"
             textSize = 11f
             setTextColor(android.graphics.Color.rgb(235, 229, 211))
         })
         box.addView(summary, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 20 })
-        val histTxt = s.payment_history.takeLast(5).reversed().joinToString("\\n") {
-            "৳\${it.amount.toInt()}  •  \${it.date.take(10)}\\n\${it.note}"
+        val histTxt = s.payment_history.takeLast(5).reversed().joinToString("\n") {
+            "৳${it.amount.toInt()}  •  ${it.date.take(10)}\n${it.note}"
         }
         if (histTxt.isNotBlank()) {
             box.addView(TextView(requireContext()).apply {
@@ -352,7 +352,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         val etNote = supplierField(box, "পেমেন্ট নোট", "", multiline = true)
         val scroll = ScrollView(requireContext()).apply { isFillViewport = true; addView(box) }
         val dialog = AlertDialog.Builder(requireContext())
-            .setTitle("পেমেন্ট • \${s.name}")
+            .setTitle("পেমেন্ট • ${s.name}")
             .setView(scroll).setPositiveButton("পেমেন্ট সেভ", null).setNegativeButton("বাতিল", null).create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
