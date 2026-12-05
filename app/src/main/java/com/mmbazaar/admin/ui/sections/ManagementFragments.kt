@@ -277,8 +277,8 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         val etA = supplierField(box, "ঠিকানা", s?.address ?: "", multiline = true)
         val etK = supplierField(box, "API Key", s?.api_key ?: "")
         val etE = supplierField(box, "API Endpoint", s?.api_endpoint ?: "")
-        val etPct = supplierField(box, "লাভের হার (%)", (s?.profit_percent ?: 30.0).toString(), android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.NUMBER_FLAG_DECIMAL)
-        val etB = supplierField(box, "মোট বিল (৳)", (s?.total_bill ?: 0.0).toString(), android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.NUMBER_FLAG_DECIMAL)
+        val etPct = supplierField(box, "লাভের হার (%)", (s?.profit_percent ?: 30.0).toString(), android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val etB = supplierField(box, "মোট বিল (৳)", (s?.total_bill ?: 0.0).toString(), android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL)
         if (isResellhat) {
             box.addView(TextView(requireContext()).apply {
                 text = "প্রাইসিং নিয়ম: ক্রয়মূল্য + নির্ধারিত লাভ (%)। অতিরিক্ত ডেলিভারি চার্জ যোগ হবে না।"
@@ -288,7 +288,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                 background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_glass_card)
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 12 })
         }
-        val etDel = supplierField(box, "ডেলিভারি চার্জ (৳)", (s?.delivery_cost ?: 130.0).toString(), android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.NUMBER_FLAG_DECIMAL)
+        val etDel = supplierField(box, "ডেলিভারি চার্জ (৳)", (s?.delivery_cost ?: 130.0).toString(), android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL)
         if (isResellhat) box.removeView(etDel.parent as View)
         val scroll = ScrollView(requireContext()).apply { isFillViewport = true; addView(box) }
         val dialog = AlertDialog.Builder(requireContext())
@@ -369,7 +369,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                 background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_glass_card)
             }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 18 })
         }
-        val etAmt = supplierField(box, "পেমেন্টের পরিমাণ (৳)", "", android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.NUMBER_FLAG_DECIMAL)
+        val etAmt = supplierField(box, "পেমেন্টের পরিমাণ (৳)", "", android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL)
         val etNote = supplierField(box, "পেমেন্ট নোট", "", multiline = true)
         val scroll = ScrollView(requireContext()).apply { isFillViewport = true; addView(box) }
         val dialog = AlertDialog.Builder(requireContext())
@@ -621,8 +621,6 @@ private class SimpleRowAdapter : RecyclerView.Adapter<SimpleRowAdapter.VH>() {
                     cornerRadius = (12 * root.resources.displayMetrics.density).toInt()
                     insetTop = 0
                     insetBottom = 0
-                    insetLeft = 0
-                    insetRight = 0
                     minWidth = 0
                     minHeight = (38 * root.resources.displayMetrics.density).toInt()
                     setPadding(
