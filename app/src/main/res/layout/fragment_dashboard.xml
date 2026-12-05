@@ -231,6 +231,7 @@
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <ImageView
+                        android:id="@+id/btnDashFilter"
                         android:layout_width="42dp"
                         android:layout_height="42dp"
                         android:layout_marginStart="9dp"
@@ -608,12 +609,10 @@
                             android:layout_height="wrap_content"
                             android:paddingStart="12dp"
                             android:paddingEnd="12dp"
-                            android:paddingBottom="8dp"
-                            android:textColor="#5D4850"
-                            android:lineSpacingExtra="3dp"
                             android:paddingTop="10dp"
                             android:paddingBottom="12dp"
                             android:background="#FFF4E9"
+                            android:lineSpacingExtra="3dp"
                             android:textColor="#5D4850"
                             android:textSize="11sp"
                             android:visibility="visible" />
