@@ -122,7 +122,7 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   const supplierId = "fw2EDBdANABh1eilCTXd";
   const { data: supplier, error: supplierError } = await admin.from("suppliers")
-    .select("id,name,api_endpoint,api_key,profit_percent,delivery_cost").eq("id", supplierId).maybeSingle();
+    .select("id,name,api_endpoint,api_key,profit_percent").eq("id", supplierId).maybeSingle();
   if (supplierError || !supplier) return reply({ error: supplierError?.message || "Resellhat supplier record not found" }, 404);
   if (!supplier.api_endpoint || !supplier.api_key) return reply({ error: "Resellhat API Endpoint বা Key সেট করা নেই" }, 400);
 
@@ -211,7 +211,7 @@ Deno.serve(async (req: Request) => {
       const resolution: any = resolutionByIndex.get(String(i)) || {};
       const categoryLocked = old?.category_locked === true;
       const wholesale = p.wholesale;
-      const sellingPrice = Math.ceil(wholesale + num(supplier.delivery_cost) + wholesale * num(supplier.profit_percent) / 100);
+      const sellingPrice = Math.ceil(wholesale + wholesale * num(supplier.profit_percent) / 100);
       const categoryId = categoryLocked ? old.category_id : (resolution.status === "auto" && num(resolution.confidence) >= 0.90 ? resolution.category_id : null);
       return {
         id: old?.id || crypto.randomUUID(),
