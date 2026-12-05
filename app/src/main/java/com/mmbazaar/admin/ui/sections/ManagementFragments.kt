@@ -123,11 +123,14 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                         val count = prods.count { it.supplier_id == s.id }
                         val acts = mutableListOf<Pair<String, () -> Unit>>()
                         if (s.whatsapp.isNotBlank()) acts.add("🟢 WA" to { AdminUtils.openWhatsApp(requireContext(), s.whatsapp, "হ্যালো ${s.name}") })
-                        acts.add("💰 পেমেন্ট" to { showSupplierPayDialog(s) })
-                        acts.add("এডিট" to { showSupplierDialog(s) })
-                        acts.add("রিসেট" to { viewModel.runTask("ব্যালেন্স রিসেট", "suppliers") { viewModel.repo.resetSupplierBalance(s.id) } })
                         val isResellhat = s.id == "fw2EDBdANABh1eilCTXd" ||
                             s.name.contains("resell", ignoreCase = true)
+                        acts.add("💰 পেমেন্ট" to { showSupplierPayDialog(s) })
+                        acts.add("এডিট" to { showSupplierDialog(s) })
+                        acts.add("রিসেট" to {
+                            if (isResellhat) showResellhatResetConfirmation(s)
+                            else viewModel.runTask("ব্যালেন্স রিসেট", "suppliers") { viewModel.repo.resetSupplierBalance(s.id) }
+                        })
                         if (isResellhat) {
                             acts.add(0, "📊 Sync রিপোর্ট" to { openResellhatDashboard(s.id) })
                         } else {
@@ -236,12 +239,37 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             .commit()
     }
 
+    private fun showResellhatResetConfirmation(s: Supplier) {
+        val message = TextView(requireContext()).apply {
+            text = "Resell Hat-এর বর্তমান পেমেন্ট/ব্যালেন্স হিসাব রিসেট হবে। এই কাজটি করার আগে নিশ্চিত হয়ে নিন।"
+            textSize = 14f
+            setTextColor(android.graphics.Color.rgb(71, 85, 105))
+            setLineSpacing(dp(4).toFloat(), 1f)
+            setPadding(dp(22), dp(12), dp(22), dp(12))
+        }
+        val dialog = AlertDialog.Builder(requireContext())
+            .setTitle("ব্যালেন্স রিসেট নিশ্চিত করুন")
+            .setView(message)
+            .setNegativeButton("বাতিল", null)
+            .setPositiveButton("রিসেট করুন") { _, _ ->
+                viewModel.runTask("ব্যালেন্স রিসেট", "suppliers") {
+                    viewModel.repo.resetSupplierBalance(s.id)
+                }
+            }
+            .show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(android.graphics.Color.rgb(190, 55, 55))
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(android.graphics.Color.rgb(100, 116, 139))
+    }
+
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
+
     private fun showSupplierDialog(s: Supplier?) {
         val isResellhat = s?.id == "fw2EDBdANABh1eilCTXd" ||
             s?.name?.contains("resell", ignoreCase = true) == true
         val box = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 20, 48, 24)
+            setPadding(dp(20), dp(12), dp(20), dp(20))
         }
         val etN = supplierField(box, "সাপ্লায়ারের নাম", s?.name ?: "")
         val etP = supplierField(box, "ফোন নম্বর", s?.phone ?: "", android.text.InputType.TYPE_CLASS_PHONE)
@@ -256,7 +284,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                 text = "প্রাইসিং নিয়ম: ক্রয়মূল্য + নির্ধারিত লাভ (%)। অতিরিক্ত ডেলিভারি চার্জ যোগ হবে না।"
                 textSize = 12f
                 setTextColor(android.graphics.Color.rgb(23, 107, 80))
-                setPadding(24, 20, 24, 20)
+                setPadding(dp(14), dp(12), dp(14), dp(12))
                 background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_glass_card)
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 12 })
         }
@@ -296,11 +324,11 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
     private fun showSupplierPayDialog(s: Supplier) {
         val box = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 20, 48, 24)
+            setPadding(dp(20), dp(12), dp(20), dp(20))
         }
         val summary = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(28, 24, 28, 24)
+            setPadding(dp(18), dp(16), dp(18), dp(16))
             background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_luxury_header)
         }
         summary.addView(TextView(requireContext()).apply {
@@ -313,7 +341,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             textSize = 27f
             setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(android.graphics.Color.WHITE)
-            setPadding(0, 8, 0, 6)
+            setPadding(0, dp(6), 0, dp(5))
         })
         summary.addView(TextView(requireContext()).apply {
             text = "মোট বিল ৳${s.total_bill.toInt()}   •   পরিশোধ ৳${s.total_paid.toInt()}"
@@ -330,14 +358,14 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                 textSize = 13f
                 setTypeface(null, android.graphics.Typeface.BOLD)
                 setTextColor(android.graphics.Color.rgb(31, 47, 70))
-                setPadding(0, 0, 0, 8)
+                setPadding(0, 0, 0, dp(8))
             })
             box.addView(TextView(requireContext()).apply {
                 text = histTxt
                 textSize = 12f
                 setTextColor(android.graphics.Color.rgb(100, 116, 139))
                 setLineSpacing(5f, 1f)
-                setPadding(22, 18, 22, 18)
+                setPadding(dp(14), dp(12), dp(14), dp(12))
                 background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_glass_card)
             }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = 18 })
         }
@@ -371,7 +399,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             textSize = 12f
             setTypeface(null, android.graphics.Typeface.BOLD)
             setTextColor(android.graphics.Color.rgb(71, 85, 105))
-            setPadding(2, 12, 2, 6)
+            setPadding(dp(2), dp(10), dp(2), dp(6))
         })
         val edit = EditText(requireContext()).apply {
             setText(value)
@@ -379,7 +407,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             textSize = 14f
             setTextColor(android.graphics.Color.rgb(31, 41, 55))
             setHintTextColor(android.graphics.Color.rgb(148, 163, 184))
-            setPadding(24, 16, 24, 16)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
             minHeight = (52 * resources.displayMetrics.density).toInt()
             background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_login_field)
             if (multiline) {
