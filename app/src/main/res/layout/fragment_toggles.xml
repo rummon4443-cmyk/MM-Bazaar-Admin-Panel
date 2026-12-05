@@ -3,43 +3,314 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="14dp"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:paddingStart="14dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="24dp"
     android:background="@android:color/transparent">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="@color/bg_card"
-        android:padding="14dp">
+        android:orientation="vertical">
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            app:cardBackgroundColor="@color/palette_navy"
+            app:cardCornerRadius="22dp"
+            app:cardElevation="3dp"
+            app:strokeColor="@color/palette_gold"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnToggleBack"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:layout_marginBottom="12dp"
+                    android:text="‹  সব সেকশন"
+                    android:textAllCaps="false"
+                    android:textColor="@color/header_title"
+                    android:textSize="11sp"
+                    app:strokeColor="#66FFFFFF"
+                    app:cornerRadius="12dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="STORE EXPERIENCE CONTROL"
+                    android:textColor="@color/gold_primary"
+                    android:textSize="10sp"
+                    android:letterSpacing="0.1"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:text="ফিচার কন্ট্রোল"
+                    android:textColor="@color/header_title"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:text="ওয়েবসাইটে কোন সুবিধাগুলো গ্রাহক দেখতে ও ব্যবহার করতে পারবেন তা নিয়ন্ত্রণ করুন। পরিবর্তন সেভ না করা পর্যন্ত কার্যকর হবে না।"
+                    android:textColor="#D6DFEA"
+                    android:textSize="12sp"
+                    android:lineSpacingExtra="2dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/bg_card"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="1dp"
+            app:strokeColor="#1A9A8060"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="15dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="পণ্যের তথ্য"
+                    android:textColor="@color/palette_navy"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="পণ্যের পেজে কোন বৈশিষ্ট্য ও মূল্য তথ্য দেখানো হবে"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11sp" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swBrand"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:text="ব্র্যান্ড দেখান" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swSize"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:text="সাইজ দেখান" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swColor"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:text="কালার দেখান" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swOldPrice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:text="আগের কাটা দাম দেখান" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/bg_card"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="1dp"
+            app:strokeColor="#1A9A8060"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="15dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="শপিং অভিজ্ঞতা"
+                    android:textColor="@color/palette_navy"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="প্রমোশন, উইশলিস্ট ও স্টকের দৃশ্যমানতা"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11sp" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swFlashSale"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:text="ফ্ল্যাশ সেল" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swWishlist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:text="উইশলিস্ট" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swHideOutStock"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:text="স্টক শেষ হলে পণ্য লুকান" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/bg_card"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="1dp"
+            app:strokeColor="#1A9A8060"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="15dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="স্টোরফ্রন্ট"
+                    android:textColor="@color/palette_navy"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="হোমপেজের প্রচার ও নোটিশ নিয়ন্ত্রণ"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11sp" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swBanners"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:text="ব্যানার দেখান" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swMarquee"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:text="মার্কি নোটিশ দেখান" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            app:cardBackgroundColor="@color/bg_card"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="1dp"
+            app:strokeColor="#1A9A8060"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="15dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="চেকআউট"
+                    android:textColor="@color/palette_navy"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:layout_marginBottom="8dp"
+                    android:text="অর্ডার সম্পন্ন করার অনুমোদিত পদ্ধতি"
+                    android:textColor="@color/text_muted"
+                    android:textSize="11sp" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swGuest"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:text="গেস্ট চেকআউট" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/swWaCheckout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:text="WhatsApp চেকআউট" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <TextView
-            android:layout_width="wrap_content"
+            android:id="@+id/tvToggleStatus"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
-            android:text="🎛️ ফিচার টগল"
-            android:textColor="@color/palette_navy"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swBrand" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ব্র্যান্ড দেখান" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swSize" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="সাইজ দেখান" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swColor" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="কালার দেখান" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swOldPrice" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="কাটা দাম দেখান" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swFlashSale" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ফ্ল্যাশ সেল" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swWishlist" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="উইশলিস্ট" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swHideOutStock" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="স্টক শেষ হলে লুকান" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swBanners" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ব্যানার" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swMarquee" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="মার্কি নোটিশ" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swGuest" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="গেস্ট চেকআউট" />
-        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swWaCheckout" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="হোয়াটসঅ্যাপ চেকআউট" />
+            android:layout_marginBottom="8dp"
+            android:gravity="center"
+            android:text="✓ সব ফিচার সেটিংস আপডেটেড"
+            android:textColor="@color/text_muted"
+            android:textSize="12sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSaveToggles"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="14dp"
-            android:text="💾 টগল সেভ করুন"
-            app:backgroundTint="@color/gold_primary" />
+            android:layout_height="54dp"
+            android:text="✓  পরিবর্তন সেভ করুন"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/gold_primary"
+            app:cornerRadius="16dp" />
     </LinearLayout>
 </ScrollView>

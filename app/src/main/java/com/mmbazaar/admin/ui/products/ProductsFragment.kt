@@ -63,9 +63,20 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
 
         if (onlyOwn) {
             binding.tvProdHeader.text = "🏠 নিজস্ব পণ্য"
+            binding.btnBackProducts.visibility = View.VISIBLE
+            binding.btnBackProducts.setOnClickListener { parentFragmentManager.popBackStack() }
+            binding.chipGroupProdFilter.visibility = View.GONE
+            binding.btnCategoryReview.visibility = View.GONE
+            binding.btnCategoryAiAudit.visibility = View.GONE
+            binding.etProdSearch.hint = "নিজস্ব পণ্যে খুঁজুন..."
+            binding.btnAddProduct.text = "+ নতুন নিজস্ব পণ্য"
+            binding.btnExportCatalog.text = "🖼️ নিজস্ব ক্যাটালগ"
             viewModel.productFilter.value = ProductFilter.OWN
-            binding.chipOwn.isChecked = true
         } else {
+            binding.btnBackProducts.visibility = View.GONE
+            binding.chipGroupProdFilter.visibility = View.VISIBLE
+            binding.btnCategoryReview.visibility = View.VISIBLE
+            binding.btnCategoryAiAudit.visibility = View.VISIBLE
             viewModel.productFilter.value = ProductFilter.ALL
             binding.chipAll.isChecked = true
         }
@@ -88,10 +99,10 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
             },
 
             onDelete = { product ->
-                AlertDialog.Builder(requireContext())
+                val dialog = AlertDialog.Builder(requireContext())
                     .setTitle("প্রোডাক্ট ডিলিট?")
                     .setMessage(
-                        "'${product.title}' এবং এর সব রিভিউ ডিলিট হবে।"
+                        "'${product.title}' এবং এর সব রিভিউ ডিলিট হবে। এই কাজটি ফিরিয়ে আনা যাবে না।"
                     )
                     .setPositiveButton("ডিলিট") { _, _ ->
                         viewModel.runTask(
@@ -102,7 +113,12 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
                         }
                     }
                     .setNegativeButton("বাতিল", null)
-                    .show()
+                    .create()
+                dialog.setOnShowListener {
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                        .setTextColor(Color.rgb(180, 55, 55))
+                }
+                dialog.show()
             },
 
             onImageClick = { product ->
@@ -114,17 +130,17 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
             }
         )
 
-        binding.rvProducts.layoutManager =
-            GridLayoutManager(requireContext(), 2)
+        val gridColumns = (resources.configuration.screenWidthDp / 190).coerceIn(2, 4)
+        binding.rvProducts.layoutManager = GridLayoutManager(requireContext(), gridColumns)
+        binding.rvProducts.setHasFixedSize(true)
 
         binding.rvProducts.adapter = adapter
 
         binding.swipeRefreshProd.setOnRefreshListener {
-            lifecycleScope.launch {
-                runCatching {
-                    viewModel.refreshTable("products")
-                }
-
+            viewLifecycleOwner.lifecycleScope.launch {
+                runCatching { viewModel.refreshTable("products") }
+                    .onSuccess { viewModel.showMsg("পণ্য তালিকা আপডেট হয়েছে", false) }
+                    .onFailure { viewModel.showMsg("পণ্য রিফ্রেশ হয়নি: ${it.message}", true) }
                 _binding?.swipeRefreshProd?.isRefreshing = false
             }
         }
@@ -178,8 +194,16 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
             viewLifecycleOwner.repeatOnLifecycle(
                 Lifecycle.State.STARTED
             ) {
-                viewModel.filteredProducts.collect {
-                    adapter.submitList(it)
+                viewModel.filteredProducts.collect { products ->
+                    adapter.submitList(products)
+                    binding.tvProductsCount.text = "মোট ${products.size} টি পণ্য"
+                    binding.tvProductsEmpty.visibility = if (products.isEmpty()) View.VISIBLE else View.GONE
+                    binding.rvProducts.visibility = if (products.isEmpty()) View.GONE else View.VISIBLE
+                    binding.tvProductsEmpty.text = when {
+                        viewModel.productSearchQuery.value.isNotBlank() -> "আপনার খোঁজার সঙ্গে মেলে এমন পণ্য পাওয়া যায়নি"
+                        onlyOwn -> "এখনো কোনো নিজস্ব পণ্য যোগ করা হয়নি"
+                        else -> "কোনো পণ্য পাওয়া যায়নি"
+                    }
                 }
             }
         }
@@ -451,11 +475,17 @@ class ProductAdapter(
             ) {
                 crossfade(true)
             }
+            ivProduct.contentDescription = "${item.title} পণ্যের ছবি, বড় করে দেখতে চাপ দিন"
 
             tvProdTitle.text = item.title
-
-            tvProdPriceStock.text =
-                "৳${item.price.toInt()} | স্টক: ${item.stock}"
+            tvProdPriceStock.text = "৳${item.price.toInt()}  •  স্টক: ${item.stock}"
+            tvProdPriceStock.setTextColor(
+                if (item.stock <= 0) Color.rgb(180, 55, 55)
+                else Color.rgb(23, 107, 80)
+            )
+            tvStockLabel.text = item.stock.toString()
+            btnStockMinus.isEnabled = item.stock > 0
+            btnStockMinus.alpha = if (item.stock > 0) 1f else 0.45f
 
             // ছবিতে ক্লিক করলে ফুলস্ক্রিন ভিউয়ার খুলবে
             ivProduct.setOnClickListener {
