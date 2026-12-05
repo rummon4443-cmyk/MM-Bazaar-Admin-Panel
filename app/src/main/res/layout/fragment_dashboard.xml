@@ -376,7 +376,7 @@
                                 android:paddingTop="7dp"
                                 android:paddingEnd="11dp"
                                 android:paddingBottom="7dp"
-                                android:text="This Month  ▾"
+                                android:text="Last 30 days  ▾"
                                 android:textColor="@color/palette_ivory"
                                 android:textSize="11sp" />
                         </LinearLayout>
