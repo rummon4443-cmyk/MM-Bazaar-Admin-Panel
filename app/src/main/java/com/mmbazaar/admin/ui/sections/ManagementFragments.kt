@@ -793,6 +793,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         binding.btnNavDelivery.setOnClickListener { scrollToSection(binding.sectionDeliveryPricing) }
         binding.btnNavSystem.setOnClickListener { scrollToSection(binding.sectionSystemControls) }
         binding.btnNavPolicies.setOnClickListener { scrollToSection(binding.sectionStorePolicies) }
+        binding.btnNavFeatures.setOnClickListener { scrollToSection(binding.settingsFeatureHub) }
     }
 
     private fun scrollToSection(section: View) {
@@ -803,6 +804,13 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
     private fun setupSettingsSearch() {
         val sections = listOf(
+            binding.settingsFeatureHub to listOf(
+                "automation", "সময়", "সময়", "ডেলিভারি ক্যালকুলেটর", "জোন", "প্রমোশন", "নোটিফিকেশন",
+                "sales", "stock", "order intelligence", "customer", "profit", "expense",
+                "quick action", "global search", "report", "invoice", "guide",
+                "biometric", "security", "role", "activity", "sync", "offline",
+                "backup", "restore", "inventory", "seo", "social", "history"
+            ),
             binding.sectionStoreProfile to listOf("স্টোর", "প্রোফাইল", "নাম", "ফোন", "হটলাইন", "whatsapp", "মার্কি"),
             binding.sectionPaymentConfig to listOf("পেমেন্ট", "বিকাশ", "নগদ", "ক্যাশ", "payment"),
             binding.sectionDeliveryPricing to listOf("ডেলিভারি", "চার্জ", "ভ্যাট", "অর্ডার", "ফ্রি"),
