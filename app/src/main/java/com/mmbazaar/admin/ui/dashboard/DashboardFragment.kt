@@ -45,7 +45,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private val viewModel: AdminViewModel by activityViewModels()
     private val headerAnimators = mutableListOf<Animator>()
     private var chartRangeDays: Int? = 30
-    private var chartRangeLabel = "This Month"
+    private var chartRangeLabel = "Last 30 days"
     private var dashboardSearchTarget = "auto"
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -384,14 +384,14 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         binding.tvAnalyticsPeriod.setOnClickListener { anchor ->
             PopupMenu(requireContext(), anchor).apply {
                 menu.add(0, 7, 0, "Last 7 days")
-                menu.add(0, 30, 1, "This Month")
+                menu.add(0, 30, 1, "Last 30 days")
                 menu.add(0, 90, 2, "Last 90 days")
                 menu.add(0, 0, 3, "All time")
                 setOnMenuItemClickListener { item ->
                     chartRangeDays = item.itemId.takeIf { it > 0 }
                     chartRangeLabel = when (item.itemId) {
                         7 -> "Last 7 days"
-                        30 -> "This Month"
+                        30 -> "Last 30 days"
                         90 -> "Last 90 days"
                         else -> "All time"
                     }
@@ -517,12 +517,12 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             }.getOrNull()
         }
 
-        val grouped = orders
-            .filter {
-                it.status != "cancelled" && it.status != "refunded" &&
-                    it.created_at.length >= 10 &&
-                    (cutoff == null || it.created_at.substring(0, 10) >= cutoff)
-            }
+        val visibleOrders = orders.filter {
+            it.status != "cancelled" && it.status != "refunded" &&
+                it.created_at.length >= 10 &&
+                (cutoff == null || it.created_at.substring(0, 10) >= cutoff)
+        }
+        val grouped = visibleOrders
             .groupBy { it.created_at.substring(0, 10) }
             .toSortedMap()
             .entries
@@ -546,6 +546,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             mode = LineDataSet.Mode.CUBIC_BEZIER
             setDrawCircles(entries.size <= 14)
         }
+        binding.tvAnalyticsTotal.text = "৳${visibleOrders.sumOf { it.total_amount }.toInt()}"
         binding.salesChart.apply {
             data = if (entries.isEmpty()) null else LineData(dataSet)
             xAxis.valueFormatter = IndexAxisValueFormatter(labels)
