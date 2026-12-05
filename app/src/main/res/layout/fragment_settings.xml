@@ -213,7 +213,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="5dp"
-                        android:background="@drawable/bg_card"
+                        android:background="@color/bg_card"
                         android:padding="12dp"
                         android:text="স্টোরের নাম ও নোটিশ এখানে দেখা যাবে"
                         android:textColor="@color/text_main"
