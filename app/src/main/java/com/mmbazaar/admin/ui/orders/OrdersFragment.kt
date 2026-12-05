@@ -378,7 +378,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         val etTrk = TextInputEditText(requireContext()).apply {
             hint = "যেমন: ST-982342"
             setText(order.courier_info?.trackingId.orEmpty())
-            singleLine = true
+            setSingleLine(true)
             textSize = 14f
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
         }
