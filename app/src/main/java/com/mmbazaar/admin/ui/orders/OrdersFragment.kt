@@ -232,7 +232,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                         try {
                             if (status == "cancelled" && reason.isNotBlank()) {
                                 val oldNote = viewModel.orders.value.firstOrNull { it.id == id }?.admin_note.orEmpty()
-                                val newNote = listOf(oldNote, "বাতিলের কারণ: $reason").filter { it.isNotBlank() }.joinToString("\\n")
+                                val newNote = listOf(oldNote, "বাতিলের কারণ: $reason").filter { it.isNotBlank() }.joinToString("\n")
                                 viewModel.repo.saveOrderNote(id, newNote)
                             }
                             viewModel.repo.updateOrderStatus(id, status)
