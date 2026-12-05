@@ -404,7 +404,7 @@ class OrderAdapter(
             tvOrderAddress.text = "📍 ${o.address.ifBlank { "ঠিকানা দেওয়া নেই" }}"
             tvOrderQuantity.text = "মোট ${o.items.sumOf { it.qty }} পিস"
             tvOrderTotal.text = "৳${o.total_amount.toInt()}"
-            tvItemsSummary.text = o.items.joinToString("\\n") { "• ${it.title} ×${it.qty} · ৳${it.price.toInt()}" }
+            tvItemsSummary.text = o.items.joinToString("\n") { "• ${it.title} ×${it.qty} · ৳${it.price.toInt()}" }
 
             val firstItem = o.items.firstOrNull()
             if (firstItem != null && firstItem.imageUrl.isNotBlank()) {
