@@ -126,9 +126,10 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.filteredOrders.collect { orders ->
-                    binding.tvOrdersTotalStat.text = orders.size.toString()
-                    binding.tvOrdersPendingStat.text = orders.count { it.status == "pending" }.toString()
-                    val salesTotal = orders.filter { it.status !in listOf("cancelled", "refunded") }.sumOf { it.total_amount }
+                    val allOrders = viewModel.orders.value
+                    binding.tvOrdersTotalStat.text = allOrders.size.toString()
+                    binding.tvOrdersPendingStat.text = allOrders.count { it.status == "pending" }.toString()
+                    val salesTotal = allOrders.filter { it.status !in listOf("cancelled", "refunded") }.sumOf { it.total_amount }
                     binding.tvOrdersSalesStat.text = "৳${salesTotal.toInt()}"
                     selectedOrderIds.retainAll(viewModel.orders.value.map { it.id }.toSet())
                     renderVisibleOrders(orders)
