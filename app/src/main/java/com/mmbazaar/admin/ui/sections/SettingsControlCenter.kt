@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import com.mmbazaar.admin.R
 import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.ui.AdminViewModel
+import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -141,7 +142,9 @@ class SettingsControlCenter(
             setPadding(28, 8, 28, 0)
             checks.forEach { addView(it) }
         }
-        AlertDialog.Builder(context).setTitle("লোকাল নোটিফিকেশন পছন্দ").setView(box)
+        AlertDialog.Builder(context).setTitle("লোকাল নোটিফিকেশন পছন্দ")
+            .setMessage("এগুলো এই ডিভাইসে পছন্দ হিসেবে সংরক্ষিত হবে; push notification চালু করবে না.")
+            .setView(box)
             .setNegativeButton("বাতিল", null)
             .setPositiveButton("সেভ") { _, _ ->
                 prefs.edit().apply {
@@ -307,11 +310,18 @@ class SettingsControlCenter(
     }
 
     private fun supportContact() {
-        val phone = viewModel.settings.value.whatsapp.ifBlank { viewModel.settings.value.phone }
-        if (phone.isBlank()) info("Customer Support", "Settings → Store Profile থেকে ফোন বা WhatsApp নম্বর যোগ করুন।")
-        else runCatching {
-            startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")))
-        }.onFailure { info("Customer Support", "এই ডিভাইসে ফোন অ্যাপ খোলা যায়নি।") }
+        val settings = viewModel.settings.value
+        val whatsapp = settings.whatsapp.trim()
+        val phone = settings.phone.trim()
+        if (whatsapp.isNotBlank()) {
+            runCatching { AdminUtils.openWhatsApp(context, whatsapp, "হ্যালো, MM BAZAAR অ্যাডমিন সাপোর্ট প্রয়োজন।") }
+                .onFailure { info("Customer Support", "WhatsApp খোলা যায়নি। নম্বরটি যাচাই করুন।") }
+        } else if (phone.isNotBlank()) {
+            runCatching { fragment.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone"))) }
+                .onFailure { info("Customer Support", "এই ডিভাইসে ফোন অ্যাপ খোলা যায়নি।") }
+        } else {
+            info("Customer Support", "Settings → Store Profile থেকে ফোন বা WhatsApp নম্বর যোগ করুন।")
+        }
     }
 
     private fun shareText(text: String) {
