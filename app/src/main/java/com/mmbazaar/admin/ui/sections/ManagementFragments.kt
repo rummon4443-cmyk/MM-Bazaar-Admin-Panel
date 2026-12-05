@@ -609,7 +609,7 @@ private class SimpleRowAdapter : RecyclerView.Adapter<SimpleRowAdapter.VH>() {
             llRowActions.removeAllViews()
             r.actions.forEachIndexed { index, pair ->
                 val (lbl, act) = pair
-                llRowActions.addView(MaterialButton(
+                val actionButton = MaterialButton(
                     root.context,
                     null,
                     if (isResellhat && index == 0) com.google.android.material.R.attr.materialButtonStyle
@@ -621,12 +621,30 @@ private class SimpleRowAdapter : RecyclerView.Adapter<SimpleRowAdapter.VH>() {
                     cornerRadius = (12 * root.resources.displayMetrics.density).toInt()
                     insetTop = 0
                     insetBottom = 0
+                    insetLeft = 0
+                    insetRight = 0
+                    minWidth = 0
                     minHeight = (38 * root.resources.displayMetrics.density).toInt()
+                    setPadding(
+                        (12 * root.resources.displayMetrics.density).toInt(), 0,
+                        (12 * root.resources.displayMetrics.density).toInt(), 0
+                    )
                     if (isResellhat && index == 0) {
                         setBackgroundColor(android.graphics.Color.rgb(23, 107, 80))
                         setTextColor(android.graphics.Color.WHITE)
+                    } else if (isResellhat && lbl.contains("রিসেট")) {
+                        setTextColor(android.graphics.Color.rgb(180, 55, 55))
+                        strokeColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(238, 202, 202))
+                    } else if (isResellhat && lbl.contains("পেমেন্ট")) {
+                        setTextColor(android.graphics.Color.rgb(23, 107, 80))
+                        strokeColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(190, 220, 203))
                     }
                     setOnClickListener { act() }
+                }
+                llRowActions.addView(actionButton, LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    marginEnd = (6 * root.resources.displayMetrics.density).toInt()
                 })
             }
             root.setOnClickListener { r.onRowClick?.invoke() }
