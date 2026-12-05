@@ -977,7 +977,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Invoice & Receipt"
+            android:text="Invoice &amp; Receipt"
             android:textColor="@color/text_main"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -1440,7 +1440,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="Backup & Restore"
+            android:text="Backup &amp; Restore"
             android:textColor="@color/text_main"
             android:textSize="12sp"
             android:textStyle="bold" />
