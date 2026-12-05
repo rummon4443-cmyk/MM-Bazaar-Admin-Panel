@@ -265,14 +265,8 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         val scroll = ScrollView(requireContext()).apply { isFillViewport = true; addView(box) }
         val dialog = AlertDialog.Builder(requireContext())
             .setTitle(if (s == null) "নতুন সাপ্লায়ার" else "সাপ্লায়ার এডিট")
-            .setView(scroll).setPositiveButton("সেভ", null).setNegativeButton("বাতিল", null).create()
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                if (etN.text.toString().trim().isEmpty() || etP.text.toString().trim().isEmpty()) {
-                    etN.error = if (etN.text.toString().trim().isEmpty()) "নাম লিখুন" else null
-                    etP.error = if (etP.text.toString().trim().isEmpty()) "ফোন নম্বর লিখুন" else null
-                    return@setOnClickListener
-                }
+            .setView(scroll)
+            .setPositiveButton("সেভ") { _, _ ->
                 val payload = buildJsonObject {
                     put("name", etN.text.toString().trim())
                     put("phone", etP.text.toString().trim())
@@ -291,13 +285,12 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                         put("created_at", AdminUtils.nowIso())
                     }
                 }
-                dialog.dismiss()
                 viewModel.runTask("সাপ্লায়ার সেভ হয়েছে", "suppliers") { viewModel.repo.saveSupplier(s?.id, payload) }
             }
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(android.graphics.Color.rgb(23, 107, 80))
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(android.graphics.Color.rgb(100, 116, 139))
-        }
-        dialog.show()
+            .setNegativeButton("বাতিল", null)
+            .show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(android.graphics.Color.rgb(23, 107, 80))
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(android.graphics.Color.rgb(100, 116, 139))
     }
 
     private fun showSupplierPayDialog(s: Supplier) {
@@ -353,23 +346,16 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         val scroll = ScrollView(requireContext()).apply { isFillViewport = true; addView(box) }
         val dialog = AlertDialog.Builder(requireContext())
             .setTitle("পেমেন্ট • ${s.name}")
-            .setView(scroll).setPositiveButton("পেমেন্ট সেভ", null).setNegativeButton("বাতিল", null).create()
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val amount = etAmt.text.toString().toDoubleOrNull() ?: 0.0
-                if (amount <= 0.0) {
-                    etAmt.error = "সঠিক টাকার পরিমাণ লিখুন"
-                    return@setOnClickListener
-                }
-                dialog.dismiss()
+            .setView(scroll)
+            .setPositiveButton("সেভ") { _, _ ->
                 viewModel.runTask("পেমেন্ট সেভ", "suppliers") {
-                    viewModel.repo.paySupplier(s, amount, etNote.text.toString())
+                    viewModel.repo.paySupplier(s, etAmt.text.toString().toDoubleOrNull() ?: 0.0, etNote.text.toString())
                 }
             }
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(android.graphics.Color.rgb(23, 107, 80))
-            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(android.graphics.Color.rgb(100, 116, 139))
-        }
-        dialog.show()
+            .setNegativeButton("বাতিল", null)
+            .show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(android.graphics.Color.rgb(23, 107, 80))
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(android.graphics.Color.rgb(100, 116, 139))
     }
 
     private fun supplierField(
