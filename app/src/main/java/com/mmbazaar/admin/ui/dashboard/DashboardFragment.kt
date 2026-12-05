@@ -2,6 +2,8 @@ package com.mmbazaar.admin.ui.dashboard
 
 import android.animation.Animator
 import android.animation.ObjectAnimator
+import android.app.AlertDialog
+import android.widget.PopupMenu
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -19,6 +21,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
+import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.google.android.material.button.MaterialButton
 import com.mmbazaar.admin.R
 import com.mmbazaar.admin.data.model.Expense
@@ -29,14 +32,20 @@ import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.ui.MainActivity
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
+import com.mmbazaar.admin.ui.sections.ManagementListFragment
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
     private val viewModel: AdminViewModel by activityViewModels()
     private val headerAnimators = mutableListOf<Animator>()
+    private var chartRangeDays: Int? = 30
+    private var chartRangeLabel = "This Month"
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -45,6 +54,8 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         startHeaderAnimations()
 
         setupStatCards()
+        setupStatNavigation()
+        setupAnalyticsPeriod()
         setupChartStyle()
         binding.swipeRefreshDash.setOnRefreshListener { viewModel.refreshAll() }
 
@@ -104,6 +115,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         }
         binding.rvExpenses.layoutManager = LinearLayoutManager(requireContext())
         binding.rvExpenses.adapter = expAdapter
+        binding.tvExpenseViewAll.setOnClickListener { showAllExpenses() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -143,7 +155,16 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                         updateLiveReport(s.todayOrders, s.todaySales)
                     }
                 }
-                launch { viewModel.expenses.collect { expAdapter.submit(it) } }
+                launch {
+                    viewModel.expenses.collect { expenses ->
+                        val recent = expenses.sortedByDescending { it.created_at }.take(5)
+                        expAdapter.submit(recent)
+                        binding.tvExpensesEmpty.visibility = if (expenses.isEmpty()) View.VISIBLE else View.GONE
+                        binding.rvExpenses.visibility = if (expenses.isEmpty()) View.GONE else View.VISIBLE
+                        binding.tvExpenseViewAll.isEnabled = expenses.isNotEmpty()
+                        binding.tvExpenseViewAll.alpha = if (expenses.isNotEmpty()) 1f else 0.55f
+                    }
+                }
                 launch { viewModel.orders.collect { updateChart(it) } }
             }
         }
@@ -267,6 +288,116 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         binding.statBlocked.tvStatIcon.text = "⊘"
     }
 
+
+    private fun setupStatNavigation() {
+        fun openOrders(status: String = "all") {
+            if (!viewModel.isSectionAllowed("orders")) {
+                viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
+                return
+            }
+            viewModel.orderStatusFilter.value = status
+            viewModel.orderSearchQuery.value = ""
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, OrdersFragment())
+                .addToBackStack("dashboard-orders")
+                .commit()
+        }
+
+        fun openManagement(key: String) {
+            if (!viewModel.isSectionAllowed(key)) {
+                viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
+                return
+            }
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, ManagementListFragment.newInstance(key))
+                .addToBackStack("dashboard-$key")
+                .commit()
+        }
+
+        listOf(binding.statSales.root, binding.statOrders.root, binding.statProfit.root).forEach { card ->
+            card.isClickable = true
+            card.isFocusable = true
+            card.setOnClickListener { openOrders() }
+        }
+        binding.statPending.root.apply {
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { openOrders("pending") }
+        }
+        binding.statExpense.root.apply {
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { showAllExpenses() }
+        }
+        binding.statSupplierDue.root.apply {
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { openManagement("dropship") }
+        }
+        binding.statUsers.root.apply {
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { openManagement("users") }
+        }
+        binding.statBlocked.root.apply {
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { openManagement("users") }
+        }
+    }
+
+    private fun setupAnalyticsPeriod() {
+        binding.tvAnalyticsPeriod.setOnClickListener { anchor ->
+            PopupMenu(requireContext(), anchor).apply {
+                menu.add(0, 7, 0, "Last 7 days")
+                menu.add(0, 30, 1, "This Month")
+                menu.add(0, 90, 2, "Last 90 days")
+                menu.add(0, 0, 3, "All time")
+                setOnMenuItemClickListener { item ->
+                    chartRangeDays = item.itemId.takeIf { it > 0 }
+                    chartRangeLabel = when (item.itemId) {
+                        7 -> "Last 7 days"
+                        30 -> "This Month"
+                        90 -> "Last 90 days"
+                        else -> "All time"
+                    }
+                    binding.tvAnalyticsPeriod.text = "$chartRangeLabel  ▾"
+                    updateChart(viewModel.orders.value)
+                    true
+                }
+                show()
+            }
+        }
+    }
+
+    private fun showAllExpenses() {
+        val expenses = viewModel.expenses.value.sortedByDescending { it.created_at }
+        if (expenses.isEmpty()) {
+            viewModel.showMsg("এখনো কোনো খরচ যোগ করা হয়নি")
+            return
+        }
+        val labels = expenses.map {
+            "${it.title}  •  ৳${it.amount.toInt()}\\n${it.created_at.take(10)}"
+        }.toTypedArray()
+        AlertDialog.Builder(requireContext())
+            .setTitle("সব খরচ (${expenses.size})")
+            .setItems(labels) { _, which ->
+                val expense = expenses[which]
+                AlertDialog.Builder(requireContext())
+                    .setTitle("খরচ মুছে ফেলবেন?")
+                    .setMessage("${expense.title} • ৳${expense.amount.toInt()}")
+                    .setNegativeButton("বাতিল", null)
+                    .setPositiveButton("ডিলিট") { _, _ ->
+                        viewModel.runTask("খরচ ডিলিট হয়েছে", "expenses") {
+                            viewModel.repo.deleteExpense(expense.id)
+                        }
+                    }
+                    .show()
+            }
+            .setPositiveButton("বন্ধ করুন", null)
+            .show()
+    }
+
     private fun setupChartStyle() {
         binding.salesChart.apply {
             description.isEnabled = false
@@ -284,9 +415,14 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 setDrawAxisLine(false)
             }
             xAxis.apply {
-                isEnabled = false
+                isEnabled = true
+                position = com.github.mikephil.charting.components.XAxis.XAxisPosition.BOTTOM
+                textColor = Color.rgb(105, 79, 75)
+                textSize = 9f
                 setDrawGridLines(false)
                 setDrawAxisLine(false)
+                granularity = 1f
+                labelRotationAngle = -20f
             }
             axisLeft.apply {
                 setLabelCount(4, true)
@@ -333,25 +469,40 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 "🔥 টপ সেলিং:\n$topProds\n\n👑 VIP কাস্টমার:\n$vipUsers\n\n⚠️ লো স্টক:\n$lowStock"
     }
 
+
     private fun updateChart(orders: List<Order>) {
+        val today = AdminUtils.todayLocalDate()
+        val cutoff = chartRangeDays?.let { days ->
+            runCatching {
+                val parser = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                val date = parser.parse(today) ?: return@runCatching null
+                Calendar.getInstance().apply {
+                    time = date
+                    add(Calendar.DAY_OF_YEAR, -(days - 1))
+                }.let { parser.format(it.time) }
+            }.getOrNull()
+        }
+
         val grouped = orders
             .filter {
                 it.status != "cancelled" && it.status != "refunded" &&
-                    it.created_at.length >= 10
+                    it.created_at.length >= 10 &&
+                    (cutoff == null || it.created_at.substring(0, 10) >= cutoff)
             }
             .groupBy { it.created_at.substring(0, 10) }
-            .toSortedMap().entries.toList().takeLast(7)
+            .toSortedMap()
+            .entries
+            .toList()
+            .takeLast(chartRangeDays ?: Int.MAX_VALUE)
 
+        val labels = grouped.map { it.key.takeLast(5) }
         val entries = grouped.mapIndexed { idx, entry ->
             Entry(idx.toFloat(), entry.value.sumOf { it.total_amount }.toFloat())
         }
-        val dataSet = LineDataSet(
-            entries.ifEmpty { listOf(Entry(0f, 0f)) },
-            "Sales"
-        ).apply {
+        val dataSet = LineDataSet(entries, "Sales").apply {
             color = Color.rgb(126, 31, 57)
             setCircleColor(Color.rgb(126, 31, 57))
-            circleRadius = 4f
+            circleRadius = 3.5f
             circleHoleRadius = 2f
             lineWidth = 2.5f
             setDrawValues(false)
@@ -359,9 +510,13 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             fillColor = Color.rgb(224, 143, 137)
             fillAlpha = 90
             mode = LineDataSet.Mode.CUBIC_BEZIER
+            setDrawCircles(entries.size <= 14)
         }
         binding.salesChart.apply {
-            data = LineData(dataSet)
+            data = if (entries.isEmpty()) null else LineData(dataSet)
+            xAxis.valueFormatter = IndexAxisValueFormatter(labels)
+            xAxis.setLabelCount(labels.size.coerceAtMost(7), false)
+            setNoDataText(if (chartRangeDays == null) "এখনো বিক্রির তথ্য নেই" else "এই সময়সীমায় বিক্রির তথ্য নেই")
             invalidate()
         }
     }
