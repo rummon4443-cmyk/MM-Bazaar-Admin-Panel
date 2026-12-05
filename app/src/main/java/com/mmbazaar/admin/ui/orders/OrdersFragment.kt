@@ -83,6 +83,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         val refreshOrders: () -> Unit = {
             lifecycleScope.launch {
                 runCatching { viewModel.refreshTable("orders") }
+                    .onFailure { viewModel.showMsg("অর্ডার রিফ্রেশ ব্যর্থ: ${it.message}", true) }
                 _binding?.swipeRefreshOrd?.isRefreshing = false
             }
         }
@@ -141,6 +142,8 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                     binding.tvOrdersPendingStat.text = allOrders.count { it.status == "pending" }.toString()
                     val salesTotal = allOrders.filter { it.status !in listOf("cancelled", "refunded") }.sumOf { it.total_amount }
                     binding.tvOrdersSalesStat.text = "৳${salesTotal.toInt()}"
+                    val todayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+                    binding.tvOrdersTodayStat.text = "আজ: ${allOrders.count { it.created_at.startsWith(todayKey) }} অর্ডার"
                     selectedOrderIds.retainAll(viewModel.orders.value.map { it.id }.toSet())
                     renderVisibleOrders(orders)
                     adapter.setSelectedIds(selectedOrderIds)
