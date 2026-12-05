@@ -92,7 +92,7 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
         val q = query.trim().lowercase()
         orderList.filter { o ->
             (status == "all" || o.status == status) &&
-                (q.isEmpty() || o.customer_name.lowercase().contains(q) || o.phone.contains(q) || o.id.lowercase().contains(q))
+                (q.isEmpty() || o.customer_name.lowercase().contains(q) || o.phone.lowercase().contains(q) || o.address.lowercase().contains(q) || o.id.lowercase().contains(q))
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
