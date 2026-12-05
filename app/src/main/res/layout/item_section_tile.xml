@@ -4,38 +4,65 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     style="@style/Widget.Material3.CardView.Elevated"
     android:layout_width="match_parent"
-    android:layout_height="108dp"
+    android:layout_height="142dp"
     android:layout_margin="5dp"
-    app:cardCornerRadius="18dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    app:cardBackgroundColor="@color/bg_card"
+    app:cardCornerRadius="19dp"
     app:cardElevation="2dp"
-    app:strokeColor="@color/palette_gold"
-    app:strokeWidth="0dp" app:cardBackgroundColor="@color/bg_card">
+    app:strokeColor="#1A9A8060"
+    app:strokeWidth="1dp">
 
-    <FrameLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:padding="8dp">
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:padding="13dp">
 
-        <LinearLayout
+        <FrameLayout
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:background="@drawable/bg_glass_card"
+            android:padding="7dp">
+
+            <TextView
+                android:id="@+id/tvTileIcon"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:textColor="@color/palette_navy"
+                android:textSize="25sp"
+                android:textStyle="bold" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/tvTileTitle"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:orientation="vertical">
-            <TextView android:id="@+id/tvTileIcon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="30sp" />
-            <TextView android:id="@+id/tvTileTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="5dp" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
-        </LinearLayout>
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/palette_navy"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvTileDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/text_muted"
+            android:textSize="10sp" />
 
         <TextView
             android:id="@+id/tvTileBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="top|end"
-            android:background="@color/status_danger"
-            android:paddingHorizontal="6dp"
-            android:paddingVertical="2dp"
-            android:textColor="@android:color/white"
-            android:textSize="10sp"
-            android:textStyle="bold"
             android:visibility="gone" />
-    </FrameLayout>
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

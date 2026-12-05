@@ -47,19 +47,43 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
 
     private val imagePicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri ?: return@registerForActivityResult
+        val hostContext = this@ProductFormBottomSheet.context ?: return@registerForActivityResult
+        val currentBinding = _binding ?: return@registerForActivityResult
+
         viewModel.showMsg("ছবি ImgBB-তে আপলোড হচ্ছে...")
-        lifecycleScope.launch {
-            val bmp = requireContext().contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
-            if (bmp == null) { viewModel.showMsg("ছবি পড়া যায়নি", true); return@launch }
-            viewModel.repo.uploadImageToImgBB(bmp)
-                .onSuccess { url ->
-                    if (uploadingGallery) {
-                        val cur = binding.etGalleryUrls.text?.toString()?.trim().orEmpty()
-                        binding.etGalleryUrls.setText(if (cur.isEmpty()) url else "$cur,$url")
-                    } else binding.etImageUrl.setText(url)
-                    viewModel.showMsg("ছবি আপলোড সফল")
+        currentBinding.btnUploadMainImg.isEnabled = false
+        currentBinding.btnUploadGalleryImg.isEnabled = false
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val result = runCatching {
+                val bitmap = hostContext.contentResolver.openInputStream(uri)?.use {
+                    BitmapFactory.decodeStream(it)
+                } ?: throw IllegalStateException("ছবি পড়া যায়নি")
+                try {
+                    viewModel.repo.uploadImageToImgBB(bitmap).getOrThrow()
+                } finally {
+                    if (!bitmap.isRecycled) bitmap.recycle()
                 }
-                .onFailure { viewModel.showMsg("ব্যর্থ: ${it.message}", true) }
+            }
+
+            result.onSuccess { url ->
+                _binding?.let { activeBinding ->
+                    if (uploadingGallery) {
+                        val current = activeBinding.etGalleryUrls.text?.toString()?.trim().orEmpty()
+                        activeBinding.etGalleryUrls.setText(if (current.isEmpty()) url else "$current,$url")
+                    } else {
+                        activeBinding.etImageUrl.setText(url)
+                    }
+                }
+                viewModel.showMsg("ছবি আপলোড সফল")
+            }.onFailure {
+                viewModel.showMsg("ছবি আপলোড ব্যর্থ: ${it.message}", true)
+            }
+
+            _binding?.let { activeBinding ->
+                activeBinding.btnUploadMainImg.isEnabled = true
+                activeBinding.btnUploadGalleryImg.isEnabled = true
+            }
         }
     }
 
@@ -93,7 +117,15 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
             buildVariants(p.variant_stock ?: emptyMap())
         } ?: run { if (defaultOwn) binding.spSupplier.setSelection(0) }
 
-        binding.btnBuildVariants.setOnClickListener { buildVariants(editingProduct?.variant_stock ?: emptyMap()) }
+        binding.btnBuildVariants.setOnClickListener {
+            val hasOptions = binding.etSizes.text?.isNotBlank() == true ||
+                binding.etColors.text?.isNotBlank() == true
+            if (!hasOptions) {
+                viewModel.showMsg("ভ্যারিয়েন্ট তৈরির আগে সাইজ বা কালার যোগ করুন।", true)
+            } else {
+                buildVariants(editingProduct?.variant_stock ?: emptyMap())
+            }
+        }
         binding.btnUploadMainImg.setOnClickListener { uploadingGallery = false; imagePicker.launch("image/*") }
         binding.btnUploadGalleryImg.setOnClickListener { uploadingGallery = true; imagePicker.launch("image/*") }
         binding.btnCancelProduct.setOnClickListener { dismiss() }
@@ -101,41 +133,71 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
         binding.btnSaveProduct.setOnClickListener {
             val title = binding.etTitle.text?.toString()?.trim().orEmpty()
             val price = binding.etPrice.text?.toString()?.toDoubleOrNull()
-            if (title.isEmpty() || price == null || price < 0) {
-                viewModel.showMsg("সঠিক নাম ও মূল্য দিন", true); return@setOnClickListener
+            val oldPriceRaw = binding.etOldPrice.text?.toString()?.trim().orEmpty()
+            val oldPrice = oldPriceRaw.toDoubleOrNull()
+            val purchaseRaw = binding.etPurchasePrice.text?.toString()?.trim().orEmpty()
+            val purchasePrice = if (purchaseRaw.isBlank()) 0.0 else purchaseRaw.toDoubleOrNull()
+            val stock = binding.etStock.text?.toString()?.toIntOrNull()
+            val mainImage = binding.etImageUrl.text?.toString()?.trim().orEmpty()
+            val sizes = binding.etSizes.text?.toString().orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+            val colors = binding.etColors.text?.toString().orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+            val gallery = binding.etGalleryUrls.text?.toString().orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() }
+            val flashRaw = binding.etFlashEndsAt.text?.toString()?.trim().orEmpty()
+            val flashIso = parseFlashIso(flashRaw)
+
+            val invalidVariant = variantInputs.any { (_, field) ->
+                val raw = field.text?.toString()?.trim().orEmpty()
+                raw.isNotEmpty() && (raw.toIntOrNull() == null || raw.toInt() < 0)
+            }
+            val invalidGalleryUrl = gallery.any { !android.util.Patterns.WEB_URL.matcher(it).matches() }
+
+            val validationError = when {
+                title.isBlank() -> "প্রোডাক্টের নাম লিখুন।"
+                price == null || price < 0 -> "সঠিক বিক্রয় মূল্য দিন।"
+                oldPriceRaw.isNotBlank() && (oldPrice == null || oldPrice < 0) -> "কাটা দামের মান সঠিক নয়।"
+                purchasePrice == null || purchasePrice < 0 -> "ক্রয়মূল্য শূন্য বা তার বেশি দিন।"
+                stock == null || stock < 0 -> "স্টক শূন্য বা তার বেশি পূর্ণসংখ্যা হতে হবে।"
+                cats.isEmpty() -> "প্রোডাক্ট সেভ করার আগে একটি ক্যাটাগরি তৈরি করুন।"
+                cats.getOrNull(binding.spCategory.selectedItemPosition) == null -> "একটি ক্যাটাগরি নির্বাচন করুন।"
+                mainImage.isNotBlank() && !android.util.Patterns.WEB_URL.matcher(mainImage).matches() -> "মেইন ছবির URL সঠিক নয়।"
+                invalidGalleryUrl -> "গ্যালারির প্রতিটি ছবির URL সঠিকভাবে দিন।"
+                flashRaw.isNotBlank() && flashIso == null -> "ফ্ল্যাশ সেলের সময় YYYY-MM-DD HH:MM ফরম্যাটে দিন।"
+                invalidVariant -> "ভ্যারিয়েন্ট স্টক শূন্য বা তার বেশি পূর্ণসংখ্যা দিন।"
+                else -> null
+            }
+            if (validationError != null) {
+                viewModel.showMsg(validationError, true)
+                return@setOnClickListener
             }
 
             val supPos = binding.spSupplier.selectedItemPosition
             val selectedSup = if (supPos > 0) (sups.getOrNull(supPos - 1)?.id ?: "own") else "own"
-            val oldPrice = binding.etOldPrice.text?.toString()?.toDoubleOrNull()
-            val sizes = binding.etSizes.text?.toString().orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() }
-            val colors = binding.etColors.text?.toString().orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() }
-            val gallery = binding.etGalleryUrls.text?.toString().orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() }
-            val vStock = variantInputs.mapNotNull { (k, et) -> et.text?.toString()?.toIntOrNull()?.let { k to it } }.toMap()
-            val flashRaw = binding.etFlashEndsAt.text?.toString()?.trim().orEmpty()
-            val flashIso = parseFlashIso(flashRaw)
+            val vStock = variantInputs.mapNotNull { (key, field) ->
+                field.text?.toString()?.trim().orEmpty().ifEmpty { "0" }.toIntOrNull()?.let { key to it }
+            }.toMap()
 
             val payload = buildJsonObject {
                 put("title", title)
                 put("brand", binding.etBrand.text?.toString()?.trim().orEmpty())
                 put("description", binding.etDesc.text?.toString()?.trim().orEmpty())
-                put("price", price)
+                put("price", price ?: 0.0)
                 if (oldPrice != null) put("old_price", oldPrice) else put("old_price", JsonNull)
-                put("purchase_price", binding.etPurchasePrice.text?.toString()?.toDoubleOrNull() ?: 0.0)
-                put("stock", binding.etStock.text?.toString()?.toIntOrNull() ?: 0)
+                put("purchase_price", purchasePrice ?: 0.0)
+                put("stock", stock ?: 0)
                 put("category_id", cats.getOrNull(binding.spCategory.selectedItemPosition)?.id ?: "")
                 put("supplier_id", selectedSup)
                 put("sizes", buildJsonArray { sizes.forEach { add(JsonPrimitive(it)) } })
                 put("colors", buildJsonArray { colors.forEach { add(JsonPrimitive(it)) } })
                 put("image_gallery", buildJsonArray { gallery.forEach { add(JsonPrimitive(it)) } })
-                if (vStock.isNotEmpty()) put("variant_stock", buildJsonObject { vStock.forEach { (k, v) -> put(k, v) } }) else put("variant_stock", JsonNull)
+                if (vStock.isNotEmpty()) put("variant_stock", buildJsonObject { vStock.forEach { (key, value) -> put(key, value) } }) else put("variant_stock", JsonNull)
                 put("is_flash_sale", binding.swFlashSale.isChecked)
                 if (flashIso != null) put("flash_ends_at", flashIso) else put("flash_ends_at", JsonNull)
-                put("image_url", binding.etImageUrl.text?.toString()?.trim().orEmpty().ifEmpty { "https://via.placeholder.com/300" })
+                put("image_url", mainImage.ifEmpty { "https://via.placeholder.com/300" })
                 put("is_active", true)
                 if (editingProduct == null) put("created_at", AdminUtils.nowIso())
             }
 
+            binding.btnSaveProduct.isEnabled = false
             viewModel.runTask("প্রোডাক্ট সেভ হয়েছে", "products") {
                 viewModel.repo.saveProduct(editingProduct?.id, payload)
             }
@@ -143,12 +205,18 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
         }
     }
 
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
+
     private fun parseFlashIso(raw: String): String? {
         if (raw.isEmpty()) return null
         return runCatching {
             val clean = raw.replace("T", " ").take(16)
-            val d = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).parse(clean) ?: return null
-            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).format(d)
+            val parser = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).apply {
+                isLenient = false
+            }
+            val date = parser.parse(clean) ?: return null
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).format(date)
         }.getOrNull()
     }
 
@@ -159,22 +227,31 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
         val combos = mutableListOf<String>()
         if (sizes.isNotEmpty() && colors.isNotEmpty()) sizes.forEach { s -> colors.forEach { c -> combos.add("$s|$c") } }
         else if (sizes.isNotEmpty()) sizes.forEach { combos.add("$it|") }
-        else if (colors.isNotEmpty()) combos.forEach { combos.add("|$it") }
+        else if (colors.isNotEmpty()) colors.forEach { combos.add("|$it") }
         combos.forEach { key ->
             val row = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
             val lbl = TextView(requireContext()).apply {
                 text = key.replace("|", " / ").trim(' ', '/')
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                textSize = 13f
+                setTextColor(android.graphics.Color.rgb(49, 68, 92))
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, dp(46), 0.58f)
             }
             val et = EditText(requireContext()).apply {
-                hint = "স্টক"; inputType = InputType.TYPE_CLASS_NUMBER
-                setText(existing[key]?.toString() ?: "")
-                layoutParams = LinearLayout.LayoutParams(220, LinearLayout.LayoutParams.WRAP_CONTENT)
+                hint = "স্টক"
+                inputType = InputType.TYPE_CLASS_NUMBER
+                setText(existing[key]?.toString() ?: "0")
+                minHeight = dp(46)
+                layoutParams = LinearLayout.LayoutParams(0, dp(46), 0.42f)
             }
             variantInputs[key] = et; row.addView(lbl); row.addView(et)
             binding.llVariantGrid.addView(row)
         }
     }
 
-    override fun onDestroyView() { super.onDestroyView(); _binding = null }
+    override fun onDestroyView() {
+        variantInputs.clear()
+        super.onDestroyView()
+        _binding = null
+    }
 }

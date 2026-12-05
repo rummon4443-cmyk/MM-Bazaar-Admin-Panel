@@ -1,5 +1,6 @@
 package com.mmbazaar.admin.ui.sections
 
+import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
@@ -168,7 +169,7 @@ class SupplierDashboardFragment : Fragment() {
             setTextColor(Color.WHITE)
             elevation = dp(3).toFloat()
             minHeight = dp(54)
-            setOnClickListener { startSync() }
+            setOnClickListener { confirmFullSync() }
         }
         content.addView(syncButton, matchWidth(dp(22)).apply { topMargin = dp(8) })
 
@@ -324,6 +325,15 @@ class SupplierDashboardFragment : Fragment() {
                 refreshButton.text = "↻  রিফ্রেশ"
             }
         }
+    }
+
+    private fun confirmFullSync() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Full Sync শুরু করবেন?")
+            .setMessage("সাপ্লায়ারের পণ্য ও সংশ্লিষ্ট তথ্য আবার Sync হবে। চলমান Sync শেষ না হওয়া পর্যন্ত অ্যাপ খোলা রাখুন।")
+            .setNegativeButton("এখন নয়", null)
+            .setPositiveButton("Full Sync শুরু করুন") { _, _ -> startSync() }
+            .show()
     }
 
     private fun startSync() {
