@@ -39,6 +39,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 class OrdersFragment : Fragment(R.layout.fragment_orders) {
 
@@ -92,12 +96,18 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             listOf("নতুন অর্ডার আগে", "পুরোনো অর্ডার আগে", "সর্বোচ্চ মূল্য", "সর্বনিম্ন মূল্য"))
         binding.spOrderPaymentFilter.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item,
             listOf("সব পেমেন্ট", "COD", "অনলাইন"))
+        binding.spOrderDateFilter.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item,
+            listOf("সব তারিখ", "আজকের অর্ডার", "শেষ ৭ দিন", "এই মাস"))
 
         binding.spOrderSort.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) { renderVisibleOrders() }
         }
         binding.spOrderPaymentFilter.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) { renderVisibleOrders() }
+        }
+        binding.spOrderDateFilter.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) { renderVisibleOrders() }
         }
@@ -142,13 +152,27 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
 
     private fun renderVisibleOrders(source: List<Order> = viewModel.filteredOrders.value) {
         val paymentMode = binding.spOrderPaymentFilter.selectedItemPosition
+        val dateMode = binding.spOrderDateFilter.selectedItemPosition
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val today = dateFormat.format(Date())
+        val weekStart = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -6) }
+        val weekStartText = dateFormat.format(weekStart.time)
+        val currentMonth = today.take(7)
         val filtered = source.filter { order ->
             val method = order.payment_method.lowercase()
-            when (paymentMode) {
+            val paymentMatches = when (paymentMode) {
                 1 -> method.contains("cod") || method.contains("cash")
                 2 -> !(method.contains("cod") || method.contains("cash"))
                 else -> true
             }
+            val orderDate = order.created_at.take(10)
+            val dateMatches = when (dateMode) {
+                1 -> orderDate == today
+                2 -> orderDate >= weekStartText && orderDate <= today
+                3 -> orderDate.startsWith(currentMonth)
+                else -> true
+            }
+            paymentMatches && dateMatches
         }
         currentVisibleOrders = when (binding.spOrderSort.selectedItemPosition) {
             1 -> filtered.sortedBy { it.created_at }
