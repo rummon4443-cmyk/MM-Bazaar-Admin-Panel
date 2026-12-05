@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import android.widget.AdapterView
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.Spinner
@@ -44,6 +45,8 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
     private var _binding: FragmentOrdersBinding? = null
     private val binding get() = _binding!!
     private val viewModel: AdminViewModel by activityViewModels()
+    private val selectedOrderIds = linkedSetOf<String>()
+    private var currentVisibleOrders: List<Order> = emptyList()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -58,6 +61,11 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             onSupplierWaClick = { sendToSuppliers(it) },
             onImageClick = { imageUrl ->
                 ProductImageViewer(requireContext()).show(imageUrl)
+            },
+            onSelectionChanged = { ids ->
+                selectedOrderIds.clear()
+                selectedOrderIds.addAll(ids)
+                updateSelectionUi()
             }
         )
 
@@ -80,6 +88,28 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         binding.etOrderSearch.setText(viewModel.orderSearchQuery.value)
         binding.etOrderSearch.doAfterTextChanged { viewModel.orderSearchQuery.value = it?.toString().orEmpty() }
 
+        binding.spOrderSort.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item,
+            listOf("নতুন অর্ডার আগে", "পুরোনো অর্ডার আগে", "সর্বোচ্চ মূল্য", "সর্বনিম্ন মূল্য"))
+        binding.spOrderPaymentFilter.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item,
+            listOf("সব পেমেন্ট", "COD", "অনলাইন"))
+
+        binding.spOrderSort.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) { renderVisibleOrders() }
+        }
+        binding.spOrderPaymentFilter.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) { renderVisibleOrders() }
+        }
+        binding.btnSelectAllOrders.setOnClickListener {
+            val visibleIds = currentVisibleOrders.map { it.id }
+            if (visibleIds.isNotEmpty() && visibleIds.all { it in selectedOrderIds }) selectedOrderIds.removeAll(visibleIds.toSet())
+            else selectedOrderIds.addAll(visibleIds)
+            adapter.setSelectedIds(selectedOrderIds)
+            updateSelectionUi()
+        }
+        binding.btnBulkOrderAction.setOnClickListener { showBulkStatusDialog() }
+
         binding.chipGroupOrderFilter.setOnCheckedStateChangeListener { _, ids ->
             viewModel.orderStatusFilter.value = when (ids.firstOrNull()) {
                 R.id.chipOrdPending -> "pending"
@@ -96,12 +126,88 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.filteredOrders.collect { orders ->
-                    adapter.submitList(orders)
-                    binding.tvOrderResultsCount.text = orders.size.toString() + " টি"
-                    binding.tvOrdersEmpty.visibility = if (orders.isEmpty()) View.VISIBLE else View.GONE
+                    binding.tvOrdersTotalStat.text = orders.size.toString()
+                    binding.tvOrdersPendingStat.text = orders.count { it.status == "pending" }.toString()
+                    val salesTotal = orders.filter { it.status !in listOf("cancelled", "refunded") }.sumOf { it.total_amount }
+                    binding.tvOrdersSalesStat.text = "৳${salesTotal.toInt()}"
+                    selectedOrderIds.retainAll(viewModel.orders.value.map { it.id }.toSet())
+                    renderVisibleOrders(orders)
+                    adapter.setSelectedIds(selectedOrderIds)
+                    updateSelectionUi()
                 }
             }
         }
+    }
+
+    private fun renderVisibleOrders(source: List<Order> = viewModel.filteredOrders.value) {
+        val paymentMode = binding.spOrderPaymentFilter.selectedItemPosition
+        val filtered = source.filter { order ->
+            val method = order.payment_method.lowercase()
+            when (paymentMode) {
+                1 -> method.contains("cod") || method.contains("cash")
+                2 -> !(method.contains("cod") || method.contains("cash"))
+                else -> true
+            }
+        }
+        currentVisibleOrders = when (binding.spOrderSort.selectedItemPosition) {
+            1 -> filtered.sortedBy { it.created_at }
+            2 -> filtered.sortedByDescending { it.total_amount }
+            3 -> filtered.sortedBy { it.total_amount }
+            else -> filtered.sortedByDescending { it.created_at }
+        }
+        binding.tvOrderResultsCount.text = "${currentVisibleOrders.size} টি"
+        binding.tvOrdersEmpty.visibility = if (currentVisibleOrders.isEmpty()) View.VISIBLE else View.GONE
+        (binding.rvOrders.adapter as? OrderAdapter)?.submitList(currentVisibleOrders)
+    }
+
+    private fun updateSelectionUi() {
+        _binding ?: return
+        binding.tvSelectedOrdersCount.text = "${selectedOrderIds.size} টি নির্বাচিত"
+        binding.btnBulkOrderAction.isEnabled = selectedOrderIds.isNotEmpty()
+        binding.btnSelectAllOrders.text = if (currentVisibleOrders.isNotEmpty() && currentVisibleOrders.all { it.id in selectedOrderIds }) "নির্বাচন বাতিল" else "সব নির্বাচন"
+    }
+
+    private fun showBulkStatusDialog() {
+        val ids = selectedOrderIds.toList()
+        if (ids.isEmpty()) return
+        val labels = arrayOf("কনফার্মড", "প্রসেসিং", "সাপ্লায়ার অর্ডার", "শিপড", "ডেলিভার্ড", "বাতিল")
+        val statuses = arrayOf("confirmed", "processing", "supplier_ordered", "shipped", "delivered", "cancelled")
+        MaterialAlertDialogBuilder(requireContext()).setTitle("${ids.size} টি অর্ডারের স্ট্যাটাস পরিবর্তন")
+            .setItems(labels) { _, which -> if (statuses[which] == "cancelled") showBulkCancellationReason(ids) else confirmBulkStatus(ids, statuses[which], "") }
+            .setNegativeButton("বন্ধ", null).show()
+    }
+
+    private fun showBulkCancellationReason(ids: List<String>) {
+        val input = TextInputEditText(requireContext()).apply { hint = "বাতিলের কারণ লিখুন"; minLines = 2; maxLines = 4 }
+        val wrap = TextInputLayout(requireContext()).apply { hint = "Cancellation reason"; boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE; addView(input); setPadding(dp(18), dp(8), dp(18), dp(4)) }
+        val dialog = MaterialAlertDialogBuilder(requireContext()).setTitle("বাতিলের কারণ")
+            .setMessage("${ids.size} টি নির্বাচিত অর্ডারের জন্য একই কারণ সংরক্ষণ হবে.")
+            .setView(wrap).setNegativeButton("ফিরে যান", null).setPositiveButton("পরবর্তী", null).create()
+        dialog.setOnShowListener { dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val reason = input.text?.toString()?.trim().orEmpty()
+            if (reason.isBlank()) wrap.error = "বাতিলের কারণ লিখুন" else { dialog.dismiss(); confirmBulkStatus(ids, "cancelled", reason) }
+        } }
+        dialog.show()
+    }
+
+    private fun confirmBulkStatus(ids: List<String>, status: String, reason: String) {
+        MaterialAlertDialogBuilder(requireContext()).setTitle("Bulk update নিশ্চিত করবেন?")
+            .setMessage("${ids.size} টি অর্ডার ${statusLabel(status)} হিসেবে আপডেট হবে।")
+            .setNegativeButton("না", null).setPositiveButton("নিশ্চিত করুন") { _, _ ->
+                viewModel.runTask("${ids.size} টি অর্ডার আপডেট হয়েছে", "orders", "products", "suppliers") {
+                    ids.forEach { id ->
+                        if (status == "cancelled" && reason.isNotBlank()) {
+                            val oldNote = viewModel.orders.value.firstOrNull { it.id == id }?.admin_note.orEmpty()
+                            val newNote = listOf(oldNote, "বাতিলের কারণ: $reason").filter { it.isNotBlank() }.joinToString("\\n")
+                            viewModel.repo.saveOrderNote(id, newNote)
+                        }
+                        viewModel.repo.updateOrderStatus(id, status)
+                    }
+                }
+                selectedOrderIds.clear()
+                (binding.rvOrders.adapter as? OrderAdapter)?.setSelectedIds(emptySet())
+                updateSelectionUi()
+            }.show()
     }
 
     private fun showOrderDetailDialog(o: Order) {
@@ -139,9 +245,12 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                 "\nডেলিভারি চার্জ: ৳" + o.delivery_charge.toInt() +
                 "\nসর্বমোট: ৳" + o.total_amount.toInt()
         ))
-        val timeline = o.status_history.joinToString("\n") {
-            "✓ " + statusLabel(it.status) + " · " + it.at.take(16).replace('T', ' ')
-        }.ifBlank { "এখনো কোনো স্ট্যাটাস ইতিহাস নেই" }
+        val createdLine = if (o.created_at.isNotBlank()) "• অর্ডার তৈরি · ${o.created_at.take(16).replace('T', ' ')}" else ""
+        val historyLines = o.status_history.map {
+            "✓ " + statusLabel(it.status) + " · " + it.at.take(16).replace('T', ' ') + (if (it.by.isNotBlank()) " · ${it.by}" else "")
+        }
+        val timeline = (listOf(createdLine).filter { it.isNotBlank() } + historyLines).joinToString("\\n")
+            .ifBlank { "এখনো কোনো স্ট্যাটাস ইতিহাস নেই" }
         content.addView(dialogSection("অর্ডার টাইমলাইন", timeline))
 
         val noteWrap = LinearLayout(requireContext()).apply {
@@ -209,6 +318,9 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                 listOf("Steadfast", "Pathao", "RedX", "Others")
             )
             layoutParams = LinearLayout.LayoutParams(-1, dp(50)).apply { topMargin = dp(5) }
+            val savedService = order.courier_info?.service.orEmpty()
+            val savedIndex = listOf("Steadfast", "Pathao", "RedX", "Others").indexOfFirst { it.equals(savedService, true) }
+            if (savedIndex >= 0) setSelection(savedIndex)
         }
         content.addView(spinner)
 
@@ -219,6 +331,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         }
         val etTrk = TextInputEditText(requireContext()).apply {
             hint = "যেমন: ST-982342"
+            setText(order.courier_info?.trackingId.orEmpty())
             singleLine = true
             textSize = 14f
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
@@ -253,9 +366,9 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
     private fun confirmStatusChange(orderId: String, status: String) {
         val order = viewModel.orders.value.firstOrNull { it.id == orderId } ?: return
         val isCancel = status == "cancelled"
-        val title = if (isCancel) "অর্ডার বাতিল করবেন?" else if (status == "delivered") "ডেলিভারি সম্পন্ন হয়েছে?" else "অর্ডার কনফার্ম করবেন?"
+        if (isCancel) { showCancellationReasonDialog(order); return }
+        val title = if (status == "delivered") "ডেলিভারি সম্পন্ন হয়েছে?" else "অর্ডার কনফার্ম করবেন?"
         val message = when (status) {
-            "cancelled" -> "অর্ডার #" + order.id.take(8).uppercase() + " বাতিল হিসেবে চিহ্নিত হবে।"
             "delivered" -> "অর্ডার #" + order.id.take(8).uppercase() + " ডেলিভার্ড হিসেবে আপডেট হবে।"
             else -> "অর্ডার #" + order.id.take(8).uppercase() + " কনফার্মড হিসেবে আপডেট হবে।"
         }
@@ -263,12 +376,32 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             .setTitle(title)
             .setMessage(message)
             .setNegativeButton("ফিরে যান", null)
-            .setPositiveButton(if (isCancel) "হ্যাঁ, বাতিল করুন" else "নিশ্চিত করুন") { _, _ ->
+            .setPositiveButton("নিশ্চিত করুন") { _, _ ->
                 viewModel.runTask("স্ট্যাটাস আপডেট হয়েছে", "orders", "products", "suppliers") {
                     viewModel.repo.updateOrderStatus(orderId, status)
                 }
             }
             .show()
+    }
+
+    private fun showCancellationReasonDialog(order: Order) {
+        val input = TextInputEditText(requireContext()).apply { hint = "অর্ডার বাতিলের কারণ লিখুন"; minLines = 2; maxLines = 4 }
+        val wrap = TextInputLayout(requireContext()).apply { hint = "Cancellation reason"; boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE; addView(input); setPadding(dp(18), dp(8), dp(18), dp(4)) }
+        val dialog = MaterialAlertDialogBuilder(requireContext()).setTitle("অর্ডার বাতিলের কারণ")
+            .setMessage("কারণটি অর্ডারের অভ্যন্তরীণ অ্যাডমিন নোটে সংরক্ষণ হবে।").setView(wrap)
+            .setNegativeButton("ফিরে যান", null).setPositiveButton("বাতিল নিশ্চিত করুন", null).create()
+        dialog.setOnShowListener { dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val reason = input.text?.toString()?.trim().orEmpty()
+            if (reason.isBlank()) wrap.error = "বাতিলের কারণ লিখুন" else {
+                dialog.dismiss()
+                viewModel.runTask("অর্ডার বাতিল হয়েছে", "orders", "products", "suppliers") {
+                    val note = listOf(order.admin_note, "বাতিলের কারণ: $reason").filter { it.isNotBlank() }.joinToString("\\n")
+                    viewModel.repo.saveOrderNote(order.id, note)
+                    viewModel.repo.updateOrderStatus(order.id, "cancelled")
+                }
+            }
+        } }
+        dialog.show()
     }
 
     private fun dialogSection(title: String, body: String, prominent: Boolean = false): View {
@@ -369,8 +502,12 @@ class OrderAdapter(
     private val onBillClick: (Order) -> Unit,
     private val onCourierClick: (Order) -> Unit,
     private val onSupplierWaClick: (Order) -> Unit,
-    private val onImageClick: (String) -> Unit
+    private val onImageClick: (String) -> Unit,
+    private val onSelectionChanged: (Set<String>) -> Unit
 ) : ListAdapter<Order, OrderAdapter.VH>(Diff) {
+
+    private val selectedIds = linkedSetOf<String>()
+    fun setSelectedIds(ids: Set<String>) { selectedIds.clear(); selectedIds.addAll(ids); notifyDataSetChanged() }
 
     inner class VH(val b: ItemOrderBinding) : RecyclerView.ViewHolder(b.root)
     override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(ItemOrderBinding.inflate(LayoutInflater.from(p.context), p, false))
@@ -378,6 +515,12 @@ class OrderAdapter(
     override fun onBindViewHolder(h: VH, pos: Int) {
         val o = getItem(pos)
         with(h.b) {
+            cbOrderSelect.setOnCheckedChangeListener(null)
+            cbOrderSelect.isChecked = o.id in selectedIds
+            cbOrderSelect.setOnCheckedChangeListener { _, checked ->
+                if (checked) selectedIds.add(o.id) else selectedIds.remove(o.id)
+                onSelectionChanged(selectedIds.toSet())
+            }
             tvOrderIdAmount.text = "#${o.id.take(8).uppercase()}"
             tvOrderStatus.text = when (o.status.lowercase()) {
                 "pending" -> "পেন্ডিং"
