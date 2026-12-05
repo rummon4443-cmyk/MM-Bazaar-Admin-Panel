@@ -380,7 +380,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             setTextColor(android.graphics.Color.rgb(31, 41, 55))
             setHintTextColor(android.graphics.Color.rgb(148, 163, 184))
             setPadding(24, 16, 24, 16)
-            minHeight = 52
+            minHeight = (52 * resources.displayMetrics.density).toInt()
             background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_login_field)
             if (multiline) {
                 minLines = 2
