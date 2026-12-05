@@ -223,7 +223,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                     ids.forEach { id ->
                         if (status == "cancelled" && reason.isNotBlank()) {
                             val oldNote = viewModel.orders.value.firstOrNull { it.id == id }?.admin_note.orEmpty()
-                            val newNote = listOf(oldNote, "বাতিলের কারণ: $reason").filter { it.isNotBlank() }.joinToString("\\n")
+                            val newNote = listOf(oldNote, "বাতিলের কারণ: $reason").filter { it.isNotBlank() }.joinToString("\n")
                             viewModel.repo.saveOrderNote(id, newNote)
                         }
                         viewModel.repo.updateOrderStatus(id, status)
@@ -274,7 +274,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         val historyLines = o.status_history.map {
             "✓ " + statusLabel(it.status) + " · " + it.at.take(16).replace('T', ' ') + (if (it.by.isNotBlank()) " · ${it.by}" else "")
         }
-        val timeline = (listOf(createdLine).filter { it.isNotBlank() } + historyLines).joinToString("\\n")
+        val timeline = (listOf(createdLine).filter { it.isNotBlank() } + historyLines).joinToString("\n")
             .ifBlank { "এখনো কোনো স্ট্যাটাস ইতিহাস নেই" }
         content.addView(dialogSection("অর্ডার টাইমলাইন", timeline))
 
@@ -420,7 +420,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             if (reason.isBlank()) wrap.error = "বাতিলের কারণ লিখুন" else {
                 dialog.dismiss()
                 viewModel.runTask("অর্ডার বাতিল হয়েছে", "orders", "products", "suppliers") {
-                    val note = listOf(order.admin_note, "বাতিলের কারণ: $reason").filter { it.isNotBlank() }.joinToString("\\n")
+                    val note = listOf(order.admin_note, "বাতিলের কারণ: $reason").filter { it.isNotBlank() }.joinToString("\n")
                     viewModel.repo.saveOrderNote(order.id, note)
                     viewModel.repo.updateOrderStatus(order.id, "cancelled")
                 }
