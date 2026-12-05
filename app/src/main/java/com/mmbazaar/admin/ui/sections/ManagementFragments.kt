@@ -245,9 +245,12 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         val etK = EditText(requireContext()).apply { hint = "API Key"; setText(s?.api_key ?: "") }
         val etE = EditText(requireContext()).apply { hint = "API Endpoint"; setText(s?.api_endpoint ?: "") }
         val etPct = EditText(requireContext()).apply { hint = "লাভ (%)"; setText((s?.profit_percent ?: 30.0).toString()) }
+        val isResellhat = s?.id == "fw2EDBdANABh1eilCTXd" ||
+            s?.name?.contains("resell", ignoreCase = true) == true
         val etDel = EditText(requireContext()).apply { hint = "ডেলিভারি চার্জ (৳)"; setText((s?.delivery_cost ?: 130.0).toString()) }
         val etB = EditText(requireContext()).apply { hint = "মোট বিল"; setText((s?.total_bill ?: 0.0).toString()) }
-        listOf(etN, etP, etW, etA, etK, etE, etPct, etDel, etB).forEach { box.addView(it) }
+        listOf(etN, etP, etW, etA, etK, etE, etPct, etB).forEach { box.addView(it) }
+        if (!isResellhat) box.addView(etDel)
         AlertDialog.Builder(requireContext()).setTitle("সাপ্লায়ার").setView(box).setPositiveButton("সেভ") { _, _ ->
             val payload = buildJsonObject {
                 put("name", etN.text.toString().trim())
@@ -257,7 +260,8 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                 put("api_key", etK.text.toString().trim())
                 put("api_endpoint", etE.text.toString().trim())
                 put("profit_percent", etPct.text.toString().toDoubleOrNull() ?: 30.0)
-                put("delivery_cost", etDel.text.toString().toDoubleOrNull() ?: 130.0)
+                if (isResellhat) put("delivery_cost", 0.0)
+                else put("delivery_cost", etDel.text.toString().toDoubleOrNull() ?: 130.0)
                 put("total_bill", etB.text.toString().toDoubleOrNull() ?: 0.0)
                 put("updated_at", AdminUtils.nowIso())
                 if (s == null) { put("total_paid", 0.0); put("payment_history", buildJsonArray {}); put("created_at", AdminUtils.nowIso()) }
