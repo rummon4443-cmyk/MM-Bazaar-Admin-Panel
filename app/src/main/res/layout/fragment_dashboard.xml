@@ -364,9 +364,13 @@
                                     android:textStyle="bold" />
                             </LinearLayout>
                             <TextView
+                                android:id="@+id/tvAnalyticsPeriod"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:background="@drawable/bg_dashboard_period"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:contentDescription="Select analytics date range"
                                 android:paddingStart="11dp"
                                 android:paddingTop="7dp"
                                 android:paddingEnd="11dp"
@@ -606,8 +610,13 @@
                             android:paddingEnd="12dp"
                             android:paddingBottom="8dp"
                             android:textColor="#5D4850"
-                            android:textSize="10sp"
-                            android:visibility="gone" />
+                            android:lineSpacingExtra="3dp"
+                            android:paddingTop="10dp"
+                            android:paddingBottom="12dp"
+                            android:background="#FFF4E9"
+                            android:textColor="#5D4850"
+                            android:textSize="11sp"
+                            android:visibility="visible" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -758,12 +767,28 @@
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:id="@+id/tvExpenseViewAll"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:background="?attr/selectableItemBackground"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:padding="6dp"
                                 android:text="View All  →"
                                 android:textColor="#FFF8F1"
                                 android:textSize="11sp" />
                         </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/tvExpensesEmpty"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:padding="18dp"
+                            android:text="এখনো কোনো খরচ যোগ করা হয়নি"
+                            android:textColor="#806B64"
+                            android:textSize="12sp"
+                            android:visibility="gone" />
 
                         <androidx.recyclerview.widget.RecyclerView
                             android:id="@+id/rvExpenses"
