@@ -43,6 +43,7 @@ class SupplierDashboardFragment : Fragment() {
     private lateinit var supplierText: TextView
     private lateinit var ordersText: TextView
     private lateinit var syncButton: MaterialButton
+    private lateinit var refreshButton: MaterialButton
 
     companion object {
         fun newInstance(supplierId: String) = SupplierDashboardFragment().apply {
@@ -124,6 +125,35 @@ class SupplierDashboardFragment : Fragment() {
     }
 
     private fun buildUi() {
+        val toolbar = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val backButton = MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = "‹  সাপ্লায়ার তালিকা"
+            isAllCaps = false
+            textSize = 11f
+            cornerRadius = dp(12)
+            minHeight = dp(44)
+            setTextColor(Color.rgb(35, 55, 80))
+            strokeColor = android.content.res.ColorStateList.valueOf(Color.rgb(215, 224, 235))
+            setOnClickListener { parentFragmentManager.popBackStack() }
+        }
+        refreshButton = MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = "↻  রিফ্রেশ"
+            isAllCaps = false
+            textSize = 11f
+            cornerRadius = dp(12)
+            minHeight = dp(44)
+            setTextColor(Color.rgb(23, 107, 80))
+            strokeColor = android.content.res.ColorStateList.valueOf(Color.rgb(190, 220, 203))
+            setOnClickListener { refreshDashboard() }
+        }
+        toolbar.addView(backButton, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+            marginEnd = dp(8)
+        })
+        toolbar.addView(refreshButton, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.72f))
+        content.addView(toolbar, matchWidth(dp(12)))
         addHeroHeader()
         addSectionLabel("সংযোগ ও সাপ্লায়ার")
         statusText = addCard("লাইভ সংযোগের অবস্থা", "ডেটা লোড হচ্ছে…")
@@ -275,6 +305,23 @@ class SupplierDashboardFragment : Fragment() {
             viewLifecycleOwner.lifecycleScope.launch {
                 runCatching { viewModel.refreshTable("resellhat_sync_events") }
                     .onFailure { viewModel.showMsg("Sync event লোড হয়নি: ${it.message}", true) }
+            }
+        }
+    }
+
+    private fun refreshDashboard() {
+        refreshButton.isEnabled = false
+        refreshButton.text = "লোড হচ্ছে…"
+        viewLifecycleOwner.lifecycleScope.launch {
+            listOf("suppliers", "products", "orders", "resellhat_sync_runs", "resellhat_sync_events").forEach { table ->
+                runCatching { viewModel.refreshTable(table) }
+                    .onFailure { error ->
+                        viewModel.showMsg("ড্যাশবোর্ড রিফ্রেশ হয়নি: ${error.message}", true)
+                    }
+            }
+            if (isAdded) {
+                refreshButton.isEnabled = true
+                refreshButton.text = "↻  রিফ্রেশ"
             }
         }
     }
