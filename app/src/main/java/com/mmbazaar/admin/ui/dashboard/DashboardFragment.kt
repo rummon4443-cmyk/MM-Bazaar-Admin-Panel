@@ -100,7 +100,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                             it.customer_name.lowercase().contains(lower)
                     }
                     val searchOrders = dashboardSearchTarget == "orders" ||
-                        (dashboardSearchTarget == "auto" && matchedOrder)
+                        (dashboardSearchTarget == "auto" && matchedOrder && viewModel.isSectionAllowed("orders"))
                     if (searchOrders && viewModel.isSectionAllowed("orders")) {
                         viewModel.orderSearchQuery.value = q
                         parentFragmentManager.beginTransaction()
@@ -175,7 +175,6 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                         binding.statBlocked.tvStatValue.text = s.blockedCustomers.toString()
 
                         binding.tvOtherCostTotal.text = "৳${s.otherExpensesTotal.toInt()}"
-                        binding.tvAnalyticsTotal.text = "৳${s.totalSales.toInt()}"
                         val todayOrders = viewModel.orders.value.filter {
                             it.created_at.startsWith(AdminUtils.todayLocalDate())
                         }
