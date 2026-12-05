@@ -257,7 +257,7 @@ class SettingsControlCenter(
     private fun offlineStatus() {
         val cachedOrders = viewModel.orders.value.size
         val cachedProducts = viewModel.products.value.size
-        info("Offline Read-only", "এই মুহূর্তে মেমোরিতে অর্ডার $cachedOrdersটি এবং পণ্য $cachedProductsটি আছে। Orders, Products ও Categories-এর disk cache আছে।\n\nঅফলাইন অবস্থায় write action-গুলো globalভাবে block করা হয়নি; তাই এই স্ক্রিনকে নিরাপদ read-only mode হিসেবে গণ্য করবেন না।")
+        info("Offline Read-only", "এই মুহূর্তে মেমোরিতে অর্ডার ${cachedOrders}টি এবং পণ্য ${cachedProducts}টি আছে। Orders, Products ও Categories-এর disk cache আছে।\n\nঅফলাইন অবস্থায় write action-গুলো globalভাবে block করা হয়নি; তাই এই স্ক্রিনকে নিরাপদ read-only mode হিসেবে গণ্য করবেন না।")
     }
 
     private fun backupLocalSettings() {
