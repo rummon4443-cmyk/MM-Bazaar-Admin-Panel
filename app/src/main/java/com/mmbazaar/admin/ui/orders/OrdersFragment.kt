@@ -39,6 +39,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -237,6 +238,8 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                             }
                             viewModel.repo.updateOrderStatus(id, status)
                             updatedCount++
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
                         } catch (_: Exception) {
                             failedIds.add(id.take(8).uppercase())
                         }
