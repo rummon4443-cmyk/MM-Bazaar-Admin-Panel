@@ -46,6 +46,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private val headerAnimators = mutableListOf<Animator>()
     private var chartRangeDays: Int? = 30
     private var chartRangeLabel = "This Month"
+    private var dashboardSearchTarget = "auto"
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -66,6 +67,28 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             (activity as? MainActivity)?.doLogout()
         }
 
+        binding.btnDashFilter.setOnClickListener { anchor ->
+            PopupMenu(requireContext(), anchor).apply {
+                menu.add(0, 0, 0, "Auto detect")
+                menu.add(0, 1, 1, "Search orders")
+                menu.add(0, 2, 2, "Search products")
+                setOnMenuItemClickListener { item ->
+                    dashboardSearchTarget = when (item.itemId) {
+                        1 -> "orders"
+                        2 -> "products"
+                        else -> "auto"
+                    }
+                    anchor.contentDescription = when (dashboardSearchTarget) {
+                        "orders" -> "Search orders"
+                        "products" -> "Search products"
+                        else -> "Auto detect search type"
+                    }
+                    true
+                }
+                show()
+            }
+        }
+
         binding.etDashSearch.setOnEditorActionListener { v, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 val q = v.text.toString().trim()
@@ -76,18 +99,22 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                             it.phone.contains(q) ||
                             it.customer_name.lowercase().contains(lower)
                     }
-                    if (matchedOrder) {
+                    val searchOrders = dashboardSearchTarget == "orders" ||
+                        (dashboardSearchTarget == "auto" && matchedOrder)
+                    if (searchOrders && viewModel.isSectionAllowed("orders")) {
                         viewModel.orderSearchQuery.value = q
                         parentFragmentManager.beginTransaction()
                             .replace(R.id.fragmentContainer, OrdersFragment())
-                            .addToBackStack(null)
+                            .addToBackStack("dashboard-search-orders")
                             .commit()
-                    } else {
+                    } else if (!searchOrders && viewModel.isSectionAllowed("products")) {
                         viewModel.productSearchQuery.value = q
                         parentFragmentManager.beginTransaction()
                             .replace(R.id.fragmentContainer, ProductsFragment.newInstance(false))
-                            .addToBackStack(null)
+                            .addToBackStack("dashboard-search-products")
                             .commit()
+                    } else {
+                        viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
                     }
                 }
                 true
@@ -109,9 +136,16 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         }
 
         val expAdapter = ExpenseAdapter { exp ->
-            viewModel.runTask("খরচ ডিলিট হয়েছে", "expenses") {
-                viewModel.repo.deleteExpense(exp.id)
-            }
+            AlertDialog.Builder(requireContext())
+                .setTitle("খরচ মুছে ফেলবেন?")
+                .setMessage("${exp.title} • ৳${exp.amount.toInt()}")
+                .setNegativeButton("বাতিল", null)
+                .setPositiveButton("ডিলিট") { _, _ ->
+                    viewModel.runTask("খরচ ডিলিট হয়েছে", "expenses") {
+                        viewModel.repo.deleteExpense(exp.id)
+                    }
+                }
+                .show()
         }
         binding.rvExpenses.layoutManager = LinearLayoutManager(requireContext())
         binding.rvExpenses.adapter = expAdapter
@@ -515,7 +549,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         binding.salesChart.apply {
             data = if (entries.isEmpty()) null else LineData(dataSet)
             xAxis.valueFormatter = IndexAxisValueFormatter(labels)
-            xAxis.setLabelCount(labels.size.coerceAtMost(7), false)
+            xAxis.setLabelCount(labels.size.coerceAtMost(7).coerceAtLeast(1), false)
             setNoDataText(if (chartRangeDays == null) "এখনো বিক্রির তথ্য নেই" else "এই সময়সীমায় বিক্রির তথ্য নেই")
             invalidate()
         }
