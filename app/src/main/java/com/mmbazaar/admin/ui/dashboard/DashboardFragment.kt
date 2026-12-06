@@ -8,6 +8,7 @@ import android.app.AlertDialog
 import android.widget.PopupMenu
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -68,18 +69,19 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentDashboardBinding.bind(view)
-        binding.headerCard.setBackgroundResource(R.drawable.bg_dashboard_header)
-        binding.tvAdminBadge.text = "♛  ${viewModel.adminRole.value.label}"
-        startHeaderAnimations()
-
-        setupStatCards()
-        setupStatNavigation()
-        setupSmartAlertNavigation()
-        setupAnalyticsPeriod()
-        setupChartStyle()
-        setupDashboardCustomization()
-        setupReportCenter()
-        applyDashboardWidgetPreferences()
+        runDashboardSafely("header setup") {
+            binding.headerCard.setBackgroundResource(R.drawable.bg_dashboard_header)
+            binding.tvAdminBadge.text = "♛  ${viewModel.adminRole.value.label}"
+            startHeaderAnimations()
+        }
+        runDashboardSafely("stat cards") { setupStatCards() }
+        runDashboardSafely("stat navigation") { setupStatNavigation() }
+        runDashboardSafely("smart alert navigation") { setupSmartAlertNavigation() }
+        runDashboardSafely("analytics period") { setupAnalyticsPeriod() }
+        runDashboardSafely("chart style") { setupChartStyle() }
+        runDashboardSafely("dashboard customization") { setupDashboardCustomization() }
+        runDashboardSafely("report center") { setupReportCenter() }
+        runDashboardSafely("widget preferences") { applyDashboardWidgetPreferences() }
         binding.swipeRefreshDash.setOnRefreshListener { viewModel.refreshAll() }
 
         binding.btnHeaderMessages.setOnClickListener {
@@ -277,6 +279,17 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         }
     }
 
+    private inline fun runDashboardSafely(section: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (error: Exception) {
+            Log.e("DashboardFragment", "Dashboard section failed: $section", error)
+            if (_binding != null) {
+                viewModel.showMsg("ড্যাশবোর্ডের একটি অংশ লোড করা যায়নি", true)
+            }
+        }
+    }
+
     private fun startHeaderAnimations() {
         val b = binding
 
@@ -402,7 +415,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             Triple(binding.statBlocked, "#3C414C", "#A7ADB8")
         )
         themedCards.forEach { (cardBinding, background, accent) ->
-            val card = cardBinding.root as MaterialCardView
+            val card = cardBinding.root as? MaterialCardView ?: return@forEach
             card.setCardBackgroundColor(Color.parseColor(background))
             card.strokeColor = Color.parseColor(accent)
             card.strokeWidth = (resources.displayMetrics.density * 1.2f).toInt()
@@ -710,10 +723,10 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                     }
                 }
                 setOnMenuItemClickListener { item ->
-                    val widget = widgets[item.itemId]
+                    val widget = widgets.getOrNull(item.itemId) ?: return@setOnMenuItemClickListener false
                     val show = !prefs.getBoolean(widget.first, true)
                     prefs.edit().putBoolean(widget.first, show).apply()
-                    requireView().findViewById<View>(widget.second).visibility =
+                    binding.root.findViewById<View>(widget.second)?.visibility =
                         if (show) View.VISIBLE else View.GONE
                     true
                 }
@@ -738,7 +751,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             "expense" to R.id.cardExpenseSummary,
             "recent_expense" to R.id.cardRecentExpenses
         ).forEach { (key, id) ->
-            requireView().findViewById<View>(id).visibility =
+            binding.root.findViewById<View>(id)?.visibility =
                 if (prefs.getBoolean(key, true)) View.VISIBLE else View.GONE
         }
     }
@@ -948,11 +961,11 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             val previousStart = Calendar.getInstance().apply {
                 time = todayDate
                 add(Calendar.DAY_OF_YEAR, -(days * 2 - 1))
-            }.let { parser.format(it) }
+            }.let { parser.format(it.time) }
             val previousEnd = Calendar.getInstance().apply {
                 time = todayDate
                 add(Calendar.DAY_OF_YEAR, -days)
-            }.let(parser::format)
+            }.let { parser.format(it.time) }
             val previousRevenue = validOrders.asSequence()
                 .filter {
                     val date = it.created_at.substring(0, 10)
@@ -1010,11 +1023,12 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     }
 
     override fun onDestroyView() {
-        headerAnimators.forEach { it.cancel() }
+        val oldBinding = _binding
+        headerAnimators.forEach { animator -> runCatching { animator.cancel() } }
         headerAnimators.clear()
-        _binding?.headerCard?.animate()?.cancel()
-        super.onDestroyView()
+        oldBinding?.headerCard?.animate()?.cancel()
         _binding = null
+        super.onDestroyView()
     }
 }
 

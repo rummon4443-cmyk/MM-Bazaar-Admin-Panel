@@ -1,9 +1,13 @@
 package com.mmbazaar.admin.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import android.util.Log
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -13,7 +17,6 @@ import androidx.lifecycle.lifecycleScope
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.data.repository.AdminRepository
 import com.mmbazaar.admin.databinding.ActivityLoginBinding
-import com.mmbazaar.admin.ui.MainActivity
 import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
@@ -27,6 +30,7 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        showPreviousCrashReport()
 
         client = SupabaseClient(this)
         repo = AdminRepository(client)
@@ -53,15 +57,43 @@ class LoginActivity : AppCompatActivity() {
             binding.btnLogin.isEnabled = false
             binding.btnLogin.text = "⏳ অপেক্ষা করুন..."
             lifecycleScope.launch {
-                repo.verifySessionOrLogin(email, pass)
-                    .onSuccess { (name, role) -> openMain(name, role.key) }
-                    .onFailure {
-                        binding.btnLogin.isEnabled = true
-                        binding.btnLogin.text = "লগইন করুন"
-                        Toast.makeText(this@LoginActivity, it.message ?: "লগইন ব্যর্থ", Toast.LENGTH_LONG).show()
-                    }
+                Log.i("MMAdminStartup", "Login submitted")
+                try {
+                    repo.verifySessionOrLogin(email, pass)
+                        .onSuccess { (name, role) ->
+                            Log.i("MMAdminStartup", "Credentials and admin role verified; opening MainActivity")
+                            openMain(name, role.key)
+                        }
+                        .onFailure { error ->
+                            Log.e("MMAdminStartup", "Login or account verification failed", error)
+                            binding.btnLogin.isEnabled = true
+                            binding.btnLogin.text = "লগইন করুন"
+                            Toast.makeText(this@LoginActivity, error.message ?: "লগইন ব্যর্থ", Toast.LENGTH_LONG).show()
+                        }
+                } catch (error: Exception) {
+                    Log.e("MMAdminStartup", "Unexpected login navigation failure", error)
+                    binding.btnLogin.isEnabled = true
+                    binding.btnLogin.text = "লগইন করুন"
+                    Toast.makeText(this@LoginActivity, "লগইন সম্পন্ন হলেও অ্যাপ খুলতে সমস্যা: ${error.localizedMessage ?: "unknown error"}", Toast.LENGTH_LONG).show()
+                }
             }
         }
+    }
+
+    private fun showPreviousCrashReport() {
+        val prefs = getSharedPreferences("startup_diagnostics", MODE_PRIVATE)
+        val report = prefs.getString("last_crash_report", null) ?: return
+        AlertDialog.Builder(this)
+            .setTitle("আগের অ্যাপ ক্র্যাশের রিপোর্ট")
+            .setMessage(report.take(7000))
+            .setPositiveButton("রিপোর্ট কপি করুন") { _, _ ->
+                val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("MM Bazaar crash report", report))
+                prefs.edit().remove("last_crash_report").apply()
+                Toast.makeText(this, "ক্র্যাশ রিপোর্ট কপি হয়েছে", Toast.LENGTH_LONG).show()
+            }
+            .setNegativeButton("বন্ধ করুন", null)
+            .show()
     }
 
     private fun promptBiometric() {

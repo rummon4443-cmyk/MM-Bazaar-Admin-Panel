@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import android.util.Log
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -33,12 +34,18 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        setupBottomNavCurvedShape()
-
-        viewModel.adminName.value = intent.getStringExtra("ADMIN_NAME") ?: "Super Admin"
-        val role = AdminRole.from(intent.getStringExtra("ADMIN_ROLE") ?: "admin")
-        viewModel.adminRole.value = role
-        viewModel.startAllSync()
+        Log.i("MMAdminStartup", "MainActivity onCreate: begin")
+        try {
+            setupBottomNavCurvedShape()
+            viewModel.adminName.value = intent.getStringExtra("ADMIN_NAME") ?: "Super Admin"
+            val role = AdminRole.from(intent.getStringExtra("ADMIN_ROLE") ?: "admin")
+            viewModel.adminRole.value = role
+        } catch (error: Exception) {
+            Log.e("MMAdminStartup", "MainActivity view initialization failed", error)
+            Toast.makeText(this, "অ্যাপ শুরু করা যায়নি: ${error.localizedMessage ?: "unknown error"}", Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
 
         // Bottom navigation. The center floating capsule selects the Dashboard item.
         binding.bottomNav.setOnItemSelectedListener { item ->
@@ -52,9 +59,21 @@ class MainActivity : AppCompatActivity() {
                 R.id.nav_settings -> SettingsFragment()
                 else -> return@setOnItemSelectedListener false
             }
-            supportFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, frag)
-                .commit()
+            try {
+                Log.i("MMAdminStartup", "Opening fragment: ${frag::class.java.simpleName}")
+                supportFragmentManager.beginTransaction()
+                    .replace(R.id.fragmentContainer, frag)
+                    .commitNow()
+                Log.i("MMAdminStartup", "Fragment opened: ${frag::class.java.simpleName}")
+            } catch (error: Exception) {
+                Log.e("MMAdminStartup", "Fragment open failed: ${frag::class.java.simpleName}", error)
+                Toast.makeText(
+                    this,
+                    "পেজ খুলতে সমস্যা হয়েছে: ${error.localizedMessage ?: "unknown error"}",
+                    Toast.LENGTH_LONG
+                ).show()
+                return@setOnItemSelectedListener false
+            }
             true
         }
         binding.navDashboardButton.setOnClickListener {
@@ -75,6 +94,9 @@ class MainActivity : AppCompatActivity() {
         // Always open on Dashboard when the activity is created.
         updateCustomNavSelection(R.id.nav_dash)
         binding.bottomNav.selectedItemId = R.id.nav_dash
+        Log.i("MMAdminStartup", "Initial Dashboard transaction requested")
+        viewModel.startAllSync()
+        Log.i("MMAdminStartup", "Initial data sync started")
 
         // Global toast/snackbar
         lifecycleScope.launch {
