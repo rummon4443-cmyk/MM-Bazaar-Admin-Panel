@@ -22,7 +22,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="14dp">
+            android:padding="9dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -39,6 +39,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:visibility="gone"
                         android:text="ORDER MANAGEMENT"
                         android:textColor="@color/palette_gold"
                         android:textSize="9sp"
@@ -48,15 +49,16 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_marginTop="0dp"
                         android:text="অর্ডার ম্যানেজমেন্ট"
                         android:textColor="@color/header_title"
-                        android:textSize="18sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:visibility="gone"
                         android:layout_marginTop="2dp"
                         android:text="খুঁজুন, যাচাই করুন এবং অর্ডার পরিচালনা করুন"
                         android:textColor="@color/palette_ivory"
@@ -67,8 +69,8 @@
                     android:id="@+id/btnRefreshOrders"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:minHeight="38dp"
+                    android:layout_height="34dp"
+                    android:minHeight="34dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:paddingStart="10dp"
@@ -84,7 +86,7 @@
                 style="@style/MMBazaarTextInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="7dp"
                 android:hint="নাম, ফোন বা অর্ডার আইডি দিয়ে খুঁজুন"
                 app:boxCollapsedPaddingTop="0dp"
                 app:endIconMode="clear_text"
@@ -93,8 +95,8 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etOrderSearch"
                     android:layout_width="match_parent"
-                    android:layout_height="46dp"
-                    android:minHeight="46dp"
+                    android:layout_height="40dp"
+                    android:minHeight="40dp"
                     android:gravity="center_vertical"
                     android:paddingStart="4dp"
                     android:paddingEnd="8dp"
@@ -129,7 +131,7 @@
                 android:id="@+id/chipOrdAll"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="32dp"
                 android:checked="true"
                 android:text="সকল"
                 android:textSize="12sp" />
@@ -137,49 +139,49 @@
                 android:id="@+id/chipOrdPending"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="32dp"
                 android:text="পেন্ডিং"
                 android:textSize="12sp" />
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipOrdConfirmed"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="32dp"
                 android:text="কনফার্মড"
                 android:textSize="12sp" />
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipOrdProcessing"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="32dp"
                 android:text="প্রসেসিং"
                 android:textSize="12sp" />
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipOrdSupOrdered"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="32dp"
                 android:text="সাপ্লায়ার"
                 android:textSize="12sp" />
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipOrdShipped"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="32dp"
                 android:text="শিপড"
                 android:textSize="12sp" />
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipOrdDelivered"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="32dp"
                 android:text="ডেলিভার্ড"
                 android:textSize="12sp" />
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipOrdCancelled"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="32dp"
                 android:text="বাতিল"
                 android:textSize="12sp" />
         </com.google.android.material.chip.ChipGroup>
@@ -189,13 +191,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="3dp"
         android:layout_marginEnd="10dp"
         android:orientation="horizontal">
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="0dp"
-            android:layout_height="58dp"
+            android:layout_height="48dp"
             android:layout_weight="1"
             android:layout_marginEnd="4dp"
             app:cardCornerRadius="12dp"
@@ -247,7 +249,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
-        android:layout_marginTop="7dp"
+        android:layout_marginTop="4dp"
         android:layout_marginEnd="10dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
@@ -255,7 +257,7 @@
         <Spinner
             android:id="@+id/spOrderSort"
             android:layout_width="0dp"
-            android:layout_height="42dp"
+            android:layout_height="36dp"
             android:layout_weight="1"
             android:background="@drawable/bg_order_count_pill"
             android:paddingStart="7dp"
@@ -285,7 +287,7 @@
         <Spinner
             android:id="@+id/spOrderDateFilter"
             android:layout_width="match_parent"
-            android:layout_height="40dp"
+            android:layout_height="36dp"
             android:background="@drawable/bg_order_count_pill"
             android:paddingStart="8dp"
             android:paddingEnd="6dp"
