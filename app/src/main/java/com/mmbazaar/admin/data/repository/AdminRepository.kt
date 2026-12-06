@@ -122,6 +122,29 @@ class AdminRepository(val client: SupabaseClient) {
         }.toString())
     }
 
+
+    suspend fun fetchSupplierFulfillment(orderId: String): JsonObject {
+        val response = client.rpc("admin_get_supplier_fulfillment", buildJsonObject {
+            put("p_order_id", orderId)
+        }.toString())
+        return j.parseToJsonElement(response).jsonObject
+    }
+
+    suspend fun saveSupplierFulfillment(
+        orderId: String, supplierOrderId: String, status: String,
+        courier: String, trackingId: String, note: String
+    ) {
+        client.rpc("admin_save_supplier_fulfillment", buildJsonObject {
+            put("p_order_id", orderId)
+            put("p_supplier_order_id", supplierOrderId)
+            put("p_supplier_order_status", status)
+            put("p_supplier_courier", courier)
+            put("p_supplier_tracking_id", trackingId)
+            put("p_supplier_order_note", note)
+        }.toString())
+        logActivity("সাপ্লায়ার fulfillment $status: #${orderId.take(8)}")
+    }
+
     suspend fun dispatchCourier(order: Order, service: String, trackingId: String) {
         client.rpc("admin_dispatch_order", buildJsonObject {
             put("p_order_id", order.id); put("p_service", service); put("p_tracking_id", trackingId)
