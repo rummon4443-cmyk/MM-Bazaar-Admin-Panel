@@ -632,7 +632,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 add(Calendar.DAY_OF_YEAR, -(days - 1))
             }.time
         } else null
-        val cutoff = startDate?.let(parser::format)
+        val cutoff = startDate?.let { parser.format(it) }
         val visibleOrders = validOrders.filter {
             cutoff == null || it.created_at.substring(0, 10) >= cutoff
         }
@@ -677,7 +677,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             val monthLabel = SimpleDateFormat("MM/yy", Locale.US)
             monthly.forEachIndexed { index, month ->
                 val date = runCatching { parser.parse("${month.key}-01") }.getOrNull()
-                labels.add(date?.let(monthLabel::format) ?: month.key)
+                labels.add(date?.let { monthLabel.format(it) } ?: month.key)
                 entries.add(
                     Entry(index.toFloat(), month.value.sumOf { it.total_amount }.toFloat())
                 )
@@ -696,7 +696,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             val previousStart = Calendar.getInstance().apply {
                 time = todayDate
                 add(Calendar.DAY_OF_YEAR, -(days * 2 - 1))
-            }.let(parser::format)
+            }.let { parser.format(it) }
             val previousEnd = Calendar.getInstance().apply {
                 time = todayDate
                 add(Calendar.DAY_OF_YEAR, -days)
