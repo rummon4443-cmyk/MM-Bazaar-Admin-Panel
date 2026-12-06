@@ -99,6 +99,39 @@ function safeImage(value: unknown): string {
   } catch { return ""; }
 }
 
+async function mirrorSupplierImage(admin: any, sourceUrl: string, supplierProductId: string): Promise<string> {
+  const response = await fetch(sourceUrl, {
+    method: "GET",
+    redirect: "error",
+    headers: { Accept: "image/jpeg,image/png,image/webp" },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) throw new Error(`Image source HTTP ${response.status}`);
+  const contentType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+  const extensionByType: Record<string, string> = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+  };
+  const extension = extensionByType[contentType];
+  if (!extension) throw new Error("Unsupported image content type");
+  const declaredLength = Number(response.headers.get("content-length") || 0);
+  if (declaredLength > 5 * 1024 * 1024) throw new Error("Image exceeds 5 MB limit");
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.byteLength === 0 || bytes.byteLength > 5 * 1024 * 1024) {
+    throw new Error("Image is empty or exceeds 5 MB limit");
+  }
+  const safeId = supplierProductId.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 100);
+  const objectPath = `resellhat/${safeId}.${extension}`;
+  const { error } = await admin.storage.from("product-images").upload(objectPath, bytes, {
+    contentType,
+    cacheControl: "31536000",
+    upsert: true,
+  });
+  if (error) throw new Error(`Supabase Storage upload failed: ${error.message}`);
+  return admin.storage.from("product-images").getPublicUrl(objectPath).data.publicUrl;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ error: "POST required" }, 405);
@@ -204,6 +237,25 @@ Deno.serve(async (req: Request) => {
     });
     if (resolveError) throw new Error(`Category resolver failed: ${resolveError.message}`);
     const resolutionByIndex = new Map((resolved || []).map((r: any) => [String(r.key), r.result || {}]));
+
+    // Mirror supplier-hosted images into MM Bazaar's public Storage bucket.
+    // Never persist a new ResellHat/ImgBB source URL when mirroring fails.
+    for (let i = 0; i < importProducts.length; i += 6) {
+      const batch = importProducts.slice(i, i + 6);
+      await Promise.all(batch.map(async (product: any) => {
+        if (!product.image) return;
+        const sourceUrl = product.image;
+        try {
+          product.image = await mirrorSupplierImage(admin, sourceUrl, product.id);
+          event("success", "image_mirrored", "পণ্যের ছবি MM Bazaar Storage-এ কপি হয়েছে", product.id, product.title);
+        } catch (error) {
+          product.image = "";
+          imageErrors++;
+          const detail = error instanceof Error ? error.message : "Unknown image error";
+          event("warning", "image_mirror_failed", `নিজস্ব Storage-এ ছবি কপি হয়নি: ${detail}`, product.id, product.title);
+        }
+      }));
+    }
 
     const now = new Date().toISOString();
     const rowsToUpsert = importProducts.map((p, i) => {
