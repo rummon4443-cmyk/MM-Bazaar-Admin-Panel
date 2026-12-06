@@ -50,23 +50,18 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private var chartRangeDays: Int? = 30
     private var chartRangeLabel = "Last 30 days"
     private var dashboardSearchTarget = "auto"
-    private lateinit var reportExportLauncher: ActivityResultLauncher<String>
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        reportExportLauncher = registerForActivityResult(
-            ActivityResultContracts.CreateDocument("text/csv")
-        ) { uri ->
-            if (uri != null) {
-                runCatching {
-                    val output = requireContext().contentResolver.openOutputStream(uri)
-                        ?: error("ফাইল খোলা যায়নি")
-                    output.bufferedWriter(Charsets.UTF_8).use { it.write(buildDashboardCsv()) }
-                }.onSuccess {
-                    viewModel.showMsg("ড্যাশবোর্ড রিপোর্ট এক্সপোর্ট হয়েছে")
-                }.onFailure {
-                    viewModel.showMsg("রিপোর্ট এক্সপোর্ট ব্যর্থ: ${it.message}", true)
-                }
+    private val reportExportLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        if (uri != null) {
+            runCatching {
+                val output = requireContext().contentResolver.openOutputStream(uri)
+                    ?: error("ফাইল খোলা যায়নি")
+                output.bufferedWriter(Charsets.UTF_8).use { it.write(buildDashboardCsv()) }
+            }.onSuccess {
+                viewModel.showMsg("ড্যাশবোর্ড রিপোর্ট এক্সপোর্ট হয়েছে")
+            }.onFailure {
+                viewModel.showMsg("রিপোর্ট এক্সপোর্ট ব্যর্থ: ${it.message}", true)
             }
         }
     }
@@ -631,12 +626,13 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private fun updateFinancialIntelligence() {
         val stats = viewModel.dashboardStats.value
         val expenseRate = if (stats.totalSales > 0.0) {
-            stats.totalExpenses / stats.totalSales * 100.0
+            stats.otherExpensesTotal / stats.totalSales * 100.0
         } else 0.0
         binding.tvFinancialSummary.text =
             "মোট বিক্রি: ৳${stats.totalSales.toInt()}  •  হিসাবকৃত নেট লাভ: ৳${stats.netProfit.toInt()}\n" +
-                "রেকর্ডকৃত খরচ: ৳${stats.totalExpenses.toInt()}  •  সাপ্লায়ার বকেয়া: ৳${stats.supplierDue.toInt()}\n" +
-                "বিক্রির তুলনায় রেকর্ডকৃত খরচ: ${String.format(Locale.US, "%.1f", expenseRate)}%"
+                "পণ্য ক্রয় খরচসহ মোট ব্যয়: ৳${stats.totalExpenses.toInt()}\n" +
+                "রেকর্ডকৃত অন্যান্য খরচ: ৳${stats.otherExpensesTotal.toInt()}  •  সাপ্লায়ার বকেয়া: ৳${stats.supplierDue.toInt()}\n" +
+                "বিক্রির তুলনায় অন্যান্য খরচ: ${String.format(Locale.US, "%.1f", expenseRate)}%"
     }
 
     private fun updateRecentActivity(logs: List<com.mmbazaar.admin.data.model.ActivityLog>) {
@@ -667,7 +663,8 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 "Net profit (app calculation)" to stats.netProfit.toInt().toString(),
                 "Orders" to stats.totalOrders.toString(),
                 "Customers" to stats.totalCustomers.toString(),
-                "Expenses" to stats.totalExpenses.toInt().toString(),
+                "Cost of goods plus recorded expenses" to stats.totalExpenses.toInt().toString(),
+                "Other recorded expenses" to stats.otherExpensesTotal.toInt().toString(),
                 "Supplier due" to stats.supplierDue.toInt().toString()
             ).forEach { append(cell(it.first)).append(',').append(cell(it.second)).append('\n') }
             append("\nOrders\nOrder ID,Customer,Phone,Status,Total,Created at\n")
