@@ -126,26 +126,39 @@ Deno.serve(async (req: Request) => {
   let failed = 0;
   let skipped = 0;
   const errors: Array<{ product_id: string; reason: string }> = [];
-  for (const row of rows || []) {
-    const sourceUrl = safeImage(row.image_url);
-    if (!sourceUrl) { skipped++; continue; }
-    try {
-      const publicUrl = await mirrorImage(admin, sourceUrl, String(row.supplier_product_id || row.id));
-      const { data: changed, error: updateError } = await admin.from("products")
-        .update({ image_url: publicUrl })
-        .eq("id", row.id)
-        .eq("image_url", row.image_url)
-        .select("id");
-      if (updateError) throw updateError;
-      if (changed?.length) migrated++;
-      else skipped++;
-    } catch (error) {
-      failed++;
-      if (errors.length < 10) errors.push({
-        product_id: String(row.supplier_product_id || row.id),
-        reason: error instanceof Error ? error.message : "Unknown image error",
-      });
-    }
+  const batchRows = rows || [];
+  // Four concurrent downloads keep each Edge Function invocation comfortably
+  // below the runtime limit even when individual source hosts are slow.
+  for (let i = 0; i < batchRows.length; i += 4) {
+    await Promise.all(batchRows.slice(i, i + 4).map(async (row: any) => {
+      const sourceUrl = safeImage(row.image_url);
+      if (!sourceUrl) { skipped++; return; }
+      try {
+        const publicUrl = await mirrorImage(admin, sourceUrl, String(row.supplier_product_id || row.id));
+        const { data: changed, error: updateError } = await admin.from("products")
+          .update({ image_url: publicUrl })
+          .eq("id", row.id)
+          .eq("image_url", row.image_url)
+          .select("id");
+        if (updateError) throw updateError;
+        if (changed?.length) {
+          const { error: sourceError } = await admin.from("supplier_product_image_sources").upsert({
+            supplier_id: supplierId,
+            supplier_product_id: String(row.supplier_product_id || row.id),
+            source_url: sourceUrl,
+            updated_at: new Date().toISOString(),
+          }, { onConflict: "supplier_id,supplier_product_id" });
+          if (sourceError) throw new Error(`Image source cache write failed: ${sourceError.message}`);
+          migrated++;
+        } else skipped++;
+      } catch (error) {
+        failed++;
+        if (errors.length < 10) errors.push({
+          product_id: String(row.supplier_product_id || row.id),
+          reason: error instanceof Error ? error.message : "Unknown image error",
+        });
+      }
+    }));
   }
 
   const lastRow = rows?.length ? rows[rows.length - 1] : null;

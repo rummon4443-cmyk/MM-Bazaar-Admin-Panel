@@ -315,6 +315,15 @@ Deno.serve(async (req: Request) => {
       existingRows.push(...(data || []));
     }
     const existingById = new Map(existingRows.map(p => [String(p.supplier_product_id), p]));
+    const { data: imageSourceRows, error: imageSourceError } = await admin
+      .from("supplier_product_image_sources")
+      .select("supplier_product_id,source_url")
+      .eq("supplier_id", supplierId)
+      .in("supplier_product_id", ids);
+    if (imageSourceError) throw new Error(`Image source cache read failed: ${imageSourceError.message}`);
+    const imageSourceById = new Map((imageSourceRows || []).map((row: any) =>
+      [String(row.supplier_product_id), String(row.source_url)]
+    ));
 
     const resolverPayload = importProducts.map((p, i) => ({
       key: String(i), external_category: "", title: p.title, description: p.description.slice(0, 2000)
@@ -327,15 +336,30 @@ Deno.serve(async (req: Request) => {
     if (resolveError) throw new Error(`Category resolver failed: ${resolveError.message}`);
     const resolutionByIndex = new Map((resolved || []).map((r: any) => [String(r.key), r.result || {}]));
 
-    // Mirror supplier-hosted images into MM Bazaar's public Storage bucket.
-    // Never persist a new ResellHat/ImgBB source URL when mirroring fails.
+    // Mirror changed supplier images only. The internal source cache avoids
+    // downloading all 497 images on every routine catalog sync.
+    const mirroredImageSources: any[] = [];
     for (let i = 0; i < importProducts.length; i += 6) {
       const batch = importProducts.slice(i, i + 6);
       await Promise.all(batch.map(async (product: any) => {
         if (!product.image) return;
         const sourceUrl = product.image;
+        const old = existingById.get(product.id);
+        const cachedSourceUrl = imageSourceById.get(product.id);
+        const oldPublicUrl = String(old?.image_url || "");
+        if (oldPublicUrl.includes("/storage/v1/object/public/product-images/") &&
+            cachedSourceUrl === sourceUrl) {
+          product.image = oldPublicUrl;
+          return;
+        }
         try {
           product.image = await mirrorSupplierImage(admin, sourceUrl, product.id);
+          mirroredImageSources.push({
+            supplier_id: supplierId,
+            supplier_product_id: product.id,
+            source_url: sourceUrl,
+            updated_at: new Date().toISOString(),
+          });
           event("success", "image_mirrored", "পণ্যের ছবি MM Bazaar Storage-এ কপি হয়েছে", product.id, product.title);
         } catch (error) {
           product.image = "";
@@ -344,6 +368,14 @@ Deno.serve(async (req: Request) => {
           event("warning", "image_mirror_failed", `নিজস্ব Storage-এ ছবি কপি হয়নি: ${detail}`, product.id, product.title);
         }
       }));
+    }
+    if (mirroredImageSources.length) {
+      const { error: sourceWriteError } = await admin
+        .from("supplier_product_image_sources")
+        .upsert(mirroredImageSources, { onConflict: "supplier_id,supplier_product_id" });
+      if (sourceWriteError) {
+        throw new Error(`Image source cache write failed: ${sourceWriteError.message}`);
+      }
     }
 
     const now = new Date().toISOString();
