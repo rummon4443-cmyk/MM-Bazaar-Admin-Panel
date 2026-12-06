@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -53,13 +54,25 @@ class LoginActivity : AppCompatActivity() {
             binding.btnLogin.isEnabled = false
             binding.btnLogin.text = "⏳ অপেক্ষা করুন..."
             lifecycleScope.launch {
-                repo.verifySessionOrLogin(email, pass)
-                    .onSuccess { (name, role) -> openMain(name, role.key) }
-                    .onFailure {
-                        binding.btnLogin.isEnabled = true
-                        binding.btnLogin.text = "লগইন করুন"
-                        Toast.makeText(this@LoginActivity, it.message ?: "লগইন ব্যর্থ", Toast.LENGTH_LONG).show()
-                    }
+                Log.i("MMAdminStartup", "Login submitted")
+                try {
+                    repo.verifySessionOrLogin(email, pass)
+                        .onSuccess { (name, role) ->
+                            Log.i("MMAdminStartup", "Credentials and admin role verified; opening MainActivity")
+                            openMain(name, role.key)
+                        }
+                        .onFailure { error ->
+                            Log.e("MMAdminStartup", "Login or account verification failed", error)
+                            binding.btnLogin.isEnabled = true
+                            binding.btnLogin.text = "লগইন করুন"
+                            Toast.makeText(this@LoginActivity, error.message ?: "লগইন ব্যর্থ", Toast.LENGTH_LONG).show()
+                        }
+                } catch (error: Exception) {
+                    Log.e("MMAdminStartup", "Unexpected login navigation failure", error)
+                    binding.btnLogin.isEnabled = true
+                    binding.btnLogin.text = "লগইন করুন"
+                    Toast.makeText(this@LoginActivity, "লগইন সম্পন্ন হলেও অ্যাপ খুলতে সমস্যা: ${error.localizedMessage ?: "unknown error"}", Toast.LENGTH_LONG).show()
+                }
             }
         }
     }
