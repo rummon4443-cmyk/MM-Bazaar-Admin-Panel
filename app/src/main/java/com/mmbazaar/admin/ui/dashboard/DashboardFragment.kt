@@ -971,6 +971,13 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             }
             binding.tvAnalyticsComparison.contentDescription =
                 "Current period revenue compared with previous $periodLabel"
+            binding.tvAnalyticsComparison.setTextColor(
+                when {
+                    previousRevenue > 0.0 && currentRevenue >= previousRevenue -> Color.rgb(36, 126, 82)
+                    previousRevenue > 0.0 -> Color.rgb(176, 62, 67)
+                    else -> Color.rgb(139, 113, 104)
+                }
+            )
         } else {
             binding.tvAnalyticsComparison.text =
                 "All-time view • monthly trend (latest 12 months)"
