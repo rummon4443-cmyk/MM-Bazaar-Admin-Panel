@@ -78,7 +78,7 @@ async function mirrorImage(admin: any, sourceUrl: string, supplierProductId: str
     throw new Error("Image content does not match MIME type");
   }
 
-  const safeId = supplierProductId.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 80) || "product";
+  // Keep public object paths independent of internal supplier identifiers.
   const idBytes = new TextEncoder().encode(supplierProductId + "\u0000");
   const digestInput = new Uint8Array(idBytes.length + bytes.length);
   digestInput.set(idBytes, 0);
@@ -86,7 +86,7 @@ async function mirrorImage(admin: any, sourceUrl: string, supplierProductId: str
   const digest = await crypto.subtle.digest("SHA-256", digestInput);
   const fingerprint = Array.from(new Uint8Array(digest)).slice(0, 12)
     .map((byte) => byte.toString(16).padStart(2, "0")).join("");
-  const objectPath = `resellhat/${safeId}-${fingerprint}.${extension}`;
+  const objectPath = `catalog/${fingerprint}.${extension}`;
   const { error } = await admin.storage.from("product-images").upload(objectPath, bytes, {
     contentType, cacheControl: "31536000", upsert: true,
   });
