@@ -87,6 +87,27 @@ function uniqueOptions(primary: unknown, fallback: unknown): string[] {
   return normalizeOptionValues([...normalizeOptionValues(primary), ...normalizeOptionValues(fallback)]);
 }
 
+function supplierStock(row: any): number | null {
+  for (const key of ["stock", "quantity", "qty", "available_quantity", "stock_quantity", "available_stock"]) {
+    if (row?.[key] !== undefined && row?.[key] !== null && row?.[key] !== "") {
+      const value = Number(row[key]);
+      if (Number.isFinite(value)) return Math.max(0, Math.floor(value));
+    }
+  }
+  return null;
+}
+
+function supplierVariantStock(row: any): Record<string, number> | null {
+  const raw = row?.variant_stock ?? row?.variantStock ?? row?.variants_stock;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const result: Record<string, number> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    const quantity = Number(value);
+    if (key.trim() && Number.isFinite(quantity)) result[key] = Math.max(0, Math.floor(quantity));
+  }
+  return Object.keys(result).length ? result : null;
+}
+
 function safeImage(value: unknown): string {
   const raw = String(value || "").trim();
   if (!raw) return "";
@@ -254,7 +275,8 @@ Deno.serve(async (req: Request) => {
         all.push({ id, title, description: String(row.description || "").slice(0, 2000), category: categoryName(row.category, row),
           sizes: uniqueOptions(row.sizes, extractDescriptionOptions(String(row.description || ""), "size")),
           colors: uniqueOptions(row.colors, extractDescriptionOptions(String(row.description || ""), "color")),
-          wholesale, retail: num(row.retail_price || row.price), image, raw: row });
+          wholesale, retail: num(row.retail_price || row.price), stock: supplierStock(row),
+          variantStock: supplierVariantStock(row), image, raw: row });
       }
       if (rows.length < 200) break;
       if (page === 25) throw new Error("নিরাপত্তার জন্য সর্বোচ্চ ২৫ পৃষ্ঠা পর্যন্ত পড়া হয়েছে; API pagination সম্পূর্ণ হয়নি");
@@ -321,7 +343,9 @@ Deno.serve(async (req: Request) => {
         title: p.title,
         price: sellingPrice > 0 ? sellingPrice : p.retail,
         purchase_price: wholesale,
-        stock: old ? old.stock : 50,
+        stock: p.stock !== null ? p.stock : (old ? old.stock : 50),
+        variant_stock: p.variantStock || old?.variant_stock || null,
+        brand: String(p.raw?.brand || p.raw?.manufacturer || old?.brand || ""),
         image_url: p.image || old?.image_url || "",
         description: p.description || old?.description || "",
         sizes: p.sizes.length ? p.sizes : (Array.isArray(old?.sizes) ? old.sizes : []),
