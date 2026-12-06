@@ -468,12 +468,10 @@ class ProductAdapter(
 
         with(holder.b) {
 
-            ivProduct.load(
-                item.image_url.ifBlank {
-                    "https://via.placeholder.com/150"
-                }
-            ) {
+            ivProduct.load(item.image_url.takeIf { it.isNotBlank() }) {
                 crossfade(true)
+                placeholder(R.drawable.ic_logo_placeholder)
+                error(R.drawable.ic_logo_placeholder)
             }
             ivProduct.contentDescription = "${item.title} পণ্যের ছবি, বড় করে দেখতে চাপ দিন"
 
