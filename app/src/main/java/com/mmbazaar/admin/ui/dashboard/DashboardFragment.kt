@@ -961,11 +961,11 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             val previousStart = Calendar.getInstance().apply {
                 time = todayDate
                 add(Calendar.DAY_OF_YEAR, -(days * 2 - 1))
-            }.let { parser.format(it) }
+            }.let { parser.format(it.time) }
             val previousEnd = Calendar.getInstance().apply {
                 time = todayDate
                 add(Calendar.DAY_OF_YEAR, -days)
-            }.let(parser::format)
+            }.let { parser.format(it.time) }
             val previousRevenue = validOrders.asSequence()
                 .filter {
                     val date = it.created_at.substring(0, 10)
