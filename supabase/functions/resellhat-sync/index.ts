@@ -350,7 +350,7 @@ Deno.serve(async (req: Request) => {
         if (oldPublicUrl.includes("/storage/v1/object/public/product-images/") &&
             cachedSourceUrl === sourceUrl) {
           product.image = oldPublicUrl;
-          continue;
+          return;
         }
         try {
           product.image = await mirrorSupplierImage(admin, sourceUrl, product.id);
