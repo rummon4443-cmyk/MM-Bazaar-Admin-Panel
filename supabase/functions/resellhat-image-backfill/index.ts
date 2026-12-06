@@ -137,8 +137,16 @@ Deno.serve(async (req: Request) => {
         .eq("image_url", row.image_url)
         .select("id");
       if (updateError) throw updateError;
-      if (changed?.length) migrated++;
-      else skipped++;
+      if (changed?.length) {
+        const { error: sourceError } = await admin.from("supplier_product_image_sources").upsert({
+          supplier_id: supplierId,
+          supplier_product_id: String(row.supplier_product_id || row.id),
+          source_url: sourceUrl,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "supplier_id,supplier_product_id" });
+        if (sourceError) throw new Error(`Image source cache write failed: ${sourceError.message}`);
+        migrated++;
+      } else skipped++;
     } catch (error) {
       failed++;
       if (errors.length < 10) errors.push({
