@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-token",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const reply = (body: unknown, status = 200) =>
@@ -99,23 +99,39 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return reply({ error: "POST required" }, 405);
 
   const authHeader = req.headers.get("Authorization");
-  if (!authHeader?.startsWith("Bearer ")) return reply({ error: "Authentication required" }, 401);
+  const cronToken = req.headers.get("x-cron-token");
   const url = Deno.env.get("SUPABASE_URL") || "";
   const anon = Deno.env.get("SUPABASE_ANON_KEY") || "";
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
   if (!url || !anon || !service) return reply({ error: "Supabase secrets are missing" }, 500);
+  if (!cronToken && !authHeader?.startsWith("Bearer ")) {
+    return reply({ error: "Authentication required" }, 401);
+  }
 
-  const userClient = createClient(url, anon, { global: { headers: { Authorization: authHeader } } });
-  const { data: allowed, error: authError } = await userClient.rpc("admin_can_manage_products");
-  if (authError || allowed !== true) return reply({ error: "আপনার অনুমতি নেই" }, 403);
+  const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  let authorizedByCron = false;
+  if (cronToken) {
+    const { data: cronAllowed, error: cronAuthError } = await admin.rpc(
+      "validate_resellhat_cron_token",
+      { p_token: cronToken },
+    );
+    authorizedByCron = !cronAuthError && cronAllowed === true;
+  }
+
+  if (!authorizedByCron) {
+    if (!authHeader?.startsWith("Bearer ")) {
+      return reply({ error: "Invalid scheduled migration token" }, 403);
+    }
+    const userClient = createClient(url, anon, { global: { headers: { Authorization: authHeader } } });
+    const { data: allowed, error: authError } = await userClient.rpc("admin_can_manage_products");
+    if (authError || allowed !== true) return reply({ error: "আপনার অনুমতি নেই" }, 403);
+  }
 
   let body: Record<string, unknown> = {};
   try { body = await req.json(); } catch { return reply({ error: "Invalid JSON" }, 400); }
   const cursor = typeof body.cursor === "string" && body.cursor ? body.cursor : null;
   const batchSize = Math.min(20, Math.max(1, Number(body.limit) || 20));
   const supplierId = "fw2EDBdANABh1eilCTXd";
-  const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
-
   let query = admin.from("products").select("id,supplier_product_id,image_url")
     .eq("supplier_id", supplierId).order("id", { ascending: true }).limit(batchSize);
   if (cursor) query = query.gt("id", cursor);

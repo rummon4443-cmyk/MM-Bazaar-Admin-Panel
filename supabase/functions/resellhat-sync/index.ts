@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-token",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const reply = (body: unknown, status = 200) =>
@@ -213,18 +213,36 @@ Deno.serve(async (req: Request) => {
   if (mode !== "pilot" && mode !== "full") return reply({ error: "mode must be pilot or full" }, 400);
 
   const authHeader = req.headers.get("Authorization");
-  if (!authHeader?.startsWith("Bearer ")) return reply({ error: "Authentication required" }, 401);
+  const cronToken = req.headers.get("x-cron-token");
 
   const url = Deno.env.get("SUPABASE_URL") || "";
   const anon = Deno.env.get("SUPABASE_ANON_KEY") || "";
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
   if (!url || !anon || !service) return reply({ error: "Supabase function secrets are missing" }, 500);
-
-  const userClient = createClient(url, anon, { global: { headers: { Authorization: authHeader } } });
-  const { data: allowed, error: authError } = await userClient.rpc("admin_can_manage_products");
-  if (authError || allowed !== true) return reply({ error: "আপনার Sync চালানোর অনুমতি নেই" }, 403);
+  if (!cronToken && !authHeader?.startsWith("Bearer ")) {
+    return reply({ error: "Authentication required" }, 401);
+  }
 
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  let authorizedByCron = false;
+  if (cronToken) {
+    const { data: cronAllowed, error: cronAuthError } = await admin.rpc(
+      "validate_resellhat_cron_token",
+      { p_token: cronToken },
+    );
+    authorizedByCron = !cronAuthError && cronAllowed === true;
+  }
+
+  if (!authorizedByCron) {
+    if (!authHeader?.startsWith("Bearer ")) {
+      return reply({ error: "Invalid scheduled sync token" }, 403);
+    }
+    const userClient = createClient(url, anon, { global: { headers: { Authorization: authHeader } } });
+    const { data: allowed, error: authError } = await userClient.rpc("admin_can_manage_products");
+    if (authError || allowed !== true) {
+      return reply({ error: "আপনার Sync চালানোর অনুমতি নেই" }, 403);
+    }
+  }
   const supplierId = "fw2EDBdANABh1eilCTXd";
   const { data: supplier, error: supplierError } = await admin.from("suppliers")
     .select("id,name,api_endpoint,api_key,profit_percent").eq("id", supplierId).maybeSingle();
