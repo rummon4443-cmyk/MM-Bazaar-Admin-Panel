@@ -194,6 +194,15 @@ class AdminRepository(val client: SupabaseClient) {
         return j.parseToJsonElement(response).jsonObject
     }
 
+    suspend fun backfillResellhatImageBatch(cursor: String?, limit: Int = 20): JsonObject {
+        val payload = buildJsonObject {
+            if (cursor.isNullOrBlank()) put("cursor", JsonNull) else put("cursor", cursor)
+            put("limit", limit.coerceIn(1, 20))
+        }.toString()
+        val response = client.invokeFunction("resellhat-image-backfill", payload)
+        return j.parseToJsonElement(response).jsonObject
+    }
+
     suspend fun fetchCategoryReviews(): List<ProductCategoryReview> =
         fetchAllRows("product_category_reviews?select=*&status=eq.pending&order=confidence.asc")
 
