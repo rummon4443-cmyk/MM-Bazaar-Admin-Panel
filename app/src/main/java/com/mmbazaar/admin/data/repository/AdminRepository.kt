@@ -9,17 +9,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.*
-import okhttp3.FormBody
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import kotlin.math.ceil
 import kotlin.math.max
 
 class AdminRepository(val client: SupabaseClient) {
     private val j = client.json
-    private val imgHttp = OkHttpClient()
 
     private suspend inline fun <reified T> fetchAllRows(path: String): List<T> {
         val pageSize = 500
@@ -332,17 +327,27 @@ class AdminRepository(val client: SupabaseClient) {
         client.rpc("admin_save_settings", params)
     }
 
-    suspend fun uploadImageToImgBB(bitmap: Bitmap): Result<String> = withContext(Dispatchers.IO) {
+    suspend fun uploadImageToSupabaseStorage(bitmap: Bitmap): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
-            val scaled = if (bitmap.width > 800) Bitmap.createScaledBitmap(bitmap, 800, (bitmap.height * (800f / bitmap.width)).toInt(), true) else bitmap
-            val baos = ByteArrayOutputStream()
-            scaled.compress(Bitmap.CompressFormat.JPEG, 72, baos)
-            val b64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
-            val req = Request.Builder().url("https://api.imgbb.com/1/upload?key=${AdminUtils.IMGBB_API_KEY}")
-                .post(FormBody.Builder().add("image", b64).build()).build()
-            imgHttp.newCall(req).execute().use { res ->
-                val obj = JSONObject(res.body?.string() ?: "{}")
-                if (obj.optBoolean("success")) obj.getJSONObject("data").getString("url") else throw Exception("ImgBB আপলোড ব্যর্থ")
+            val scaled = if (bitmap.width > 800) {
+                Bitmap.createScaledBitmap(bitmap, 800, (bitmap.height * (800f / bitmap.width)).toInt(), true)
+            } else bitmap
+            try {
+                val baos = ByteArrayOutputStream()
+                if (!scaled.compress(Bitmap.CompressFormat.JPEG, 78, baos)) {
+                    throw Exception("ছবি JPEG-এ রূপান্তর করা যায়নি")
+                }
+                val imageBase64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
+                val payload = buildJsonObject {
+                    put("content_type", "image/jpeg")
+                    put("image_base64", imageBase64)
+                }.toString()
+                val response = client.invokeFunction("admin-image-upload", payload)
+                val result = j.parseToJsonElement(response).jsonObject
+                result["public_url"]?.jsonPrimitive?.contentOrNull
+                    ?: throw Exception("Supabase Storage URL পাওয়া যায়নি")
+            } finally {
+                if (scaled !== bitmap && !scaled.isRecycled) scaled.recycle()
             }
         }
     }
