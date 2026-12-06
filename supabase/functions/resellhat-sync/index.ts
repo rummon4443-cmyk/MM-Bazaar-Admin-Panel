@@ -87,6 +87,27 @@ function uniqueOptions(primary: unknown, fallback: unknown): string[] {
   return normalizeOptionValues([...normalizeOptionValues(primary), ...normalizeOptionValues(fallback)]);
 }
 
+function supplierStock(row: any): number | null {
+  for (const key of ["stock", "quantity", "qty", "available_quantity", "stock_quantity", "available_stock"]) {
+    if (row?.[key] !== undefined && row?.[key] !== null && row?.[key] !== "") {
+      const value = Number(row[key]);
+      if (Number.isFinite(value)) return Math.max(0, Math.floor(value));
+    }
+  }
+  return null;
+}
+
+function supplierVariantStock(row: any): Record<string, number> | null {
+  const raw = row?.variant_stock ?? row?.variantStock ?? row?.variants_stock;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const result: Record<string, number> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    const quantity = Number(value);
+    if (key.trim() && Number.isFinite(quantity)) result[key] = Math.max(0, Math.floor(quantity));
+  }
+  return Object.keys(result).length ? result : null;
+}
+
 function safeImage(value: unknown): string {
   const raw = String(value || "").trim();
   if (!raw) return "";
@@ -97,6 +118,90 @@ function safeImage(value: unknown): string {
           u.hostname === "i.ibb.co" || u.hostname.endsWith(".ibb.co"))) return "";
     return u.toString();
   } catch { return ""; }
+}
+
+async function mirrorSupplierImage(admin: any, sourceUrl: string, supplierProductId: string): Promise<string> {
+  const response = await fetch(sourceUrl, {
+    method: "GET",
+    redirect: "error",
+    headers: { Accept: "image/jpeg,image/png,image/webp" },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) throw new Error(`Image source HTTP ${response.status}`);
+  const contentType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+  const extensionByType: Record<string, string> = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+  };
+  const extension = extensionByType[contentType];
+  if (!extension) throw new Error("Unsupported image content type");
+  const maxBytes = 5 * 1024 * 1024;
+  const declaredLength = Number(response.headers.get("content-length") || 0);
+  if (declaredLength > maxBytes) throw new Error("Image exceeds 5 MB limit");
+  if (!response.body) throw new Error("Image response has no body");
+
+  // Enforce the size limit while streaming, not after buffering an untrusted response.
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        throw new Error("Image exceeds 5 MB limit");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  if (totalBytes === 0) throw new Error("Image is empty");
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  // Check the file signature as well as Content-Type before accepting supplier data.
+  const isJpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  const isPng = bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 &&
+    bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d &&
+    bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
+  const isWebp = bytes.length >= 12 && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
+    String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+  if ((contentType === "image/jpeg" && !isJpeg) ||
+      (contentType === "image/png" && !isPng) ||
+      (contentType === "image/webp" && !isWebp)) {
+    throw new Error("Image content does not match its declared MIME type");
+  }
+
+  // Keep public object paths independent of internal supplier identifiers.
+  // Content-addressed names prevent stale one-year CDN/browser caches when a supplier
+  // replaces a product photo. Including the supplier ID also avoids sanitized-ID collisions.
+  const digestInput = new Uint8Array(
+    new TextEncoder().encode(supplierProductId + "\u0000").length + bytes.length,
+  );
+  const idBytes = new TextEncoder().encode(supplierProductId + "\u0000");
+  digestInput.set(idBytes, 0);
+  digestInput.set(bytes, idBytes.length);
+  const digest = await crypto.subtle.digest("SHA-256", digestInput);
+  const fingerprint = Array.from(new Uint8Array(digest))
+    .slice(0, 12)
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+  const objectPath = `catalog/${fingerprint}.${extension}`;
+  const { error } = await admin.storage.from("product-images").upload(objectPath, bytes, {
+    contentType,
+    cacheControl: "31536000",
+    upsert: true,
+  });
+  if (error) throw new Error(`Supabase Storage upload failed: ${error.message}`);
+  return admin.storage.from("product-images").getPublicUrl(objectPath).data.publicUrl;
 }
 
 Deno.serve(async (req: Request) => {
@@ -145,14 +250,30 @@ Deno.serve(async (req: Request) => {
     const all: any[] = [];
     const seen = new Set<string>();
     const endpoint = new URL(String(supplier.api_endpoint).trim());
+    // The supplier URL is stored in the database. Restrict it to ResellHat HTTPS
+    // endpoints so a compromised/misconfigured supplier row cannot turn this
+    // privileged function into an SSRF proxy.
+    const allowedSupplierHost = endpoint.hostname === "resellhat.com" ||
+      endpoint.hostname.endsWith(".resellhat.com");
+    if (endpoint.protocol !== "https:" || !allowedSupplierHost ||
+        endpoint.port !== "" || endpoint.username || endpoint.password ||
+        endpoint.pathname !== "/api/v1/products") {
+      throw new Error("ResellHat API endpoint is not an approved HTTPS products endpoint");
+    }
     for (let page = 1; page <= 25; page++) {
       endpoint.searchParams.set("per_page", "200");
       endpoint.searchParams.set("page", String(page));
       const response = await fetch(endpoint.toString(), {
+        method: "GET",
+        redirect: "error",
         headers: { Authorization: `Bearer ${String(supplier.api_key).trim()}`, Accept: "application/json" },
         signal: AbortSignal.timeout(30000),
       });
       if (!response.ok) throw new Error(`Resellhat API HTTP ${response.status}`);
+      const contentType = (response.headers.get("content-type") || "").toLowerCase();
+      if (!contentType.includes("application/json")) {
+        throw new Error("ResellHat API returned a non-JSON response");
+      }
       const root = await response.json();
       const rows = productArray(root);
       pages++;
@@ -170,7 +291,8 @@ Deno.serve(async (req: Request) => {
         all.push({ id, title, description: String(row.description || "").slice(0, 2000), category: categoryName(row.category, row),
           sizes: uniqueOptions(row.sizes, extractDescriptionOptions(String(row.description || ""), "size")),
           colors: uniqueOptions(row.colors, extractDescriptionOptions(String(row.description || ""), "color")),
-          wholesale, retail: num(row.retail_price || row.price), image, raw: row });
+          wholesale, retail: num(row.retail_price || row.price), stock: supplierStock(row),
+          variantStock: supplierVariantStock(row), image, raw: row });
       }
       if (rows.length < 200) break;
       if (page === 25) throw new Error("নিরাপত্তার জন্য সর্বোচ্চ ২৫ পৃষ্ঠা পর্যন্ত পড়া হয়েছে; API pagination সম্পূর্ণ হয়নি");
@@ -205,6 +327,25 @@ Deno.serve(async (req: Request) => {
     if (resolveError) throw new Error(`Category resolver failed: ${resolveError.message}`);
     const resolutionByIndex = new Map((resolved || []).map((r: any) => [String(r.key), r.result || {}]));
 
+    // Mirror supplier-hosted images into MM Bazaar's public Storage bucket.
+    // Never persist a new ResellHat/ImgBB source URL when mirroring fails.
+    for (let i = 0; i < importProducts.length; i += 6) {
+      const batch = importProducts.slice(i, i + 6);
+      await Promise.all(batch.map(async (product: any) => {
+        if (!product.image) return;
+        const sourceUrl = product.image;
+        try {
+          product.image = await mirrorSupplierImage(admin, sourceUrl, product.id);
+          event("success", "image_mirrored", "পণ্যের ছবি MM Bazaar Storage-এ কপি হয়েছে", product.id, product.title);
+        } catch (error) {
+          product.image = "";
+          imageErrors++;
+          const detail = error instanceof Error ? error.message : "Unknown image error";
+          event("warning", "image_mirror_failed", `নিজস্ব Storage-এ ছবি কপি হয়নি: ${detail}`, product.id, product.title);
+        }
+      }));
+    }
+
     const now = new Date().toISOString();
     const rowsToUpsert = importProducts.map((p, i) => {
       const old = existingById.get(p.id);
@@ -218,7 +359,9 @@ Deno.serve(async (req: Request) => {
         title: p.title,
         price: sellingPrice > 0 ? sellingPrice : p.retail,
         purchase_price: wholesale,
-        stock: old ? old.stock : 50,
+        stock: p.stock !== null ? p.stock : (old ? old.stock : 50),
+        variant_stock: p.variantStock || old?.variant_stock || null,
+        brand: String(p.raw?.brand || p.raw?.manufacturer || old?.brand || ""),
         image_url: p.image || old?.image_url || "",
         description: p.description || old?.description || "",
         sizes: p.sizes.length ? p.sizes : (Array.isArray(old?.sizes) ? old.sizes : []),

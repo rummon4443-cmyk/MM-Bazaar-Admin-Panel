@@ -14,8 +14,6 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 object AdminUtils {
-    const val IMGBB_API_KEY = "6f6ac525d1eae9cca2b5027f662ead03"
-
     private val SMART_SYNONYMS = listOf(
         listOf("ঘড়ি","ঘড়ি","watch","watches","smartwatch","clock","timepiece"),
         listOf("জুতা","স্যান্ডেল","স্নিকার","shoe","shoes","sandal","sandals","sneaker","footwear","boot","loafer"),

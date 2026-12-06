@@ -27,6 +27,7 @@ import com.mmbazaar.admin.R
 import com.mmbazaar.admin.data.model.ResellhatSyncRun
 import com.mmbazaar.admin.data.model.Supplier
 import com.mmbazaar.admin.ui.AdminViewModel
+import kotlinx.serialization.json.*
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -44,6 +45,7 @@ class SupplierDashboardFragment : Fragment() {
     private lateinit var supplierText: TextView
     private lateinit var ordersText: TextView
     private lateinit var syncButton: MaterialButton
+    private lateinit var imageBackfillButton: MaterialButton
     private lateinit var refreshButton: MaterialButton
 
     companion object {
@@ -171,7 +173,19 @@ class SupplierDashboardFragment : Fragment() {
             minHeight = dp(54)
             setOnClickListener { confirmFullSync() }
         }
-        content.addView(syncButton, matchWidth(dp(22)).apply { topMargin = dp(8) })
+        content.addView(syncButton, matchWidth(dp(10)).apply { topMargin = dp(8) })
+
+        imageBackfillButton = MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = "▣   পুরোনো পণ্যের ছবি স্থানান্তর"
+            isAllCaps = false
+            textSize = 13f
+            cornerRadius = dp(16)
+            minHeight = dp(52)
+            setTextColor(Color.rgb(35, 75, 120))
+            strokeColor = android.content.res.ColorStateList.valueOf(Color.rgb(190, 210, 232))
+            setOnClickListener { confirmImageBackfill() }
+        }
+        content.addView(imageBackfillButton, matchWidth(dp(22)))
 
         addSectionLabel("Sync পারফরম্যান্স")
         chart = BarChart(requireContext()).apply {
@@ -356,6 +370,54 @@ class SupplierDashboardFragment : Fragment() {
             if (isAdded) {
                 syncButton.isEnabled = true
                 syncButton.text = "⟳  সব পণ্যের Full Sync"
+            }
+        }
+    }
+
+    private fun confirmImageBackfill() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("পুরোনো পণ্যের ছবি স্থানান্তর করবেন?")
+            .setMessage("Supabase-এ থাকা ResellHat পণ্যগুলোর পুরোনো supplier-hosted ছবি MM Bazaar Storage-এ কপি হবে। কপি সফল হলেই শুধু image_url বদলাবে। দাম, স্টক, ভ্যারিয়েন্ট, অর্ডার বা পণ্যের অন্য তথ্য পরিবর্তন হবে না।")
+            .setNegativeButton("এখন নয়", null)
+            .setPositiveButton("স্থানান্তর শুরু করুন") { _, _ -> startImageBackfill() }
+            .show()
+    }
+
+    private fun startImageBackfill() {
+        imageBackfillButton.isEnabled = false
+        imageBackfillButton.text = "ছবি স্থানান্তর শুরু হচ্ছে…"
+        viewLifecycleOwner.lifecycleScope.launch {
+            var cursor: String? = null
+            var migrated = 0
+            var failed = 0
+            var skipped = 0
+            var pages = 0
+            var done = false
+            try {
+                while (!done) {
+                    val result = viewModel.repo.backfillResellhatImageBatch(cursor, 20)
+                    pages++
+                    migrated += result["migrated"]?.jsonPrimitive?.intOrNull ?: 0
+                    failed += result["failed"]?.jsonPrimitive?.intOrNull ?: 0
+                    skipped += result["skipped"]?.jsonPrimitive?.intOrNull ?: 0
+                    val next = result["next_cursor"]?.jsonPrimitive?.contentOrNull
+                    done = result["done"]?.jsonPrimitive?.booleanOrNull ?: false
+                    if (!done && (next.isNullOrBlank() || next == cursor)) {
+                        throw IllegalStateException("Backfill cursor এগোয়নি; নিরাপত্তার জন্য কাজ থামানো হয়েছে")
+                    }
+                    cursor = next
+                    imageBackfillButton.text = "স্থানান্তর চলছে… $migrated টি সফল"
+                }
+                viewModel.showMsg("পুরোনো ছবির কাজ শেষ। সফল $migrated, ব্যর্থ $failed, বাদ $skipped।", failed > 0)
+                runCatching { viewModel.refreshTable("products") }
+                    .onFailure { viewModel.showMsg("পণ্যের তালিকা রিফ্রেশ হয়নি: ${it.message}", true) }
+            } catch (error: Exception) {
+                viewModel.showMsg("ছবি স্থানান্তর থেমেছে। সফল $migrated, ব্যর্থ $failed, বাদ $skipped। কারণ: ${error.message}", true)
+            } finally {
+                if (isAdded) {
+                    imageBackfillButton.isEnabled = true
+                    imageBackfillButton.text = "▣   পুরোনো পণ্যের ছবি স্থানান্তর"
+                }
             }
         }
     }

@@ -53,7 +53,7 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
         val hostContext = this@ProductFormBottomSheet.context ?: return@registerForActivityResult
         val currentBinding = _binding ?: return@registerForActivityResult
 
-        viewModel.showMsg("ছবি ImgBB-তে আপলোড হচ্ছে...")
+        viewModel.showMsg("ছবি Supabase Storage-এ আপলোড হচ্ছে...")
         currentBinding.btnUploadMainImg.isEnabled = false
         currentBinding.btnUploadGalleryImg.isEnabled = false
 
@@ -63,7 +63,7 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
                     BitmapFactory.decodeStream(it)
                 } ?: throw IllegalStateException("ছবি পড়া যায়নি")
                 try {
-                    viewModel.repo.uploadImageToImgBB(bitmap).getOrThrow()
+                    viewModel.repo.uploadImageToSupabaseStorage(bitmap).getOrThrow()
                 } finally {
                     if (!bitmap.isRecycled) bitmap.recycle()
                 }

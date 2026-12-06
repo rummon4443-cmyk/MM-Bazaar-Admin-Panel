@@ -9,17 +9,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.*
-import okhttp3.FormBody
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import kotlin.math.ceil
 import kotlin.math.max
 
 class AdminRepository(val client: SupabaseClient) {
     private val j = client.json
-    private val imgHttp = OkHttpClient()
 
     private suspend inline fun <reified T> fetchAllRows(path: String): List<T> {
         val pageSize = 500
@@ -127,6 +122,29 @@ class AdminRepository(val client: SupabaseClient) {
         }.toString())
     }
 
+
+    suspend fun fetchSupplierFulfillment(orderId: String): JsonObject {
+        val response = client.rpc("admin_get_supplier_fulfillment", buildJsonObject {
+            put("p_order_id", orderId)
+        }.toString())
+        return j.parseToJsonElement(response).jsonObject
+    }
+
+    suspend fun saveSupplierFulfillment(
+        orderId: String, supplierOrderId: String, status: String,
+        courier: String, trackingId: String, note: String
+    ) {
+        client.rpc("admin_save_supplier_fulfillment", buildJsonObject {
+            put("p_order_id", orderId)
+            put("p_supplier_order_id", supplierOrderId)
+            put("p_supplier_order_status", status)
+            put("p_supplier_courier", courier)
+            put("p_supplier_tracking_id", trackingId)
+            put("p_supplier_order_note", note)
+        }.toString())
+        logActivity("সাপ্লায়ার fulfillment $status: #${orderId.take(8)}")
+    }
+
     suspend fun dispatchCourier(order: Order, service: String, trackingId: String) {
         client.rpc("admin_dispatch_order", buildJsonObject {
             put("p_order_id", order.id); put("p_service", service); put("p_tracking_id", trackingId)
@@ -196,6 +214,15 @@ class AdminRepository(val client: SupabaseClient) {
 
     suspend fun triggerResellhatSync(mode: String = "full"): JsonObject {
         val response = client.invokeFunction("resellhat-sync", """{"action":"sync","mode":"$mode"}""")
+        return j.parseToJsonElement(response).jsonObject
+    }
+
+    suspend fun backfillResellhatImageBatch(cursor: String?, limit: Int = 20): JsonObject {
+        val payload = buildJsonObject {
+            if (cursor.isNullOrBlank()) put("cursor", JsonNull) else put("cursor", cursor)
+            put("limit", limit.coerceIn(1, 20))
+        }.toString()
+        val response = client.invokeFunction("resellhat-image-backfill", payload)
         return j.parseToJsonElement(response).jsonObject
     }
 
@@ -332,17 +359,27 @@ class AdminRepository(val client: SupabaseClient) {
         client.rpc("admin_save_settings", params)
     }
 
-    suspend fun uploadImageToImgBB(bitmap: Bitmap): Result<String> = withContext(Dispatchers.IO) {
+    suspend fun uploadImageToSupabaseStorage(bitmap: Bitmap): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
-            val scaled = if (bitmap.width > 800) Bitmap.createScaledBitmap(bitmap, 800, (bitmap.height * (800f / bitmap.width)).toInt(), true) else bitmap
-            val baos = ByteArrayOutputStream()
-            scaled.compress(Bitmap.CompressFormat.JPEG, 72, baos)
-            val b64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
-            val req = Request.Builder().url("https://api.imgbb.com/1/upload?key=${AdminUtils.IMGBB_API_KEY}")
-                .post(FormBody.Builder().add("image", b64).build()).build()
-            imgHttp.newCall(req).execute().use { res ->
-                val obj = JSONObject(res.body?.string() ?: "{}")
-                if (obj.optBoolean("success")) obj.getJSONObject("data").getString("url") else throw Exception("ImgBB আপলোড ব্যর্থ")
+            val scaled = if (bitmap.width > 800) {
+                Bitmap.createScaledBitmap(bitmap, 800, (bitmap.height * (800f / bitmap.width)).toInt(), true)
+            } else bitmap
+            try {
+                val baos = ByteArrayOutputStream()
+                if (!scaled.compress(Bitmap.CompressFormat.JPEG, 78, baos)) {
+                    throw Exception("ছবি JPEG-এ রূপান্তর করা যায়নি")
+                }
+                val imageBase64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
+                val payload = buildJsonObject {
+                    put("content_type", "image/jpeg")
+                    put("image_base64", imageBase64)
+                }.toString()
+                val response = client.invokeFunction("admin-image-upload", payload)
+                val result = j.parseToJsonElement(response).jsonObject
+                result["public_url"]?.jsonPrimitive?.contentOrNull
+                    ?: throw Exception("Supabase Storage URL পাওয়া যায়নি")
+            } finally {
+                if (scaled !== bitmap && !scaled.isRecycled) scaled.recycle()
             }
         }
     }

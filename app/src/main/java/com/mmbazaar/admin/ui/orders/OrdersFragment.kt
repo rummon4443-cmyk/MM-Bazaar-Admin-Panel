@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.AdapterView
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -38,6 +39,8 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import java.text.SimpleDateFormat
@@ -299,6 +302,15 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             .ifBlank { "এখনো কোনো স্ট্যাটাস ইতিহাস নেই" }
         content.addView(dialogSection("অর্ডার টাইমলাইন", timeline))
 
+        val supplierFulfillmentButton = Button(requireContext()).apply {
+            text = "সাপ্লায়ার অর্ডার / ট্র্যাকিং পরিচালনা"
+            isAllCaps = false
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
+            setOnClickListener { showSupplierFulfillmentDialog(o) }
+        }
+        content.addView(supplierFulfillmentButton)
+
+
         val noteWrap = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(13), dp(12), dp(13), dp(13))
@@ -345,6 +357,76 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                     .show()
             }
             .show()
+    }
+
+
+    private fun showSupplierFulfillmentDialog(order: Order) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val saved = runCatching { viewModel.repo.fetchSupplierFulfillment(order.id) }
+                .getOrElse {
+                    viewModel.showMsg("সাপ্লায়ার তথ্য লোড হয়নি: ${it.message}", true)
+                    return@launch
+                }
+            val content = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(20), dp(8), dp(20), dp(4))
+            }
+            fun field(label: String, value: String, singleLine: Boolean = true): TextInputEditText {
+                val wrap = TextInputLayout(requireContext()).apply {
+                    hint = label
+                    boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
+                    layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(9) }
+                }
+                val edit = TextInputEditText(requireContext()).apply {
+                    setText(value)
+                    textSize = 14f
+                    if (singleLine) setSingleLine(true) else { minLines = 2; maxLines = 4 }
+                }
+                wrap.addView(edit)
+                content.addView(wrap)
+                return edit
+            }
+            content.addView(dialogSection("ম্যানুয়াল সাপ্লায়ার প্রসেস", "ResellHat-এ অর্ডারটি নিজে প্লেস করার পর Order ID ও অবস্থা এখানে সংরক্ষণ করুন। এই ফর্ম কোনো supplier API-তে অর্ডার পাঠায় না।"))
+            val etOrderId = field("সাপ্লায়ার অর্ডার ID", saved["supplier_order_id"]?.jsonPrimitive?.contentOrNull.orEmpty())
+            val statuses = listOf("not_ordered", "ordered", "processing", "shipped", "delivered", "cancelled", "returned")
+            val labels = listOf("এখনো অর্ডার করা হয়নি", "অর্ডার করা হয়েছে", "প্রসেসিং", "শিপড", "ডেলিভার্ড", "বাতিল", "রিটার্ন")
+            val spinner = Spinner(requireContext()).apply {
+                adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, labels)
+                val savedStatus = saved["supplier_order_status"]?.jsonPrimitive?.contentOrNull ?: "not_ordered"
+                setSelection(statuses.indexOf(savedStatus).coerceAtLeast(0))
+            }
+            content.addView(dialogHeading("সাপ্লায়ার অর্ডারের অবস্থা"))
+            content.addView(spinner)
+            val etCourier = field("সাপ্লায়ার কুরিয়ার", saved["supplier_courier"]?.jsonPrimitive?.contentOrNull.orEmpty())
+            val etTracking = field("সাপ্লায়ার ট্র্যাকিং ID", saved["supplier_tracking_id"]?.jsonPrimitive?.contentOrNull.orEmpty())
+            val etNote = field("অভ্যন্তরীণ নোট / বাতিল বা রিটার্নের কারণ", saved["supplier_order_note"]?.jsonPrimitive?.contentOrNull.orEmpty(), false)
+            val dialog = MaterialAlertDialogBuilder(requireContext())
+                .setTitle("সাপ্লায়ার Fulfillment")
+                .setView(ScrollView(requireContext()).apply { addView(content) })
+                .setPositiveButton("তথ্য সেভ", null)
+                .setNegativeButton("বন্ধ", null)
+                .create()
+            dialog.setOnShowListener {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                    val orderId = etOrderId.text?.toString()?.trim().orEmpty()
+                    val status = statuses[spinner.selectedItemPosition]
+                    if (status != "not_ordered" && orderId.isBlank()) {
+                        etOrderId.error = "সাপ্লায়ার অর্ডার ID লিখুন"
+                        return@setOnClickListener
+                    }
+                    dialog.dismiss()
+                    viewModel.runTask("সাপ্লায়ার fulfillment তথ্য সেভ হয়েছে", "orders") {
+                        viewModel.repo.saveSupplierFulfillment(
+                            order.id, orderId, status,
+                            etCourier.text?.toString()?.trim().orEmpty(),
+                            etTracking.text?.toString()?.trim().orEmpty(),
+                            etNote.text?.toString()?.trim().orEmpty()
+                        )
+                    }
+                }
+            }
+            dialog.show()
+        }
     }
 
     private fun showCourierDialog(order: Order) {

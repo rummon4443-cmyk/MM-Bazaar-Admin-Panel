@@ -1,0 +1,33 @@
+name: Supabase Edge Functions Check
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/functions/**'
+      - '.github/workflows/edge-functions-check.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/functions/**'
+      - '.github/workflows/edge-functions-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check changed ResellHat functions
+        run: |
+          deno check supabase/functions/resellhat-sync/index.ts
+          deno check supabase/functions/resellhat-image-backfill/index.ts
+          deno check supabase/functions/admin-image-upload/index.ts
