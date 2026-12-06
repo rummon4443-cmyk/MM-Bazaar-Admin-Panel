@@ -22,9 +22,9 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="10dp"
-            android:paddingTop="6dp"
+            android:paddingTop="5dp"
             android:paddingEnd="10dp"
-            android:paddingBottom="10dp">
+            android:paddingBottom="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -124,31 +124,50 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnCategoryReview"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="36dp"
+                android:layout_height="38dp"
                 android:layout_marginTop="6dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:text="🧠 ক্যাটাগরি রিভিউ / অনিশ্চিত পণ্য"
-                android:textSize="11sp"
-                android:textColor="@color/palette_ivory"
-                app:strokeColor="@color/palette_gold" />
+                android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnCategoryAiAudit"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="36dp"
-                android:layout_marginTop="5dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:text="🖼️ সব পণ্যের AI ক্যাটাগরি যাচাই"
-                android:textSize="11sp"
-                android:textColor="@color/palette_ivory"
-                app:strokeColor="@color/palette_gold" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCategoryReview"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="4dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="🧠 ক্যাটাগরি রিভিউ"
+                    android:textSize="10sp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textColor="@color/palette_ivory"
+                    app:strokeColor="@color/palette_gold"
+                    app:cornerRadius="9dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCategoryAiAudit"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="36dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="🖼️ AI ক্যাটাগরি অডিট"
+                    android:textSize="10sp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:textColor="@color/palette_ivory"
+                    app:strokeColor="@color/palette_gold"
+                    app:cornerRadius="9dp" />
+            </LinearLayout>
 
         </LinearLayout>
 
