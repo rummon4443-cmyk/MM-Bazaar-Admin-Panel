@@ -6,6 +6,7 @@ import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -13,6 +14,8 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.databinding.DialogProductFormBinding
@@ -92,6 +95,24 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
         return binding.root
     }
 
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        val sheetDialog = dialog as? BottomSheetDialog ?: return
+        val screenHeight = resources.displayMetrics.heightPixels
+        val maxSheetHeight = (screenHeight * 0.94f).toInt()
+        sheetDialog.behavior.apply {
+            state = BottomSheetBehavior.STATE_EXPANDED
+            skipCollapsed = true
+            isDraggable = true
+            peekHeight = maxSheetHeight
+        }
+        sheetDialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.let { sheet ->
+            sheet.layoutParams = sheet.layoutParams.apply { height = maxSheetHeight }
+            sheet.requestLayout()
+        }
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val pid = arguments?.getString("PID")
         editingProduct = if (pid != null) viewModel.products.value.find { it.id == pid } else null
@@ -99,8 +120,17 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
         val cats = viewModel.categories.value
         val sups = viewModel.suppliers.value
 
-        binding.spCategory.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, cats.map { it.name })
-        binding.spSupplier.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, listOf("-- নিজস্ব --") + sups.map { it.name })
+        binding.spCategory.adapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_spinner_item,
+            cats.map { it.name }
+        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        binding.spCategory.dropDownVerticalOffset = dp(4)
+        binding.spSupplier.adapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_spinner_item,
+            listOf("-- নিজস্ব --") + sups.map { it.name }
+        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
 
         editingProduct?.let { p ->
             binding.tvProdFormTitle.text = "🔄 প্রোডাক্ট আপডেট"
