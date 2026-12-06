@@ -9,7 +9,7 @@ security definer
 set search_path = pg_catalog, public
 as $$
 begin
-  if new.profit_percent is distinct from old.profit_percent then
+  if new.id = 'fw2EDBdANABh1eilCTXd' then
     update public.products
        set price = ceil(
          purchase_price * (
@@ -38,3 +38,17 @@ execute function private.reprice_supplier_products();
 
 comment on function private.reprice_supplier_products() is
   'Recalculates supplier-linked catalog sale prices when the saved supplier profit percentage changes.';
+
+-- Bring the existing supplier catalog onto the same saved-margin formula
+-- when this migration is applied. This is intentionally limited to ResellHat.
+update public.products as product
+   set price = ceil(
+     product.purchase_price * (
+       1 + greatest(coalesce(supplier.profit_percent, 0), 0)::numeric / 100
+     )
+   )
+  from public.suppliers as supplier
+ where supplier.id = 'fw2EDBdANABh1eilCTXd'
+   and product.supplier_id = supplier.id
+   and product.purchase_price is not null
+   and product.purchase_price > 0;
