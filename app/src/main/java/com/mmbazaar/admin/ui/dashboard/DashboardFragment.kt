@@ -1,6 +1,9 @@
 package com.mmbazaar.admin.ui.dashboard
 
 import android.animation.Animator
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
+import com.google.android.material.card.MaterialCardView
 import android.animation.ObjectAnimator
 import android.app.AlertDialog
 import android.widget.PopupMenu
@@ -47,6 +50,26 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private var chartRangeDays: Int? = 30
     private var chartRangeLabel = "Last 30 days"
     private var dashboardSearchTarget = "auto"
+    private lateinit var reportExportLauncher: ActivityResultLauncher<String>
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        reportExportLauncher = registerForActivityResult(
+            ActivityResultContracts.CreateDocument("text/csv")
+        ) { uri ->
+            if (uri != null) {
+                runCatching {
+                    val output = requireContext().contentResolver.openOutputStream(uri)
+                        ?: error("ফাইল খোলা যায়নি")
+                    output.bufferedWriter(Charsets.UTF_8).use { it.write(buildDashboardCsv()) }
+                }.onSuccess {
+                    viewModel.showMsg("ড্যাশবোর্ড রিপোর্ট এক্সপোর্ট হয়েছে")
+                }.onFailure {
+                    viewModel.showMsg("রিপোর্ট এক্সপোর্ট ব্যর্থ: ${it.message}", true)
+                }
+            }
+        }
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -60,6 +83,9 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         setupSmartAlertNavigation()
         setupAnalyticsPeriod()
         setupChartStyle()
+        setupDashboardCustomization()
+        setupReportCenter()
+        applyDashboardWidgetPreferences()
         binding.swipeRefreshDash.setOnRefreshListener { viewModel.refreshAll() }
 
         binding.btnHeaderMessages.setOnClickListener {
@@ -190,6 +216,10 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                         updateLiveReport(s.todayOrders, s.todaySales)
                         updateSmartAlerts()
                         updateBusinessInsight()
+                        updateExecutiveOverview()
+                        updateFinancialIntelligence()
+                        updateInventoryIntelligence()
+                        updateCustomerIntelligence()
                     }
                 }
                 launch {
@@ -200,6 +230,8 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                         binding.rvExpenses.visibility = if (expenses.isEmpty()) View.GONE else View.VISIBLE
                         binding.tvExpenseViewAll.isEnabled = expenses.isNotEmpty()
                         binding.tvExpenseViewAll.alpha = if (expenses.isNotEmpty()) 1f else 0.55f
+                        updateFinancialIntelligence()
+                        updateBusinessInsight()
                     }
                 }
                 launch {
@@ -207,7 +239,33 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                         updateChart(it)
                         updateSmartAlerts()
                         updateBusinessInsight()
+                        updateExecutiveOverview()
+                        updateCustomerIntelligence()
+                        updateFinancialIntelligence()
                     }
+                }
+                launch {
+                    viewModel.products.collect {
+                        updateInventoryIntelligence()
+                        updateSmartAlerts()
+                        updateBusinessInsight()
+                    }
+                }
+                launch {
+                    viewModel.suppliers.collect {
+                        updateSmartAlerts()
+                        updateFinancialIntelligence()
+                        updateBusinessInsight()
+                    }
+                }
+                launch {
+                    viewModel.users.collect {
+                        updateSmartAlerts()
+                        updateCustomerIntelligence()
+                    }
+                }
+                launch {
+                    viewModel.logs.collect { updateRecentActivity(it) }
                 }
             }
         }
@@ -338,6 +396,28 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         binding.statSupplierDue.root.contentDescription = "Supplier due. Tap to view suppliers."
         binding.statUsers.root.contentDescription = "Customers. Tap to view customers."
         binding.statBlocked.root.contentDescription = "Blocked customers. Tap to view customer list."
+
+        val themedCards = listOf(
+            Triple(binding.statSales, "#174B3A", "#45A889"),
+            Triple(binding.statOrders, "#173C62", "#5C9BD4"),
+            Triple(binding.statProfit, "#43285E", "#B38AD9"),
+            Triple(binding.statPending, "#5A3D12", "#E6B85C"),
+            Triple(binding.statExpense, "#642E32", "#D77D83"),
+            Triple(binding.statSupplierDue, "#124F5A", "#55B8C5"),
+            Triple(binding.statUsers, "#2F3E70", "#8194EA"),
+            Triple(binding.statBlocked, "#3C414C", "#A7ADB8")
+        )
+        themedCards.forEach { (cardBinding, background, accent) ->
+            val card = cardBinding.root as MaterialCardView
+            card.setCardBackgroundColor(Color.parseColor(background))
+            card.strokeColor = Color.parseColor(accent)
+            card.strokeWidth = (resources.displayMetrics.density * 1.2f).toInt()
+            cardBinding.tvStatLabel.setTextColor(Color.parseColor("#E8EDF5"))
+            cardBinding.tvStatValue.setTextColor(Color.WHITE)
+            cardBinding.tvStatIcon.backgroundTintList =
+                android.content.res.ColorStateList.valueOf(Color.parseColor(accent))
+            cardBinding.tvStatIcon.setTextColor(Color.parseColor(background))
+        }
     }
 
 
@@ -489,6 +569,180 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
         binding.tvBusinessInsight.text =
             "$primaryInsight\nমোট রেকর্ডকৃত খরচ: ৳${expenses.toInt()}।"
+    }
+
+
+    private fun updateExecutiveOverview() {
+        val orders = viewModel.orders.value.filter {
+            it.status != "cancelled" && it.status != "refunded"
+        }
+        val today = AdminUtils.todayLocalDate()
+        val month = today.take(7)
+        val todayOrders = orders.filter { it.created_at.startsWith(today) }
+        val monthOrders = orders.filter { it.created_at.startsWith(month) }
+        val todayRevenue = todayOrders.sumOf { it.total_amount }
+        val averageOrder = if (orders.isEmpty()) 0.0 else orders.sumOf { it.total_amount } / orders.size
+        binding.tvExecOrders.text = todayOrders.size.toString()
+        binding.tvExecRevenue.text = "৳${todayRevenue.toInt()}"
+        binding.tvExecAverage.text = "৳${averageOrder.toInt()}"
+        binding.tvExecMonth.text = "৳${monthOrders.sumOf { it.total_amount }.toInt()}"
+    }
+
+    private fun updateInventoryIntelligence() {
+        val products = viewModel.products.value
+        val outOfStock = products.count { it.stock <= 0 }
+        val lowStock = products.count { it.stock in 1..4 }
+        val availableUnits = products.sumOf { it.stock.coerceAtLeast(0) }
+        val knownCostProducts = products.filter { it.purchase_price > 0.0 }
+        val knownCostValue = knownCostProducts.sumOf { it.purchase_price * it.stock.coerceAtLeast(0) }
+        val missingCost = products.count { it.stock > 0 && it.purchase_price <= 0.0 }
+        binding.tvInventorySummary.text =
+            "মোট পণ্য: ${products.size}  •  স্টকে ইউনিট: $availableUnits\n" +
+                "স্টক শেষ: $outOfStock  •  কম স্টক (১–৪): $lowStock\n" +
+                "জানা ক্রয়মূল্যে স্টক ভ্যালু: ৳${knownCostValue.toInt()}\n" +
+                "ক্রয়মূল্য অনুপস্থিত এমন স্টক পণ্য: $missingCost"
+    }
+
+    private fun updateCustomerIntelligence() {
+        val orders = viewModel.orders.value.filter {
+            it.status != "cancelled" && it.status != "refunded"
+        }
+        val customerOrders = orders.groupBy { order ->
+            order.user_id.takeIf { it.isNotBlank() && it != "guest" }
+                ?: order.phone.takeIf { it.isNotBlank() }
+                ?: "order-${order.id}"
+        }
+        val repeatCustomers = customerOrders.values.count { it.size > 1 }
+        val topCustomer = customerOrders.values
+            .map { customerOrdersList ->
+                val spend = customerOrdersList.filter { it.status == "delivered" }.sumOf { it.total_amount }
+                val first = customerOrdersList.first()
+                Triple(first.customer_name.ifBlank { "কাস্টমার" }, spend, customerOrdersList.size)
+            }
+            .filter { it.second > 0.0 }
+            .maxByOrNull { it.second }
+        val total = maxOf(viewModel.dashboardStats.value.totalCustomers, customerOrders.size)
+        binding.tvCustomerSummary.text =
+            "মোট পরিচিত কাস্টমার: $total  •  একাধিক অর্ডার: $repeatCustomers\n" +
+                (topCustomer?.let { "সর্বোচ্চ ক্রয়: ${it.first}  •  ৳${it.second.toInt()} (${it.third} অর্ডার)" }
+                    ?: "এখনো যাচাইকৃত ডেলিভারি ক্রয়ের তথ্য নেই")
+    }
+
+    private fun updateFinancialIntelligence() {
+        val stats = viewModel.dashboardStats.value
+        val expenseRate = if (stats.totalSales > 0.0) {
+            stats.totalExpenses / stats.totalSales * 100.0
+        } else 0.0
+        binding.tvFinancialSummary.text =
+            "মোট বিক্রি: ৳${stats.totalSales.toInt()}  •  হিসাবকৃত নেট লাভ: ৳${stats.netProfit.toInt()}\n" +
+                "রেকর্ডকৃত খরচ: ৳${stats.totalExpenses.toInt()}  •  সাপ্লায়ার বকেয়া: ৳${stats.supplierDue.toInt()}\n" +
+                "বিক্রির তুলনায় রেকর্ডকৃত খরচ: ${String.format(Locale.US, "%.1f", expenseRate)}%"
+    }
+
+    private fun updateRecentActivity(logs: List<com.mmbazaar.admin.data.model.ActivityLog>) {
+        val recent = logs.sortedByDescending { it.at }.take(7)
+        binding.tvRecentActivity.text = recent.joinToString("\n") { log ->
+            "• ${log.action.ifBlank { "Activity" }}  |  ${log.by.ifBlank { "System" }}  |  ${log.at.take(16)}"
+        }.ifEmpty { "এখনো কোনো activity log পাওয়া যায়নি।" }
+    }
+
+    private fun setupReportCenter() {
+        binding.btnReportExport.setOnClickListener {
+            reportExportLauncher.launch("MM-Bazaar-Dashboard-${AdminUtils.todayLocalDate()}.csv")
+        }
+    }
+
+    private fun buildDashboardCsv(): String {
+        fun cell(value: String): String {
+            val safe = if (value.trimStart().startsWith("=") || value.trimStart().startsWith("+") ||
+                value.trimStart().startsWith("-") || value.trimStart().startsWith("@")) "'$value" else value
+            return "\"" + safe.replace("\"", "\"\"") + "\""
+        }
+        return buildString {
+            append("\uFEFFMM Bazaar Dashboard Report\n")
+            append("Metric,Value\n")
+            val stats = viewModel.dashboardStats.value
+            listOf(
+                "Total sales" to stats.totalSales.toInt().toString(),
+                "Net profit (app calculation)" to stats.netProfit.toInt().toString(),
+                "Orders" to stats.totalOrders.toString(),
+                "Customers" to stats.totalCustomers.toString(),
+                "Expenses" to stats.totalExpenses.toInt().toString(),
+                "Supplier due" to stats.supplierDue.toInt().toString()
+            ).forEach { append(cell(it.first)).append(',').append(cell(it.second)).append('\n') }
+            append("\nOrders\nOrder ID,Customer,Phone,Status,Total,Created at\n")
+            viewModel.orders.value.forEach { order ->
+                append(listOf(order.id, order.customer_name, order.phone, order.status,
+                    order.total_amount.toString(), order.created_at).joinToString(",") { cell(it) }).append('\n')
+            }
+            append("\nExpenses\nTitle,Amount,Created at\n")
+            viewModel.expenses.value.forEach { expense ->
+                append(listOf(expense.title, expense.amount.toString(), expense.created_at)
+                    .joinToString(",") { cell(it) }).append('\n')
+            }
+            append("\nInventory\nProduct,Stock,Sale price,Purchase price\n")
+            viewModel.products.value.forEach { product ->
+                append(listOf(product.title, product.stock.toString(), product.price.toString(),
+                    product.purchase_price.toString()).joinToString(",") { cell(it) }).append('\n')
+            }
+        }
+    }
+
+    private fun setupDashboardCustomization() {
+        val widgets = listOf(
+            Triple("analytics", R.id.cardAnalytics, "Sales analytics"),
+            Triple("alerts", R.id.cardSmartAlerts, "Smart alerts"),
+            Triple("inventory", R.id.cardInventory, "Inventory intelligence"),
+            Triple("customers", R.id.cardCustomers, "Customer intelligence"),
+            Triple("finance", R.id.cardFinance, "Financial intelligence"),
+            Triple("live", R.id.cardLiveReport, "Live report"),
+            Triple("insight", R.id.cardBusinessInsight, "Business insight"),
+            Triple("activity", R.id.cardActivity, "Recent activity"),
+            Triple("report", R.id.cardReportCenter, "Report center"),
+            Triple("expense", R.id.cardExpenseSummary, "Expense entry"),
+            Triple("recent_expense", R.id.cardRecentExpenses, "Recent expenses")
+        )
+        val prefs = requireContext().getSharedPreferences("dashboard_widgets", 0)
+        binding.btnDashboardCustomize.setOnClickListener { anchor ->
+            PopupMenu(requireContext(), anchor).apply {
+                widgets.forEachIndexed { index, widget ->
+                    val visible = prefs.getBoolean(widget.first, true)
+                    menu.add(0, index, index, widget.third).apply {
+                        isCheckable = true
+                        isChecked = visible
+                    }
+                }
+                setOnMenuItemClickListener { item ->
+                    val widget = widgets[item.itemId]
+                    val show = !prefs.getBoolean(widget.first, true)
+                    prefs.edit().putBoolean(widget.first, show).apply()
+                    requireView().findViewById<View>(widget.second).visibility =
+                        if (show) View.VISIBLE else View.GONE
+                    true
+                }
+                show()
+            }
+        }
+    }
+
+    private fun applyDashboardWidgetPreferences() {
+        val prefs = requireContext().getSharedPreferences("dashboard_widgets", 0)
+        listOf(
+            "analytics" to R.id.cardAnalytics,
+            "alerts" to R.id.cardSmartAlerts,
+            "inventory" to R.id.cardInventory,
+            "customers" to R.id.cardCustomers,
+            "finance" to R.id.cardFinance,
+            "live" to R.id.cardLiveReport,
+            "insight" to R.id.cardBusinessInsight,
+            "activity" to R.id.cardActivity,
+            "report" to R.id.cardReportCenter,
+            "expense" to R.id.cardExpenseSummary,
+            "recent_expense" to R.id.cardRecentExpenses
+        ).forEach { (key, id) ->
+            requireView().findViewById<View>(id).visibility =
+                if (prefs.getBoolean(key, true)) View.VISIBLE else View.GONE
+        }
     }
 
     private fun setupAnalyticsPeriod() {
@@ -745,6 +999,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 if (chartRangeDays == null) "এখনো বিক্রির তথ্য নেই"
                 else "এই সময়সীমায় বিক্রির তথ্য নেই"
             )
+            animateX(650)
             invalidate()
         }
     }
