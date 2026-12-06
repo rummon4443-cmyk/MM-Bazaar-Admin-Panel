@@ -1,7 +1,6 @@
 package com.mmbazaar.admin.ui.dashboard
 
 import android.animation.Animator
-import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import com.google.android.material.card.MaterialCardView
 import android.animation.ObjectAnimator
@@ -687,6 +686,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
     private fun setupDashboardCustomization() {
         val widgets = listOf(
+            Triple("executive", R.id.cardExecutive, "Executive overview"),
             Triple("analytics", R.id.cardAnalytics, "Sales analytics"),
             Triple("alerts", R.id.cardSmartAlerts, "Smart alerts"),
             Triple("inventory", R.id.cardInventory, "Inventory intelligence"),
@@ -725,6 +725,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private fun applyDashboardWidgetPreferences() {
         val prefs = requireContext().getSharedPreferences("dashboard_widgets", 0)
         listOf(
+            "executive" to R.id.cardExecutive,
             "analytics" to R.id.cardAnalytics,
             "alerts" to R.id.cardSmartAlerts,
             "inventory" to R.id.cardInventory,
