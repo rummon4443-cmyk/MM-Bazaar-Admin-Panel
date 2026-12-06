@@ -250,14 +250,30 @@ Deno.serve(async (req: Request) => {
     const all: any[] = [];
     const seen = new Set<string>();
     const endpoint = new URL(String(supplier.api_endpoint).trim());
+    // The supplier URL is stored in the database. Restrict it to ResellHat HTTPS
+    // endpoints so a compromised/misconfigured supplier row cannot turn this
+    // privileged function into an SSRF proxy.
+    const allowedSupplierHost = endpoint.hostname === "resellhat.com" ||
+      endpoint.hostname.endsWith(".resellhat.com");
+    if (endpoint.protocol !== "https:" || !allowedSupplierHost ||
+        endpoint.port !== "" || endpoint.username || endpoint.password ||
+        endpoint.pathname !== "/api/v1/products") {
+      throw new Error("ResellHat API endpoint is not an approved HTTPS products endpoint");
+    }
     for (let page = 1; page <= 25; page++) {
       endpoint.searchParams.set("per_page", "200");
       endpoint.searchParams.set("page", String(page));
       const response = await fetch(endpoint.toString(), {
+        method: "GET",
+        redirect: "error",
         headers: { Authorization: `Bearer ${String(supplier.api_key).trim()}`, Accept: "application/json" },
         signal: AbortSignal.timeout(30000),
       });
       if (!response.ok) throw new Error(`Resellhat API HTTP ${response.status}`);
+      const contentType = (response.headers.get("content-type") || "").toLowerCase();
+      if (!contentType.includes("application/json")) {
+        throw new Error("ResellHat API returned a non-JSON response");
+      }
       const root = await response.json();
       const rows = productArray(root);
       pages++;
