@@ -184,9 +184,9 @@ async function mirrorSupplierImage(admin: any, sourceUrl: string, supplierProduc
   // Content-addressed names prevent stale one-year CDN/browser caches when a supplier
   // replaces a product photo. Including the supplier ID also avoids sanitized-ID collisions.
   const digestInput = new Uint8Array(
-    new TextEncoder().encode(supplierProductId + "\\0").length + bytes.length,
+    new TextEncoder().encode(supplierProductId + "\u0000").length + bytes.length,
   );
-  const idBytes = new TextEncoder().encode(supplierProductId + "\\0");
+  const idBytes = new TextEncoder().encode(supplierProductId + "\u0000");
   digestInput.set(idBytes, 0);
   digestInput.set(bytes, idBytes.length);
   const digest = await crypto.subtle.digest("SHA-256", digestInput);
