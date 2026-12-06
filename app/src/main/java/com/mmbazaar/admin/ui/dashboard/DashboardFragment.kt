@@ -8,6 +8,7 @@ import android.app.AlertDialog
 import android.widget.PopupMenu
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -68,18 +69,19 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentDashboardBinding.bind(view)
-        binding.headerCard.setBackgroundResource(R.drawable.bg_dashboard_header)
-        binding.tvAdminBadge.text = "♛  ${viewModel.adminRole.value.label}"
-        startHeaderAnimations()
-
-        setupStatCards()
-        setupStatNavigation()
-        setupSmartAlertNavigation()
-        setupAnalyticsPeriod()
-        setupChartStyle()
-        setupDashboardCustomization()
-        setupReportCenter()
-        applyDashboardWidgetPreferences()
+        runDashboardSafely("header setup") {
+            binding.headerCard.setBackgroundResource(R.drawable.bg_dashboard_header)
+            binding.tvAdminBadge.text = "♛  ${viewModel.adminRole.value.label}"
+            startHeaderAnimations()
+        }
+        runDashboardSafely("stat cards") { setupStatCards() }
+        runDashboardSafely("stat navigation") { setupStatNavigation() }
+        runDashboardSafely("smart alert navigation") { setupSmartAlertNavigation() }
+        runDashboardSafely("analytics period") { setupAnalyticsPeriod() }
+        runDashboardSafely("chart style") { setupChartStyle() }
+        runDashboardSafely("dashboard customization") { setupDashboardCustomization() }
+        runDashboardSafely("report center") { setupReportCenter() }
+        runDashboardSafely("widget preferences") { applyDashboardWidgetPreferences() }
         binding.swipeRefreshDash.setOnRefreshListener { viewModel.refreshAll() }
 
         binding.btnHeaderMessages.setOnClickListener {
@@ -273,6 +275,17 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                     binding.tvMessagesBadge.visibility =
                         if (unread > 0) View.VISIBLE else View.GONE
                 }
+            }
+        }
+    }
+
+    private inline fun runDashboardSafely(section: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (error: Exception) {
+            Log.e("DashboardFragment", "Dashboard section failed: $section", error)
+            if (_binding != null) {
+                viewModel.showMsg("ড্যাশবোর্ডের একটি অংশ লোড করা যায়নি", true)
             }
         }
     }
