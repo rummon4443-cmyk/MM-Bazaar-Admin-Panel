@@ -242,16 +242,38 @@
                         app:tint="#FFF4EE" />
                 </LinearLayout>
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="3dp"
                     android:layout_marginBottom="7dp"
-                    android:text="BUSINESS OVERVIEW"
-                    android:textColor="@color/palette_emerald"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.08" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="BUSINESS OVERVIEW"
+                        android:textColor="@color/palette_emerald"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.08" />
+                    <TextView
+                        android:id="@+id/btnDashboardCustomize"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_dashboard_period"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingStart="10dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="6dp"
+                        android:text="⚙ CUSTOMIZE"
+                        android:textColor="@color/palette_ivory"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <!-- Eight compact horizontal metric cards -->
                 <androidx.gridlayout.widget.GridLayout
@@ -320,8 +342,79 @@
                         app:layout_columnWeight="1" />
                 </androidx.gridlayout.widget.GridLayout>
 
+
+                <!-- Executive overview -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardExecutive"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="13dp"
+                    app:cardBackgroundColor="#EAF4FF"
+                    app:cardCornerRadius="17dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="#9CC5EC"
+                    app:strokeWidth="1dp">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="▣  EXECUTIVE OVERVIEW"
+                            android:textColor="#174A78"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                        <GridLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:columnCount="2"
+                            android:rowCount="2"
+                            android:layout_marginTop="8dp">
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_columnWeight="1"
+                                android:orientation="vertical"
+                                android:padding="7dp">
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Orders today" android:textColor="#53718B" android:textSize="11sp" />
+                                <TextView android:id="@+id/tvExecOrders" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="#174A78" android:textSize="21sp" android:textStyle="bold" />
+                            </LinearLayout>
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_columnWeight="1"
+                                android:orientation="vertical"
+                                android:padding="7dp">
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Revenue today" android:textColor="#53718B" android:textSize="11sp" />
+                                <TextView android:id="@+id/tvExecRevenue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="৳0" android:textColor="#16734D" android:textSize="21sp" android:textStyle="bold" />
+                            </LinearLayout>
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_columnWeight="1"
+                                android:orientation="vertical"
+                                android:padding="7dp">
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Average order value" android:textColor="#53718B" android:textSize="11sp" />
+                                <TextView android:id="@+id/tvExecAverage" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="৳0" android:textColor="#6A4A9A" android:textSize="18sp" android:textStyle="bold" />
+                            </LinearLayout>
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_columnWeight="1"
+                                android:orientation="vertical"
+                                android:padding="7dp">
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Revenue this month" android:textColor="#53718B" android:textSize="11sp" />
+                                <TextView android:id="@+id/tvExecMonth" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="৳0" android:textColor="#9A5B16" android:textSize="18sp" android:textStyle="bold" />
+                            </LinearLayout>
+                        </GridLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
                 <!-- Premium sales analytics -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardAnalytics"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="13dp"
@@ -451,6 +544,7 @@
 
                 <!-- Smart alerts -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardSmartAlerts"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="13dp"
@@ -538,8 +632,61 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+
+                <!-- Inventory intelligence -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardInventory"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="13dp"
+                    app:cardBackgroundColor="#E9F7F0"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="#93D0B2"
+                    app:strokeWidth="1dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="▦  INVENTORY INTELLIGENCE" android:textColor="#176044" android:textSize="12sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/tvInventorySummary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:lineSpacingExtra="4dp" android:text="স্টকের তথ্য লোড হচ্ছে..." android:textColor="#315F4B" android:textSize="12sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Customer intelligence -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardCustomers"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="13dp"
+                    app:cardBackgroundColor="#F1ECFF"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="#B9A5E8"
+                    app:strokeWidth="1dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="♙  CUSTOMER INTELLIGENCE" android:textColor="#533C8B" android:textSize="12sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/tvCustomerSummary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:lineSpacingExtra="4dp" android:text="কাস্টমার তথ্য লোড হচ্ছে..." android:textColor="#574B70" android:textSize="12sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Financial intelligence -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardFinance"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="13dp"
+                    app:cardBackgroundColor="#FFF0E8"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="#E8B39C"
+                    app:strokeWidth="1dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="৳  FINANCIAL INTELLIGENCE" android:textColor="#914A2B" android:textSize="12sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/tvFinancialSummary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:lineSpacingExtra="4dp" android:text="আর্থিক তথ্য লোড হচ্ছে..." android:textColor="#6E5146" android:textSize="12sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
                 <!-- Live report -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardLiveReport"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="13dp"
@@ -722,6 +869,7 @@
 
                 <!-- Business insight -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardBusinessInsight"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="13dp"
@@ -755,8 +903,55 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+
+                <!-- Recent activity timeline -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardActivity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="13dp"
+                    app:cardBackgroundColor="#EEF2F7"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="#B6C2D2"
+                    app:strokeWidth="1dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="◷  RECENT ACTIVITY" android:textColor="#344B68" android:textSize="12sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/tvRecentActivity" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:lineSpacingExtra="4dp" android:text="Activity log লোড হচ্ছে..." android:textColor="#48586B" android:textSize="11sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Report center -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardReportCenter"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="13dp"
+                    app:cardBackgroundColor="#FCEEF3"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="3dp"
+                    app:strokeColor="#E3A5BB"
+                    app:strokeWidth="1dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:padding="14dp">
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="▤  REPORT CENTER" android:textColor="#842A4D" android:textSize="12sp" android:textStyle="bold" />
+                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Orders, expenses ও inventory-এর spreadsheet-ready CSV রিপোর্ট" android:textColor="#76505F" android:textSize="11sp" />
+                        </LinearLayout>
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnReportExport"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:text="EXPORT CSV"
+                            android:textSize="10sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="#9D3C62"
+                            app:cornerRadius="10dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
                 <!-- Expense summary -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardExpenseSummary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="13dp"
@@ -870,6 +1065,7 @@
 
                 <!-- Recent expenses -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardRecentExpenses"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="14dp"
