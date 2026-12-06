@@ -488,8 +488,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         }
 
         binding.tvBusinessInsight.text =
-            "$primaryInsight
-মোট রেকর্ডকৃত খরচ: ৳${expenses.toInt()}।"
+            "$primaryInsight\nমোট রেকর্ডকৃত খরচ: ৳${expenses.toInt()}।"
     }
 
     private fun setupAnalyticsPeriod() {
