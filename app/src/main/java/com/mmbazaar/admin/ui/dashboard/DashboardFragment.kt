@@ -57,6 +57,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
         setupStatCards()
         setupStatNavigation()
+        setupSmartAlertNavigation()
         setupAnalyticsPeriod()
         setupChartStyle()
         binding.swipeRefreshDash.setOnRefreshListener { viewModel.refreshAll() }
@@ -187,6 +188,8 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                         binding.tvTodayDelivered.text = delivered.toString()
                         binding.tvTodayProcessing.text = processing.toString()
                         updateLiveReport(s.todayOrders, s.todaySales)
+                        updateSmartAlerts()
+                        updateBusinessInsight()
                     }
                 }
                 launch {
@@ -199,7 +202,13 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                         binding.tvExpenseViewAll.alpha = if (expenses.isNotEmpty()) 1f else 0.55f
                     }
                 }
-                launch { viewModel.orders.collect { updateChart(it) } }
+                launch {
+                    viewModel.orders.collect {
+                        updateChart(it)
+                        updateSmartAlerts()
+                        updateBusinessInsight()
+                    }
+                }
             }
         }
 
@@ -389,6 +398,100 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         }
     }
 
+    private fun setupSmartAlertNavigation() {
+        fun openOrders() {
+            if (!viewModel.isSectionAllowed("orders")) {
+                viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
+                return
+            }
+            viewModel.orderStatusFilter.value = "pending"
+            viewModel.orderSearchQuery.value = ""
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, OrdersFragment())
+                .addToBackStack("dashboard-alert-pending")
+                .commit()
+        }
+
+        fun openManagement(key: String) {
+            if (!viewModel.isSectionAllowed(key)) {
+                viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
+                return
+            }
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, ManagementListFragment.newInstance(key))
+                .addToBackStack("dashboard-alert-$key")
+                .commit()
+        }
+
+        binding.tvAlertPending.setOnClickListener { openOrders() }
+        binding.tvAlertLowStock.setOnClickListener {
+            if (viewModel.isSectionAllowed("products")) {
+                parentFragmentManager.beginTransaction()
+                    .replace(R.id.fragmentContainer, ProductsFragment.newInstance(false))
+                    .addToBackStack("dashboard-alert-low-stock")
+                    .commit()
+            } else {
+                viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
+            }
+        }
+        binding.tvAlertSupplierDue.setOnClickListener { openManagement("dropship") }
+        binding.tvAlertBlocked.setOnClickListener { openManagement("users") }
+    }
+
+    private fun updateSmartAlerts() {
+        val pending = viewModel.orders.value.count { it.status == "pending" }
+        val lowStock = viewModel.products.value.count { it.stock < 5 }
+        val supplierDue = viewModel.suppliers.value.sumOf { it.dueAmount }
+        val blocked = viewModel.users.value.count { it.is_blocked }
+
+        binding.tvAlertPending.text = "🛒  Pending orders: $pending"
+        binding.tvAlertLowStock.text = "📦  Low-stock products: $lowStock"
+        binding.tvAlertSupplierDue.text = "🤝  Supplier due: ৳${supplierDue.toInt()}"
+        binding.tvAlertBlocked.text = "⛔  Blocked customers: $blocked"
+
+        binding.tvAlertPending.alpha = if (pending > 0) 1f else 0.68f
+        binding.tvAlertLowStock.alpha = if (lowStock > 0) 1f else 0.68f
+        binding.tvAlertSupplierDue.alpha = if (supplierDue > 0) 1f else 0.68f
+        binding.tvAlertBlocked.alpha = if (blocked > 0) 1f else 0.68f
+    }
+
+    private fun updateBusinessInsight() {
+        val productMap = viewModel.products.value.associateBy { it.id }
+        val quantities = mutableMapOf<String, Int>()
+        viewModel.orders.value
+            .filter { it.status != "cancelled" && it.status != "refunded" }
+            .forEach { order ->
+                order.items.forEach { item ->
+                    quantities[item.id] = (quantities[item.id] ?: 0) + item.qty
+                }
+            }
+
+        val topProduct = quantities.maxByOrNull { it.value }?.let { (id, qty) ->
+            productMap[id]?.let { "${it.title} ($qty টি)" }
+        }
+        val lowStockCount = viewModel.products.value.count { it.stock < 5 }
+        val pendingCount = viewModel.orders.value.count { it.status == "pending" }
+        val due = viewModel.suppliers.value.sumOf { it.dueAmount }
+        val expenses = viewModel.expenses.value.sumOf { it.amount }
+
+        val primaryInsight = when {
+            pendingCount >= 10 ->
+                "$pendingCount টি অর্ডার Pending আছে। আগে অর্ডারগুলো প্রসেস করলে কাস্টমার অপেক্ষা কমবে।"
+            lowStockCount > 0 ->
+                "$lowStockCount টি পণ্যের স্টক ৫-এর নিচে। স্টক শেষ হওয়ার আগে রিস্টক যাচাই করুন।"
+            due > 0 ->
+                "সাপ্লায়ার বকেয়া ৳${due.toInt()}। পেমেন্টের হিসাব মিলিয়ে নিন।"
+            topProduct != null ->
+                "সবচেয়ে বেশি অর্ডার হওয়া পণ্য: $topProduct। এর স্টক নিয়মিত পর্যবেক্ষণ করুন।"
+            else ->
+                "নতুন অর্ডার ও বিক্রির তথ্য আসলে এখানে ব্যবসার গুরুত্বপূর্ণ পরামর্শ দেখানো হবে।"
+        }
+
+        binding.tvBusinessInsight.text =
+            "$primaryInsight
+মোট রেকর্ডকৃত খরচ: ৳${expenses.toInt()}।"
+    }
+
     private fun setupAnalyticsPeriod() {
         binding.tvAnalyticsPeriod.setOnClickListener { anchor ->
             PopupMenu(requireContext(), anchor).apply {
@@ -515,33 +618,113 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
     private fun updateChart(orders: List<Order>) {
         val today = AdminUtils.todayLocalDate()
-        val cutoff = chartRangeDays?.let { days ->
-            runCatching {
-                val parser = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-                val date = parser.parse(today) ?: return@runCatching null
-                Calendar.getInstance().apply {
-                    time = date
-                    add(Calendar.DAY_OF_YEAR, -(days - 1))
-                }.let { parser.format(it.time) }
-            }.getOrNull()
-        }
-
-        val visibleOrders = orders.filter {
+        val parser = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }
+        val todayDate = runCatching { parser.parse(today) }.getOrNull()
+        val validOrders = orders.filter {
             it.status != "cancelled" && it.status != "refunded" &&
                 it.created_at.length >= 10 &&
-                (cutoff == null || it.created_at.substring(0, 10) >= cutoff)
+                it.created_at.substring(0, 10) <= today
         }
-        val grouped = visibleOrders
-            .groupBy { it.created_at.substring(0, 10) }
-            .toSortedMap()
-            .entries
-            .toList()
-            .takeLast(chartRangeDays ?: Int.MAX_VALUE)
 
-        val labels = grouped.map { it.key.takeLast(5) }
-        val entries = grouped.mapIndexed { idx, entry ->
-            Entry(idx.toFloat(), entry.value.sumOf { it.total_amount }.toFloat())
+        val days = chartRangeDays
+        val startDate = if (days != null && todayDate != null) {
+            Calendar.getInstance().apply {
+                time = todayDate
+                add(Calendar.DAY_OF_YEAR, -(days - 1))
+            }.time
+        } else null
+        val cutoff = startDate?.let(parser::format)
+        val visibleOrders = validOrders.filter {
+            cutoff == null || it.created_at.substring(0, 10) >= cutoff
         }
+
+        val labels = mutableListOf<String>()
+        val entries = mutableListOf<Entry>()
+        if (days != null && startDate != null && todayDate != null) {
+            val bucketDays = if (days == 90) 7 else 1
+            val bucketCount = (days + bucketDays - 1) / bucketDays
+            val labelFormat = SimpleDateFormat(
+                if (bucketDays == 7) "MM/dd" else "MM-dd",
+                Locale.US
+            )
+            for (index in 0 until bucketCount) {
+                val bucketStart = Calendar.getInstance().apply {
+                    time = startDate
+                    add(Calendar.DAY_OF_YEAR, index * bucketDays)
+                }
+                val bucketEnd = Calendar.getInstance().apply {
+                    time = bucketStart.time
+                    add(Calendar.DAY_OF_YEAR, bucketDays - 1)
+                }
+                if (bucketEnd.time.after(todayDate)) bucketEnd.time = todayDate
+                val from = parser.format(bucketStart.time)
+                val to = parser.format(bucketEnd.time)
+                val revenue = visibleOrders.asSequence()
+                    .filter {
+                        val date = it.created_at.substring(0, 10)
+                        date >= from && date <= to
+                    }
+                    .sumOf { it.total_amount }
+                labels.add(labelFormat.format(bucketStart.time))
+                entries.add(Entry(index.toFloat(), revenue.toFloat()))
+            }
+        } else {
+            val monthly = visibleOrders
+                .groupBy { it.created_at.substring(0, 7) }
+                .toSortedMap()
+                .entries
+                .toList()
+                .takeLast(12)
+            val monthLabel = SimpleDateFormat("MM/yy", Locale.US)
+            monthly.forEachIndexed { index, month ->
+                val date = runCatching { parser.parse("${month.key}-01") }.getOrNull()
+                labels.add(date?.let(monthLabel::format) ?: month.key)
+                entries.add(
+                    Entry(index.toFloat(), month.value.sumOf { it.total_amount }.toFloat())
+                )
+            }
+        }
+
+        binding.tvAnalyticsTotal.text =
+            "৳${visibleOrders.sumOf { it.total_amount }.toInt()}"
+
+        if (days != null && todayDate != null) {
+            val periodLabel = when (days) {
+                7 -> "7 days"
+                30 -> "30 days"
+                else -> "90 days"
+            }
+            val previousStart = Calendar.getInstance().apply {
+                time = todayDate
+                add(Calendar.DAY_OF_YEAR, -(days * 2 - 1))
+            }.let(parser::format)
+            val previousEnd = Calendar.getInstance().apply {
+                time = todayDate
+                add(Calendar.DAY_OF_YEAR, -days)
+            }.let(parser::format)
+            val previousRevenue = validOrders.asSequence()
+                .filter {
+                    val date = it.created_at.substring(0, 10)
+                    date >= previousStart && date <= previousEnd
+                }
+                .sumOf { it.total_amount }
+            val currentRevenue = visibleOrders.sumOf { it.total_amount }
+            binding.tvAnalyticsComparison.text = when {
+                previousRevenue > 0.0 -> {
+                    val change = ((currentRevenue - previousRevenue) / previousRevenue) * 100.0
+                    val arrow = if (change >= 0) "↑" else "↓"
+                    "$arrow ${String.format(Locale.US, "%.1f", kotlin.math.abs(change))}% vs previous $periodLabel"
+                }
+                currentRevenue > 0.0 -> "New sales in this $periodLabel period"
+                else -> "No sales in either $periodLabel period"
+            }
+            binding.tvAnalyticsComparison.contentDescription =
+                "Current period revenue compared with previous $periodLabel"
+        } else {
+            binding.tvAnalyticsComparison.text =
+                "All-time view • monthly trend (latest 12 months)"
+        }
+
         val dataSet = LineDataSet(entries, "Sales").apply {
             color = Color.rgb(126, 31, 57)
             setCircleColor(Color.rgb(126, 31, 57))
@@ -555,12 +738,14 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             mode = LineDataSet.Mode.CUBIC_BEZIER
             setDrawCircles(entries.size <= 14)
         }
-        binding.tvAnalyticsTotal.text = "৳${visibleOrders.sumOf { it.total_amount }.toInt()}"
         binding.salesChart.apply {
-            data = if (entries.isEmpty()) null else LineData(dataSet)
+            data = if (visibleOrders.isEmpty() || entries.isEmpty()) null else LineData(dataSet)
             xAxis.valueFormatter = IndexAxisValueFormatter(labels)
             xAxis.setLabelCount(labels.size.coerceAtMost(7).coerceAtLeast(1), false)
-            setNoDataText(if (chartRangeDays == null) "এখনো বিক্রির তথ্য নেই" else "এই সময়সীমায় বিক্রির তথ্য নেই")
+            setNoDataText(
+                if (chartRangeDays == null) "এখনো বিক্রির তথ্য নেই"
+                else "এই সময়সীমায় বিক্রির তথ্য নেই"
+            )
             invalidate()
         }
     }
