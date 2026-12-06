@@ -115,12 +115,50 @@ async function mirrorSupplierImage(admin: any, sourceUrl: string, supplierProduc
   };
   const extension = extensionByType[contentType];
   if (!extension) throw new Error("Unsupported image content type");
+  const maxBytes = 5 * 1024 * 1024;
   const declaredLength = Number(response.headers.get("content-length") || 0);
-  if (declaredLength > 5 * 1024 * 1024) throw new Error("Image exceeds 5 MB limit");
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.byteLength === 0 || bytes.byteLength > 5 * 1024 * 1024) {
-    throw new Error("Image is empty or exceeds 5 MB limit");
+  if (declaredLength > maxBytes) throw new Error("Image exceeds 5 MB limit");
+  if (!response.body) throw new Error("Image response has no body");
+
+  // Enforce the size limit while streaming, not after buffering an untrusted response.
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        throw new Error("Image exceeds 5 MB limit");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
   }
+  if (totalBytes === 0) throw new Error("Image is empty");
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  // Check the file signature as well as Content-Type before accepting supplier data.
+  const isJpeg = bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  const isPng = bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 &&
+    bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d &&
+    bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
+  const isWebp = bytes.length >= 12 && String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
+    String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+  if ((contentType === "image/jpeg" && !isJpeg) ||
+      (contentType === "image/png" && !isPng) ||
+      (contentType === "image/webp" && !isWebp)) {
+    throw new Error("Image content does not match its declared MIME type");
+  }
+
   const safeId = supplierProductId.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 100);
   const objectPath = `resellhat/${safeId}.${extension}`;
   const { error } = await admin.storage.from("product-images").upload(objectPath, bytes, {
