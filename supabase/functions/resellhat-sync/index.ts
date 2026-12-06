@@ -159,8 +159,21 @@ async function mirrorSupplierImage(admin: any, sourceUrl: string, supplierProduc
     throw new Error("Image content does not match its declared MIME type");
   }
 
-  const safeId = supplierProductId.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 100);
-  const objectPath = `resellhat/${safeId}.${extension}`;
+  const safeId = supplierProductId.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 80) || "product";
+  // Content-addressed names prevent stale one-year CDN/browser caches when a supplier
+  // replaces a product photo. Including the supplier ID also avoids sanitized-ID collisions.
+  const digestInput = new Uint8Array(
+    new TextEncoder().encode(supplierProductId + "\\0").length + bytes.length,
+  );
+  const idBytes = new TextEncoder().encode(supplierProductId + "\\0");
+  digestInput.set(idBytes, 0);
+  digestInput.set(bytes, idBytes.length);
+  const digest = await crypto.subtle.digest("SHA-256", digestInput);
+  const fingerprint = Array.from(new Uint8Array(digest))
+    .slice(0, 12)
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+  const objectPath = `resellhat/${safeId}-${fingerprint}.${extension}`;
   const { error } = await admin.storage.from("product-images").upload(objectPath, bytes, {
     contentType,
     cacheControl: "31536000",
