@@ -11,7 +11,7 @@
 - Execution source of truth: `docs/WORK_LOG.md`
 - Documentation branch: `docs/feature-first-modular-architecture`
 - This branch was created from `docs/ai-onboarding-blueprint` at `99d736b880f914ed91cacc90cd377fa574ed69cc`.
-- Most recent known commit before this handoff update: `c5254736f8b066f22185750b39bd16f9706e4342` (Work Log evidence finalized).
+- Documentation update starting commit: `99d736b880f914ed91cacc90cd377fa574ed69cc`; verify the live branch HEAD for the latest commit.
 - App source/build/backend changes in this documentation update: none.
 - Build/test claims: none; no app build or tests were run.
 
