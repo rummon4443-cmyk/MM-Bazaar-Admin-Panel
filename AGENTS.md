@@ -40,7 +40,7 @@ These instructions are authoritative for every person and AI agent who changes t
 
 ## 5. Git and change discipline
 
-- Work on the `main` branch only, in accordance with the project owner's repository preference. Do not create or use additional branches unless the owner explicitly asks.
+- Work directly on the existing `main` branch only. Never create, switch to, push, or use another branch unless the project owner explicitly gives permission.
 - Make focused, reviewable commits. Do not delete existing source, resources, tests, workflows, backend files, or assets without verifying they are genuinely unused and receiving explicit approval for destructive changes.
 - Keep the primary reference image intact.
 - Do not create extra planning, handoff, work-log, or architecture-document files. This `AGENTS.md` is the single authoritative project instruction and roadmap.
@@ -48,8 +48,8 @@ These instructions are authoritative for every person and AI agent who changes t
 
 ## 6. Owner approval and incremental delivery
 
-- Never build, assemble, package, or publish an APK unless the project owner has explicitly granted permission for that specific build. This prohibition includes local builds and CI workflows that produce APK artifacts; do not trigger or modify workflows to produce an APK without approval.
-- Work in small, clearly bounded steps. Do not combine a large redesign, architecture migration, and backend refactor into one change.
+- Never build, assemble, package, or publish an APK unless the project owner has explicitly granted permission for that specific build. This prohibition includes local builds and CI workflows that produce APK artifacts. A push, commit, merge, or routine code change is NOT APK-build permission. Do not trigger an APK workflow until the owner explicitly approves that build.
+- Work in small, clearly bounded steps. Do not combine a large redesign, architecture migration, and backend refactor into one change. Complete and explain one bounded step before beginning the next.
 - After each step, report exactly what was inspected or changed, what is complete, what remains, and what checks were or were not run. Explain in plain language so the owner can track progress.
 - Do not proceed to the next substantial implementation step until the current step has been explained to the owner and the owner has had a chance to direct the work.
 
