@@ -1,11 +1,9 @@
 name: Build MM Bazaar Admin APK
 
+# APK builds are manual only. The project owner must explicitly approve each build.
+# Never add push or pull_request triggers without the owner's explicit approval.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
 
 jobs:
   build:
