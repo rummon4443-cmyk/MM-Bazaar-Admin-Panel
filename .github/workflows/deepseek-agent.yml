@@ -148,9 +148,8 @@ jobs:
           except Exception as exc:
               sys.exit(f"Could not parse DeepSeek patch response: {exc}")
 
-          Path(os.environ["GITHUB_WORKSPACE"], "deepseek-summary.txt").write_text(
-              summary or "No summary supplied.", encoding="utf-8"
-          )
+          summary_path = Path(os.environ["RUNNER_TEMP"]) / "deepseek-summary.txt"
+          summary_path.write_text(summary or "No summary supplied.", encoding="utf-8")
           if not patch.strip():
               print("DeepSeek returned no safe changes.")
               print(summary)
@@ -186,8 +185,8 @@ jobs:
           if not changed_after.strip():
               print("Patch made no changes.")
               sys.exit(0)
-          Path("deepseek-summary.txt").write_text(
-              summary + "\\n\\nChanged files:\\n" + changed_after,
+          summary_path.write_text(
+              summary + "\n\nChanged files:\n" + changed_after,
               encoding="utf-8"
           )
           print(summary)
@@ -211,10 +210,10 @@ jobs:
       - name: Publish task summary
         if: always()
         run: |
-          if [ -f deepseek-summary.txt ]; then
+          if [ -f "$RUNNER_TEMP/deepseek-summary.txt" ]; then
             {
               echo "## DeepSeek task result"
               echo
-              cat deepseek-summary.txt
+              cat "$RUNNER_TEMP/deepseek-summary.txt"
             } >> "$GITHUB_STEP_SUMMARY"
           fi
