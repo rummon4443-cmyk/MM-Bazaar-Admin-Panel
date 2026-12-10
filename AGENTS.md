@@ -46,6 +46,13 @@ These instructions are authoritative for every person and AI agent who changes t
 - Do not create extra planning, handoff, work-log, or architecture-document files. This `AGENTS.md` is the single authoritative project instruction and roadmap.
 - Report what changed, what was tested, and any unverified limitations honestly. Never claim pixel-perfect matching or successful testing without evidence.
 
+## 6. Owner approval and incremental delivery
+
+- Never build, assemble, package, or publish an APK unless the project owner has explicitly granted permission for that specific build. This prohibition includes local builds and CI workflows that produce APK artifacts; do not trigger or modify workflows to produce an APK without approval.
+- Work in small, clearly bounded steps. Do not combine a large redesign, architecture migration, and backend refactor into one change.
+- After each step, report exactly what was inspected or changed, what is complete, what remains, and what checks were or were not run. Explain in plain language so the owner can track progress.
+- Do not proceed to the next substantial implementation step until the current step has been explained to the owner and the owner has had a chance to direct the work.
+
 ## Definition of done
 
 A change is complete only when it follows the reference design, keeps features independently maintainable, preserves required existing behavior and backend contracts, builds successfully, and has been visually/functionally verified to the extent available.
