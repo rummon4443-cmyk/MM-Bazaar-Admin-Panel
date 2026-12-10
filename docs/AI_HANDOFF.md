@@ -11,7 +11,7 @@
 - Execution source of truth: `docs/WORK_LOG.md`
 - Documentation branch: `docs/ai-onboarding-blueprint`
 - This branch was created from `docs/architecture-blueprint` at `ab1b6ec069791497caa88338261f1f413bc74fac`.
-- Most recent known commit before this handoff update: `0874c038b4d2b93aac1db2eafbd1f46a1a5e6fbf`.
+- Most recent known commit before this handoff update: `c5254736f8b066f22185750b39bd16f9706e4342` (Work Log evidence finalized).
 - App source/build/backend changes in this documentation update: none.
 - Build/test claims: none; no app build or tests were run.
 
@@ -38,5 +38,5 @@ At the initial app checkpoint, the first task is **P0.1 — Complete repository 
 - Checks: verified the documentation branch and fetched the source documents from GitHub; no Android build/tests run (documentation-only).
 - App task status: P0.1 remains NOT STARTED.
 - No application source, XML, Gradle, test, or Supabase file changed.
-- Final handoff commit SHA: verify from live branch HEAD after this file update.
+- Final handoff commit SHA: verify from live branch HEAD; this file avoids a self-referential SHA.
 - Next single app task: P0.1 — Complete repository and build baseline inventory.
