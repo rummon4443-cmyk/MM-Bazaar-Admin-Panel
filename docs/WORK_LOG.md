@@ -7,16 +7,16 @@
 | Field | Value |
 |---|---|
 | Project | MM Bazaar Admin Panel |
-| Blueprint | v1.1 |
+| Blueprint | v1.2 |
 | Current phase | Phase 0 — Baseline audit and safety |
 | Current task | P0.1 — Complete repository and build baseline inventory |
 | Status | NOT STARTED |
-| Working branch for blueprint docs | `docs/ai-onboarding-blueprint` |
+| Working branch for blueprint docs | `docs/feature-first-modular-architecture` |
 | Baseline app source changed by blueprint setup | No |
-| Last verified base commit before this documentation update | `ab1b6ec069791497caa88338261f1f413bc74fac` on `docs/architecture-blueprint` |
+| Documentation update base commit | `99d736b880f914ed91cacc90cd377fa574ed69cc` on `docs/ai-onboarding-blueprint` |
 | Working tree | Must be verified by next executor |
 
-The architecture documents were added as planning/handoff artifacts only. No claim is made that the application has been audited, built, tested, or migrated.
+The architecture documents are planning/handoff artifacts only. The accepted target is Feature-First Modular Architecture: each in-scope business feature becomes its own Gradle module with Presentation, Domain, and Data layers. No claim is made that the application has been audited, built, tested, or migrated.
 
 ## Status definitions
 
@@ -82,7 +82,7 @@ The architecture documents were added as planning/handoff artifacts only. No cla
 | P5 | 5 | Catalog and transaction feature migrations | NOT STARTED | P4 |
 | P6 | 6 | Customer operations feature migrations | NOT STARTED | P5 |
 | P7 | 7 | Reports, settings, admin access migrations | NOT STARTED | P6 |
-| P8 | 8 | Gradle multi-module extraction | NOT STARTED | P7 |
+| P8 | 8 | Module graph integration and remaining justified shared-module boundaries | NOT STARTED | P7 |
 | P9 | 9 | Hardening and release readiness | NOT STARTED | P8 |
 | P10 | 10 | Optional legacy cleanup | NOT STARTED | P9 |
 
@@ -110,6 +110,16 @@ Before starting a phase with broad work, split it into small numbered tasks with
 - No app build or tests were run because this was a documentation-only change.
 - First Work Log update commit SHA: `0874c038b4d2b93aac1db2eafbd1f46a1a5e6fbf` (the session entry was subsequently clarified in a follow-up documentation commit).
 - Next app task: P0.1 — Complete repository and build baseline inventory. Do not start P0.2 or architecture migration before P0.1 and the Phase 0 gates are complete.
+
+
+### 2026-12-10 — Feature-First Modular Architecture decision (documentation-only)
+- User approved a clearer architecture where business features remain independently owned and isolated.
+- Accepted target: Feature-First Modular Architecture. Every in-scope feature must be a separate Gradle module with its own Presentation, Domain, and Data layers; shared infrastructure stays in small Core modules; `:app` is the composition root.
+- Updated `docs/ARCHITECTURE_BLUEPRINT.md` to v1.2, including module structure, dependency rules, and migration phases. Updated `AI_START_HERE.md`, `docs/DECISION_LOG.md`, `docs/WORK_LOG.md`, and `docs/AI_HANDOFF.md` so future agents receive the same decision.
+- Documentation branch: `docs/feature-first-modular-architecture`, created from `docs/ai-onboarding-blueprint` at `99d736b880f914ed91cacc90cd377fa574ed69cc`.
+- App execution status is unchanged: Phase 0 / P0.1 remains NOT STARTED. No source, XML, Gradle, tests, or Supabase files changed.
+- No Android build or tests were run; this was a documentation-only task.
+- Next app task remains P0.1 — Complete repository and build baseline inventory. No module creation or refactor before Phase 0 and regression-safety gates.
 
 ## Session entry template
 
