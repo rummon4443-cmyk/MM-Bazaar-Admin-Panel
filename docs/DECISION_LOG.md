@@ -17,10 +17,10 @@ This log records durable project decisions so future AI agents do not reopen set
 - **Consequences:** Domain defines repository contracts; data implements them; presentation does not call Supabase directly.
 
 ### ADR-003 — Gradual Gradle multi-module extraction
-- **Status:** Accepted as target direction; extraction timing conditional
-- **Decision:** Start with package-level boundaries in the existing app, then extract stable boundaries into Gradle modules.
-- **Reason:** Creating many modules before understanding the code adds build complexity without guaranteed benefit.
-- **Consequences:** Do not create all planned modules at once. Extract one module at a time with build/test gates.
+- **Status:** Superseded by ADR-007
+- **Decision:** The earlier package-first, optional-module direction is no longer the target architecture.
+- **Reason:** The project requires clear feature isolation at the actual Gradle build boundary, not only package naming.
+- **Consequences:** Follow ADR-007. Do not create all modules at once; migrate one feature module at a time after audit and verification.
 
 ### ADR-004 — Existing Android UI technology is preserved during architecture migration
 - **Status:** Accepted
@@ -39,6 +39,16 @@ This log records durable project decisions so future AI agents do not reopen set
 - **Decision:** Every agent updates `WORK_LOG.md` and `AI_HANDOFF.md` before handoff.
 - **Reason:** Chat limits and model changes must not lose task state.
 - **Consequences:** No undocumented progress claims; every completed task has evidence and commit SHA.
+
+### ADR-007 — Feature-First Modular Architecture
+- **Status:** Accepted
+- **Date:** 2026-12-10
+- **Context:** Package-only feature separation does not provide the desired independent ownership and build boundaries. The app should allow different developers/AI agents to work on separate business features without reaching into one another's internals.
+- **Decision:** Adopt Feature-First Modular Architecture. Every in-scope business feature must be represented by its own Gradle module (for example, `:feature:products`, `:feature:orders`, `:feature:inventory`). Each feature module owns its Presentation, Domain, and Data layers. Shared infrastructure belongs in small `:core:*` modules; shared visual components belong in `:design-system`; `:app` is the composition root. Feature modules must not depend on another feature's internal implementation.
+- **Alternatives considered:** (1) feature packages inside the single `:app` module; (2) one large shared data/domain module; (3) a separate Gradle module per feature with explicit shared core contracts.
+- **Reason:** True Gradle boundaries improve ownership, dependency visibility, test isolation, and parallel work. The feature-first structure keeps each business capability cohesive.
+- **Consequences:** Package-only separation is not the final architecture. After Phase 0 audit and regression-safety gates, create shared foundations and migrate one feature module at a time. Preserve existing UI, behavior, IDs, navigation, and Supabase contracts. Do not mass-move code or invent modules for capabilities not confirmed by audit. Select pilot and module graph from actual dependencies.
+- **Migration/rollback notes:** Keep legacy paths until the new module passes behavior parity, tests, build, and integration checks. Each module extraction has a separate commit and rollback point.
 
 ## Open decisions (do not guess)
 
