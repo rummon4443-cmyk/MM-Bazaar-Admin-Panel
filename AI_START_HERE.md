@@ -1,85 +1,94 @@
-# MM Bazaar Admin Panel — AI Start Here
+# MM Bazaar Admin — Start Here (AI Entry Point)
 
-> **Purpose:** Any AI assistant or developer can continue this project from the latest verified checkpoint without relying on an old chat.
+> This is the single entry point for every new AI agent. Read this first. The repository documents are the project memory; chat history is not.
 
-## One-line instruction for a new AI
+## The one message the user can send
 
-Tell the AI:
+Copy and send this message to any new AI:
 
-**“Continue the MM Bazaar Admin app strictly according to `AI_START_HERE.md`, `docs/ARCHITECTURE_BLUEPRINT.md`, and the latest state in `docs/WORK_LOG.md`. First inspect the current repository and Git history, resume the first unfinished task only, and follow all completion gates. Do not skip, assume, or ask me to repeat information already documented.”**
+> **এই GitHub repository-এর MM Bazaar Admin Android app-এর কাজ শুরু করো। প্রথমে root-এর `AI_START_HERE.md` এবং এর নির্দেশিত সব project document পড়ো। Git-এর live branch, latest commit ও working tree যাচাই করো। `docs/WORK_LOG.md` থেকে প্রথম অসম্পূর্ণ task নিজে খুঁজে বের করে তার কাজ শুরু করো। আমাকে আগের requirement আবার জিজ্ঞেস করবে না, কোনো task বাদ দেবে না, এবং বর্তমান task পুরোপুরি শেষ ও verify না করে পরের task-এ যাবে না। Project-এর existing app, UI, behavior, IDs, navigation ও Supabase contract অক্ষত রাখবে। কাজ, test result, blocker ও commit সত্যভাবে Work Log এবং AI Handoff-এ লিখবে।**
 
-## Mandatory reading order
+The AI must begin repository inspection and the first unfinished task immediately. It must not reply with only a plan or ask the user to repeat information already recorded.
 
-1. This file: `AI_START_HERE.md`
-2. `docs/AI_AGENT_RULES.md`
-3. `docs/WORK_LOG.md` — authoritative current progress and next task
-4. `docs/ARCHITECTURE_BLUEPRINT.md` — target architecture and phased plan
-5. `docs/DECISION_LOG.md` — approved decisions and unresolved decisions
-6. Relevant source files, Gradle files, tests, workflows, and Supabase migrations before touching them
+## Read these files in this order
 
-If two documents conflict, safety rules in `AI_AGENT_RULES.md` win. For project status, the latest dated and committed entry in `WORK_LOG.md` wins. Never infer completion from a plan or from a previous chat.
+1. `AI_START_HERE.md` — this operating guide.
+2. `docs/AI_AGENT_RULES.md` — safety and coding rules.
+3. `docs/WORK_LOG.md` — **the only authority for current task and progress**.
+4. `docs/ARCHITECTURE_BLUEPRINT.md` — target architecture and migration roadmap.
+5. `docs/DECISION_LOG.md` — approved decisions and unresolved choices.
+6. `docs/AI_HANDOFF.md` — latest session context.
+7. Only then inspect the source, Gradle, resources, tests, workflows, and Supabase files relevant to the active task.
 
-## Current repository facts (baseline snapshot)
+If documents conflict: safety rules win; the latest committed Work Log entry decides project status. Verify everything against live Git. Never trust an old chat or handoff snapshot over newer repository state.
 
-- Repository: [rummon4443-cmyk/MM-Bazaar-Admin-Panel](https://github.com/rummon4443-cmyk/MM-Bazaar-Admin-Panel)
-- Default branch at blueprint creation: `main`
-- Existing Android Gradle project currently includes only `:app` in `settings.gradle.kts`.
-- Android namespace/application ID: `com.mmbazaar.admin`
-- Existing stack observed: Kotlin, Android Views/XML, ViewBinding, AndroidX, Material Components, Coroutines, Kotlin Serialization, OkHttp, Coil, MPAndroidChart.
-- Existing package root: `app/src/main/java/com/mmbazaar/admin/`
-- Existing important source areas include `data/model`, `data/remote`, `data/repository`, `ui`, and `util`.
-- Existing screens/components observed include Login, Splash, Main, Dashboard, Orders, Products, Sections, Settings Control Center, Supplier Dashboard, product forms/image viewer, and invoice rendering.
-- Existing resources include XML layouts, drawables, colors, and other Android resources.
-- Supabase assets exist under `supabase/functions`, `supabase/migrations`, and `supabase/sql`.
-- Existing GitHub Actions workflows include APK build and Supabase/Edge Function checks.
+## What this project is aiming for
 
-This is an inventory snapshot, **not a complete code audit**. Re-check the live repository before each task. File names and line counts can change.
+Use **Feature-Based Clean Architecture + MVVM + Repository Pattern**, introduced gradually:
 
-## Current execution state
+- **Presentation:** existing Android Views/XML, ViewBinding, Fragments/Activities, ViewModels and adapters.
+- **Domain:** business models, repository interfaces and meaningful use cases.
+- **Data:** repository implementations, DTOs, mappers, and remote/local data sources.
+- **Core:** only genuinely shared infrastructure such as auth, networking, errors, security and navigation.
+- **App:** startup, top-level navigation and dependency wiring.
 
-The architecture blueprint and AI handoff documentation are being established first. No application source code, Gradle configuration, Android resources, or Supabase schema should be changed as part of this documentation-only setup.
+Start with package boundaries inside the existing `:app` module. Extract Gradle modules only after a boundary is stable and a task explicitly proves the extraction is useful. Do not create the entire future folder/module tree up front. See the architecture blueprint for diagrams and examples.
 
-**Current phase:** Phase 0 — baseline audit and safety setup  
-**Current status:** NOT STARTED / documentation foundation only  
-**Next required task:** Complete the Phase 0 audit checklist in `docs/WORK_LOG.md` and record evidence. Do not begin architecture migration until Phase 0 exit criteria pass.
+## The current task workflow
 
-## Non-negotiable project goals
+At the start of every session:
 
-- Preserve existing app behavior, UI, resource IDs, navigation, database contracts, and user data unless an explicitly approved change requires otherwise.
-- Migrate incrementally. No rewrite-from-scratch.
-- One active task at a time. Finish, verify, document, and commit it before starting the next.
-- No shortcuts, fake tests, guessed APIs, placeholder implementations, or undocumented breaking changes.
-- Every AI handoff must leave a clean, truthful, committed checkpoint and update the handoff documents.
-- Never claim a build/test passed unless it was actually run and its result observed.
+1. Inspect current branch, HEAD, status, recent commits, remotes and relevant GitHub state.
+2. Read the documents above and compare them with live Git.
+3. Select **only the first unfinished task** in the Work Log.
+4. Inspect the full target files, callers, dependencies, resources, backend contracts and tests before editing.
+5. Record task scope and measurable acceptance criteria in the Work Log.
+6. Work on a dedicated task branch, not directly on `main`. Preserve uncommitted user work.
+7. Implement only that task. Do not bundle unrelated cleanup, redesign, dependency upgrades or migrations.
+8. Run relevant checks, inspect the complete diff, update Work Log and Handoff, then commit.
+9. Start another task only after the current task meets every acceptance criterion and its completion gate.
 
-## What to do at the start of every session
+If blocked, record the exact blocker, evidence, remaining work and status as BLOCKED or IN PROGRESS. Never mark incomplete work DONE.
 
-1. Inspect `git status`, current branch, latest commits, and the remote repository state.
-2. Read the mandatory documents above.
-3. Compare the working tree with the last checkpoint. Preserve and understand any uncommitted user changes.
-4. Identify the **first unfinished task** in `WORK_LOG.md`.
-5. Inspect all relevant callers, callees, resources, Gradle configuration, database migrations, and tests before editing.
-6. State the exact task and acceptance criteria in the work log before implementation.
-7. Implement only that task.
-8. Run the required checks, review the diff, update docs, and commit.
-9. Start the next task only after every completion gate passes.
+## Non-negotiable safety rules
+
+- No rewrite from scratch. Preserve existing app behavior and user data.
+- Do not casually rename/move Activities, Fragments, ViewModels, adapters, XML resources/IDs, themes, manifest entries, package names or navigation.
+- Do not change SDK, AGP/Kotlin, dependencies, Supabase schema, RLS, Storage, RPCs or Edge Function contracts without a scoped task and impact analysis.
+- Never expose credentials, tokens, service-role keys or personal data.
+- Never edit an already-applied Supabase migration; use reviewed forward-only migrations.
+- Never run destructive production actions, merge, release, deploy, force-push or rewrite shared history without explicit authorization.
+- Never claim a build/test passed unless it was actually run and its result observed. Record NOT RUN and the reason when the environment cannot run it.
+- Do not ask the user to repeat documented requirements. Ask only when a real product, security, permission or irreversible decision blocks safe progress.
+
+## Current checkpoint at blueprint v1.1
+
+The initial project roadmap is documentation, not proof that the app has already been audited or migrated. The current app task remains whatever the latest committed `docs/WORK_LOG.md` says. At the original checkpoint it is:
+
+- Phase 0 — Baseline audit and safety.
+- First task: `P0.1 — Complete repository and build baseline inventory`.
+- No architecture migration is allowed before the Phase 0 exit gate passes.
+
+Always verify the live Work Log before acting; this checkpoint can become stale.
 
 ## End-of-session handoff
 
-Before stopping, update `docs/WORK_LOG.md` with:
-- completed task IDs and commit SHA(s)
-- files changed and why
-- exact commands/checks run and actual results
+Update `docs/WORK_LOG.md` and `docs/AI_HANDOFF.md` with:
+- branch, starting and resulting commit SHA
+- task ID and honest status
+- files changed and reason
+- exact commands/checks and actual outcomes
 - checks not run and why
-- known risks, failures, and blockers
-- next single task and its acceptance criteria
-- whether the working tree is clean
+- remaining work, risks and blockers
+- the next single task and its acceptance criteria
+- working-tree status
 
-Then update `docs/AI_HANDOFF.md` with a short copy-ready continuation prompt. Never leave an in-progress task marked complete.
+Leave a clean, committed checkpoint whenever possible. If not possible, explain exactly why and preserve the user's changes.
 
-## Important links
+## Project links
 
 - [Architecture Blueprint](docs/ARCHITECTURE_BLUEPRINT.md)
 - [AI Agent Rules](docs/AI_AGENT_RULES.md)
-- [Work Log / Current State](docs/WORK_LOG.md)
+- [Work Log](docs/WORK_LOG.md)
 - [Decision Log](docs/DECISION_LOG.md)
+- [AI Handoff](docs/AI_HANDOFF.md)
