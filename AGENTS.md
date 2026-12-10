@@ -1,0 +1,49 @@
+# MM Bazaar Admin Panel - Mandatory Project Roadmap
+
+These instructions are authoritative for every person and AI agent who changes this repository. Follow them for all implementation, refactoring, bug-fixing, and review work. If a task conflicts with these rules, these rules take priority unless the project owner explicitly changes them.
+
+## 1. Design authority
+
+- The definitive UI reference is `docs/design/primary-ui-reference.png`.
+- The reference image is the design authority. The existing app UI is not a design constraint and may be rebuilt or replaced when necessary.
+- Reproduce the reference as closely as technically possible: layout, hierarchy, dimensions, spacing, colors, typography, cards, icons, shapes, shadows, and navigation.
+- Do not introduce personal redesign choices, visual shortcuts, or intentional deviations. Do not call a screen complete until it has been compared against the reference and visual differences have been corrected.
+- Keep the Android implementation in Kotlin and XML. Do not migrate to Flutter, React Native, or another UI stack.
+
+## 2. Independent and modular architecture
+
+- Keep Dashboard, Orders, Products, Sections, and Settings independently maintainable feature areas.
+- Each feature owns its UI, state, and feature-specific presentation/business logic. Avoid one giant Activity/Fragment or cross-feature implementation files.
+- Put genuinely shared design elements (theme, typography, colors, reusable components, and navigation contracts) in shared/common code rather than duplicating them.
+- Define clear interfaces between features. A feature must not reach into another feature's internal implementation; communicate through agreed navigation, repository, or interface contracts.
+- Use Gradle feature modules where practical and introduce them incrementally without breaking the existing Kotlin/XML app. Do not perform a broad module migration merely for appearance; preserve buildability and existing behavior at every step.
+- Keep UI code separate from data access and backend operations. Use the existing repository/ViewModel boundaries where appropriate.
+
+## 3. Preserve working product behavior
+
+- Preserve Supabase integration, authentication/authorization, database contracts, Edge Functions, API behavior, navigation destinations, and existing business features.
+- A UI redesign is not permission to remove, stub, or silently change working functionality.
+- If a behavior must change to implement the reference, explain the exact impact and obtain the project owner's approval before making a destructive or incompatible change.
+- Do not expose secrets, keys, or credentials in source code or logs.
+
+## 4. Required implementation sequence
+
+1. Inspect the current source, resources, navigation, backend contracts, and existing behavior before editing.
+2. Break down the reference image into a consistent design system: colors, typography, spacing, dimensions, shapes, elevation, icons, and reusable components.
+3. Establish or refine shared theme/design components and feature boundaries.
+4. Implement the screens feature by feature in Kotlin/XML, matching the reference.
+5. Connect each screen to its existing ViewModel/repository/backend behavior without coupling feature internals.
+6. Build and run available unit, integration, and UI checks. Verify navigation and backend-dependent flows.
+7. Capture screen screenshots at the target device size/density, compare them with the reference, fix visual differences, and repeat before declaring completion.
+
+## 5. Git and change discipline
+
+- Work on the `main` branch only, in accordance with the project owner's repository preference. Do not create or use additional branches unless the owner explicitly asks.
+- Make focused, reviewable commits. Do not delete existing source, resources, tests, workflows, backend files, or assets without verifying they are genuinely unused and receiving explicit approval for destructive changes.
+- Keep the primary reference image intact.
+- Do not create extra planning, handoff, work-log, or architecture-document files. This `AGENTS.md` is the single authoritative project instruction and roadmap.
+- Report what changed, what was tested, and any unverified limitations honestly. Never claim pixel-perfect matching or successful testing without evidence.
+
+## Definition of done
+
+A change is complete only when it follows the reference design, keeps features independently maintainable, preserves required existing behavior and backend contracts, builds successfully, and has been visually/functionally verified to the extent available.
