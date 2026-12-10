@@ -1,10 +1,59 @@
-# MM Bazaar Admin Panel — Architecture Blueprint v1.0
+# MM Bazaar Admin Panel — Architecture Blueprint v1.1
 
 **Strategy:** Legacy-Preserving, Feature-Based Clean Architecture with gradual Gradle multi-module extraction.
 
 **Primary rule:** Protect the working application first. Build the new structure alongside the existing implementation, migrate one bounded capability at a time, prove parity, and only then retire legacy code.
 
 ---
+
+
+## 0. Read this first: the architecture in plain language
+
+**Target:** Feature-Based Clean Architecture + MVVM + Repository Pattern.
+
+Think of each feature as a small, self-contained area. For example, Products owns its screen, UI state, business actions and Supabase data mapping. It does not reach into Orders' private implementation.
+
+```text
+Android Admin App
+└── app (startup, top-level navigation, dependency wiring)
+    ├── core/                 shared infrastructure only
+    ├── design-system/        shared visual components (when justified)
+    └── features/
+        ├── auth/
+        ├── dashboard/
+        ├── products/
+        ├── orders/
+        ├── categories/
+        ├── suppliers/
+        ├── invoice/
+        └── settings/
+
+Inside a feature:
+presentation  -> XML / Fragment / ViewModel / Adapter
+       ↓
+domain        -> business model / repository contract / use case
+       ↑
+data          -> repository implementation / DTO / mapper / Supabase source
+```
+
+### One example: adding a product
+
+1. `ProductsFragment` collects the form and displays screen state.
+2. `ProductsViewModel` handles the UI action and exposes loading/success/error state.
+3. `CreateProduct` use case applies business rules.
+4. `ProductRepository` is a domain interface, not a Supabase class.
+5. The data-layer repository implements that interface, maps the model to the existing Supabase contract, and returns a result.
+6. The ViewModel updates the UI. The Fragment never runs a Supabase query directly.
+
+### What to build now vs later
+
+| Stage | Structure | Rule |
+|---|---|---|
+| First | Feature packages inside the existing `:app` module | Start here after audit; smallest safe change |
+| Later | Extract stable `:core` and `:feature` Gradle modules | One module per task, only when justified |
+| Never as a first step | Create every planned module and move all code at once | Too risky; prohibited rewrite-style migration |
+
+**Important:** The tree in this document is a target map, not a to-do list to create all folders immediately. The actual first implementation feature and extraction order must be selected from the completed repository audit, not guessed.
 
 ## 1. Vision and success criteria
 
