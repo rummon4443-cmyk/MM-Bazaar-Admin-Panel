@@ -7,13 +7,13 @@
 | Field | Value |
 |---|---|
 | Project | MM Bazaar Admin Panel |
-| Blueprint | v1.0 |
+| Blueprint | v1.1 |
 | Current phase | Phase 0 — Baseline audit and safety |
 | Current task | P0.1 — Complete repository and build baseline inventory |
 | Status | NOT STARTED |
-| Working branch for blueprint docs | `docs/architecture-blueprint` |
+| Working branch for blueprint docs | `docs/ai-onboarding-blueprint` |
 | Baseline app source changed by blueprint setup | No |
-| Last verified commit | Blueprint documentation commit (baa3bbc36ef67e2ff7f28f5d051504a746a02e4f (initial documentation checkpoint)) |
+| Last verified base commit before this documentation update | `ab1b6ec069791497caa88338261f1f413bc74fac` on `docs/architecture-blueprint` |
 | Working tree | Must be verified by next executor |
 
 The architecture documents were added as planning/handoff artifacts only. No claim is made that the application has been audited, built, tested, or migrated.
@@ -98,6 +98,18 @@ Before starting a phase with broad work, split it into small numbered tasks with
 - No app build or test was run as part of this documentation-only setup.
 - Commit SHA: baa3bbc36ef67e2ff7f28f5d051504a746a02e4f (initial documentation checkpoint).
 - Next action: complete P0.1 audit on a fresh session.
+
+
+### 2026-12-10 — AI onboarding and blueprint clarification (documentation-only)
+- User feedback: the existing project instructions were too difficult for a new AI agent to understand and begin without repeated explanation.
+- Created dedicated branch: `docs/ai-onboarding-blueprint`, based on `docs/architecture-blueprint` at `ab1b6ec069791497caa88338261f1f413bc74fac`.
+- Simplified root `AI_START_HERE.md` into one entry point with a single copy-ready Bengali start prompt, mandatory reading order, task workflow, safety rules, and handoff requirements.
+- Updated `docs/ARCHITECTURE_BLUEPRINT.md` to v1.1 with a plain-language architecture map, product-create flow, and clear distinction between the first package-based stage and later Gradle module extraction.
+- App execution state is unchanged: Phase 0 / P0.1 remains NOT STARTED. This documentation task does not count as repository baseline audit work.
+- No Android source, XML resources, Gradle configuration, tests, or Supabase files were changed.
+- No app build or tests were run because this was a documentation-only change.
+- Work Log update commit SHA: to be confirmed by the GitHub write result for this entry; verify branch HEAD before the next task.
+- Next app task: P0.1 — Complete repository and build baseline inventory. Do not start P0.2 or architecture migration before P0.1 and the Phase 0 gates are complete.
 
 ## Session entry template
 
