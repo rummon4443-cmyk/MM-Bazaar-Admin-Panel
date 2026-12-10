@@ -1,6 +1,6 @@
-# MM Bazaar Admin Panel — Architecture Blueprint v1.1
+# MM Bazaar Admin Panel — Architecture Blueprint v1.2
 
-**Strategy:** Legacy-Preserving, Feature-Based Clean Architecture with gradual Gradle multi-module extraction.
+**Strategy:** Legacy-Preserving, Feature-First Modular Architecture using Clean Architecture + MVVM + Repository Pattern. Every business feature is a separate Gradle module; migration is gradual and evidence-gated.
 
 **Primary rule:** Protect the working application first. Build the new structure alongside the existing implementation, migrate one bounded capability at a time, prove parity, and only then retire legacy code.
 
@@ -9,32 +9,42 @@
 
 ## 0. Read this first: the architecture in plain language
 
-**Target:** Feature-Based Clean Architecture + MVVM + Repository Pattern.
+**Target:** Feature-First Modular Architecture + Clean Architecture + MVVM + Repository Pattern.
 
-Think of each feature as a small, self-contained area. For example, Products owns its screen, UI state, business actions and Supabase data mapping. It does not reach into Orders' private implementation.
+Every business feature is a separate Gradle module, not merely a directory under `:app`. Each feature owns its Presentation, Domain, and Data layers. Products can be changed and tested without importing Orders' private ViewModels, repositories, or data sources.
 
 ```text
 Android Admin App
-└── app (startup, top-level navigation, dependency wiring)
-    ├── core/                 shared infrastructure only
-    ├── design-system/        shared visual components (when justified)
-    └── features/
-        ├── auth/
-        ├── dashboard/
-        ├── products/
-        ├── orders/
-        ├── categories/
-        ├── suppliers/
-        ├── invoice/
-        └── settings/
+├── :app                         startup, composition root, app navigation
+├── :core:common                 shared primitives and result types
+├── :core:network                shared network setup where required
+├── :core:database               controlled Supabase client boundary
+├── :core:auth                   shared session/auth state
+├── :core:navigation             shared navigation contracts
+├── :core:security               shared security helpers
+├── :core:testing                shared test utilities
+├── :design-system               shared theme and reusable UI
+└── :feature:<name>              one independent Gradle module per feature
+    ├── :feature:auth
+    ├── :feature:dashboard
+    ├── :feature:products
+    ├── :feature:orders
+    ├── :feature:categories
+    ├── :feature:inventory
+    ├── :feature:suppliers
+    ├── :feature:customers
+    ├── :feature:invoice
+    └── :feature:settings
 
-Inside a feature:
+Inside each feature module:
 presentation  -> XML / Fragment / ViewModel / Adapter
        ↓
 domain        -> business model / repository contract / use case
        ↑
-data          -> repository implementation / DTO / mapper / Supabase source
+data          -> repository implementation / DTO / mapper / data source
 ```
+
+The list is a candidate module map, not a claim that every capability already exists. Confirm scope and dependencies during the audit.
 
 ### One example: adding a product
 
@@ -49,11 +59,11 @@ data          -> repository implementation / DTO / mapper / Supabase source
 
 | Stage | Structure | Rule |
 |---|---|---|
-| First | Feature packages inside the existing `:app` module | Start here after audit; smallest safe change |
-| Later | Extract stable `:core` and `:feature` Gradle modules | One module per task, only when justified |
-| Never as a first step | Create every planned module and move all code at once | Too risky; prohibited rewrite-style migration |
+| Target | Every feature is an independent Gradle module | Required end-state; package-only separation is not enough |
+| Migration | Establish shared core/design-system modules and extract one feature module at a time | Begin only after Phase 0 and regression-safety gates |
+| Never | Create every module and move all code in one change | Too risky; prohibited rewrite-style migration |
 
-**Important:** The tree in this document is a target map, not a to-do list to create all folders immediately. The actual first implementation feature and extraction order must be selected from the completed repository audit, not guessed.
+**Important:** The module tree is a target map, not a command to create everything immediately. The audit determines the safest pilot and exact dependency graph. Once migration begins, each migrated feature must land as a real Gradle module, not remain only a package.
 
 ## 1. Vision and success criteria
 
@@ -67,7 +77,7 @@ Success means:
 5. New capabilities can be added without editing unrelated features.
 6. Multiple developers/AI agents can work from repository checkpoints without losing project context.
 7. Builds, tests, database changes, and handoffs are evidence-based.
-8. Architecture grows only when complexity justifies it. More folders/modules alone are not progress.
+8. Every business feature has an independent Gradle module boundary. Shared core modules stay small; more modules without clear ownership are not progress.
 
 No architecture can guarantee that one bug never affects another feature. Shared infrastructure, contracts, navigation, authentication, and database behavior remain integration risks. The goal is to reduce coupling and detect regressions early.
 
@@ -118,12 +128,12 @@ Observed workflows:
 - Explicit state: loading, content, empty, and error states are modeled.
 - Testability: business rules are testable without Android or Supabase where practical.
 - Backward compatibility: preserve public contracts while migration is underway.
-- Incremental extraction: package boundaries first; Gradle modules only when stable and worthwhile.
+- True modularity: each migrated feature is a Gradle module; extract incrementally after its boundary and dependencies are understood.
 - Evidence: every migration has a baseline, tests, build evidence, and rollback point.
 
 ## 4. Target repository structure
 
-This is a **target direction**, not a command to create all directories immediately.
+This is the **target Gradle module structure**, not a command to create all modules immediately. Create each module only in its own verified migration task.
 
 ```text
 MM-Bazaar-Admin-Panel/
@@ -149,7 +159,8 @@ MM-Bazaar-Admin-Panel/
 │   └── components/
 ├── data-shared/                 # Only if multiple features truly share data infra
 ├── domain-shared/               # Only stable cross-feature domain contracts
-├── feature/
+├── feature/                    # Gradle project grouping; each child is an independent module
+│   ├── auth/
 │   ├── dashboard/
 │   ├── products/
 │   ├── orders/
@@ -161,6 +172,7 @@ MM-Bazaar-Admin-Panel/
 │   ├── reviews/
 │   ├── chats/
 │   ├── banners-content/
+│   ├── invoice/
 │   ├── reports/
 │   ├── settings/
 │   └── admin-access/
@@ -170,7 +182,7 @@ MM-Bazaar-Admin-Panel/
 └── .github/workflows/
 ```
 
-Potential Gradle project path mapping (adopt gradually):
+Gradle project path mapping (adopt gradually, after audit):
 - `:app`
 - `:core:common`, `:core:model`, `:core:error`, `:core:logging`
 - `:core:network`, `:core:database`, `:core:auth`, `:core:realtime`
@@ -178,11 +190,11 @@ Potential Gradle project path mapping (adopt gradually):
 - `:design-system`
 - `:feature:dashboard`, `:feature:products`, `:feature:orders`, etc.
 
-Do not create every module in one change. Start with the smallest useful boundary, measure build/configuration cost, and extract stable features in later phases.
+Every feature that is migrated must become its own Gradle module. Do not create every module in one change. Start with the audited lowest-risk feature, measure build/configuration cost, and add modules one at a time.
 
 ## 5. Feature-internal micro-architecture
 
-Each feature begins as a cohesive package (and later may become a Gradle module). Its internal structure can be:
+Each feature is an independent Gradle module. Its internal source structure can be:
 
 ```text
 feature-<name>/
@@ -447,21 +459,22 @@ Tasks:
 
 Exit gate: baseline tests/build reliable; critical flows have repeatable verification; known gaps explicitly listed.
 
-### Phase 2 — Shared foundation, without moving legacy code
+### Phase 2 — Shared foundation modules, without moving legacy feature code
 Tasks:
-- introduce typed result/error conventions where useful
+- introduce only justified shared Gradle modules for common types, errors, logging, networking/Supabase boundary, auth/session, and testing
 - establish safe logging/redaction
-- define centralized Supabase access boundary
 - document auth/session and Realtime lifecycle
 - introduce dependency wiring strategy
 - avoid duplicating existing infrastructure
+- keep legacy feature implementation in place until its own migration task
 
 Exit gate: new foundation compiles and is tested; legacy flows still pass; no old code removed.
 
-### Phase 3 — Design system extraction
+### Phase 3 — Design-system Gradle module
 Tasks:
 - inventory repeated UI components
 - define tokens/theme only after measuring existing design
+- create `:design-system` as a standalone Gradle module
 - extract one low-risk shared component at a time
 - keep existing XML usage compatible
 
@@ -471,7 +484,8 @@ Exit gate: visual parity demonstrated for migrated components; IDs/themes/layout
 Recommended pilot: choose the lowest-risk, well-understood feature after audit (Dashboard or a small read-only feature may be suitable; do not assume before audit).
 Tasks:
 - document legacy behavior
-- create feature package and layer contracts
+- create a real `:feature:<name>` Gradle module with its own namespace/build configuration
+- establish its Presentation, Domain, and Data boundaries inside that module
 - add data mapper/repository/use case only where useful
 - connect old UI through a compatibility adapter
 - test and compare
@@ -508,24 +522,23 @@ Exit gate: contracts, privacy, permissions, realtime lifecycle, and regression t
 
 Exit gate: permission model and sensitive data access reviewed; exports and settings behavior tested.
 
-### Phase 8 — Gradle multi-module extraction
-Only extract stable package boundaries. Potential order:
-1. core-common / core-error / core-logging
-2. core-database / core-auth / core-realtime
-3. design-system
-4. one feature module at a time
-5. remaining core modules only when useful
+### Phase 8 — Module graph integration and remaining justified boundaries
+This phase does not postpone feature modularization. Each feature migrated in Phases 4–7 is already a real Gradle module. Phase 8 closes remaining integration gaps:
+- extract any remaining shared core module that has a proven cross-feature responsibility
+- verify all migrated features are independent Gradle modules
+- verify `:app` composes feature entry points without owning feature business logic
+- remove accidental feature-to-feature internal dependencies and Gradle cycles
+- document the final module dependency graph and build ownership
 
-For every extraction:
-- create module and configure namespace/dependencies
-- move a bounded unit of code
+For every remaining extraction:
+- create/configure one module
+- move one bounded unit of code
 - update references
 - verify dependency graph has no cycle
 - build/test
-- commit
-- only then extract next unit
+- commit before the next extraction
 
-Exit gate: all selected modules build independently as appropriate, app assembles, tests pass, dependency graph documented, no duplicate legacy/new implementations remain unintentionally.
+Exit gate: all in-scope migrated features are independent modules, app assembles, module tests pass, dependency graph is documented, and no duplicate legacy/new implementations remain unintentionally.
 
 ### Phase 9 — Hardening and release readiness
 - performance and startup review
