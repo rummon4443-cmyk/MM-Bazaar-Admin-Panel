@@ -24,15 +24,17 @@ If documents conflict: safety rules win; the latest committed Work Log entry dec
 
 ## What this project is aiming for
 
-Use **Feature-Based Clean Architecture + MVVM + Repository Pattern**, introduced gradually:
+Use **Feature-First Modular Architecture + Clean Architecture + MVVM + Repository Pattern**:
 
-- **Presentation:** existing Android Views/XML, ViewBinding, Fragments/Activities, ViewModels and adapters.
-- **Domain:** business models, repository interfaces and meaningful use cases.
-- **Data:** repository implementations, DTOs, mappers, and remote/local data sources.
-- **Core:** only genuinely shared infrastructure such as auth, networking, errors, security and navigation.
-- **App:** startup, top-level navigation and dependency wiring.
+- Every business feature is its own Gradle module, such as `:feature:products`, `:feature:orders`, and `:feature:inventory`. A folder inside `:app` alone does not satisfy this rule.
+- Each feature module owns its Presentation, Domain, and Data layers, including its UI, ViewModels, use cases, repository contracts, data sources, DTOs, mappers, and repository implementations.
+- Core modules contain only genuinely shared infrastructure such as common types, networking, Supabase access, authentication, security, navigation contracts, and testing utilities.
+- `:design-system` owns shared visual tokens and reusable UI components.
+- `:app` is the composition root for startup, top-level navigation, dependency wiring, and assembling feature entry points.
+- Feature modules must not depend on another feature's internal implementation. Cross-feature communication uses explicit public contracts or app-level coordination.
+- Preserve existing Android Views/XML, ViewBinding, Fragments/Activities, IDs, themes, navigation, and Supabase contracts during migration.
 
-Start with package boundaries inside the existing `:app` module. Extract Gradle modules only after a boundary is stable and a task explicitly proves the extraction is useful. Do not create the entire future folder/module tree up front. See the architecture blueprint for diagrams and examples.
+The target is true Gradle modularization, not just package separation. However, do not create or migrate modules before Phase 0 audit and regression-safety gates. Then migrate one bounded feature/module at a time, verify parity, and keep rollback points. Do not create the entire module tree in one change. See the architecture blueprint for the dependency rules and sequence.
 
 ## The current task workflow
 
@@ -61,13 +63,13 @@ If blocked, record the exact blocker, evidence, remaining work and status as BLO
 - Never claim a build/test passed unless it was actually run and its result observed. Record NOT RUN and the reason when the environment cannot run it.
 - Do not ask the user to repeat documented requirements. Ask only when a real product, security, permission or irreversible decision blocks safe progress.
 
-## Current checkpoint at blueprint v1.1
+## Current checkpoint at blueprint v1.2
 
-The initial project roadmap is documentation, not proof that the app has already been audited or migrated. The current app task remains whatever the latest committed `docs/WORK_LOG.md` says. At the original checkpoint it is:
+The architecture decision is now Feature-First Modular Architecture: each in-scope business feature becomes a separate Gradle module with its own Presentation, Domain, and Data layers. This is a target architecture, not proof that the app has already been audited or migrated. The current app task remains whatever the latest committed `docs/WORK_LOG.md` says. At this checkpoint it is:
 
 - Phase 0 — Baseline audit and safety.
 - First task: `P0.1 — Complete repository and build baseline inventory`.
-- No architecture migration is allowed before the Phase 0 exit gate passes.
+- No source refactor, Gradle module creation, or architecture migration is allowed before the Phase 0 exit gate passes.
 
 Always verify the live Work Log before acting; this checkpoint can become stale.
 
