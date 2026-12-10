@@ -108,7 +108,7 @@ Before starting a phase with broad work, split it into small numbered tasks with
 - App execution state is unchanged: Phase 0 / P0.1 remains NOT STARTED. This documentation task does not count as repository baseline audit work.
 - No Android source, XML resources, Gradle configuration, tests, or Supabase files were changed.
 - No app build or tests were run because this was a documentation-only change.
-- Work Log update commit SHA: to be confirmed by the GitHub write result for this entry; verify branch HEAD before the next task.
+- First Work Log update commit SHA: `0874c038b4d2b93aac1db2eafbd1f46a1a5e6fbf` (the session entry was subsequently clarified in a follow-up documentation commit).
 - Next app task: P0.1 — Complete repository and build baseline inventory. Do not start P0.2 or architecture migration before P0.1 and the Phase 0 gates are complete.
 
 ## Session entry template
