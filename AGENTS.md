@@ -12,8 +12,10 @@ These instructions are authoritative for every person and AI agent who changes t
 
 ## 2. Independent and modular architecture
 
-- Keep Dashboard, Orders, Products, Sections, and Settings independently maintainable feature areas.
-- Each feature owns its UI, state, and feature-specific presentation/business logic. Avoid one giant Activity/Fragment or cross-feature implementation files.
+- Every page, screen, section, and interactive area identified in the reference must be implemented; do not limit the redesign to Dashboard or only the visible first screen.
+- Keep Dashboard, Orders, Products, Sections, Settings, and every other identified feature independently maintainable and modular.
+- Each feature/page owns its UI, state, and feature-specific presentation logic. Keep its implementation isolated so changing or fixing one feature does not unintentionally alter another.
+- Avoid one giant Activity/Fragment, monolithic layout, shared mutable state across unrelated features, or cross-feature implementation files. Shared code is limited to genuinely reusable design components, theme, navigation contracts, and data interfaces.
 - Put genuinely shared design elements (theme, typography, colors, reusable components, and navigation contracts) in shared/common code rather than duplicating them.
 - Define clear interfaces between features. A feature must not reach into another feature's internal implementation; communicate through agreed navigation, repository, or interface contracts.
 - Use Gradle feature modules where practical and introduce them incrementally without breaking the existing Kotlin/XML app. Do not perform a broad module migration merely for appearance; preserve buildability and existing behavior at every step.
