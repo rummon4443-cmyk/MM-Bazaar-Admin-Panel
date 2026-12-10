@@ -12,7 +12,7 @@ Update this file at the end of every work session. The next AI should be able to
 - Current branch at blueprint setup: `docs/architecture-blueprint`
 - Application source changes in this setup: none
 - Build/test claims: none; no app build/test was run during documentation setup
-- Last commit SHA: fill after commit
+- Last commit SHA: baa3bbc36ef67e2ff7f28f5d051504a746a02e4f (initial documentation checkpoint)
 
 ## Prompt for the next AI
 
