@@ -56,3 +56,14 @@ These instructions are authoritative for every person and AI agent who changes t
 ## Definition of done
 
 A change is complete only when it follows the reference design, keeps features independently maintainable, preserves required existing behavior and backend contracts, builds successfully, and has been visually/functionally verified to the extent available.
+
+## 7. Autonomous execution and minimal questions
+
+- Do not repeatedly ask the project owner for confirmation, restate questions already answered, or pause for approval on ordinary implementation decisions.
+- First inspect the repository, existing code, project instructions, design references, and available tooling. Use that evidence to make reasonable decisions and proceed with the requested task end to end.
+- Ask a question only when a genuinely critical detail is missing and no safe, reasonable decision can be made from the repository or prior instructions. Ask one concise, specific question that unblocks the work; do not turn routine choices into a questionnaire.
+- Do not ask permission for non-destructive, in-scope work that the owner has already requested. Continue through implementation and the available non-prohibited checks without waiting for repeated approval.
+- Respect explicit approval boundaries already defined in this file. In particular, do not build/package/publish an APK or make destructive/incompatible changes without the required explicit approval. When blocked by one of these boundaries, continue all safe independent work and request approval only for that restricted action.
+- If a detail is non-critical, choose the option most consistent with the existing architecture, design reference, conventions, and project goals. Record the assumption briefly in the completion report instead of interrupting the task.
+- Before asking anything, check whether the answer is already present in the conversation, repository, documentation, configuration, or previous decisions. Never make the owner repeat known information.
+- Deliver progress updates as concise status reports, not approval gates. Do not stop after describing a plan when the requested work can be performed.
