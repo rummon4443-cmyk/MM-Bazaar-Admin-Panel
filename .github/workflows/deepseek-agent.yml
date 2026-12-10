@@ -85,8 +85,8 @@ jobs:
               except (UnicodeDecodeError, OSError):
                   continue
               if len(data) > 18000:
-                  data = data[:18000] + "\\n[FILE TRUNCATED FOR CONTEXT]"
-              block = f"\\n\\n===== FILE: {name} =====\\n{data}"
+                  data = data[:18000] + "\n[FILE TRUNCATED FOR CONTEXT]"
+              block = f"\n\n===== FILE: {name} =====\n{data}"
               if total_chars + len(block) > max_chars:
                   continue
               source_parts.append(block)
@@ -108,9 +108,9 @@ jobs:
           string when no safe change can be made. Do not wrap JSON in Markdown fences.
           Do not include explanations outside the JSON object."""
           user_prompt = (
-              "AUTHORITATIVE PROJECT INSTRUCTIONS (AGENTS.md):\\n" + instructions +
-              "\\n\\nOWNER TASK:\\n" + task +
-              "\\n\\nTRACKED REPOSITORY CONTEXT:\\n" + "".join(source_parts)
+              "AUTHORITATIVE PROJECT INSTRUCTIONS (AGENTS.md):\n" + instructions +
+              "\n\nOWNER TASK:\n" + task +
+              "\n\nTRACKED REPOSITORY CONTEXT:\n" + "".join(source_parts)
           )
           payload = {
               "model": "deepseek-flash",
@@ -162,7 +162,7 @@ jobs:
           changed = set()
           for line in patch.splitlines():
               if line.startswith(("--- ", "+++ ")):
-                  raw = line[4:].split("\\t", 1)[0]
+                  raw = line[4:].split("\t", 1)[0]
                   if raw == "/dev/null":
                       continue
                   if raw.startswith(("a/", "b/")):
