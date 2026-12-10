@@ -1,49 +1,42 @@
-# AI Handoff — Copy-ready continuation prompt
+# AI Handoff — Current continuation point
 
-Update this file at the end of every work session. The next AI should be able to continue without asking the user to repeat known information.
+> Verify this file against live Git and `docs/WORK_LOG.md` before acting. The repository, not chat history, is the source of truth.
 
-## Current handoff snapshot
+## Current snapshot
 
 - Repository: `rummon4443-cmyk/MM-Bazaar-Admin-Panel`
-- Blueprint: `docs/ARCHITECTURE_BLUEPRINT.md` v1.0
-- Rules: `docs/AI_AGENT_RULES.md`
-- Current progress source: `docs/WORK_LOG.md`
-- Current phase/task at blueprint setup: Phase 0 / P0.1 (NOT STARTED)
-- Current branch at blueprint setup: `docs/architecture-blueprint`
-- Application source changes in this setup: none
-- Build/test claims: none; no app build/test was run during documentation setup
-- Last commit SHA: baa3bbc36ef67e2ff7f28f5d051504a746a02e4f (initial documentation checkpoint)
+- Start point: root `AI_START_HERE.md`
+- Architecture: `docs/ARCHITECTURE_BLUEPRINT.md` v1.1
+- Safety rules: `docs/AI_AGENT_RULES.md`
+- Execution source of truth: `docs/WORK_LOG.md`
+- Documentation branch: `docs/ai-onboarding-blueprint`
+- This branch was created from `docs/architecture-blueprint` at `ab1b6ec069791497caa88338261f1f413bc74fac`.
+- Most recent known commit before this handoff update: `0874c038b4d2b93aac1db2eafbd1f46a1a5e6fbf`.
+- App source/build/backend changes in this documentation update: none.
+- Build/test claims: none; no app build or tests were run.
 
-## Prompt for the next AI
+## Next AI: do this immediately
 
-Continue work on the MM Bazaar Admin Android app in this repository.
+1. Read root `AI_START_HERE.md`.
+2. Read, in order: `docs/AI_AGENT_RULES.md`, `docs/WORK_LOG.md`, `docs/ARCHITECTURE_BLUEPRINT.md`, `docs/DECISION_LOG.md`, and this file.
+3. Verify live branch, HEAD, working tree, recent history, and remote state. Do not assume the snapshot above is still current.
+4. Resume only the first unfinished task in the Work Log.
+5. Do not ask the user to repeat documented requirements. Start repository inspection and the task immediately.
+6. Do not move to another task until the active task's acceptance criteria, checks, documentation, review, and commit requirements are all satisfied.
 
-First read, in order:
-1. `AI_START_HERE.md`
-2. `docs/AI_AGENT_RULES.md`
-3. `docs/WORK_LOG.md`
-4. `docs/ARCHITECTURE_BLUEPRINT.md`
-5. `docs/DECISION_LOG.md`
-6. This handoff file.
+At the initial app checkpoint, the first task is **P0.1 — Complete repository and build baseline inventory** in Phase 0. Confirm this is still the first unfinished task before beginning. No refactor, UI redesign, module extraction, or Supabase migration may begin before the Phase 0 exit gate passes.
 
-Then inspect the live Git state (branch, HEAD, status, recent commits) and compare it with the work log. Do not trust this snapshot if Git or the newer work log shows later progress.
+## Copy-ready first message for any new AI
 
-Resume **only the first unfinished task** in `docs/WORK_LOG.md`. At initial setup that is P0.1, the complete repository/build/backend baseline audit. Do not start refactoring or changing app source until the audit and its exit gate are complete.
+> এই GitHub repository-এর MM Bazaar Admin Android app-এর কাজ শুরু করো। প্রথমে root-এর `AI_START_HERE.md` এবং এর নির্দেশিত সব project document পড়ো। Git-এর live branch, latest commit ও working tree যাচাই করো। `docs/WORK_LOG.md` থেকে প্রথম অসম্পূর্ণ task নিজে খুঁজে বের করে তার কাজ শুরু করো। আমাকে আগের requirement আবার জিজ্ঞেস করবে না, কোনো task বাদ দেবে না, এবং বর্তমান task পুরোপুরি শেষ ও verify না করে পরের task-এ যাবে না। Project-এর existing app, UI, behavior, IDs, navigation ও Supabase contract অক্ষত রাখবে। কাজ, test result, blocker ও commit সত্যভাবে Work Log এবং AI Handoff-এ লিখবে।
 
-Do not ask the user to repeat documented requirements. Do not take shortcuts. Do not begin a new task while the current one is incomplete. If blocked, record the exact blocker and stop safely. Before ending, update the work log and this handoff file, commit the completed work, and leave a clean checkpoint.
+## Latest documentation session
 
-## Latest session record
-
-Update this section after each session:
-- Date:
-- Agent:
-- Branch:
-- Starting commit:
-- Completed task(s):
-- Current task/status:
-- Files changed:
-- Checks and actual results:
-- Known issues/blockers:
-- Commit SHA:
-- Working tree clean:
-- Next single task:
+- Date: 2026-12-10
+- Purpose: simplify AI onboarding and make the target architecture easier to understand.
+- Files changed: `AI_START_HERE.md`, `docs/ARCHITECTURE_BLUEPRINT.md`, `docs/WORK_LOG.md`, `docs/AI_HANDOFF.md`.
+- Checks: verified the documentation branch and fetched the source documents from GitHub; no Android build/tests run (documentation-only).
+- App task status: P0.1 remains NOT STARTED.
+- No application source, XML, Gradle, test, or Supabase file changed.
+- Final handoff commit SHA: verify from live branch HEAD after this file update.
+- Next single app task: P0.1 — Complete repository and build baseline inventory.
