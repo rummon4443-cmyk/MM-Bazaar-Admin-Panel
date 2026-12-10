@@ -13,7 +13,7 @@
 | Status | NOT STARTED |
 | Working branch for blueprint docs | `docs/architecture-blueprint` |
 | Baseline app source changed by blueprint setup | No |
-| Last verified commit | Blueprint documentation commit (fill SHA after commit) |
+| Last verified commit | Blueprint documentation commit (baa3bbc36ef67e2ff7f28f5d051504a746a02e4f (initial documentation checkpoint)) |
 | Working tree | Must be verified by next executor |
 
 The architecture documents were added as planning/handoff artifacts only. No claim is made that the application has been audited, built, tested, or migrated.
@@ -96,7 +96,7 @@ Before starting a phase with broad work, split it into small numbered tasks with
 - A dedicated documentation branch was created from `main`.
 - No Android application source, XML resources, Gradle configuration, or Supabase files were modified.
 - No app build or test was run as part of this documentation-only setup.
-- Commit SHA: fill after successful commit.
+- Commit SHA: baa3bbc36ef67e2ff7f28f5d051504a746a02e4f (initial documentation checkpoint).
 - Next action: complete P0.1 audit on a fresh session.
 
 ## Session entry template
