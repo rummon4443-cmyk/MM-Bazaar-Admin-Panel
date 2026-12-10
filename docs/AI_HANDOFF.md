@@ -6,11 +6,11 @@
 
 - Repository: `rummon4443-cmyk/MM-Bazaar-Admin-Panel`
 - Start point: root `AI_START_HERE.md`
-- Architecture: `docs/ARCHITECTURE_BLUEPRINT.md` v1.1
+- Architecture: `docs/ARCHITECTURE_BLUEPRINT.md` v1.2, Feature-First Modular Architecture
 - Safety rules: `docs/AI_AGENT_RULES.md`
 - Execution source of truth: `docs/WORK_LOG.md`
-- Documentation branch: `docs/ai-onboarding-blueprint`
-- This branch was created from `docs/architecture-blueprint` at `ab1b6ec069791497caa88338261f1f413bc74fac`.
+- Documentation branch: `docs/feature-first-modular-architecture`
+- This branch was created from `docs/ai-onboarding-blueprint` at `99d736b880f914ed91cacc90cd377fa574ed69cc`.
 - Most recent known commit before this handoff update: `c5254736f8b066f22185750b39bd16f9706e4342` (Work Log evidence finalized).
 - App source/build/backend changes in this documentation update: none.
 - Build/test claims: none; no app build or tests were run.
@@ -24,7 +24,7 @@
 5. Do not ask the user to repeat documented requirements. Start repository inspection and the task immediately.
 6. Do not move to another task until the active task's acceptance criteria, checks, documentation, review, and commit requirements are all satisfied.
 
-At the initial app checkpoint, the first task is **P0.1 — Complete repository and build baseline inventory** in Phase 0. Confirm this is still the first unfinished task before beginning. No refactor, UI redesign, module extraction, or Supabase migration may begin before the Phase 0 exit gate passes.
+At the initial app checkpoint, the first task is **P0.1 — Complete repository and build baseline inventory** in Phase 0. Confirm this is still the first unfinished task before beginning. No refactor, UI redesign, Gradle module creation/extraction, or Supabase migration may begin before the Phase 0 exit gate passes. The accepted target is Feature-First Modular Architecture: every migrated business feature is its own Gradle module with Presentation, Domain, and Data layers; see ADR-007.
 
 ## Copy-ready first message for any new AI
 
@@ -33,10 +33,12 @@ At the initial app checkpoint, the first task is **P0.1 — Complete repository 
 ## Latest documentation session
 
 - Date: 2026-12-10
-- Purpose: simplify AI onboarding and make the target architecture easier to understand.
-- Files changed: `AI_START_HERE.md`, `docs/ARCHITECTURE_BLUEPRINT.md`, `docs/WORK_LOG.md`, `docs/AI_HANDOFF.md`.
+- Purpose: accept and document Feature-First Modular Architecture, with one independent Gradle module per business feature.
+- Files changed in this architecture decision update: `AI_START_HERE.md`, `docs/ARCHITECTURE_BLUEPRINT.md`, `docs/DECISION_LOG.md`, `docs/WORK_LOG.md`, `docs/AI_HANDOFF.md`.
 - Checks: verified the documentation branch and fetched the source documents from GitHub; no Android build/tests run (documentation-only).
 - App task status: P0.1 remains NOT STARTED.
 - No application source, XML, Gradle, test, or Supabase file changed.
 - Final handoff commit SHA: verify from live branch HEAD; this file avoids a self-referential SHA.
+- Accepted architecture: Feature-First Modular Architecture. Every in-scope business feature must be a separate Gradle module; no package-only final structure.
+- No Android source, XML, Gradle, tests, or Supabase changes were made in this documentation update. No Android build/tests were run.
 - Next single app task: P0.1 — Complete repository and build baseline inventory.
