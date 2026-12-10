@@ -591,7 +591,7 @@ A task is not complete until:
 |---|---|
 | Legacy behavior is undocumented | characterization audit/tests first |
 | Shared repository is a bottleneck | split contracts by feature gradually |
-| Too many Gradle modules | package-first, module only when boundary is stable |
+| Module sprawl / build overhead | Create only audited shared Core modules; keep each in-scope feature as its own module; add modules one at a time with build/test gates |
 | Supabase schema drift | migration inventory and cross-client impact review |
 | Realtime leaks/duplicate listeners | lifecycle ownership and cancellation tests |
 | UI regression | XML/resource inventory and visual/manual parity |
