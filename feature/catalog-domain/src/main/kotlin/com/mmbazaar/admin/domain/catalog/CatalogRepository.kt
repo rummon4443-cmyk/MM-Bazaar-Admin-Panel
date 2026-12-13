@@ -4,6 +4,7 @@ import com.mmbazaar.admin.data.model.Category
 import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.model.ProductCategoryReview
 import com.mmbazaar.admin.data.model.Supplier
+import com.mmbazaar.admin.data.model.Supplier
 import kotlinx.serialization.json.JsonObject
 
 /** Catalog feature contract; image payloads cross the boundary as JPEG bytes. */
@@ -12,6 +13,7 @@ interface CatalogRepository {
     fun readCachedCategories(): List<Category>
     suspend fun fetchProducts(): List<Product>
     suspend fun fetchCategories(): List<Category>
+    suspend fun fetchSuppliers(): List<Supplier>
     suspend fun fetchSuppliers(): List<Supplier>
     suspend fun searchProductIds(query: String): List<String>
     suspend fun adjustSimpleStock(id: String, current: Int, delta: Int)

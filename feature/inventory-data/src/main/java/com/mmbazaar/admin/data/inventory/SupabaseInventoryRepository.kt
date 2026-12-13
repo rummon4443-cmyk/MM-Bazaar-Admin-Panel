@@ -4,6 +4,8 @@ import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.domain.inventory.InventoryRepository
 import com.mmbazaar.admin.domain.catalog.CatalogRepository
 import com.mmbazaar.admin.data.model.Product
+import com.mmbazaar.admin.domain.catalog.CatalogRepository
+import com.mmbazaar.admin.data.model.Product
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -15,6 +17,10 @@ class SupabaseInventoryRepository(
     private val catalogRepository: CatalogRepository
 ) : InventoryRepository {
     private val json = client.json
+
+    override fun readCachedProducts(): List<Product> = catalogRepository.readCachedProducts()
+
+    override suspend fun fetchProducts(): List<Product> = catalogRepository.fetchProducts()
 
     override fun readCachedProducts(): List<Product> = catalogRepository.readCachedProducts()
 

@@ -77,7 +77,7 @@ class CatalogViewModel(app: Application) : AndroidViewModel(app) {
         when (table) {
             "products" -> safeFetch { repository.fetchProducts() }.onSuccess { _products.value = it }
             "categories" -> safeFetch { repository.fetchCategories() }.onSuccess { _categories.value = it }
-            "suppliers" -> safeFetch { supplierRepository.fetchSuppliers() }.onSuccess { _suppliers.value = it }
+            "suppliers" -> safeFetch { repository.fetchSuppliers() }.onSuccess { _suppliers.value = it }
         }
     }
 
