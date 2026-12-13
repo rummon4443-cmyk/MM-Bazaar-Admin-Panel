@@ -31,7 +31,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 
 | Workstream | Status | Evidence / remaining work |
 |---|---|---|
-| Feature repository contracts | Done at source level | Each feature domain now exposes its own `*RepositoryProvider`; the global `FeatureRepositoryOwner` and `:core:feature-contracts` module are retired. `MMBazaarAdminApp` is the only composition root. |
+| Feature repository contracts | Done at source level | Each feature domain exposes its own `*RepositoryProvider`; the global `FeatureRepositoryOwner` and `:core:feature-contracts` module are retired. `MMBazaarAdminApp` is the only composition root. `core:ui` no longer depends on Catalog domain. |
 | Compatibility adapters | Done | `:data:repository` and its `LegacyFeatureRepositoryAdapters` were removed after feature ViewModels and screen commands moved to their owning repositories. |
 | Feature-owned ViewModels | In progress | All feature ViewModels now resolve repositories through only their own domain provider interface; remaining work is route/state audit, UI verification and compilation. |
 | Management UI organization | Done for all currently exposed sections | Orders/refunds, Catalog/products/categories, Marketing, Settings, Customer, Supplier, Inventory and Operations screens are routed to their owning feature UI modules. SectionsFragment is moved to admin-shell-ui; the generic management-ui module is retired. Dashboard data is feature-owned, with remaining auth/role/navigation state tracked separately. |
@@ -1942,5 +1942,30 @@ Append a dated entry under **Work log / Handoff history** using this template:
   - Build remains unverified after the provider-interface migration. Any alternate test Application or preview host that instantiates feature ViewModels must implement the relevant feature provider interface.
 - Next action:
   1. Finish remaining dependency and route audit, then reconcile the final migration status without inventing a completion percentage.
+- Handoff note:
+  - Keep PR #43 Draft. Do not merge or build an APK without explicit approval.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `2f65f98a0f6bb5bfc099741633d167385e9eca9a`
+- Latest commit: `5028a3d0fcb166bff80b410b3d8db09b81a225f3`
+- Scope: Remove the last unrelated feature dependency from shared core UI.
+- Changed files:
+  - `core/ui/build.gradle.kts` — removed the unused Catalog domain dependency after inspecting every Kotlin source in core/ui and confirming none imports Catalog domain types.
+  - `FEATURE_MIGRATION_STATUS.md` — recorded the dependency audit and latest branch head.
+- Completed:
+  - Shared core UI no longer depends on any feature domain.
+  - Feature UI modules depend on their own domain contracts; cross-feature aggregation lives in the owning feature data modules.
+- In progress:
+  - Final route/state and visual review for grids, forms, toasts and dashboard calculations.
+- Pending / not verified:
+  - Gradle build/tests, CI, APK and device verification remain unrun, per owner direction.
+- Verification:
+  - Static source/import and dependency inspection only.
+- Risks / blockers:
+  - Compilation and runtime correctness remain unverified; PR #43 is still Draft.
+- Next action:
+  1. Finish user-facing UI and navigation review, then reconcile the status table with only source-verified results.
 - Handoff note:
   - Keep PR #43 Draft. Do not merge or build an APK without explicit approval.
