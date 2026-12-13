@@ -1720,3 +1720,7 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Rewired the existing `refunds` navigation key in MainActivity to the Orders feature; existing confirmation semantics and refund status values are preserved.
 - Removed the refund queue branch and temporary ManagementOrdersViewModel from management-ui, deleted that ViewModel, and removed management-ui's now-unneeded Orders domain dependency.
 - Static source inspection only. Gradle compilation/tests and device verification have not been run.
+
+
+### 2026-12-14 | Refund adapter scope correction
+- Made RefundAdapter an inner class so row actions can invoke the containing fragment's confirmation handler. Static source correction only; Gradle verification remains pending.

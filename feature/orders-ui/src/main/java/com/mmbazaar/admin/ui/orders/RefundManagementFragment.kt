@@ -114,7 +114,7 @@ class RefundManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
         _binding = null
     }
 
-    private class RefundAdapter(
+    private inner class RefundAdapter(
         private val onCountChanged: (Int) -> Unit
     ) : RecyclerView.Adapter<RefundAdapter.ViewHolder>() {
         private var items = emptyList<Order>()
