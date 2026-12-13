@@ -153,6 +153,18 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             }
         }
 
+        val selectedStatusChip = when (ordersViewModel.orderStatusFilter.value) {
+            "pending" -> R.id.chipOrdPending
+            "confirmed" -> R.id.chipOrdConfirmed
+            "processing" -> R.id.chipOrdProcessing
+            "supplier_ordered" -> R.id.chipOrdSupOrdered
+            "shipped" -> R.id.chipOrdShipped
+            "delivered" -> R.id.chipOrdDelivered
+            "cancelled" -> R.id.chipOrdCancelled
+            else -> R.id.chipOrdAll
+        }
+        binding.chipGroupOrderFilter.check(selectedStatusChip)
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 ordersViewModel.filteredOrders.collect { orders ->
