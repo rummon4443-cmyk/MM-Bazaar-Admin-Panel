@@ -5,6 +5,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mmbazaar.admin.data.model.*
 import com.mmbazaar.admin.ui.FeatureRepositoryOwner
+import com.mmbazaar.admin.domain.settings.SettingsControlCenterRepository
+import com.mmbazaar.admin.domain.settings.SettingsControlCenterSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -32,8 +34,9 @@ data class SettingsUiMessage(val text: String, val isError: Boolean)
 class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     private val repositories = app as FeatureRepositoryOwner
     private val repository = repositories.settingsRepository
-    private var lastChats: List<ChatThread> = emptyList()
-    private var lastFinance = DashboardFinancialSummary()
+    private val controlCenterRepository: SettingsControlCenterRepository =
+        repositories.settingsControlCenterRepository
+    private var controlCenterSnapshot = controlCenterRepository.readCachedSnapshot()
 
     private val _settings = MutableStateFlow(GlobalSettings())
     val settings: StateFlow<GlobalSettings> = _settings.asStateFlow()
@@ -41,13 +44,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     private val _toggles = MutableStateFlow(FeatureToggles())
     val toggles: StateFlow<FeatureToggles> = _toggles.asStateFlow()
 
-    private val _controlCenterData = MutableStateFlow(
-        SettingsControlCenterData(
-            orders = repositories.ordersRepository.readCachedOrders(),
-            products = repositories.catalogRepository.readCachedProducts(),
-            categories = repositories.catalogRepository.readCachedCategories()
-        )
-    )
+    private val _controlCenterData = MutableStateFlow(controlCenterSnapshot.toUiData())
     val controlCenterData: StateFlow<SettingsControlCenterData> = _controlCenterData.asStateFlow()
 
     private val _messages = MutableSharedFlow<SettingsUiMessage>(extraBufferCapacity = 8)
@@ -99,48 +96,11 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             _controlCenterData.value = _controlCenterData.value.copy(isRefreshing = true)
             try {
-                val snapshot = coroutineScope {
-                    val orders = async {
-                        loadOrKeep(_controlCenterData.value.orders) { repositories.ordersRepository.fetchOrders() }
-                    }
-                    val products = async {
-                        loadOrKeep(_controlCenterData.value.products) { repositories.catalogRepository.fetchProducts() }
-                    }
-                    val categories = async {
-                        loadOrKeep(_controlCenterData.value.categories) { repositories.catalogRepository.fetchCategories() }
-                    }
-                    val users = async {
-                        loadOrKeep(_controlCenterData.value.users) { repositories.customerRepository.fetchUsers() }
-                    }
-                    val chats = async {
-                        loadOrKeep(lastChats) { repositories.customerRepository.fetchChats().also { lastChats = it } }
-                    }
-                    val logs = async {
-                        loadOrKeep(_controlCenterData.value.logs) { repositories.operationsRepository.fetchLogs() }
-                    }
-                    val finance = async {
-                        loadOrKeep(lastFinance) { repositories.financeRepository.fetchDashboardFinancialSummary().also { lastFinance = it } }
-                    }
-                    val loadedOrders = orders.await()
-                    val loadedUsers = users.await()
-                    val loadedFinance = finance.await()
-                    SettingsControlCenterData(
-                        settings = _settings.value,
-                        dashboardStats = DashboardStatsMapper.map(
-                            loadedOrders,
-                            loadedUsers,
-                            chats.await(),
-                            loadedFinance
-                        ),
-                        products = products.await(),
-                        orders = loadedOrders,
-                        users = loadedUsers,
-                        categories = categories.await(),
-                        logs = logs.await(),
-                        isRefreshing = false
-                    )
-                }
-                _controlCenterData.value = snapshot
+                controlCenterSnapshot = controlCenterRepository.refresh(controlCenterSnapshot)
+                _controlCenterData.value = controlCenterSnapshot.toUiData().copy(
+                    settings = _settings.value,
+                    isRefreshing = false
+                )
             } finally {
                 _controlCenterData.value = _controlCenterData.value.copy(isRefreshing = false)
             }
@@ -158,3 +118,12 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
         _toggles.value = toggles
     }
 }
+
+private fun SettingsControlCenterSnapshot.toUiData() = SettingsControlCenterData(
+    dashboardStats = dashboardStats,
+    products = products,
+    orders = orders,
+    users = users,
+    categories = categories,
+    logs = logs
+)

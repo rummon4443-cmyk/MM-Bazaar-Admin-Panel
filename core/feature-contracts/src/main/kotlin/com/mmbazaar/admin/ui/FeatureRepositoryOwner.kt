@@ -10,6 +10,7 @@ import com.mmbazaar.admin.domain.marketing.MarketingRepository
 import com.mmbazaar.admin.domain.operations.OperationsRepository
 import com.mmbazaar.admin.domain.orders.OrdersRepository
 import com.mmbazaar.admin.domain.settings.SettingsRepository
+import com.mmbazaar.admin.domain.settings.SettingsControlCenterRepository
 import com.mmbazaar.admin.domain.supplier.SupplierRepository
 
 /** Application composition contract for feature-owned repositories. */
@@ -23,6 +24,7 @@ interface FeatureRepositoryOwner {
     val financeRepository: FinanceRepository
     val customerRepository: CustomerRepository
     val settingsRepository: SettingsRepository
+    val settingsControlCenterRepository: SettingsControlCenterRepository
     val operationsRepository: OperationsRepository
     val marketingRepository: MarketingRepository
 }

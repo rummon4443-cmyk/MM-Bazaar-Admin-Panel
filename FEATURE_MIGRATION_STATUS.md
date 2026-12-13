@@ -1909,3 +1909,12 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Updated SettingsViewModel.refresh() to rethrow CancellationException instead of treating ViewModel coroutine cancellation as a user-facing settings-load failure.
 - This aligns the settings fetch path with the cancellation handling already used by its task and control-center refresh flows.
 - Static source inspection only. Gradle tests/build, CI, APK and device checks were not run.
+
+
+### 2026-12-14 | Settings control-center feature boundary
+- Added SettingsControlCenterSnapshot and SettingsControlCenterRepository to settings-domain.
+- Added FeatureSettingsControlCenterRepository in settings-data; it composes Orders, Catalog, Customer, Operations and Finance domain contracts and preserves cached values when an individual request fails. CancellationException is rethrown.
+- SettingsViewModel now consumes the settings-owned control-center contract rather than directly calling five other feature repositories.
+- Removed cross-feature domain dependencies from settings-ui; moved those dependencies to settings-data where orchestration belongs.
+- Application composition exposes the new SettingsControlCenterRepository through FeatureRepositoryOwner.
+- Static source review only. Gradle build/tests, CI, APK and device verification were not run.

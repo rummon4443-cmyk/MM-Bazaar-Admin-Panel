@@ -26,6 +26,8 @@ import com.mmbazaar.admin.data.catalog.SupabaseCatalogRepository
 import com.mmbazaar.admin.data.operations.SupabaseOperationsRepository
 import com.mmbazaar.admin.data.orders.SupabaseOrdersRepository
 import com.mmbazaar.admin.data.settings.SupabaseSettingsRepository
+import com.mmbazaar.admin.data.settings.FeatureSettingsControlCenterRepository
+import com.mmbazaar.admin.domain.settings.SettingsControlCenterRepository
 import com.mmbazaar.admin.data.supplier.SupabaseSupplierRepository
 
 class MMBazaarAdminApp : Application(), FeatureRepositoryOwner {
@@ -59,6 +61,10 @@ class MMBazaarAdminApp : Application(), FeatureRepositoryOwner {
 
     override val customerRepository: CustomerRepository by lazy {
         SupabaseCustomerRepository(SupabaseClient(this))
+    }
+
+    override val settingsControlCenterRepository: SettingsControlCenterRepository by lazy {
+        FeatureSettingsControlCenterRepository(ordersRepository, catalogRepository, customerRepository, operationsRepository, financeRepository)
     }
 
     override val settingsRepository: SettingsRepository by lazy {
