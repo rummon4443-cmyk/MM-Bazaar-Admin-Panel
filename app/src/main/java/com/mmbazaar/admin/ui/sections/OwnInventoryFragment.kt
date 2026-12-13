@@ -141,8 +141,12 @@ class OwnInventoryFragment : Fragment() {
 
         scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        loadSummary()
         return root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        loadSummary()
     }
 
     private fun loadSummary() {
