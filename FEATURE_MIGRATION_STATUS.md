@@ -1314,10 +1314,10 @@ Append a dated entry under **Work log / Handoff history** using this template:
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Starting commit: `97a0e2191df92ea29f4c42996a07beb863e4e54c`
-- Ending commit: `5cae40c844665a38d6aaab413e4ec762d7849bfe` (source implementation; this handoff is committed in a documentation-only follow-up).
+- Ending commit: `f717d84b3a4a63e8f7815bc2465c679d4b55ee66` (source implementation including the realtime refresh isolation follow-up; this handoff is committed in a documentation-only follow-up).
 - Scope: Move Staff / Operations list-query and state ownership from the shared AdminViewModel to OperationsViewModel.
 - Changed files:
-  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/staff/OperationsViewModel.kt` — added staff/activity StateFlows, lazy initial loads, explicit refresh methods, realtime table-event handling and staff task feedback/refresh.
+  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/staff/OperationsViewModel.kt` — added staff/activity StateFlows, lazy initial loads, explicit refresh methods, independent per-table realtime collectors and staff task feedback/refresh.
   - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/sections/ManagementFragments.kt` — Staff and Activity screens now collect OperationsViewModel state; manual refresh routes through OperationsRepository-backed feature methods; staff block action uses the feature task boundary.
   - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/sections/CustomerCommunicationDialogs.kt` — staff create/update now uses OperationsViewModel task handling and refresh.
   - `core/data/src/main/java/com/mmbazaar/admin/data/remote/RealtimeTableEvents.kt` — added a generic process-wide table-change event stream for feature-owned refresh subscribers.
@@ -1340,8 +1340,8 @@ Append a dated entry under **Work log / Handoff history** using this template:
   - Operations UI still depends on its own domain contract through the existing app-composed repository boundary; no UI-to-data dependency was added.
   - Legacy AdminViewModel fields remain temporarily to avoid removing potentially active compatibility consumers before a complete call-site audit.
 - Verification:
-  - Static review of the source commit diff confirmed the Staff and Activity collectors now use OperationsViewModel and feature repository refresh paths.
-  - Verified the branch ref points to `5cae40c844665a38d6aaab413e4ec762d7849bfe` and PR #43 remains open, Draft and unmerged.
+  - Static review of the source commit diffs confirmed the Staff and Activity collectors now use OperationsViewModel and feature repository refresh paths; separate realtime collectors prevent an unrelated table event from cancelling another table's refresh.
+  - Verified the source branch advanced through `5cae40c844665a38d6aaab413e4ec762d7849bfe` and `f717d84b3a4a63e8f7815bc2465c679d4b55ee66`; PR #43 remains open, Draft and unmerged.
   - Gradle compilation/unit tests: **Not run**. No workflow was triggered.
   - APK/device verification: **Not run**.
 - Risks / blockers:
