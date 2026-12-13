@@ -1177,7 +1177,7 @@ Append a dated entry under **Work log / Handoff history** using this template:
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Starting commit: `33c2337c070bdb0ccec4f36aa194da10624b65ca`
-- Ending commit: <to be recorded by this handoff commit>
+- Ending commit: `7af6eedd22082eeff84fe9d760f0bbdccfd5b939` (Settings ViewModel module extraction; this handoff entry is a documentation-only follow-up).
 - Scope: Move SettingsViewModel into its own feature UI Gradle module without moving screens that still depend on the legacy shared control-center state.
 - Changed files:
   - `feature/settings/settings-ui/build.gradle.kts` — created the Android Settings UI module with dependencies on Settings domain, shared models, feature composition contract and lifecycle APIs.
