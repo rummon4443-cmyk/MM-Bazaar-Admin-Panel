@@ -28,6 +28,8 @@ android {
 
 dependencies {
     implementation(project(":feature:admin-shell-ui"))
+    implementation(project(":feature:auth-domain"))
+    implementation(project(":feature:auth-data"))
     implementation(project(":core:state"))
     implementation(project(":core:feature-contracts"))
     implementation(project(":core:model"))

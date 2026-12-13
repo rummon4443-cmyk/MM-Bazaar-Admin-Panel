@@ -1769,3 +1769,9 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Added the AuthRepository contract, direct Supabase implementation preserving admin/staff role checks and blocked-staff sign-out behavior, and AuthViewModel composition adapter.
 - Added the modules to settings.gradle.kts and the manual verification workflow. Application composition and LoginActivity migration follow in the next change.
 - Static source inspection only. Gradle compilation/tests and device verification have not been run.
+
+
+### 2026-12-14 | Authentication app composition
+- Added AuthRepository to FeatureRepositoryOwner and composed SupabaseAuthRepository in MMBazaarAdminApp.
+- Added app dependencies on auth-domain and auth-data. LoginActivity migration and shell dependency changes are the follow-up step.
+- Static source inspection only; Gradle compilation/tests and device verification have not been run.

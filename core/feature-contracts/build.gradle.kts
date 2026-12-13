@@ -7,6 +7,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":feature:auth-domain"))
     implementation(project(":feature:finance-domain"))
     implementation(project(":feature:marketing-domain"))
     implementation(project(":feature:orders-domain"))
