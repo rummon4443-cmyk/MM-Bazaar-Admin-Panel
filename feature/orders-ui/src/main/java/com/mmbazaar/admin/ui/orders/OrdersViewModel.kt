@@ -3,19 +3,24 @@ package com.mmbazaar.admin.ui.orders
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.mmbazaar.admin.data.model.GlobalSettings
 import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.data.model.Product
+import com.mmbazaar.admin.data.model.Supplier
 import com.mmbazaar.admin.data.filter.OrderFilterPolicy
 import com.mmbazaar.admin.domain.orders.OrdersRepository
 import com.mmbazaar.admin.ui.FeatureRepositoryOwner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
@@ -29,8 +34,20 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
     private val _orders = MutableStateFlow(repository.readCachedOrders())
     val orders: StateFlow<List<Order>> = _orders.asStateFlow()
 
+    private val _products = MutableStateFlow<List<Product>>(emptyList())
+    val products: StateFlow<List<Product>> = _products.asStateFlow()
+
+    private val _suppliers = MutableStateFlow<List<Supplier>>(emptyList())
+    val suppliers: StateFlow<List<Supplier>> = _suppliers.asStateFlow()
+
+    private val _settings = MutableStateFlow(GlobalSettings())
+    val settings: StateFlow<GlobalSettings> = _settings.asStateFlow()
+
     val orderSearchQuery = MutableStateFlow("")
     val orderStatusFilter = MutableStateFlow("all")
+
+    private val _toastEvent = MutableSharedFlow<Pair<String, Boolean>>(extraBufferCapacity = 1)
+    val toastEvent = _toastEvent.asSharedFlow()
 
     val filteredOrders: StateFlow<List<Order>> = combine(
         orders,
@@ -40,8 +57,48 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
         OrderFilterPolicy.filterOrders(orderList, query, status)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _orders.value)
 
-    fun refreshOrders() = viewModelScope.launch {
-        safeFetch { repository.fetchOrders() }.onSuccess { _orders.value = it }
+    fun refreshOrdersContext() = viewModelScope.launch {
+        val ordersRequest = async { safeFetch { repository.fetchOrders() } }
+        val productsRequest = async { safeFetch { repository.fetchOrderProducts() } }
+        val suppliersRequest = async { safeFetch { repository.fetchOrderSuppliers() } }
+        val settingsRequest = async { safeFetch { repository.fetchOrderSettings() } }
+        ordersRequest.await().onSuccess { _orders.value = it }
+        productsRequest.await().onSuccess { _products.value = it }
+        suppliersRequest.await().onSuccess { _suppliers.value = it }
+        settingsRequest.await().onSuccess { _settings.value = it }
+    }
+
+    fun refreshOrders() = refreshContextTable("orders")
+
+    fun refreshContextTable(table: String) = viewModelScope.launch {
+        when (table) {
+            "orders" -> safeFetch { repository.fetchOrders() }.onSuccess { _orders.value = it }
+            "products" -> safeFetch { repository.fetchOrderProducts() }.onSuccess { _products.value = it }
+            "suppliers" -> safeFetch { repository.fetchOrderSuppliers() }.onSuccess { _suppliers.value = it }
+            "settings" -> safeFetch { repository.fetchOrderSettings() }.onSuccess { _settings.value = it }
+        }
+    }
+
+    fun showMsg(message: String, isError: Boolean = false) = viewModelScope.launch {
+        _toastEvent.emit(message to isError)
+    }
+
+    fun runTask(
+        successMessage: String,
+        vararg tablesToRefresh: String,
+        block: suspend () -> Unit
+    ) = viewModelScope.launch {
+        try {
+            block()
+            tablesToRefresh.filter { it != "orders" }.distinct().forEach {
+                refreshContextTable(it).join()
+            }
+            showMsg(successMessage)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            showMsg("ব্যর্থ: ${error.message}", true)
+        }
     }
 
     suspend fun saveOrderNote(orderId: String, note: String, refresh: Boolean = true) {
