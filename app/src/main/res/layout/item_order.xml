@@ -4,21 +4,21 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="5dp"
-    android:layout_marginTop="5dp"
-    android:layout_marginEnd="5dp"
-    android:layout_marginBottom="7dp"
+    android:layout_marginStart="7dp"
+    android:layout_marginTop="6dp"
+    android:layout_marginEnd="7dp"
+    android:layout_marginBottom="8dp"
     app:cardBackgroundColor="@color/bg_card"
-    app:cardCornerRadius="20dp"
-    app:cardElevation="3dp"
-    app:strokeColor="#1F9A8060"
+    app:cardCornerRadius="22dp"
+    app:cardElevation="2dp"
+    app:strokeColor="#1F176B50"
     app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="15dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -27,8 +27,8 @@
             android:orientation="horizontal">
 
             <com.google.android.material.card.MaterialCardView
-                android:layout_width="96dp"
-                android:layout_height="108dp"
+                android:layout_width="92dp"
+                android:layout_height="104dp"
                 app:cardBackgroundColor="#F1EBDD"
                 app:cardCornerRadius="13dp"
                 app:cardElevation="0dp"
@@ -71,7 +71,7 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:textColor="@color/text_main"
-                        android:textSize="13sp"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -96,14 +96,14 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textColor="@color/text_main"
-                    android:textSize="13sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvCustomerPhone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
+                    android:layout_marginTop="6dp"
                     android:textColor="@color/emerald_primary"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -116,7 +116,7 @@
                     android:ellipsize="end"
                     android:maxLines="2"
                     android:textColor="@color/text_muted"
-                    android:textSize="10sp" />
+                    android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -167,7 +167,7 @@
             android:padding="8dp"
             android:text="⚠️ ফ্রড সন্দেহ: গ্রাহক আগে ২+ বার অর্ডার বাতিল করেছেন!"
             android:textColor="@color/status_danger"
-            android:textSize="10sp"
+            android:textSize="11sp"
             android:textStyle="bold"
             android:visibility="gone" />
 
@@ -203,7 +203,7 @@
                 android:minHeight="40dp"
                 android:paddingHorizontal="2dp"
                 android:text="🧾 বিল"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 app:cornerRadius="10dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -220,7 +220,7 @@
                 android:paddingHorizontal="2dp"
                 android:text="✓ কনফার্ম"
                 android:textColor="@android:color/white"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 app:backgroundTint="@color/emerald_primary"
                 app:cornerRadius="10dp" />
 
@@ -237,7 +237,7 @@
                 android:paddingHorizontal="2dp"
                 android:text="সাপ্লায়ার"
                 android:textColor="@android:color/white"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 app:backgroundTint="@color/palette_navy"
                 app:cornerRadius="10dp" />
         </LinearLayout>
@@ -262,7 +262,7 @@
                 android:paddingHorizontal="2dp"
                 android:text="🚚 কুরিয়ার"
                 android:textColor="@color/palette_navy"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 app:backgroundTint="@color/palette_gold"
                 app:cornerRadius="10dp" />
 
@@ -279,7 +279,7 @@
                 android:paddingHorizontal="2dp"
                 android:text="অর্ডার বাতিল"
                 android:textColor="@color/status_danger"
-                android:textSize="10sp"
+                android:textSize="11sp"
                 app:cornerRadius="10dp"
                 app:strokeColor="@color/status_danger" />
         </LinearLayout>
