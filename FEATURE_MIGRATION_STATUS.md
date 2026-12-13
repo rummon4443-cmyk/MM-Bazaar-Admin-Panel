@@ -104,3 +104,74 @@ ViewModel source locations:
 The current repository still has flat modules such as `:feature:dashboard-ui` and a shared `:feature:management-ui`; it has no dedicated finance-ui or customer-ui module. The existing feature ViewModels are already inside UI source sets, but some remain in dashboard/management packages and are not yet fully feature-owned. Existing domain modules are unevenly named/located, and dedicated per-feature data modules have not been extracted. The compatibility adapters still delegate to `AdminRepository`.
 
 These are target-state requirements, not claims that the migration is already complete. Apply them in small dependency-safe steps, then run module verification before changing the PR out of Draft.
+
+
+## Mandatory handoff and continuity protocol (for every contributor / AI agent)
+
+**This document is the single source of truth for continuing the migration.** Any person or AI agent joining later must read this file first, then inspect the current branch/PR and verify the repository state before changing code. A handoff message such as "Continue the MM-Bazaar feature migration; read `FEATURE_MIGRATION_STATUS.md` first" must be sufficient to resume without asking the previous contributor to repeat the plan.
+
+### Non-negotiable rule: update this file before ending a work session
+
+Every contributor MUST update `FEATURE_MIGRATION_STATUS.md` in the same branch/PR after making changes and before handing work over. This applies regardless of how many people or agents take turns. Never leave progress only in chat, commit messages, TODO comments, or memory.
+
+For every work session, record:
+- Date/time (UTC), contributor/agent label, branch, PR number and latest commit SHA.
+- Exact files/modules changed and what changed in each.
+- Completed work, in-progress work, pending work and anything deliberately not changed.
+- Dependency/API decisions, including new interfaces, module edges, wiring and cross-feature contracts.
+- Verification actually performed, exact commands/workflow run, result and relevant run/commit link. If not run, explicitly write **Not run**. Never imply compilation or tests passed without evidence.
+- Known risks, blockers, unresolved questions and the precise next action.
+- Any change to the target architecture or acceptance criteria, with the reason. Do not silently rewrite the plan.
+
+### Required update format
+
+Append a dated entry under **Work log / Handoff history** using this template:
+
+```markdown
+### YYYY-MM-DD | Contributor: <label>
+- Branch / PR: <branch> / #<number>
+- Starting commit: <sha>
+- Ending commit: <sha> (or "no code commit")
+- Scope: <feature/module>
+- Changed files:
+  - `path/to/file` — <specific change>
+- Completed:
+  - <verifiable result>
+- In progress:
+  - <partial work and remaining part>
+- Pending / not changed:
+  - <explicitly list>
+- Architecture / dependency decisions:
+  - <interfaces, module edges, event contracts, wiring>
+- Verification:
+  - <command/workflow and exact result, or "Not run">
+- Risks / blockers:
+  - <known issue, or "None identified">
+- Next action:
+  1. <single concrete next step>
+- Handoff note:
+  - <anything the next contributor must know before editing>
+```
+
+### Resume procedure for a new contributor
+
+1. Read this entire document, especially target architecture, acceptance criteria, latest status tables and the last two work-log entries.
+2. Inspect the repository's current branch, PR state and latest commit. Do not assume the branch or SHA in an old log entry is still current.
+3. Compare the actual source tree with the documented status. If code and document disagree, verify the code and correct this document before proceeding.
+4. Check the latest unfinished **Next action** and continue from that point. Do not redo completed work unless verification reveals a regression or the log is inaccurate.
+5. Before changing a feature, inspect its current UI state/query/command/refresh/realtime flow and all affected Gradle dependencies. Make small, focused, reviewable changes.
+6. After each coherent change, update the feature status table and append a work-log entry in this file, then commit the code and documentation together where practical.
+7. If blocked, record the exact blocker, evidence gathered, attempted approaches and the smallest next action. Do not silently skip the task or restart the migration from scratch.
+
+### Shared rules across contributor handoffs
+
+- Preserve the accepted feature-first target structure and dependency inversion rules above.
+- Never call another feature's data module from UI, domain or another feature's data implementation. Collaborate through exported domain contracts or stable event contracts.
+- Preserve Supabase schemas, table/RPC names and signatures, payload keys, serialization, RLS/role checks, cache semantics, accounting and settlement behavior unless an explicitly reviewed change requires otherwise.
+- Preserve existing screen behavior, IDs and navigation while moving ownership.
+- Do not mark work Done until source changes and required verification are evidenced. Keep **Not verified** separate from **Done**.
+- Do not report guessed percentages. Use feature-level deliverables and evidence.
+- Keep PR #43 Draft until migration and verification criteria are satisfied. Do not merge or build an APK without explicit user authorization.
+- If a contributor changes the architecture, scope, or safety constraints, document the rationale and impact here before continuing.
+
+**Handoff completion condition:** A work session is not considered handed off until this file contains an accurate entry describing the ending repository state and the exact next action. The next contributor should be able to continue from this document and the repository alone, without relying on the previous chat.
