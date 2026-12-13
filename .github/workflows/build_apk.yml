@@ -21,13 +21,26 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Run App and Feature Module Unit Tests
+      - name: Run App, Core, Data, Domain and UI Module Unit Tests
         run: >-
           gradle testDebugUnitTest
           :core:model:test
+          :core:data:testDebugUnitTest
+          :core:state:testDebugUnitTest
+          :core:ui:testDebugUnitTest
+          :data:repository:testDebugUnitTest
           :feature:catalog-domain:test
           :feature:orders-domain:test
           :feature:dashboard-domain:test
+          :feature:supplier-domain:test
+          :feature:finance-domain:test
+          :feature:customer-domain:test
+          :feature:inventory-domain:test
+          :feature:dashboard-ui:testDebugUnitTest
+          :feature:orders-ui:testDebugUnitTest
+          :feature:catalog-ui:testDebugUnitTest
+          :feature:management-ui:testDebugUnitTest
+          :feature:admin-shell-ui:testDebugUnitTest
 
       - name: Build Debug APK
         run: gradle assembleDebug

@@ -3,8 +3,103 @@ package com.mmbazaar.admin
 import android.app.Application
 import android.util.Log
 import com.google.android.material.color.DynamicColors
+import com.mmbazaar.admin.data.remote.SupabaseClient
+import com.mmbazaar.admin.data.dashboard.FeatureDashboardRepository
+import com.mmbazaar.admin.domain.dashboard.DashboardRepository
+import com.mmbazaar.admin.data.auth.SupabaseAuthRepository
+import com.mmbazaar.admin.domain.auth.AuthRepository
+import com.mmbazaar.admin.domain.auth.AuthRepositoryProvider
+import com.mmbazaar.admin.domain.catalog.CatalogRepositoryProvider
+import com.mmbazaar.admin.domain.customer.CustomerRepositoryProvider
+import com.mmbazaar.admin.domain.dashboard.DashboardRepositoryProvider
+import com.mmbazaar.admin.domain.finance.FinanceRepositoryProvider
+import com.mmbazaar.admin.domain.inventory.InventoryRepositoryProvider
+import com.mmbazaar.admin.domain.marketing.MarketingRepositoryProvider
+import com.mmbazaar.admin.domain.operations.OperationsRepositoryProvider
+import com.mmbazaar.admin.domain.orders.OrdersRepositoryProvider
+import com.mmbazaar.admin.domain.settings.SettingsRepositoryProvider
+import com.mmbazaar.admin.domain.supplier.SupplierRepositoryProvider
+import com.mmbazaar.admin.domain.catalog.CatalogRepository
+import com.mmbazaar.admin.domain.customer.CustomerRepository
+import com.mmbazaar.admin.domain.finance.FinanceRepository
+import com.mmbazaar.admin.domain.inventory.InventoryRepository
+import com.mmbazaar.admin.domain.marketing.MarketingRepository
+import com.mmbazaar.admin.domain.operations.OperationsRepository
+import com.mmbazaar.admin.domain.orders.OrdersRepository
+import com.mmbazaar.admin.domain.settings.SettingsRepository
+import com.mmbazaar.admin.domain.supplier.SupplierRepository
+import com.mmbazaar.admin.data.finance.SupabaseFinanceRepository
+import com.mmbazaar.admin.data.customer.SupabaseCustomerRepository
+import com.mmbazaar.admin.data.inventory.SupabaseInventoryRepository
+import com.mmbazaar.admin.data.marketing.SupabaseMarketingRepository
+import com.mmbazaar.admin.data.catalog.SupabaseCatalogRepository
+import com.mmbazaar.admin.data.operations.SupabaseOperationsRepository
+import com.mmbazaar.admin.data.orders.SupabaseOrdersRepository
+import com.mmbazaar.admin.data.settings.SupabaseSettingsRepository
+import com.mmbazaar.admin.data.settings.FeatureSettingsControlCenterRepository
+import com.mmbazaar.admin.domain.settings.SettingsControlCenterRepository
+import com.mmbazaar.admin.data.supplier.SupabaseSupplierRepository
 
-class MMBazaarAdminApp : Application() {
+class MMBazaarAdminApp : Application(),
+    AuthRepositoryProvider,
+    CatalogRepositoryProvider,
+    CustomerRepositoryProvider,
+    DashboardRepositoryProvider,
+    FinanceRepositoryProvider,
+    InventoryRepositoryProvider,
+    MarketingRepositoryProvider,
+    OperationsRepositoryProvider,
+    OrdersRepositoryProvider,
+    SettingsRepositoryProvider,
+    SupplierRepositoryProvider {
+    override val dashboardRepository: DashboardRepository by lazy {
+        FeatureDashboardRepository(ordersRepository, catalogRepository, supplierRepository, customerRepository, financeRepository, operationsRepository)
+    }
+
+    override val authRepository: AuthRepository by lazy {
+        SupabaseAuthRepository(SupabaseClient(this))
+    }
+
+    override val inventoryRepository: InventoryRepository by lazy {
+        SupabaseInventoryRepository(SupabaseClient(this), catalogRepository)
+    }
+
+    override val catalogRepository: CatalogRepository by lazy {
+        SupabaseCatalogRepository(SupabaseClient(this), supplierRepository)
+    }
+
+    override val supplierRepository: SupplierRepository by lazy {
+        SupabaseSupplierRepository(SupabaseClient(this))
+    }
+
+    override val ordersRepository: OrdersRepository by lazy {
+        SupabaseOrdersRepository(SupabaseClient(this))
+    }
+
+    override val financeRepository: FinanceRepository by lazy {
+        SupabaseFinanceRepository(SupabaseClient(this))
+    }
+
+    override val customerRepository: CustomerRepository by lazy {
+        SupabaseCustomerRepository(SupabaseClient(this))
+    }
+
+    override val settingsControlCenterRepository: SettingsControlCenterRepository by lazy {
+        FeatureSettingsControlCenterRepository(ordersRepository, catalogRepository, customerRepository, operationsRepository, financeRepository)
+    }
+
+    override val settingsRepository: SettingsRepository by lazy {
+        SupabaseSettingsRepository(SupabaseClient(this))
+    }
+
+    override val operationsRepository: OperationsRepository by lazy {
+        SupabaseOperationsRepository(SupabaseClient(this))
+    }
+
+    override val marketingRepository: MarketingRepository by lazy {
+        SupabaseMarketingRepository(SupabaseClient(this), catalogRepository, settingsRepository)
+    }
+
     override fun onCreate() {
         super.onCreate()
         DynamicColors.applyToActivitiesIfAvailable(this)

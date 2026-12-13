@@ -29,6 +29,18 @@ class DashboardStatsMapperTest {
     }
 
     @Test
+    fun ignoresCustomersWithoutAnyStableIdentity() {
+        val users = listOf(AppUser(id = "", phone = ""))
+        val orders = listOf(Order(user_id = "guest", phone = ""))
+        val chats = listOf(ChatThread(user_id = "guest", phone = ""))
+
+        val result = DashboardStatsMapper.map(users = users, orders = orders, chats = chats, finance = DashboardFinancialSummary())
+
+        assertEquals(0, result.totalCustomers)
+        assertEquals(0, result.blockedCustomers)
+    }
+
+    @Test
     fun deduplicatesCustomersAcrossUsersOrdersAndChats() {
         val users = listOf(
             AppUser(id = "user-1", phone = "01700000001"),

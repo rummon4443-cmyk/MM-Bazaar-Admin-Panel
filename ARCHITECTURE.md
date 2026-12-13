@@ -1,41 +1,74 @@
-# Admin App Architecture
+# MM Bazaar Admin Architecture
 
-The app is being separated incrementally. Existing Android screens and Supabase contracts remain in `:app` while pure business policies move into independently buildable modules.
+This document describes the current feature-first implementation. The detailed migration checklist and per-feature completion evidence live in `FEATURE_MIGRATION_STATUS.md`; that file is the source of truth for progress.
 
-## Gradle modules
+## Current Gradle modules
 
-- `:app`: Android application, navigation, screens, ViewModels, Supabase client and compatibility-facing repository.
-- `:core:model`: shared serializable data models, admin roles/access policy and dashboard projection models.
-- `:feature:catalog-domain`: product filtering, Bengali/English search normalization and catalog search policy. Depends only on `:core:model`.
-- `:feature:orders-domain`: order list filtering policy. Depends only on `:core:model`.
-- `:feature:dashboard-domain`: dashboard statistics projection. Depends only on `:core:model`.
+- `:app`: application entry point and Application composition root.
+- `:core:model`: shared serializable models, roles, access policy and platform-independent policies.
+- `:core:data`: Supabase transport, authentication/session storage, cache and realtime client.
+- `:core:state`: shell-only `AdminSessionViewModel` for admin identity, role/access policy and global feedback. Feature lists, queries and commands must not be added here.
+- `:core:ui`: shared Android resources, reusable UI utilities, AdminToast and the `AdminNavigator` navigation contract.
+- `:feature:admin-shell-ui`: Login/MainActivity shell, navigation implementation and feature screen composition.
+- `:feature:auth-domain`, `:feature:auth-data`, `:feature:auth-ui`: authentication contract, Supabase implementation and login/session UI.
+- `:feature:dashboard-domain`, `:feature:dashboard-data`, `:feature:dashboard-ui`: dashboard read models, cross-feature aggregate composition and dashboard presentation.
+- `:feature:orders-domain`, `:feature:orders-data`, `:feature:orders-ui`: order workflow contract, data implementation and order/refund screens.
+- `:feature:catalog-domain`, `:feature:catalog-data`, `:feature:catalog-ui`: product/category policies, data implementation and catalog screens.
+- `:feature:supplier-domain`, `:feature:supplier-data`, `:feature:supplier-ui`: supplier ledger/sync contracts, data implementation and supplier screens.
+- `:feature:finance-domain`, `:feature:finance-data`, `:feature:finance-ui`: expense and dashboard-finance contracts, data implementation and finance screen.
+- `:feature:customer-domain`, `:feature:customer-data`, `:feature:customer-ui`: customer/review/chat contracts, data implementation and customer screens.
+- `:feature:inventory-domain`, `:feature:inventory-data`, `:feature:inventory-ui`: own-inventory contracts, data implementation and inventory screen.
+- `:feature:operations-domain`, `:feature:operations-data`, `:feature:operations-ui`: staff/activity contracts, data implementation and operations screens.
+- `:feature:marketing-domain`, `:feature:marketing-data`, `:feature:marketing-ui`: banners/ads/coupons/bundles contracts, data implementation and marketing screens.
+- `:feature:settings:settings-domain`, `:feature:settings:settings-data`, `:feature:settings:settings-ui`: settings/control-center contracts, data implementation and settings screens.
+
+The legacy `:data:repository` and generic `:feature:management-ui` modules have been retired. Feature ViewModels live in their owning UI module source sets. Gradle project paths are not yet all nested under `:feature:<name>:`; the accepted nested physical/project layout remains a tracked architecture gap, not a claim of completion.
 
 ## Dependency direction
 
 ```text
 :app
- ├── :core:model
- ├── :feature:catalog-domain ──> :core:model
- ├── :feature:orders-domain  ──> :core:model
- └── :feature:dashboard-domain ──> :core:model
+ └── :feature:admin-shell-ui
+      ├── feature UI modules
+      ├── :core:state
+      ├── :core:data
+      └── :core:ui
+
+feature:<name>-ui  ──> own domain + shared core APIs
+feature:<name>-data ──> own domain + shared core data/model
+feature:<name>-domain ──> platform-independent core model/policies
+:core:ui ──> shared core model/UI dependencies only
 ```
 
-Domain modules must not depend on Android UI, Activities, Fragments, ViewModels, Supabase clients, or another feature module. Shared types belong in `:core:model`; feature-specific rules belong in their feature domain module.
+Cross-feature collaboration must use exported domain contracts or stable shared contracts. A feature UI must not depend on another feature UI or data implementation. A feature data module must not depend on another feature's data implementation. The application composition root wires feature data implementations to repository provider contracts.
 
-## UI feature boundaries
+Dashboard aggregation is composed in `:feature:dashboard-data` from the Orders, Catalog, Supplier, Customer, Finance and Operations domain APIs. Dashboard is a read-only projection: financial formulas and ledger rules remain owned by Finance/Supplier/Inventory domain/data implementations.
 
-Android presentation remains under `app/src/main/java/com/mmbazaar/admin/ui`:
-- `dashboard`: dashboard presentation
-- `orders`: order workflows and supplier handoff
-- `products`: catalog and product workflows
-- `sections`: supplier, own inventory, marketing, customers, communication, settings and feature controls
+## Ownership boundaries
 
-The former combined management screen implementation has been separated into focused files for list presentation, list adapter, dialog support, supplier dialogs, catalog/marketing dialogs, customer/communication dialogs, settings and toggles. These files share the existing `ManagementListFragment` host for backward compatibility; future extraction into independent Android feature modules must preserve its navigation keys and view contracts.
+- `AdminSessionViewModel` owns only shell identity, role/access policy and global feedback.
+- Each feature ViewModel owns its feature state, filters, refresh/query orchestration and commands.
+- `AdminNavigator` is the feature-to-shell navigation contract. MainActivity implements it, owns destination creation, applies access checks and performs cross-feature navigation handoffs.
+- `AdminToast` is the shared Snackbar-based feedback component. Feature ViewModels emit message/error pairs; screens must forward both values.
+- Realtime transport lifecycle is owned by MainActivity. Feature ViewModels refresh only the data relevant to their own repositories in response to their supported events.
 
-## Change safety rules
+## Compatibility and safety rules
 
-1. Do not change Supabase table names, RPC signatures, RLS policies, order statuses, settlement calculations, or serialized model field names as part of UI refactors.
-2. Keep feature-domain code pure and independently unit-testable.
-3. A feature may depend on `:core:model`, but must not depend on another feature's implementation.
-4. Keep the `:app` repository facade and existing Fragment navigation stable until a feature migration is complete.
-5. Run `gradle test` and `gradle assembleDebug` before releasing an APK. APK workflow remains manual-only and requires explicit owner approval.
+1. Preserve Supabase table names, RPC names/signatures/payloads, RLS behavior, order statuses and supplier settlement/accounting formulas.
+2. Preserve serialized model property names, existing database contracts, cache keys and user-visible navigation behavior.
+3. Domain modules remain independent of Android UI, Activities, Fragments and Supabase transport.
+4. Do not reintroduce the monolithic `AdminViewModel`, `AdminRepository`, global feature repository owner, compatibility adapters or generic management screen ownership.
+5. Keep UI-to-data and cross-feature implementation dependencies out of the Gradle graph.
+6. Keep the APK workflow manual-only. The module verification workflow compiles the app and runs available unit tests; it does not authorize APK packaging.
+7. Do not build/package/publish an APK or merge the Draft PR without explicit project-owner authorization.
+
+## Verification and remaining work
+
+The latest successful module verification is Run #105 (`49166061129`): module unit-test tasks and app Kotlin compilation completed successfully. This does not replace runtime/backend verification or visual comparison.
+
+Still tracked in `FEATURE_MIGRATION_STATUS.md`:
+- Complete the audit of each feature's remaining realtime, role-specific and edge-case behavior.
+- Verify navigation/back-stack behavior and backend-dependent flows on a device.
+- Compare all feature screens, grids, forms, dialogs and toast presentation against `docs/design/primary-ui-reference.png`.
+- Finish the accepted nested feature module layout only through incremental, build-verified moves.
+- Keep PR #43 Draft until source migration, automated checks and regression review are complete.
