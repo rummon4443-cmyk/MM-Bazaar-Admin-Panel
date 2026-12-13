@@ -2019,3 +2019,31 @@ Append a dated entry under **Work log / Handoff history** using this template:
   - Resume on `refactor/supplier-domain` / PR #43 from the latest branch head. Do not repeat the retired-module cleanup. Keep the PR Draft; do not build an APK or merge without explicit owner approval.
 
 - Supplier dashboard follow-up: AdminToast is anchored to the existing programmatic content LinearLayout and the toast event error flag is preserved; this screen does not use view binding.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `ae111302f199598cd9575320bfb2ff35ce99aa0e`
+- Latest commit: `e203ddb6436e0321792b37b761de976770ec29fb`
+- Scope: Finish shared toast routing and correct the programmatic Supplier dashboard anchor.
+- Changed files:
+  - `core/ui/src/main/java/com/mmbazaar/admin/ui/AdminToast.kt` — shared Material Snackbar presentation using semantic palette resources.
+  - Catalog, Customer, Finance, Marketing, Orders, Settings and Supplier screen fragments — replace native Toast calls and preserve success/error severity.
+  - `feature/supplier-ui/.../SupplierDashboardFragment.kt` — use the programmatic content container as the toast anchor; no view binding is present on this screen.
+  - `FEATURE_MIGRATION_STATUS.md` — recorded the changes and source verification.
+- Completed:
+  - All 11 previously identified native Toast call sites now use AdminToast; static checks found no remaining Toast.makeText calls in those feature screens.
+  - MarketingManagementFragment package/import header was corrected after the shared helper integration.
+  - SupplierDashboardFragment now passes its existing content LinearLayout and the event's isError value to AdminToast.
+- In progress:
+  - Grid/form presentation and navigation/realtime behavior still need final source review.
+- Pending / not verified:
+  - No Gradle build/tests/CI rerun/APK/device verification, per owner direction.
+- Verification:
+  - Static source inspection of all modified toast call sites and shared helper only.
+- Risks / blockers:
+  - UI source remains build-unverified; no claim of successful compilation or APK readiness.
+- Next action:
+  1. Continue the remaining grid/form/navigation review; keep this file current after each coherent change.
+- Handoff note:
+  - Keep PR #43 Draft. Do not merge or build an APK without explicit approval.
