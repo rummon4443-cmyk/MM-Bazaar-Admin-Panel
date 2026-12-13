@@ -86,6 +86,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
                 _settings.value = loadedSettings
                 _toggles.value = loadedToggles
                 _controlCenterData.value = _controlCenterData.value.copy(settings = loadedSettings)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 showMessage(error.message ?: "সেটিংস লোড করা যায়নি।", true)
             }

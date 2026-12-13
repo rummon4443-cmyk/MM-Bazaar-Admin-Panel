@@ -1903,3 +1903,9 @@ Append a dated entry under **Work log / Handoff history** using this template:
 ### 2026-12-14 | Dashboard contract dependency wiring
 - Added the explicit `:feature:dashboard-domain` dependency to `:core:feature-contracts`, which now exposes DashboardRepository through FeatureRepositoryOwner.
 - Static dependency declaration inspection only. No Gradle tasks, tests, CI, APK or device checks were run.
+
+
+### 2026-12-14 | Settings refresh cancellation handling
+- Updated SettingsViewModel.refresh() to rethrow CancellationException instead of treating ViewModel coroutine cancellation as a user-facing settings-load failure.
+- This aligns the settings fetch path with the cancellation handling already used by its task and control-center refresh flows.
+- Static source inspection only. Gradle tests/build, CI, APK and device checks were not run.
