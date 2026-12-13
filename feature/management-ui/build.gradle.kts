@@ -38,6 +38,5 @@ dependencies {
     implementation(project(":feature:orders-domain"))
     implementation(project(":feature:finance-domain"))
     implementation(project(":feature:customer-domain"))
-    implementation(project(":feature:inventory-domain"))
     testImplementation("junit:junit:4.13.2")
 }
