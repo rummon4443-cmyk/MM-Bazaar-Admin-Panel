@@ -65,7 +65,7 @@ class TogglesFragment : Fragment(R.layout.fragment_toggles) {
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.toggles.collect { toggles ->
+            settingsViewModel.toggles.collect { toggles ->
                 isPopulating = true
                 binding.swBrand.isChecked = toggles.f_p_brand
                 binding.swSize.isChecked = toggles.f_p_size
