@@ -20,7 +20,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.mmbazaar.admin.presentation.R
 import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.presentation.databinding.DialogProductFormBinding
-import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonNull
@@ -35,7 +34,6 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
 
     private var _binding: DialogProductFormBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: AdminViewModel by activityViewModels()
     private val catalogViewModel: CatalogViewModel by activityViewModels()
     private val variantInputs = mutableMapOf<String, EditText>()
     private var uploadingGallery = false
@@ -55,7 +53,7 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
         val hostContext = this@ProductFormBottomSheet.context ?: return@registerForActivityResult
         val currentBinding = _binding ?: return@registerForActivityResult
 
-        viewModel.showMsg("ছবি Supabase Storage-এ আপলোড হচ্ছে...")
+        catalogViewModel.showMsg("ছবি Supabase Storage-এ আপলোড হচ্ছে...")
         currentBinding.btnUploadMainImg.isEnabled = false
         currentBinding.btnUploadGalleryImg.isEnabled = false
 
@@ -80,9 +78,9 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
                         activeBinding.etImageUrl.setText(url)
                     }
                 }
-                viewModel.showMsg("ছবি আপলোড সফল")
+                catalogViewModel.showMsg("ছবি আপলোড সফল")
             }.onFailure {
-                viewModel.showMsg("ছবি আপলোড ব্যর্থ: ${it.message}", true)
+                catalogViewModel.showMsg("ছবি আপলোড ব্যর্থ: ${it.message}", true)
             }
 
             _binding?.let { activeBinding ->
@@ -117,10 +115,10 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val pid = arguments?.getString("PID")
-        editingProduct = if (pid != null) viewModel.products.value.find { it.id == pid } else null
+        editingProduct = if (pid != null) catalogViewModel.products.value.find { it.id == pid } else null
         val defaultOwn = arguments?.getBoolean("OWN") ?: false
-        val cats = viewModel.categories.value
-        val sups = viewModel.suppliers.value
+        val cats = catalogViewModel.categories.value
+        val sups = catalogViewModel.suppliers.value
 
         binding.spCategory.adapter = ArrayAdapter(
             requireContext(),
@@ -153,7 +151,7 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
             val hasOptions = binding.etSizes.text?.isNotBlank() == true ||
                 binding.etColors.text?.isNotBlank() == true
             if (!hasOptions) {
-                viewModel.showMsg("ভ্যারিয়েন্ট তৈরির আগে সাইজ বা কালার যোগ করুন।", true)
+                catalogViewModel.showMsg("ভ্যারিয়েন্ট তৈরির আগে সাইজ বা কালার যোগ করুন।", true)
             } else {
                 buildVariants(editingProduct?.variant_stock ?: emptyMap())
             }
@@ -198,7 +196,7 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
                 else -> null
             }
             if (validationError != null) {
-                viewModel.showMsg(validationError, true)
+                catalogViewModel.showMsg(validationError, true)
                 return@setOnClickListener
             }
 
@@ -230,7 +228,7 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
             }
 
             binding.btnSaveProduct.isEnabled = false
-            viewModel.runTask("প্রোডাক্ট সেভ হয়েছে", "products") {
+            catalogViewModel.runTask("প্রোডাক্ট সেভ হয়েছে", "products") {
                 catalogViewModel.saveProduct(editingProduct?.id, payload)
             }
             dismiss()
