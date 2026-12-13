@@ -650,3 +650,38 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Continue the remaining feature repository/data extraction, beginning with orders/catalog boundaries and reducing AdminViewModel ownership. Keep all legacy operations until each consumer is migrated.
 - Handoff note:
   - Finance and Customer now have dedicated domain/data/UI modules. FeatureRepositoryOwner is in core:feature-contracts. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Scope: Establish the Orders domain contract and feature-owned data boundary; remove direct legacy repository construction from OrdersViewModel.
+- Changed files:
+  - `feature/orders-domain/src/main/kotlin/com/mmbazaar/admin/domain/orders/OrdersRepository.kt` — added the feature-owned orders query/command contract.
+  - `feature/orders-data/build.gradle.kts`, `feature/orders-data/src/main/AndroidManifest.xml`, and `feature/orders-data/src/main/java/com/mmbazaar/admin/data/orders/LegacyOrdersDataRepository.kt` — created the orders-data module and a transitional implementation of the new domain contract.
+  - `core/feature-contracts/build.gradle.kts` and `core/feature-contracts/src/main/kotlin/com/mmbazaar/admin/ui/FeatureRepositoryOwner.kt` — exposed OrdersRepository through the application composition boundary.
+  - `feature/orders-domain/build.gradle.kts` — added serialization JSON for the JsonObject contract type.
+  - `feature/orders-ui/src/main/java/com/mmbazaar/admin/ui/orders/OrdersViewModel.kt` — now receives OrdersRepository from FeatureRepositoryOwner rather than constructing SupabaseClient/AdminRepository itself.
+  - `feature/orders-ui/build.gradle.kts` — removed direct core:data and data:repository dependencies and added core:feature-contracts.
+  - `app/build.gradle.kts`, `app/src/main/java/com/mmbazaar/admin/MMBazaarAdminApp.kt`, and `settings.gradle.kts` — registered and composed the orders-data module.
+  - `FEATURE_MIGRATION_STATUS.md` — recorded the Orders boundary and remaining legacy coupling.
+- Completed:
+  - Orders now has an explicit feature-domain repository contract covering cache reads, order fetch/status/refund/delete/note operations and supplier fulfillment/courier operations.
+  - OrdersViewModel no longer constructs SupabaseClient or AdminRepository; it consumes the app-provided OrdersRepository.
+  - Orders UI no longer declares direct dependencies on core:data or data:repository; the legacy app-wide AdminViewModel remains in OrdersFragment for list/filter state and is a known interim dependency.
+  - Application composition exposes OrdersRepository through core:feature-contracts.
+- Pending / not changed:
+  - `:feature:orders-data` currently delegates to the existing LegacyOrdersRepository/AdminRepository implementation. It is a feature-owned adapter boundary, not yet a fully independent Supabase implementation.
+  - OrdersFragment still consumes AdminViewModel for shared order list/filter/settings state; extracting that state and refresh ownership remains pending.
+  - Existing data/repository OrdersRepository contract/adapter remains for management-ui's legacy order operations and should be retired only after those consumers migrate.
+  - No order status semantics, refund handling, supplier fulfillment payloads, courier behavior, cache keys, RPCs or backend paths were changed.
+- Verification:
+  - Verified OrdersRepository contract methods are represented by the adapter, OrdersViewModel injects FeatureRepositoryOwner, and module/app registration and dependency edits exist on the branch.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - Orders data adapter and new module dependency graph have not been compiled.
+  - The adapter still depends on the shared data/repository module; replace the delegate with direct feature-owned Supabase operations before treating Orders data isolation as complete.
+- Next action:
+  1. Extract Orders list state/refresh away from AdminViewModel, then replace the transitional orders-data adapter with direct Supabase operations while preserving all current order/refund/fulfillment semantics.
+- Handoff note:
+  - Orders domain and feature data boundary are now established, but implementation is transitional. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
