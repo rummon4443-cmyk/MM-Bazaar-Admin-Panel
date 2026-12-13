@@ -62,7 +62,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         }.bind(view)
 
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.settings.collect { s ->
+            settingsViewModel.settings.collect { s ->
                 if (hasUnsavedChanges && !isSettingsUiMatching(s)) {
                     updateHealthStatus()
                     return@collect
@@ -104,7 +104,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                 viewModel.showMsg(errors.first(), true)
                 return@setOnClickListener
             }
-            val updated = viewModel.settings.value.copy(
+            val updated = settingsViewModel.settings.value.copy(
                 store_name = binding.etStoreName.text.toString().trim(),
                 marquee = binding.etMarquee.text.toString().trim(),
                 phone = binding.etPhone.text.toString().trim(),
