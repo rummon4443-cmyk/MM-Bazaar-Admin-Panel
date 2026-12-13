@@ -37,6 +37,8 @@ dependencies {
     implementation(project(":feature:finance-data"))
     implementation(project(":feature:orders-data"))
     implementation(project(":feature:customer-domain"))
+    implementation(project(":feature:catalog-domain"))
+    implementation(project(":feature:catalog-data"))
     implementation(project(":feature:orders-domain"))
     implementation(project(":feature:supplier-domain"))
     implementation(project(":feature:supplier-data"))
