@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.domain.supplier
 
+import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.model.ResellhatSyncEvent
 import com.mmbazaar.admin.data.model.ResellhatSyncRun
 import com.mmbazaar.admin.data.model.Supplier
@@ -8,6 +10,8 @@ import kotlinx.serialization.json.JsonObject
 /** Feature-owned supplier, settlement and fulfillment repository contract. */
 interface SupplierRepository {
     suspend fun fetchSuppliers(): List<Supplier>
+    suspend fun fetchSupplierProducts(): List<Product>
+    suspend fun fetchSupplierOrders(): List<Order>
     suspend fun saveSupplier(id: String?, payload: JsonObject)
     suspend fun deleteSupplier(id: String)
     suspend fun fetchSupplierSettlement(supplierId: String): JsonObject
