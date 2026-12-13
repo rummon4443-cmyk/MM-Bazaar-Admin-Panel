@@ -523,6 +523,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                         "পণ্যের আসল দাম: ৳${amount("product_cost_total").toInt()}\n" +
                         "সাপ্লায়ারের ডেলিভারি: ৳${amount("delivery_cost_total").toInt()}\n" +
                         "অন্যান্য কর্তন: ৳${amount("other_deductions_total").toInt()}\n" +
+                        "রিটার্ন / সমন্বয়: ৳${amount("adjustments_total").toInt()}\n" +
                         "আপনাকে পাঠিয়েছে: ৳${amount("remitted_total").toInt()}\n\n" +
                         "সাপ্লায়ারের কাছে আপনার পাওনা: ৳${amount("outstanding").toInt()}"
                     AlertDialog.Builder(requireContext()).setTitle("সাপ্লায়ার হিসাব • ${s.name}")
