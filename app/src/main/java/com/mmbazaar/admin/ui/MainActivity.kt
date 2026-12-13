@@ -4,7 +4,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import android.util.Log
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
@@ -43,7 +42,7 @@ class MainActivity : AppCompatActivity() {
             viewModel.adminRole.value = role
         } catch (error: Exception) {
             Log.e("MMAdminStartup", "MainActivity view initialization failed", error)
-            Toast.makeText(this, "অ্যাপ শুরু করা যায়নি: ${error.localizedMessage ?: "unknown error"}", Toast.LENGTH_LONG).show()
+            AdminUtils.showFeedback(binding.root, "অ্যাপ শুরু করা যায়নি: " + (error.localizedMessage ?: "unknown error"), true)
             finish()
             return
         }
@@ -68,11 +67,7 @@ class MainActivity : AppCompatActivity() {
                 Log.i("MMAdminStartup", "Fragment opened: ${frag::class.java.simpleName}")
             } catch (error: Exception) {
                 Log.e("MMAdminStartup", "Fragment open failed: ${frag::class.java.simpleName}", error)
-                Toast.makeText(
-                    this,
-                    "পেজ খুলতে সমস্যা হয়েছে: ${error.localizedMessage ?: "unknown error"}",
-                    Toast.LENGTH_LONG
-                ).show()
+                AdminUtils.showFeedback(binding.root, "পেজ খুলতে সমস্যা হয়েছে: " + (error.localizedMessage ?: "unknown error"), true)
                 return@setOnItemSelectedListener false
             }
             true
@@ -118,11 +113,7 @@ class MainActivity : AppCompatActivity() {
                     if (now - lastBackTime < 2000) finish()
                     else {
                         lastBackTime = now
-                        Toast.makeText(
-                            this@MainActivity,
-                            "বের হতে আবার ব্যাক চাপুন",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        AdminUtils.showFeedback(binding.root, "বের হতে আবার ব্যাক চাপুন")
                     }
                 }
             }
