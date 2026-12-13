@@ -1224,7 +1224,7 @@ Append a dated entry under **Work log / Handoff history** using this template:
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Starting commit: `57d65dbb4c10815707fe5eed411b97717b516eb3`
-- Ending commit: <to be recorded by this handoff commit>
+- Ending commit: `59b67fba089618bfc52c9525401ec6e8c955bb25` (implementation commit; this documentation-only follow-up records the final handoff SHA).
 - Scope: Remove the SettingsControlCenter helper's direct dependency on the application-wide AdminViewModel by introducing an immutable read model and an explicit save action.
 - Changed files:
   - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/settings/SettingsControlCenter.kt` — added `SettingsControlCenterData` containing the exact settings, dashboard, product, order, customer, category, activity and refresh values used by the helper; changed the helper to read through a snapshot provider and call an injected settings-save action; removed its AdminViewModel import and all direct AdminViewModel/repository accesses.
