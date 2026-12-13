@@ -89,6 +89,9 @@ class AdminRepository(val client: SupabaseClient) {
     suspend fun fetchExpenses(): List<Expense> = fetchAllRows("expenses?select=*&order=created_at.desc")
     suspend fun fetchLogs(): List<ActivityLog> = j.decodeFromString(client.get("activity_logs?select=*&order=at.desc&limit=60"))
 
+    suspend fun fetchDashboardFinancialSummary(): DashboardFinancialSummary =
+        j.decodeFromString(client.rpc("admin_get_dashboard_financial_summary", "{}"))
+
     suspend fun fetchSettings(): Pair<GlobalSettings, FeatureToggles> {
         val rows = j.decodeFromString<List<SettingRow>>(client.rpc("admin_get_settings", "{}"))
         var gs = GlobalSettings(); var ft = FeatureToggles()
