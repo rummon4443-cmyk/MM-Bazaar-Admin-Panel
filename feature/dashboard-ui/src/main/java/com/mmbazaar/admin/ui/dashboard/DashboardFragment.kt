@@ -46,6 +46,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
     private val viewModel: AdminViewModel by activityViewModels()
+    private val activityLogViewModel: DashboardActivityLogViewModel by activityViewModels()
     private val headerAnimators = mutableListOf<Animator>()
     private var chartRangeDays: Int? = 30
     private var chartRangeLabel = "Last 30 days"
@@ -82,7 +83,15 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         runDashboardSafely("dashboard customization") { setupDashboardCustomization() }
         runDashboardSafely("report center") { setupReportCenter() }
         runDashboardSafely("widget preferences") { applyDashboardWidgetPreferences() }
-        binding.swipeRefreshDash.setOnRefreshListener { viewModel.refreshAll() }
+        binding.swipeRefreshDash.setOnRefreshListener {
+            viewModel.refreshAll()
+            viewLifecycleOwner.lifecycleScope.launch {
+                activityLogViewModel.refreshActivityLogs()
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            activityLogViewModel.ensureActivityLogsLoaded()
+        }
 
         binding.btnHeaderMessages.setOnClickListener {
             (activity as? AdminNavigator)?.openMessages()
@@ -230,7 +239,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                     }
                 }
                 launch {
-                    viewModel.logs.collect { updateRecentActivity(it) }
+                    activityLogViewModel.activityLogs.collect { updateRecentActivity(it) }
                 }
             }
         }

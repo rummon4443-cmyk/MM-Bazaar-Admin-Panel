@@ -53,7 +53,6 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
     val chats = MutableStateFlow<List<ChatThread>>(emptyList())
     val expenses = MutableStateFlow<List<Expense>>(emptyList())
     val dashboardFinance = MutableStateFlow(DashboardFinancialSummary())
-    val logs = MutableStateFlow<List<ActivityLog>>(emptyList())
     val settings = MutableStateFlow(GlobalSettings())
     val toggles = MutableStateFlow(FeatureToggles())
     val isRefreshing = MutableStateFlow(false)
@@ -117,7 +116,7 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
                 val remaining = listOf(
                     "suppliers", "expenses", "chats", "settings",
                     "banners", "ads", "coupons", "users", "reviews",
-                    "bundles", "activity_logs"
+                    "bundles"
                 )
                 val semaphore = Semaphore(3)
 
@@ -161,7 +160,6 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
             "users" -> users.value = repo.fetchUsers()
             "reviews" -> reviews.value = repo.fetchReviews()
             "expenses" -> expenses.value = repo.fetchExpenses()
-            "activity_logs" -> logs.value = repo.fetchLogs()
             "settings" -> repo.fetchSettings().let { (gs, ft) ->
                 settings.value = gs
                 toggles.value = ft
