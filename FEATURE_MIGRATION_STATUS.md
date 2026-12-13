@@ -1877,3 +1877,5 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - DashboardActivityLogViewModel now consumes DashboardRepository rather than OperationsRepository directly.
 - Removed all direct feature-domain dependencies from dashboard-ui except dashboard-domain; cross-feature composition remains in dashboard-data.
 - Static source inspection only; build/tests/CI/APK/device verification not run.
+
+- Removed the remaining unused `:feature:inventory-domain` dependency from catalog-ui after confirming no Catalog UI source imports Inventory domain types.
