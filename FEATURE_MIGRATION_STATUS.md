@@ -719,3 +719,37 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Extract the OrdersFragment list/query/refresh state into OrdersViewModel and an orders-owned UI state flow. Then continue Catalog and Supplier repository boundaries.
 - Handoff note:
   - Orders now has a direct feature-owned data implementation. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Scope: Establish a Supplier domain repository contract and application-composed supplier-data boundary.
+- Changed files:
+  - `feature/supplier-domain/src/main/kotlin/com/mmbazaar/admin/domain/supplier/SupplierRepository.kt` — added supplier, settlement, remittance, COD, adjustment and Resellhat sync contracts.
+  - `feature/supplier-domain/build.gradle.kts` — added serialization JSON for JsonObject boundary types.
+  - `feature/supplier-data/build.gradle.kts`, `feature/supplier-data/src/main/AndroidManifest.xml`, and `feature/supplier-data/src/main/java/com/mmbazaar/admin/data/supplier/LegacySupplierDataRepository.kt` — created the supplier-data feature module and transitional adapter.
+  - `core/feature-contracts/build.gradle.kts` and `core/feature-contracts/src/main/kotlin/com/mmbazaar/admin/ui/FeatureRepositoryOwner.kt` — exposed SupplierRepository through the application composition contract.
+  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/supplier/SupplierViewModel.kt` — now receives SupplierRepository through FeatureRepositoryOwner instead of constructing AdminRepository.
+  - `feature/management-ui/build.gradle.kts` — added the feature-contracts dependency required by SupplierViewModel.
+  - `app/build.gradle.kts`, `app/src/main/java/com/mmbazaar/admin/MMBazaarAdminApp.kt`, and `settings.gradle.kts` — registered and composed the supplier-data module.
+  - `FEATURE_MIGRATION_STATUS.md` — recorded supplier boundary and current transitional implementation.
+- Completed:
+  - Supplier now has a domain contract covering supplier CRUD, settlement reads, COD, adjustments, remittance/payment/reset, Resellhat sync runs/events, sync trigger and image backfill.
+  - SupplierViewModel no longer constructs SupabaseClient/AdminRepository directly; it receives the app-composed SupplierRepository.
+  - Application composition exposes SupplierRepository through core:feature-contracts.
+- Pending / not changed:
+  - Supplier data adapter currently delegates to LegacySupplierRepository/AdminRepository; direct supplier Supabase implementation remains pending.
+  - SupplierViewModel and SupplierDashboardFragment remain in management-ui; dedicated supplier-ui extraction and navigation ownership remain pending.
+  - Settlement, COD, remittance, balance, Resellhat sync and image backfill backend semantics are unchanged.
+- Verification:
+  - Confirmed SupplierRepository interface methods are forwarded by the adapter and SupplierViewModel now consumes FeatureRepositoryOwner.
+  - Confirmed app composition and module registration/dependency changes exist.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - Supplier domain/data modules and updated management-ui dependency graph have not been compiled.
+  - The transitional adapter still relies on the monolithic AdminRepository; do not remove legacy supplier methods until direct implementation and all consumer migrations are complete.
+- Next action:
+  1. Replace the transitional supplier-data adapter with direct Supabase operations, preserving supplier settlement/accounting calculations and all existing RPC contracts. Then extract Supplier UI out of management-ui.
+- Handoff note:
+  - Supplier now has a domain contract and feature-owned adapter boundary. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
