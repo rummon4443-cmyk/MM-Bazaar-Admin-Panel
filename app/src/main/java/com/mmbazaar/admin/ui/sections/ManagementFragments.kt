@@ -247,7 +247,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                 }
                 "banners" -> viewModel.banners.collectLatest { list ->
                     adapter.submit(filterRows(list.map { b ->
-                        RowUi(b.title.ifBlank { "ব্যানার" }, "অর্ডার: ${b.sort_order} • ${if (b.is_active) "সক্রিয়" else "নিষ্ক্রিয়"}", b.image_url, actions = listOf(
+                        RowUi(b.title.ifBlank { "ব্যানার" }, "অর্ডার: ${b.sort_order} • ${if (b.is_active) "সক্রিয়" else "নিষ্ক্রিয়"}", b.image_url.takeUnless { it.startsWith("mmbazaar-banner://") }, badge = if (b.image_url.startsWith("mmbazaar-banner://")) "BRAND" else null, actions = listOf(
                             "এডিট" to { showBannerDialog(b) },
                             "ডিলিট" to {
                                 confirmDestructive("ব্যানার ডিলিট", "এই ব্যানারটি মুছে ফেলবেন?") {
@@ -665,8 +665,35 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
     private fun showBannerDialog(b: Banner?) {
         val box = formContainer()
         val title = supplierField(box, "ব্যানারের শিরোনাম", b?.title ?: "")
-        val image = supplierField(box, "ছবির URL *", b?.image_url ?: "", android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI)
-        val link = supplierField(box, "গন্তব্য URL", b?.link_url ?: "", android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI)
+        val templates = listOf(
+            "MM BAZAAR Signature" to "mmbazaar-banner://signature",
+            "New Collection" to "mmbazaar-banner://collection",
+            "Special Deals" to "mmbazaar-banner://deals"
+        )
+        box.addView(TextView(requireContext()).apply {
+            text = "ব্যানারের ডিজাইন"
+            textSize = 12f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(android.graphics.Color.rgb(71, 85, 105))
+            setPadding(dp(2), dp(10), dp(2), dp(6))
+        })
+        val template = Spinner(requireContext()).apply {
+            adapter = ArrayAdapter(
+                requireContext(),
+                android.R.layout.simple_spinner_dropdown_item,
+                templates.map { it.first }
+            ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+            val selected = templates.indexOfFirst { it.second == b?.image_url }.coerceAtLeast(0)
+            setSelection(selected)
+        }
+        box.addView(template, LinearLayout.LayoutParams(-1, dp(50)))
+        box.addView(TextView(requireContext()).apply {
+            text = "ছবি আপলোড লাগবে না। User App নিজেই MM BAZAAR-এর ব্র্যান্ড ডিজাইনে ব্যানার তৈরি করবে।"
+            textSize = 11f
+            setTextColor(android.graphics.Color.rgb(100, 116, 139))
+            setPadding(dp(2), dp(4), dp(2), dp(8))
+        })
+        val link = supplierField(box, "গন্তব্য URL (ঐচ্ছিক)", b?.link_url ?: "", android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI)
         val order = supplierField(
             box, "সাজানোর ক্রম", (b?.sort_order ?: 1).toString(),
             android.text.InputType.TYPE_CLASS_NUMBER
@@ -678,14 +705,12 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         }
         box.addView(active)
         showValidatedForm(
-            AlertDialog.Builder(requireContext()).setTitle(if (b == null) "নতুন ব্যানার" else "ব্যানার এডিট").setView(formScroll(box)),
+            AlertDialog.Builder(requireContext()).setTitle(if (b == null) "নতুন ব্র্যান্ড ব্যানার" else "ব্র্যান্ড ব্যানার এডিট").setView(formScroll(box)),
             validate = {
-                val imageUrl = image.text.toString().trim()
                 val linkUrl = link.text.toString().trim()
+                val scheme = runCatching { android.net.Uri.parse(linkUrl).scheme }.getOrNull()
                 when {
-                    imageUrl.isBlank() -> "ব্যানারের ছবির URL দিন।"
-                    !android.util.Patterns.WEB_URL.matcher(imageUrl).matches() -> "সঠিক ছবির URL দিন।"
-                    linkUrl.isNotBlank() && !android.util.Patterns.WEB_URL.matcher(linkUrl).matches() -> "গন্তব্য URL সঠিক নয়।"
+                    linkUrl.isNotBlank() && scheme !in listOf("http", "https", "mmbazaar") -> "গন্তব্য URL http(s) অথবা mmbazaar হতে হবে।"
                     (order.text.toString().toIntOrNull() ?: -1) < 0 -> "সাজানোর ক্রম শূন্য বা তার বেশি দিন।"
                     else -> null
                 }
@@ -693,13 +718,13 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             onSave = {
                 val payload = buildJsonObject {
                     put("title", title.text.toString().trim())
-                    put("image_url", image.text.toString().trim())
+                    put("image_url", templates[template.selectedItemPosition.coerceIn(templates.indices)].second)
                     put("link_url", link.text.toString().trim())
                     put("sort_order", order.text.toString().toIntOrNull() ?: 1)
                     put("is_active", active.isChecked)
                     if (b == null) put("created_at", AdminUtils.nowIso())
                 }
-                viewModel.runTask("ব্যানার সেভ হয়েছে", "banners") { viewModel.repo.saveBanner(b?.id, payload) }
+                viewModel.runTask("ব্র্যান্ড ব্যানার সেভ হয়েছে", "banners") { viewModel.repo.saveBanner(b?.id, payload) }
             }
         )
     }
