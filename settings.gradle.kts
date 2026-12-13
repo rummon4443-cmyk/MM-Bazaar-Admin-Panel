@@ -26,6 +26,7 @@ include(
     ":feature:finance-domain",
     ":feature:finance-data",
     ":feature:customer-domain",
+    ":feature:customer-data",
     ":feature:finance-ui",
     ":feature:customer-ui",
     ":feature:inventory-domain"
