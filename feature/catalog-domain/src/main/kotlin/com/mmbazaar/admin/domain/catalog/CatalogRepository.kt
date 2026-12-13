@@ -1,0 +1,25 @@
+package com.mmbazaar.admin.domain.catalog
+
+import com.mmbazaar.admin.data.model.Category
+import com.mmbazaar.admin.data.model.Product
+import com.mmbazaar.admin.data.model.ProductCategoryReview
+import kotlinx.serialization.json.JsonObject
+
+/** Catalog feature contract; image payloads cross the boundary as JPEG bytes. */
+interface CatalogRepository {
+    fun readCachedProducts(): List<Product>
+    fun readCachedCategories(): List<Category>
+    suspend fun fetchProducts(): List<Product>
+    suspend fun fetchCategories(): List<Category>
+    suspend fun searchProductIds(query: String): List<String>
+    suspend fun adjustSimpleStock(id: String, current: Int, delta: Int)
+    suspend fun adjustVariantStock(product: Product, variantKey: String, delta: Int)
+    suspend fun saveProduct(id: String?, payload: JsonObject)
+    suspend fun deleteProduct(id: String)
+    suspend fun fetchCategoryReviews(): List<ProductCategoryReview>
+    suspend fun runCategoryVisionBatch(limit: Int): JsonObject
+    suspend fun approveCategoryReview(productId: String, categoryId: String)
+    suspend fun saveCategory(id: String?, name: String, order: Int, active: Boolean)
+    suspend fun deleteCategory(id: String)
+    suspend fun uploadImageToSupabaseStorage(imageJpeg: ByteArray): Result<String>
+}
