@@ -13,7 +13,11 @@ object DashboardStatsMapper {
         finance: DashboardFinancialSummary
     ): DashboardStats {
         val uniqueCustomers = buildSet {
-            users.forEach { add(it.id.ifBlank { it.phone }) }
+            users.forEach { user ->
+                user.id.ifBlank { user.phone }
+                    .takeIf { it.isNotBlank() }
+                    ?.let(::add)
+            }
             orders.forEach { order ->
                 if (order.user_id != "guest" && order.user_id.isNotBlank()) {
                     add(order.user_id)
