@@ -480,3 +480,45 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Create the Customer-owned Fragment and adapter in `:feature:customer-ui`, consume `CustomerViewModel.users/reviews/chats`, and wire it through the shell's existing navigation boundary. First add domain-level query contracts for order summaries and product summaries needed by the existing UI (and preserve chat settings behavior); then route only `users`, `reviews`, and `chats` away from ManagementListFragment and remove `:feature:management-ui -> :feature:customer-ui`.
 - Handoff note:
   - Continue from this commit. Do not repeat the ViewModel move or its state-flow additions. Do not move the mixed staff/customer dialogs file wholesale. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `e38abe1f36d623f8963a207b5db8684b817f6441`
+- Ending commit: recorded by this status-document commit.
+- Scope: Extract the users/reviews/chats list screen from generic management-ui into customer-ui and route those three section keys through the application shell.
+- Changed files:
+  - `feature/customer-domain/src/main/kotlin/com/mmbazaar/admin/domain/customer/CustomerRepository.kt` — added customer-owned query boundary methods for customer order context, product summaries and global settings.
+  - `data/repository/src/main/java/com/mmbazaar/admin/data/repository/LegacyFeatureRepositoryAdapters.kt` — implemented the context queries through existing AdminRepository fetch methods; no backend query/RPC contract changed.
+  - `feature/customer-ui/src/main/java/com/mmbazaar/admin/ui/customers/CustomerViewModel.kt` — added customer-owned order/product/settings state and refresh flows; retained customer commands and chat auto-welcome behavior.
+  - `feature/customer-ui/src/main/java/com/mmbazaar/admin/ui/customers/CustomerListFragment.kt` — created customer-owned users/reviews/chats screen, row adapter, customer order dialog, review reply/delete actions and chat polling/send dialog using shared presentation bindings.
+  - `feature/customer-ui/build.gradle.kts` — added core presentation, Fragment, RecyclerView, Material, lifecycle and Coil dependencies required by the extracted screen.
+  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/sections/ManagementFragments.kt` — removed CustomerViewModel ownership and customer list rendering branches; non-customer management sections remain.
+  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/sections/CustomerCommunicationDialogs.kt` — retained the staff dialog while removing customer order/chat dialogs from management-ui.
+  - `feature/management-ui/build.gradle.kts` — removed the interim management-ui -> customer-ui dependency.
+  - `feature/admin-shell-ui/src/main/java/com/mmbazaar/admin/ui/MainActivity.kt` — routes only `users`, `reviews`, and `chats` to CustomerListFragment.
+  - `feature/admin-shell-ui/build.gradle.kts` — added the shell -> customer-ui composition dependency.
+  - `FEATURE_MIGRATION_STATUS.md` — recorded this implementation and the remaining verification/handoff.
+- Completed:
+  - Customer UI now owns the users, reviews and chats screen and its list adapter/dialog behavior.
+  - Customer screen state is loaded through CustomerViewModel and the customer-domain contract, not AdminViewModel.
+  - Guest customer synthesis continues to match order user IDs and phone numbers; review product titles continue to resolve from products; chat auto-welcome continues to use GlobalSettings.
+  - Generic ManagementListFragment remains responsible for refunds, suppliers, catalog/marketing, activity and staff.
+  - management-ui no longer depends on customer-ui; admin-shell-ui composes the customer feature at the navigation boundary.
+  - Shared presentation layout and row binding remain in core:ui; no duplicate layout resources were introduced.
+- Pending / not changed:
+  - Customer repository implementation is still a legacy adapter backed by AdminRepository; independent customer-data module remains pending.
+  - Finance expense presentation remains in DashboardFragment; Finance screen extraction remains pending.
+  - No backend tables, RPC names/signatures, payload keys, serialization formats, cache policy, role checks or settlement semantics were changed.
+- Verification:
+  - Re-read relevant screen, dialog, navigation, repository and Gradle ownership files before editing.
+  - GitHub source writes completed; the resulting branch tree was fetched to verify all 10 code/build changes exist.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - The extracted fragment and dependency graph have not been compiled. Verify Kotlin compilation, Android resource visibility, view binding generation and lifecycle behavior with Gradle before claiming build success.
+  - Initial refresh failures leave existing state untouched; explicit refresh reports failures. A dedicated loading/error state can be added if needed without changing backend behavior.
+- Next action:
+  1. Inspect the new customer feature source/dependency graph for compile issues and stale CustomerViewModel/customer-dialog references. Then continue Finance screen ownership extraction and independent feature data modules. Do not merge PR #43.
+- Handoff note:
+  - Customer screen extraction is implemented. Continue from the current branch head; do not restore the management-ui -> customer-ui dependency or customer list ownership in AdminViewModel. Keep PR #43 Draft; no merge or APK generation without explicit authorization.
