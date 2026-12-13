@@ -2057,3 +2057,38 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Confirmed the shared Material3 grid/card/form layouts are already in place and standardized all identified native toast calls through AdminToast.
 - Navigation back-stack, grid/form interaction, toast rendering and dashboard accounting remain runtime/visual-unverified because no build or device checks were run.
 - Latest inspected branch head before this status update: `f16acb55f50ccc18469935d02612e69da4afb070`.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `e203ddb6436e0321792b37b761de976770ec29fb`
+- Ending commit: `8f4606d61772b93491d55586c1b68ca336ac1f84` (search-policy source fix; handoff document update follows)
+- Scope: Unblock the first confirmed Kotlin compilation failure without violating the feature dependency direction.
+- Changed files:
+  - `core/model/src/main/kotlin/com/mmbazaar/admin/data/search/AdminSearchText.kt` — introduced the platform-independent AdminSearchText policy in `:core:model`, preserving the existing NFC normalization and Bengali/English synonym-token behavior.
+  - `core/ui/src/main/java/com/mmbazaar/admin/util/AdminUtils.kt` — changed the import to the shared core-model package; no feature-domain dependency was added to core UI.
+  - `FEATURE_MIGRATION_STATUS.md` — this handoff entry records the CI failure and correction.
+- Completed:
+  - Inspected failed workflow run #47 (run ID `49162896735`) and job log (job ID `151235717961`); confirmed the stale repository task is no longer the blocker.
+  - Confirmed the old import pointed from `:core:ui` into `:feature:catalog-domain`, while `:core:ui` intentionally has no feature-domain dependency.
+  - Moved the shared search normalization/synonym policy into `:core:model` and redirected AdminUtils to that shared API.
+  - Preserved the old catalog-domain implementation untouched in this first corrective pass to avoid breaking existing feature-domain callers while compilation is re-established.
+- In progress:
+  - Re-run module verification to discover any subsequent compile/test failures.
+  - Audit whether Catalog domain can delegate to the shared core policy without introducing duplicate synonym logic.
+- Pending / not changed:
+  - No APK build, device verification, PR merge or architecture-rule change.
+  - Navigation/realtime edge-case and UI grid/form visual audits remain pending.
+- Architecture / dependency decisions:
+  - Shared pure Kotlin text normalization belongs in `:core:model`; `:core:ui` must not depend on `:feature:catalog-domain`.
+  - No dependency edge or backend/database contract was changed.
+- Verification:
+  - Failed workflow #47: `https://github.com/rummon4443-cmyk/MM-Bazaar-Admin-Panel/actions/runs/49162896735`.
+  - Exact blocker: `:core:ui:compileDebugKotlin` reported unresolved package `com.mmbazaar.admin.data.filter` and unresolved `AdminSearchText` in AdminUtils.kt.
+  - Source changes were committed to the PR branch; a new CI run has not yet completed. Compilation is **Not yet verified**.
+- Risks / blockers:
+  - The shared utility correction is source-level until CI confirms it. Other modules may reveal additional errors after this task passes.
+- Next action:
+  1. Trigger/inspect the verification workflow for the new branch head and fix the next confirmed blocker only.
+- Handoff note:
+  - Continue from the latest PR head, not the starting SHA above. Keep PR #43 Draft; do not build an APK or merge without explicit owner approval.
