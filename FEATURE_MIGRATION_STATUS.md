@@ -38,7 +38,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Navigation boundary | In progress | `AdminNavigator` is the navigation interface; shared management section/dialog code remains. |
 | Removal of legacy `AdminViewModel` | Done | Replaced AdminViewModel with AdminSessionViewModel for shell identity/role, authorization and feedback only. Realtime transport is now started/stopped by MainActivity; feature lists, queries, repositories and refresh orchestration are all feature-owned. |
 | Removal of legacy `AdminRepository` | Done | Removed the `:data:repository` module, monolithic AdminRepository, legacy adapters and duplicate data-layer contracts. App runtime modules now depend on feature-owned repository implementations. |
-| Automated verification | Not verified | No Gradle compilation or module tests have been run for the current PR head. |
+| Automated verification | In progress / not verified | PR head workflow run #44 failed before executing Gradle tasks because the workflow still referenced retired project `:data:repository`; that obsolete task was removed in commit `545abf74e6abe15d0df421333699698ba9609f4c`. A new run for the correction has not yet been confirmed. |
 | APK/device verification | Not run | No APK has been built; do not build one without explicit user authorization. |
 
 ## Required migration sequence
@@ -1981,3 +1981,39 @@ Append a dated entry under **Work log / Handoff history** using this template:
 
 
 - Shared toast refinement: AdminToast now uses the app's semantic status_success/status_danger and palette_ivory resources; error feedback stays visible longer than success feedback.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `4695ab12a92d02c0a5c5a27bccaf9b337177dcd7`
+- Ending source-change commit: `545abf74e6abe15d0df421333699698ba9609f4c` (this handoff document is committed immediately afterward)
+- Scope: Restore the modular verification workflow after removal of the legacy repository module.
+- Changed files:
+  - `.github/workflows/verify-modules.yml` — removed the obsolete `:data:repository:testDebugUnitTest` task from the Gradle verification command. The project is no longer included in `settings.gradle.kts`, so Gradle aborted before running any tests.
+  - `FEATURE_MIGRATION_STATUS.md` — recorded the exact workflow failure, corrective change, verification state and next action.
+- Completed:
+  - Read the complete migration status and handoff protocol before editing.
+  - Verified PR #43 is open, Draft, unmerged, based on `main`; current working branch is `refactor/supplier-domain`.
+  - Verified PR head before this change was `4695ab12a92d02c0a5c5a27bccaf9b337177dcd7`.
+  - Inspected workflow run #44 (`49162767087`) and its job log. The only reported failure was: Gradle could not locate `:data:repository:testDebugUnitTest` because project `:data` no longer exists. The Gradle test/compile tasks did not start.
+  - Removed that stale task from the verification workflow; no application source, feature dependency, backend contract or architecture rule was changed.
+- In progress:
+  - Re-run the verification workflow after the workflow correction and diagnose the next actual build/test failure, if any.
+  - Continue the source-level navigation/state/realtime boundary audit after CI is unblocked.
+- Pending / not changed:
+  - No Gradle test or app compilation result is available for the corrected workflow yet.
+  - No APK build, device verification, PR merge or architecture-rule change was performed.
+- Architecture / dependency decisions:
+  - No architecture change. The obsolete verification task was removed because `:data:repository` has already been retired; the target feature architecture, dependency direction and safety requirements remain unchanged.
+- Verification:
+  - GitHub Actions run #44 failed at Gradle task selection, before any module tests or compilation ran: [run #44](https://github.com/rummon4443-cmyk/MM-Bazaar-Admin-Panel/actions/runs/49162767087).
+  - Static inspection confirmed `:data:repository` is absent from current `settings.gradle.kts` and the verification task list was stale.
+  - Corrective workflow commit: `545abf74e6abe15d0df421333699698ba9609f4c`.
+  - Corrected workflow rerun: Not yet confirmed.
+- Risks / blockers:
+  - The corrected verification workflow may expose additional stale task references or Kotlin/Gradle compilation errors; do not assume success from removing the first invalid task.
+  - Several feature modules remain only source-reviewed; PR #43 must stay Draft until verification and regression review succeed.
+- Next action:
+  1. Inspect the GitHub Actions run triggered by commit `545abf74e6abe15d0df421333699698ba9609f4c`; if it fails, read the exact job log and fix only the first confirmed blocker, updating this file in the same PR.
+- Handoff note:
+  - Resume on `refactor/supplier-domain` / PR #43 from the latest branch head. Do not repeat the retired-module cleanup. Keep the PR Draft; do not build an APK or merge without explicit owner approval.
