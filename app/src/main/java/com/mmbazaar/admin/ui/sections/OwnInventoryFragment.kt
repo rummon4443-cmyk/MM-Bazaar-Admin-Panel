@@ -12,7 +12,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -22,6 +21,7 @@ import com.google.android.material.card.MaterialCardView
 import com.mmbazaar.admin.R
 import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.ui.AdminViewModel
+import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -299,7 +299,7 @@ class OwnInventoryFragment : Fragment() {
                 val qty = quantity.text.toString().toIntOrNull()
                 val unitCost = cost.text.toString().toDoubleOrNull()
                 if (qty == null || qty <= 0 || unitCost == null || unitCost < 0) {
-                    toast("সঠিক পরিমাণ ও ক্রয়মূল্য লিখুন")
+                    toast("সঠিক পরিমাণ ও ক্রয়মূল্য লিখুন", true)
                     return@setOnClickListener
                 }
                 val product = products[spinner.selectedItemPosition]
@@ -311,7 +311,7 @@ class OwnInventoryFragment : Fragment() {
                             vendor.text.toString(), invoice.text.toString(), note.text.toString()
                         )
                         loadSummary()
-                    }.onFailure { toast("ক্রয় রেকর্ড হয়নি: ${it.message}") }
+                    }.onFailure { toast("ক্রয় রেকর্ড হয়নি: ${it.message}", true) }
                 }
             }
         }
@@ -347,7 +347,7 @@ class OwnInventoryFragment : Fragment() {
                 val amount = delta.text.toString().toIntOrNull()
                 val why = reason.text.toString().trim()
                 if (amount == null || amount == 0 || why.isBlank()) {
-                    toast("শূন্য ছাড়া স্টক পরিবর্তনের পরিমাণ ও কারণ লিখুন")
+                    toast("শূন্য ছাড়া স্টক পরিবর্তনের পরিমাণ ও কারণ লিখুন", true)
                     return@setOnClickListener
                 }
                 val product = products[spinner.selectedItemPosition]
@@ -356,7 +356,7 @@ class OwnInventoryFragment : Fragment() {
                     runCatching {
                         viewModel.repo.adjustOwnProductStock(product.id, amount, why)
                         loadSummary()
-                    }.onFailure { toast("স্টক সমন্বয় হয়নি: ${it.message}") }
+                    }.onFailure { toast("স্টক সমন্বয় হয়নি: ${it.message}", true) }
                 }
             }
         }
@@ -386,7 +386,7 @@ class OwnInventoryFragment : Fragment() {
         singleLine = (type and InputType.TYPE_TEXT_FLAG_MULTI_LINE) == 0
         minHeight = dp(54)
         setPadding(dp(16), dp(13), dp(16), dp(13))
-        background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_login_field)
+        AdminUtils.styleFormField(this)
     }
 
     private fun fieldLabel(value: String) = text(value, 12f, color(R.color.text_muted), true).apply {
@@ -421,8 +421,8 @@ class OwnInventoryFragment : Fragment() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private fun money(value: Double) = "৳" + String.format(Locale.US, "%,.2f", value)
 
-    private fun toast(message: String) =
-        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+    private fun toast(message: String, isError: Boolean = false) =
+        AdminUtils.showFeedback(requireView(), message, isError)
 
     private fun JsonObject.stringValue(key: String) =
         this[key]?.jsonPrimitive?.contentOrNull.orEmpty()
