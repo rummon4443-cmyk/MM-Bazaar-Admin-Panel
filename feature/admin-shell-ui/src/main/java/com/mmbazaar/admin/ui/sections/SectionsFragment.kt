@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.mmbazaar.admin.presentation.R
 import com.mmbazaar.admin.presentation.databinding.ItemSectionTileBinding
-import com.mmbazaar.admin.ui.AdminViewModel
+import com.mmbazaar.admin.ui.AdminSessionViewModel
 import com.mmbazaar.admin.ui.AdminNavigator
 
 data class SectionTile(
@@ -25,7 +25,7 @@ data class SectionTile(
 )
 
 class SectionsFragment : Fragment(R.layout.fragment_sections) {
-    private val viewModel: AdminViewModel by activityViewModels()
+    private val viewModel: AdminSessionViewModel by activityViewModels()
 
     private val sections = listOf(
         SectionTile("refunds", "↩", "রিফান্ড", "ফেরত ও রিফান্ড রিকোয়েস্ট"),

@@ -16,6 +16,7 @@ import com.mmbazaar.admin.data.model.AdminRole
 import com.mmbazaar.admin.presentation.databinding.ActivityMainBinding
 import com.mmbazaar.admin.util.AdminUtils
 import com.mmbazaar.admin.ui.dashboard.DashboardFragment
+import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.ui.auth.AuthViewModel
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
@@ -39,14 +40,16 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     }
 
     private lateinit var binding: ActivityMainBinding
-    private val viewModel: AdminViewModel by viewModels()
+    private val viewModel: AdminSessionViewModel by viewModels()
     private val authViewModel: AuthViewModel by viewModels()
+    private lateinit var realtimeClient: SupabaseClient
     private var lastBackTime = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        realtimeClient = SupabaseClient(applicationContext)
 
         Log.i("MMAdminStartup", "MainActivity onCreate: begin")
         try {
@@ -105,7 +108,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
         updateCustomNavSelection(R.id.nav_dash)
         binding.bottomNav.selectedItemId = R.id.nav_dash
         Log.i("MMAdminStartup", "Initial Dashboard transaction requested")
-        viewModel.startRealtime()
+        realtimeClient.connectRealtime(lifecycleScope) { }
         Log.i("MMAdminStartup", "Realtime transport started")
 
         // Global toast/snackbar
@@ -241,9 +244,14 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
         openManagement("chats", "messages")
     }
 
+    override fun onDestroy() {
+        realtimeClient.disconnectRealtime()
+        super.onDestroy()
+    }
+
     override fun doLogout() {
         lifecycleScope.launch {
-            viewModel.stopRealtime()
+            realtimeClient.disconnectRealtime()
             authViewModel.signOut()
             startActivity(Intent(this@MainActivity, LoginActivity::class.java))
             finish()

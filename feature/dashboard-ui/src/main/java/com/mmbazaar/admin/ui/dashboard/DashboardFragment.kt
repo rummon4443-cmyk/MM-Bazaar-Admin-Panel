@@ -34,7 +34,7 @@ import com.mmbazaar.admin.data.finance.FinanceMetricsPolicy
 import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.presentation.databinding.FragmentDashboardBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
-import com.mmbazaar.admin.ui.AdminViewModel
+import com.mmbazaar.admin.ui.AdminSessionViewModel
 import com.mmbazaar.admin.ui.AdminNavigator
 import com.mmbazaar.admin.ui.orders.OrdersViewModel
 import com.mmbazaar.admin.ui.products.CatalogViewModel
@@ -47,7 +47,7 @@ import java.util.Locale
 class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: AdminViewModel by activityViewModels()
+    private val viewModel: AdminSessionViewModel by activityViewModels()
     private val dashboardViewModel: DashboardViewModel by activityViewModels()
     private val ordersFeatureViewModel: OrdersViewModel by activityViewModels()
     private val catalogFeatureViewModel: CatalogViewModel by activityViewModels()
