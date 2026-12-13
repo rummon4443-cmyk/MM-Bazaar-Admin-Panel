@@ -9,7 +9,6 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.media.MediaScannerConnection
-import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import android.content.Context
@@ -27,6 +26,7 @@ import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.Executors
+import com.mmbazaar.admin.util.AdminUtils
 import com.mmbazaar.admin.R
 import com.mmbazaar.admin.databinding.DialogProductImageBinding
 import kotlin.math.max
@@ -37,7 +37,7 @@ class ProductImageViewer(private val context: Context) {
     private val downloadExecutor = Executors.newSingleThreadExecutor()
     private val httpClient = OkHttpClient()
 
-    private fun downloadImage(imageUrl: String) {
+    private fun downloadImage(imageUrl: String, feedbackAnchor: View) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
             ContextCompat.checkSelfPermission(
                 context,
@@ -50,18 +50,14 @@ class ProductImageViewer(private val context: Context) {
                     arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
                     7301
                 )
-                Toast.makeText(
-                    context,
-                    "স্টোরেজ অনুমতি দিন, তারপর আবার ডাউনলোড চাপুন",
-                    Toast.LENGTH_LONG
-                ).show()
+                AdminUtils.showFeedback(feedbackAnchor, "স্টোরেজ অনুমতি দিন, তারপর আবার ডাউনলোড চাপুন", true)
             } else {
-                Toast.makeText(context, "স্টোরেজ অনুমতি প্রয়োজন", Toast.LENGTH_LONG).show()
+                AdminUtils.showFeedback(feedbackAnchor, "স্টোরেজ অনুমতি প্রয়োজন", true)
             }
             return
         }
 
-        Toast.makeText(context, "ছবি ডাউনলোড হচ্ছে...", Toast.LENGTH_SHORT).show()
+        AdminUtils.showFeedback(feedbackAnchor, "ছবি ডাউনলোড হচ্ছে...")
 
         downloadExecutor.execute {
             var saved = false
@@ -136,17 +132,11 @@ class ProductImageViewer(private val context: Context) {
             }
 
             (context as? Activity)?.runOnUiThread {
-                Toast.makeText(
-                    context,
+                AdminUtils.showFeedback(
+                    feedbackAnchor,
                     if (saved) "ছবি Gallery-তে সেভ হয়েছে" else "ছবি ডাউনলোড করা যায়নি",
-                    Toast.LENGTH_LONG
-                ).show()
-            } ?: run {
-                Toast.makeText(
-                    context,
-                    if (saved) "ছবি Gallery-তে সেভ হয়েছে" else "ছবি ডাউনলোড করা যায়নি",
-                    Toast.LENGTH_LONG
-                ).show()
+                    !saved
+                )
             }
         }
     }
@@ -433,7 +423,7 @@ class ProductImageViewer(private val context: Context) {
         }
 
         binding.btnDownloadImage.setOnClickListener {
-            downloadImage(imageUrl)
+            downloadImage(imageUrl, binding.root)
         }
 
         dialog.setOnDismissListener {
