@@ -1,0 +1,43 @@
+name: Verify MM Bazaar Admin Modules
+
+# Verification only: this workflow never assembles or uploads an APK.
+# It is manual-only and does not run on push or pull_request.
+on:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Run all module unit tests and compile the app
+        run: >-
+          gradle
+          :core:model:test
+          :core:data:testDebugUnitTest
+          :core:state:testDebugUnitTest
+          :core:ui:testDebugUnitTest
+          :data:repository:testDebugUnitTest
+          :feature:catalog-domain:test
+          :feature:orders-domain:test
+          :feature:dashboard-domain:test
+          :feature:supplier-domain:test
+          :feature:finance-domain:test
+          :feature:customer-domain:test
+          :feature:inventory-domain:test
+          :feature:dashboard-ui:testDebugUnitTest
+          :feature:orders-ui:testDebugUnitTest
+          :feature:catalog-ui:testDebugUnitTest
+          :feature:management-ui:testDebugUnitTest
+          :feature:admin-shell-ui:testDebugUnitTest
+          :app:compileDebugKotlin
