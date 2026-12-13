@@ -1978,3 +1978,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Static source inspection only. No Gradle build/tests/CI/APK/device verification were run.
 
 - Follow-up source cleanup: corrected the package/import boundary in the compact MarketingManagementFragment source while applying the shared toast presenter; the screen now uses the same AdminToast helper as the other feature screens.
+
+
+- Shared toast refinement: AdminToast now uses the app's semantic status_success/status_danger and palette_ivory resources; error feedback stays visible longer than success feedback.
