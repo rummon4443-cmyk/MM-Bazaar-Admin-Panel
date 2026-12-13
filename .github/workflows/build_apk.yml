@@ -21,8 +21,13 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Run Unit Tests
-        run: gradle testDebugUnitTest
+      - name: Run App and Feature Module Unit Tests
+        run: >-
+          gradle testDebugUnitTest
+          :core:model:test
+          :feature:catalog-domain:test
+          :feature:orders-domain:test
+          :feature:dashboard-domain:test
 
       - name: Build Debug APK
         run: gradle assembleDebug
