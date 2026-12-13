@@ -40,7 +40,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Removal of legacy `AdminRepository` | Done | Removed the `:data:repository` module, monolithic AdminRepository, legacy adapters and duplicate data-layer contracts. App runtime modules now depend on feature-owned repository implementations. |
 | Toast feedback | Done at source level | Shared AdminToast uses Material Snackbar and semantic success/error palette resources; all 11 identified native Toast call sites across Catalog, Customer, Finance, Marketing, Orders, Settings and Supplier now delegate to it. Runtime display is not device-verified. |
 | Grid and form presentation | In progress / visual QA pending | Shared Material3 card, product/order/section tile, form field, dialog and section layouts already use the MM Bazaar palette; no reference-device screenshot review or full interaction QA has been performed. |
-| Automated verification | In progress / not verified | Run #73 (triggered by Operations toast correction) failed before reaching module compilation because Maven Central returned HTTP 429 while resolving Kotlin artifacts for `:core:data`; this is a dependency-service rate-limit failure, not a confirmed source error. Dashboard changes triggered Run #79, which is still running at this handoff. |
+| Automated verification | In progress / not verified | Run #73 (triggered by Operations toast correction) failed before reaching module compilation because Maven Central returned HTTP 429 while resolving Kotlin artifacts for `:core:data`; this is a dependency-service rate-limit failure, not a confirmed source error. Dashboard changes triggered Run #79 (`49165165601`), which reached UI compilation and failed on missing direct dependencies and two Kotlin source errors; see the 2026-12-14 verification entry below. |
 | APK/device verification | Not run | No APK has been built; do not build one without explicit user authorization. |
 
 ## Required migration sequence
@@ -2234,3 +2234,33 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Poll Run #79; if it fails, inspect the first actual failure and distinguish dependency-service errors from source errors. Then continue Dashboard visual/runtime audit without changing backend accounting contracts.
 - Handoff note:
   - Keep PR #43 Draft. Do not build an APK or merge. Continue from latest branch head and this document; do not repeat the Dashboard dependency and blank-customer fixes.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting source commit: `f019dbd208395f6a7e787991b50fba1b64307b85`.
+- CI failure inspected: Run #79 (`49165165601`), job `151242881014`.
+- Confirmed failures:
+  - `:feature:finance-ui:compileDebugKotlin`: missing `androidx.swiperefreshlayout.widget.SwipeRefreshLayout` classpath; `EditText.singleLine` was not a valid Kotlin synthetic property in the two expense fields.
+  - `:feature:customer-ui:compileDebugKotlin`: missing SwipeRefreshLayout classpath.
+  - `:feature:supplier-ui:compileDebugKotlin`: missing SwipeRefreshLayout classpath, missing Coil `coil.load` extension, and the toast collector discarded the Boolean error flag but referenced an undefined `isError`.
+- Changed files:
+  - `feature/finance-ui/build.gradle.kts` — added direct `androidx.swiperefreshlayout:swiperefreshlayout:1.1.0` dependency.
+  - `feature/customer-ui/build.gradle.kts` — added direct SwipeRefreshLayout dependency.
+  - `feature/supplier-ui/build.gradle.kts` — added direct SwipeRefreshLayout and Coil 2.7.0 dependencies used by its own source.
+  - `feature/finance-ui/src/main/java/com/mmbazaar/admin/ui/finance/FinanceFragment.kt` — changed the two EditText declarations to `isSingleLine = true`.
+  - `feature/supplier-ui/src/main/java/com/mmbazaar/admin/ui/supplier/SupplierListFragment.kt` — destructures `(message, isError)` from the toast event and forwards the actual error state to AdminToast.
+  - `FEATURE_MIGRATION_STATUS.md` — records this exact CI failure and corrective work.
+- Architecture / behavior:
+  - Dependencies are declared by the feature UI modules that directly use SwipeRefreshLayout and Coil; no UI-to-data or cross-feature UI dependency was introduced.
+  - Supplier toast success/error semantics are now forwarded correctly; no repository or supplier settlement behavior changed.
+  - Finance expense form behavior remains the same; only the Android TextView Kotlin property spelling was corrected.
+- Verification:
+  - Run #79: **Failed** on the three feature UI modules listed above. The log confirms the previous Core, Operations UI and multiple feature data/domain compile tasks completed before the UI failures.
+  - Corrective changes committed separately; a fresh full module verification is required. No successful compile claim is made yet.
+  - No APK build, device test or PR merge.
+- Remaining / next action:
+  1. Inspect the workflow triggered by these corrective commits and fix only the next confirmed blocker.
+  2. Continue until the complete verification workflow passes, then continue runtime/navigation/realtime and reference-image visual QA.
+- Handoff:
+  - Continue from the latest `refactor/supplier-domain` branch head. Keep PR #43 Draft; do not build an APK or merge without explicit owner approval.
