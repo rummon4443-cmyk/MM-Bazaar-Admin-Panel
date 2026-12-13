@@ -991,3 +991,42 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Continue the remaining feature-domain/data/UI boundaries, especially Inventory and Settings, then remove remaining legacy shared state/repository coupling in management-ui.
 - Handoff note:
   - Catalog now has domain/data/UI modules and its UI no longer depends on core:state. Keep PR #43 Draft; no merge or APK without explicit authorization.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Scope: Create Inventory domain/data/UI modules and move own-inventory screen ownership out of management-ui.
+- Changed files:
+  - `feature/inventory-domain/src/main/kotlin/com/mmbazaar/admin/domain/inventory/InventoryRepository.kt` and `feature/inventory-domain/build.gradle.kts` — added the inventory ledger repository contract and serialization dependency.
+  - `feature/inventory-data/build.gradle.kts`, `feature/inventory-data/src/main/AndroidManifest.xml`, and `feature/inventory-data/src/main/java/com/mmbazaar/admin/data/inventory/SupabaseInventoryRepository.kt` — created the direct Supabase inventory data module.
+  - `feature/inventory-ui/build.gradle.kts`, `feature/inventory-ui/src/main/AndroidManifest.xml`, `feature/inventory-ui/src/main/java/com/mmbazaar/admin/ui/inventory/InventoryViewModel.kt`, and `OwnInventoryFragment.kt` — created inventory-ui and moved the own-inventory screen/ViewModel.
+  - `core/feature-contracts/build.gradle.kts` and `core/feature-contracts/src/main/kotlin/com/mmbazaar/admin/ui/FeatureRepositoryOwner.kt` — exposed InventoryRepository through application composition.
+  - `core/ui/src/main/java/com/mmbazaar/admin/ui/AdminNavigator.kt` and `feature/admin-shell-ui/src/main/java/com/mmbazaar/admin/ui/MainActivity.kt` — added a shell navigation method for the own-products catalog destination.
+  - `feature/admin-shell-ui/build.gradle.kts` — added inventory-ui composition.
+  - `feature/management-ui/build.gradle.kts` — removed inventory-domain dependency.
+  - `app/build.gradle.kts`, `app/src/main/java/com/mmbazaar/admin/MMBazaarAdminApp.kt`, and `settings.gradle.kts` — registered and composed inventory-data/inventory-ui.
+  - Removed the former InventoryViewModel and OwnInventoryFragment source files from management-ui.
+  - `FEATURE_MIGRATION_STATUS.md` — documented inventory module ownership and handoff.
+- Completed:
+  - InventoryRepository directly implements `admin_get_own_inventory_summary`, `admin_record_own_product_purchase` and `admin_adjust_own_product_stock` with the existing parameter names and trimming behavior.
+  - OwnInventoryFragment and InventoryViewModel now live in inventory-ui.
+  - InventoryViewModel owns its product selection state through CatalogRepository; OwnInventoryFragment no longer reads AdminViewModel.
+  - Own-products catalog navigation now crosses AdminNavigator rather than inventory-ui constructing ProductsFragment directly.
+  - inventory-ui no longer depends on core:state or catalog-ui; it consumes InventoryRepository and CatalogRepository domain contracts.
+  - admin-shell-ui composes inventory-ui directly; management-ui no longer owns inventory source files or depends on inventory-domain.
+- Pending / not changed:
+  - AdminViewModel still loads products for dashboard and other legacy consumers; this remains until those screens migrate.
+  - LegacyInventoryRepository remains in data/repository for compatibility until all references are audited and retired.
+  - No own-inventory RPC names/signatures, payload keys, ledger calculations or purchase/stock adjustment semantics were changed.
+- Verification:
+  - Confirmed own-inventory screen has no AdminViewModel references, inventory-ui has no core:state dependency, shell navigation exposes openOwnProducts, and app composition provides SupabaseInventoryRepository.
+  - Confirmed old management-ui inventory source files are removed.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - New inventory modules and shell navigation dependency have not been compiled or tested against the inventory ledger backend.
+  - Inventory product choices are loaded via the exported CatalogRepository contract; failed catalog refresh retains cached/last-known products.
+- Next action:
+  1. Establish Settings domain/data/UI modules and move SettingsViewModel/SettingsFragment ownership out of management-ui. Then continue remaining legacy AdminViewModel/repository cleanup.
+- Handoff note:
+  - Inventory now has inventory-domain, inventory-data and inventory-ui modules; own-inventory screen is feature-owned. Keep PR #43 Draft; no merge or APK without explicit authorization.
