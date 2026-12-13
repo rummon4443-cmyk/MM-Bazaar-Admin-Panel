@@ -194,6 +194,44 @@ class AdminRepository(val client: SupabaseClient) {
         client.rpc("admin_detach_supplier_products", buildJsonObject { put("p_supplier_id", id) }.toString())
         client.delete("suppliers?id=eq.$id")
     }
+    suspend fun fetchSupplierSettlement(supplierId: String): JsonObject {
+        val raw = client.rpc("admin_get_supplier_settlement", buildJsonObject {
+            put("p_supplier_id", supplierId)
+        }.toString())
+        return j.parseToJsonElement(raw).jsonObject
+    }
+
+    suspend fun recordSupplierCod(
+        supplierId: String, orderId: String, supplierOrderRef: String,
+        collected: Double, productCost: Double, deliveryCost: Double,
+        otherDeductions: Double, note: String
+    ) {
+        client.rpc("admin_record_supplier_cod", buildJsonObject {
+            put("p_supplier_id", supplierId)
+            put("p_order_id", orderId.trim())
+            put("p_supplier_order_ref", supplierOrderRef.trim())
+            put("p_collected_amount", collected)
+            put("p_product_cost", productCost)
+            put("p_delivery_cost", deliveryCost)
+            put("p_other_deductions", otherDeductions)
+            put("p_note", note.trim())
+        }.toString())
+        logActivity("সাপ্লায়ার COD হিসাব: #${orderId.take(8)} ৳${collected.toInt()}")
+    }
+
+    suspend fun recordSupplierRemittance(
+        supplierId: String, amount: Double, method: String, transactionRef: String, note: String
+    ) {
+        client.rpc("admin_record_supplier_remittance", buildJsonObject {
+            put("p_supplier_id", supplierId)
+            put("p_amount", amount)
+            put("p_method", method)
+            put("p_transaction_ref", transactionRef.trim())
+            put("p_note", note.trim())
+        }.toString())
+        logActivity("সাপ্লায়ার থেকে টাকা গ্রহণ: ৳${amount.toInt()} ($method)")
+    }
+
     suspend fun paySupplier(s: Supplier, amount: Double, note: String) {
         if (amount <= 0 || amount > s.dueAmount) throw Exception("বাকির চেয়ে বেশি পেমেন্ট করা যাবে না")
         val hist = s.payment_history + SupplierPaymentHistory(amount, note, AdminUtils.nowIso())
