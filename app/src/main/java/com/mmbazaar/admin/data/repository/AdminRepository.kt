@@ -219,6 +219,16 @@ class AdminRepository(val client: SupabaseClient) {
         logActivity("সাপ্লায়ার COD হিসাব: #${orderId.take(8)} ৳${collected.toInt()}")
     }
 
+    suspend fun recordSupplierAdjustment(supplierId: String, deltaAmount: Double, orderId: String, reason: String) {
+        client.rpc("admin_record_supplier_adjustment", buildJsonObject {
+            put("p_supplier_id", supplierId)
+            put("p_delta_amount", deltaAmount)
+            if (orderId.isBlank()) put("p_order_id", JsonNull) else put("p_order_id", orderId.trim())
+            put("p_reason", reason.trim())
+        }.toString())
+        logActivity("সাপ্লায়ার হিসাব সমন্বয়: ${deltaAmount.toInt()} ৳")
+    }
+
     suspend fun recordSupplierRemittance(
         supplierId: String, amount: Double, method: String, transactionRef: String, note: String
     ) {
