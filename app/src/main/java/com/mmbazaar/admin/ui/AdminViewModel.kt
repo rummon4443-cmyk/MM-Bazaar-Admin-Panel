@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mmbazaar.admin.data.model.*
+import com.mmbazaar.admin.data.filter.AdminListFilterPolicy
+import com.mmbazaar.admin.data.filter.ProductFilter
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.data.repository.AdminRepository
 import com.mmbazaar.admin.util.AdminUtils
@@ -19,8 +21,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-
-enum class ProductFilter { ALL, OUT_OF_STOCK, OWN }
 
 @OptIn(FlowPreview::class)
 class AdminViewModel(app: Application) : AndroidViewModel(app) {
