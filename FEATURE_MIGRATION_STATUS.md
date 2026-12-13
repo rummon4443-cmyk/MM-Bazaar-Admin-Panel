@@ -101,7 +101,7 @@ ViewModel source locations:
 7. Do not create a duplicate feature implementation during migration. Retire `:feature:management-ui` only after its remaining screens are assigned to their owning feature UI modules and navigation is rewired.
 
 ### Current gap against target
-The current repository still has flat modules such as `:feature:dashboard-ui` and a shared `:feature:management-ui`; it has no dedicated finance-ui or customer-ui module. The existing feature ViewModels are already inside UI source sets, but some remain in dashboard/management packages and are not yet fully feature-owned. Existing domain modules are unevenly named/located, and dedicated per-feature data modules have not been extracted. The compatibility adapters still delegate to `AdminRepository`.
+The current repository still has flat modules such as `:feature:dashboard-ui` and a shared `:feature:management-ui`. Dedicated `:feature:finance-ui` and `:feature:customer-ui` modules do exist, as do `:feature:catalog-data`, `:feature:orders-data`, `:feature:supplier-data`, `:feature:inventory-data`, `:feature:finance-data`, and `:feature:customer-data`. A dedicated `:feature:dashboard-data` module and standalone Marketing UI/Data modules were not found in the current `settings.gradle.kts` module list. Several feature ViewModels remain in dashboard/management packages and are not yet fully feature-owned. The compatibility adapters still delegate to `AdminRepository`.
 
 These are target-state requirements, not claims that the migration is already complete. Apply them in small dependency-safe steps, then run module verification before changing the PR out of Draft.
 
@@ -1578,3 +1578,35 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Continue with the next feature-owned state/query extraction after checking the full call-site map; keep remaining AdminViewModel state until each feature's screens and refresh/realtime callers are migrated.
 - Handoff note:
   - Continue from source commit `9fe35e8b1bcfa9858069757364e5cdef2caa9688`. Keep PR #43 Draft; do not build an APK or merge without explicit owner approval.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `5950b73066958c064c5d9b56716f1178d990c27c`
+- Ending commit: pending until this documentation and workflow commit is created.
+- Scope: Expand the manual module-verification task list and correct the documented module inventory.
+- Changed files:
+  - `.github/workflows/verify-modules.yml` — added unit-test tasks for the existing Catalog, Orders, Supplier, Inventory, Finance and Customer data modules, plus Supplier, Inventory, Finance and Customer UI modules. The workflow remains manual-only and does not assemble an APK.
+  - `FEATURE_MIGRATION_STATUS.md` — corrected the target-gap inventory: Finance UI and Customer UI, and the six listed feature data modules already exist; Dashboard data and standalone Marketing UI/Data modules were not found in the current Gradle include list.
+- Completed:
+  - Confirmed the exact included Gradle project paths in `settings.gradle.kts`.
+  - Confirmed the added data/UI modules apply the Android library plugin, so their verification task name is `testDebugUnitTest`.
+  - Added the missing existing-module test tasks to the verification workflow.
+- In progress:
+  - Automated verification coverage is broader, but has not yet been executed.
+  - Feature isolation, feature-owned state/query migration, authentication composition and removal of legacy AdminViewModel/AdminRepository remain incomplete.
+- Pending / not changed:
+  - No feature implementation, navigation, backend contract, Supabase behavior, database schema, or business logic changed.
+  - No workflow run was triggered because the available GitHub connection exposes no workflow-dispatch action.
+  - Gradle tests/compilation: **Not run**. APK/device verification: **Not run**.
+- Architecture / dependency decisions:
+  - Kept the workflow manual-only and verification-only; no push/PR trigger or APK-producing task was added.
+- Verification:
+  - Static inspection of `settings.gradle.kts`, the workflow and all ten affected module build files.
+  - Gradle execution: **Not run**.
+- Risks / blockers:
+  - The new tasks are statically consistent with Android library plugins, but actual Gradle task configuration and test execution remain unverified.
+- Next action:
+  1. Run the manual verification workflow in GitHub Actions and resolve any task/configuration or compilation failures before continuing the next feature extraction.
+- Handoff note:
+  - PR #43 remains Draft. Do not build an APK or merge without explicit approval.
