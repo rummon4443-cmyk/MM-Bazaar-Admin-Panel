@@ -3,9 +3,11 @@ package com.mmbazaar.admin.ui
 import com.mmbazaar.admin.domain.customer.CustomerRepository
 import com.mmbazaar.admin.domain.finance.FinanceRepository
 import com.mmbazaar.admin.domain.orders.OrdersRepository
+import com.mmbazaar.admin.domain.supplier.SupplierRepository
 
 /** Application composition contract for feature-owned repositories. */
 interface FeatureRepositoryOwner {
+    val supplierRepository: SupplierRepository
     val ordersRepository: OrdersRepository
     val financeRepository: FinanceRepository
     val customerRepository: CustomerRepository
