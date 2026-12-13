@@ -25,11 +25,19 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     private val _toggles = MutableStateFlow(FeatureToggles())
     val toggles: StateFlow<FeatureToggles> = _toggles
 
+    private val _loadError = MutableStateFlow<String?>(null)
+    val loadError: StateFlow<String?> = _loadError
+
     fun refresh() {
         viewModelScope.launch {
-            val (settings, toggles) = repository.fetchSettings()
-            _settings.value = settings
-            _toggles.value = toggles
+            try {
+                val (settings, toggles) = repository.fetchSettings()
+                _settings.value = settings
+                _toggles.value = toggles
+                _loadError.value = null
+            } catch (error: Exception) {
+                _loadError.value = error.message ?: "সেটিংস লোড করা যায়নি।"
+            }
         }
     }
 
