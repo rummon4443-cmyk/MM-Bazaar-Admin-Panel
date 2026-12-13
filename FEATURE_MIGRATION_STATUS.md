@@ -1673,3 +1673,10 @@ Append a dated entry under **Work log / Handoff history** using this template:
 ### 2026-12-14 | Marketing composition dependency correction
 - Added the Marketing domain project as a direct dependency of `:core:feature-contracts`, which owns the public `FeatureRepositoryOwner.marketingRepository` type.
 - This aligns the contract module's compile classpath with its public interface. Static dependency review only; Gradle compilation remains unrun.
+
+
+### 2026-12-14 | Remove two feature ViewModel legacy repository constructors
+- Updated CatalogManagementViewModel to consume `FeatureRepositoryOwner.catalogRepository` and ManagementOrdersViewModel to consume `FeatureRepositoryOwner.ordersRepository`.
+- Removed direct SupabaseClient, AdminRepository and LegacyCatalogRepository/LegacyOrdersRepository construction from these ViewModels. Existing category CRUD and refund RPC behavior remains delegated to the already-composed feature repositories.
+- The classes remain in management-ui as temporary dialog command bridges; full screen extraction and Gradle verification remain pending.
+- Static source inspection only; Gradle compilation/tests and device verification have not been run.
