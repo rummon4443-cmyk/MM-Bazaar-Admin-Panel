@@ -29,7 +29,7 @@ import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.databinding.FragmentProductsBinding
 import com.mmbazaar.admin.databinding.ItemProductBinding
 import com.mmbazaar.admin.ui.AdminViewModel
-import com.mmbazaar.admin.ui.ProductFilter
+import com.mmbazaar.admin.data.filter.ProductFilter
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CancellationException
