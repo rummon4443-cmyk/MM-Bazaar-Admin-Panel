@@ -50,18 +50,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         setupDirtyTracking()
         SettingsControlCenter(
             fragment = this,
-            data = {
-                SettingsControlCenterData(
-                    settings = settingsViewModel.settings.value,
-                    dashboardStats = settingsViewModel.controlCenterData.value.dashboardStats,
-                    products = settingsViewModel.controlCenterData.value.products,
-                    orders = settingsViewModel.controlCenterData.value.orders,
-                    users = settingsViewModel.controlCenterData.value.users,
-                    categories = settingsViewModel.controlCenterData.value.categories,
-                    logs = settingsViewModel.controlCenterData.value.logs,
-                    isRefreshing = settingsViewModel.controlCenterData.value.isRefreshing
-                )
-            },
+            data = { settingsViewModel.controlCenterData.value },
             saveSettings = { updated ->
                 settingsViewModel.runTask("SEO সেটিংস সেভ হয়েছে") {
                     settingsViewModel.saveSettings(updated)
