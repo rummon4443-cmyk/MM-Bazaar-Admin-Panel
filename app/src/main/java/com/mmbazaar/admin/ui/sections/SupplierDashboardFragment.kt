@@ -26,6 +26,7 @@ import com.google.android.material.card.MaterialCardView
 import com.mmbazaar.admin.R
 import com.mmbazaar.admin.data.model.ResellhatSyncRun
 import com.mmbazaar.admin.data.model.Supplier
+import com.mmbazaar.admin.data.supplier.SupplierBalancePolicy
 import com.mmbazaar.admin.ui.AdminViewModel
 import kotlinx.serialization.json.*
 import kotlinx.coroutines.launch
@@ -279,7 +280,7 @@ class SupplierDashboardFragment : Fragment() {
     }
 
     private fun renderSupplier(s: Supplier) {
-        supplierText.text = "লাভের হার  ${s.profit_percent}%\nমোট বিল  ৳${s.total_bill.toInt()}\nপরিশোধ  ৳${s.total_paid.toInt()}\nবকেয়া  ৳${s.dueAmount.toInt()}\nনতুন পণ্যের Default Stock  50\nAPI Endpoint  ${if (s.api_endpoint.isNotBlank()) "Configured" else "Missing"}\nAPI Key  ${if (s.api_key.isNotBlank()) "Configured • Hidden" else "Missing"}"
+        supplierText.text = "লাভের হার  ${s.profit_percent}%\nমোট বিল  ৳${s.total_bill.toInt()}\nপরিশোধ  ৳${s.total_paid.toInt()}\nবকেয়া  ৳${SupplierBalancePolicy.dueAmount(s.total_bill, s.total_paid).toInt()}\nনতুন পণ্যের Default Stock  50\nAPI Endpoint  ${if (s.api_endpoint.isNotBlank()) "Configured" else "Missing"}\nAPI Key  ${if (s.api_key.isNotBlank()) "Configured • Hidden" else "Missing"}"
         statusText.text = if (s.api_endpoint.isNotBlank() && s.api_key.isNotBlank())
             "● API configuration ready\nLive database reporting enabled"
         else "● API configuration incomplete\nSupplier edit থেকে API সেটিংস যাচাই করুন"
