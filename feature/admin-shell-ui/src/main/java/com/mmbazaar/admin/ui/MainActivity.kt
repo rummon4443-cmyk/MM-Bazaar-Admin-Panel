@@ -19,8 +19,10 @@ import com.mmbazaar.admin.ui.dashboard.DashboardFragment
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
 import com.mmbazaar.admin.ui.sections.ManagementListFragment
+import com.mmbazaar.admin.ui.sections.OwnInventoryFragment
 import com.mmbazaar.admin.ui.sections.SectionsFragment
 import com.mmbazaar.admin.ui.sections.SettingsFragment
+import com.mmbazaar.admin.ui.sections.TogglesFragment
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity(), AdminNavigator {
