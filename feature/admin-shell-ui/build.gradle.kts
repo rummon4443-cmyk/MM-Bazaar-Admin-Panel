@@ -23,6 +23,7 @@ dependencies {
     implementation(project(":feature:orders-ui"))
     implementation(project(":feature:catalog-ui"))
     implementation(project(":feature:management-ui"))
+    implementation(project(":feature:settings:settings-ui"))
     implementation(project(":feature:operations-ui"))
     implementation(project(":feature:customer-ui"))
     implementation(project(":feature:finance-ui"))

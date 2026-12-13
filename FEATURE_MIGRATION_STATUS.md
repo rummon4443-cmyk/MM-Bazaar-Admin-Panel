@@ -1610,3 +1610,30 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Run the manual verification workflow in GitHub Actions and resolve any task/configuration or compilation failures before continuing the next feature extraction.
 - Handoff note:
   - PR #43 remains Draft. Do not build an APK or merge without explicit approval.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `0a8722534bd4ebeaf3da3064460577e308379aac`
+- Scope: Complete the Settings screen module boundary by moving Settings presentation into the existing Settings UI feature.
+- Changed files:
+  - Moved `SettingsFragment.kt`, `TogglesFragment.kt`, and `SettingsControlCenter.kt` from `:feature:management-ui` to `:feature:settings:settings-ui` without changing their package names or screen behavior.
+  - `feature/settings/settings-ui/build.gradle.kts` — added shared UI resources and presentation/runtime dependencies required by the moved screens.
+  - `feature/management-ui/build.gradle.kts` — removed the Settings UI feature dependency.
+  - `feature/admin-shell-ui/build.gradle.kts` — added a direct Settings UI dependency because the shell routes to the Settings fragments.
+  - `FEATURE_MIGRATION_STATUS.md` — recorded the completed source move and remaining verification.
+- Completed:
+  - Settings and Feature Toggles presentation source now lives in the Settings feature module alongside SettingsViewModel.
+  - The generic Management UI no longer depends on the Settings UI feature.
+  - MainActivity's existing Settings/Toggles imports and navigation destinations retain the same package names and class names.
+- Pending / not changed:
+  - No settings model, repository, Supabase contract, navigation key, visible copy, validation rule, or save behavior intentionally changed.
+  - No APK build or merge performed.
+- Verification:
+  - Static source and Gradle dependency inspection only.
+  - Gradle compilation/unit tests: **Not run**.
+  - Device/UI verification: **Not run**.
+- Next action:
+  - Continue extracting feature-owned state and repository wiring only after checking current call sites; compile and run the manual module verification workflow before declaring the migration complete.
+- Handoff:
+  - PR #43 remains Draft. Do not build an APK or merge without explicit owner approval.
