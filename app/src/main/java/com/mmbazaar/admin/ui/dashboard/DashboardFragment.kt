@@ -202,9 +202,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                         val todayOrders = viewModel.orders.value.filter {
                             it.created_at.startsWith(AdminUtils.todayLocalDate())
                         }
-                        val delivered = todayOrders.count {
-                            it.status in listOf("delivered", "completed") && it.refund_status != "approved"
-                        }
+                        val delivered = s.todayOrders
                         val processing = todayOrders.count {
                             it.status !in listOf("delivered", "completed", "cancelled", "refunded")
                         }
