@@ -26,6 +26,7 @@ jobs:
           gradle testDebugUnitTest
           :core:model:test
           :data:repository:testDebugUnitTest
+          :core:state:testDebugUnitTest
           :feature:catalog-domain:test
           :feature:orders-domain:test
           :feature:dashboard-domain:test

@@ -7,6 +7,7 @@ The app is being separated incrementally. Existing Android screens and Supabase 
 - `:app`: Android application, navigation, screens, ViewModels and compatibility-facing repository facade.
 - `:core:model`: shared serializable data models, admin roles/access policy and dashboard projection models.
 - `:core:data`: Android-aware Supabase transport, authentication/session storage, cache and realtime client.
+- `:core:state`: shared AdminViewModel and application state orchestration, independent of Activity/Fragment presentation.
 - `:data:repository`: Admin data-access facade, pagination, RPC orchestration, storage uploads and backend operations. Preserves the existing repository package/API for current ViewModel and screen callers.
 - `:feature:catalog-domain`: product filtering, Bengali/English search normalization and catalog search policy. Depends only on `:core:model`.
 - `:feature:orders-domain`: order list filtering policy. Depends only on `:core:model`.
@@ -22,6 +23,7 @@ The app is being separated incrementally. Existing Android screens and Supabase 
 :app
  ├── :core:model
  ├── :core:data
+ ├── :core:state ──> :core:model, :core:data, :data:repository, domain modules
  ├── :data:repository ──> :core:model, :core:data, :feature:supplier-domain
  ├── :feature:catalog-domain ──> :core:model
  ├── :feature:orders-domain  ──> :core:model
@@ -33,6 +35,7 @@ The app is being separated incrementally. Existing Android screens and Supabase 
 
 :core:data ──> Android Context, OkHttp, Coroutines, Kotlin Serialization
 :data:repository ──> :core:model + :core:data + supplier domain policies
+:core:state ──> lifecycle ViewModel + data/repository + domain policies
 ```
 
 Domain modules must not depend on Android UI, Activities, Fragments, ViewModels, Supabase clients, or another feature module. Shared types belong in `:core:model`; feature-specific rules belong in their feature domain module.

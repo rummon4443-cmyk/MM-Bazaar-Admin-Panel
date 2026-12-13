@@ -31,6 +31,7 @@ android {
 dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:data"))
+    implementation(project(":core:state"))
     implementation(project(":data:repository"))
     implementation(project(":feature:catalog-domain"))
     implementation(project(":feature:orders-domain"))
