@@ -66,6 +66,14 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         _binding = FragmentListWithFabBinding.bind(view)
         val key = arguments?.getString("KEY") ?: return
 
+        if (key == "staff") {
+            viewLifecycleOwner.lifecycleScope.launch {
+                operationsViewModel.toastEvent.collect { (message, isError) ->
+                    viewModel.showMsg(message, isError)
+                }
+            }
+        }
+
         val adapter = SimpleRowAdapter { itemCount ->
             binding.tvSecCount.text = "$itemCount টি"
             binding.tvSecEmpty.visibility = if (itemCount == 0) View.VISIBLE else View.GONE
@@ -145,7 +153,13 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                 "activity" -> "activity_logs"
                 else -> key
             }
-            runCatching { viewModel.refreshTable(table) }
+            runCatching {
+                when (key) {
+                    "activity" -> operationsViewModel.refreshActivityLogs()
+                    "staff" -> operationsViewModel.refreshStaff()
+                    else -> viewModel.refreshTable(table)
+                }
+            }
                 .onSuccess { viewModel.showMsg("তালিকা আপডেট হয়েছে", false) }
                 .onFailure { viewModel.showMsg("রিফ্রেশ করা যায়নি: ${it.message}", true) }
             refreshInProgress = false
@@ -238,23 +252,31 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                         ))
                     }))
                 }
-                "activity" -> viewModel.logs.collectLatest { list ->
-                    adapter.submit(filterRows(list.map { RowUi(it.action, "${it.by} • ${it.at.take(16)}") }))
+                "activity" -> {
+                    runCatching { operationsViewModel.ensureActivityLogsLoaded() }
+                        .onFailure { viewModel.showMsg("অ্যাক্টিভিটি লগ লোড করা যায়নি: ${it.message}", true) }
+                    operationsViewModel.activityLogs.collectLatest { list ->
+                        adapter.submit(filterRows(list.map { RowUi(it.action, "${it.by} • ${it.at.take(16)}") }))
+                    }
                 }
-                "staff" -> viewModel.staff.collectLatest { list ->
-                    adapter.submit(filterRows(list.map { s ->
-                        RowUi("${s.name}${if (!s.is_active) " (ব্লকড)" else ""}", "📧 ${s.email} • ${s.role}", actions = listOf(
-                            "এডিট" to { showStaffDialog(s) },
-                            (if (s.is_active) "ব্লক" else "আনব্লক") to {
-                                val action = if (s.is_active) "ব্লক" else "আনব্লক"
-                                confirmDestructive("স্টাফ $action", "${s.name}-এর স্টাফ অ্যাকাউন্ট $action করবেন?") {
-                                    viewModel.runTask("স্টাফ অ্যাকাউন্ট আপডেট হয়েছে", "staff") {
-                                        operationsViewModel.toggleBlockStaff(s.id, !s.is_active)
+                "staff" -> {
+                    runCatching { operationsViewModel.ensureStaffLoaded() }
+                        .onFailure { viewModel.showMsg("স্টাফ তালিকা লোড করা যায়নি: ${it.message}", true) }
+                    operationsViewModel.staff.collectLatest { list ->
+                        adapter.submit(filterRows(list.map { s ->
+                            RowUi("${s.name}${if (!s.is_active) " (ব্লকড)" else ""}", "📧 ${s.email} • ${s.role}", actions = listOf(
+                                "এডিট" to { showStaffDialog(s) },
+                                (if (s.is_active) "ব্লক" else "আনব্লক") to {
+                                    val action = if (s.is_active) "ব্লক" else "আনব্লক"
+                                    confirmDestructive("স্টাফ $action", "${s.name}-এর স্টাফ অ্যাকাউন্ট $action করবেন?") {
+                                        operationsViewModel.runStaffTask("স্টাফ অ্যাকাউন্ট আপডেট হয়েছে") {
+                                            operationsViewModel.toggleBlockStaff(s.id, !s.is_active)
+                                        }
                                     }
                                 }
-                            }
-                        ))
-                    }))
+                            ))
+                        }))
+                    }
                 }
             }
         }

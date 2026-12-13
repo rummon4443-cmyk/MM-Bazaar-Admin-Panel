@@ -71,7 +71,7 @@ internal fun ManagementListFragment.showStaffDialog(s: StaffMember?) {
                 }
             },
             onSave = {
-                viewModel.runTask("স্টাফ তথ্য সেভ হয়েছে", "staff") {
+                operationsViewModel.runStaffTask("স্টাফ তথ্য সেভ হয়েছে") {
                     operationsViewModel.saveStaff(
                         s?.id,
                         name.text.toString().trim(),

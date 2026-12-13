@@ -241,7 +241,10 @@ class SupabaseClient(context: Context) {
                     val obj = json.parseToJsonElement(text).jsonObject
                     if (obj["event"]?.jsonPrimitive?.contentOrNull == "postgres_changes") {
                         val table = obj["payload"]?.jsonObject?.get("data")?.jsonObject?.get("table")?.jsonPrimitive?.contentOrNull
-                        if (!table.isNullOrBlank()) onTableEvent(table)
+                        if (!table.isNullOrBlank()) {
+                            RealtimeTableEvents.publish(table)
+                            onTableEvent(table)
+                        }
                     }
                 }
             }
