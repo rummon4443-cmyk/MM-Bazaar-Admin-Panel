@@ -20,6 +20,7 @@ include(
     ":feature:catalog-ui",
     ":feature:management-ui",
     ":feature:catalog-domain",
+    ":feature:catalog-data",
     ":feature:orders-domain",
     ":feature:orders-data",
     ":feature:dashboard-domain",
