@@ -158,7 +158,7 @@ class CategoryManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
         _binding = null
     }
 
-    private class CategoryAdapter(
+    private inner class CategoryAdapter(
         private val onCountChanged: (Int) -> Unit
     ) : RecyclerView.Adapter<CategoryAdapter.ViewHolder>() {
         private var items = emptyList<Category>()

@@ -1709,3 +1709,7 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Rewired the existing `categories` navigation key in MainActivity to the Catalog UI fragment; the key and user-visible category operations are preserved.
 - Removed the category list branch/dialog and temporary CatalogManagementViewModel from management-ui, and removed its now-unneeded Catalog domain dependency.
 - Static source inspection only. Gradle compilation/tests and device verification have not been run.
+
+
+### 2026-12-14 | Catalog category adapter scope correction
+- Made the CategoryManagementFragment adapter an inner class so its row actions can call the fragment's category edit/delete handlers and density helper. This is a source-level Kotlin scope correction; compile verification remains pending.
