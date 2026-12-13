@@ -2331,3 +2331,11 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Verification baseline: Run #105 (`49166061129`) passed all module verification tasks and `:app:compileDebugKotlin` before this additional chip-state correction. The new change requires a follow-up workflow run.
 - No backend, accounting, Supabase, serialized model or repository behavior changed. No APK build, device verification or PR merge.
 - Next action: verify the chip-state correction in the next full module workflow and continue the feature navigation/realtime audit.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Documentation alignment:
+  - Updated `ARCHITECTURE.md` to match the current feature module inventory, retired legacy modules, shell-only AdminSessionViewModel, AdminNavigator ownership, feature data composition and current verification boundaries.
+  - Explicitly documented the nested Gradle feature path layout as a remaining gap rather than implying it is already complete.
+  - Recorded Run #105 as the latest successful module verification while distinguishing it from APK/device/backend/visual QA.
+- No source behavior changed in this documentation-only update. PR #43 remains Draft; no APK build or merge.
