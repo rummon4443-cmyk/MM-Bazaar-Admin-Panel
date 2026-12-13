@@ -71,7 +71,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         _binding = FragmentOrdersBinding.bind(view)
 
         val adapter = OrderAdapter(
-            isFraudPhone = { phone -> viewModel.orders.value.count { it.phone == phone && it.status == "cancelled" } >= 2 },
+            isFraudPhone = { phone -> ordersViewModel.orders.value.count { it.phone == phone && it.status == "cancelled" } >= 2 },
             onDetails = { showOrderDetailDialog(it) },
             onStatusChange = { id, status -> confirmStatusChange(id, status) },
             onBillClick = { AdminUtils.shareInvoiceImage(requireContext(), it, viewModel.settings.value.phone) },
@@ -96,7 +96,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
 
         val refreshOrders: () -> Unit = {
             lifecycleScope.launch {
-                runCatching { viewModel.refreshTable("orders") }
+                runCatching { ordersViewModel.refreshOrders().join() }
                     .onFailure { viewModel.showMsg("অর্ডার রিফ্রেশ ব্যর্থ: ${it.message}", true) }
                 _binding?.swipeRefreshOrd?.isRefreshing = false
             }
@@ -104,8 +104,8 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         binding.swipeRefreshOrd.setOnRefreshListener { refreshOrders() }
         binding.btnRefreshOrders.setOnClickListener { binding.swipeRefreshOrd.isRefreshing = true; refreshOrders() }
 
-        binding.etOrderSearch.setText(viewModel.orderSearchQuery.value)
-        binding.etOrderSearch.doAfterTextChanged { viewModel.orderSearchQuery.value = it?.toString().orEmpty() }
+        binding.etOrderSearch.setText(ordersViewModel.orderSearchQuery.value)
+        binding.etOrderSearch.doAfterTextChanged { ordersViewModel.orderSearchQuery.value = it?.toString().orEmpty() }
 
         binding.spOrderSort.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item,
             listOf("নতুন অর্ডার আগে", "পুরোনো অর্ডার আগে", "সর্বোচ্চ মূল্য", "সর্বনিম্ন মূল্য"))
@@ -135,8 +135,10 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         }
         binding.btnBulkOrderAction.setOnClickListener { showBulkStatusDialog() }
 
+        ordersViewModel.refreshOrders()
+
         binding.chipGroupOrderFilter.setOnCheckedStateChangeListener { _, ids ->
-            viewModel.orderStatusFilter.value = when (ids.firstOrNull()) {
+            ordersViewModel.orderStatusFilter.value = when (ids.firstOrNull()) {
                 R.id.chipOrdPending -> "pending"
                 R.id.chipOrdConfirmed -> "confirmed"
                 R.id.chipOrdProcessing -> "processing"
@@ -150,15 +152,15 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.filteredOrders.collect { orders ->
-                    val allOrders = viewModel.orders.value
+                ordersViewModel.filteredOrders.collect { orders ->
+                    val allOrders = ordersViewModel.orders.value
                     binding.tvOrdersTotalStat.text = allOrders.size.toString()
                     binding.tvOrdersPendingStat.text = allOrders.count { it.status == "pending" }.toString()
                     val salesTotal = allOrders.filter { it.status.equals("delivered", ignoreCase = true) }.sumOf { it.total_amount.coerceAtLeast(0.0) }
                     binding.tvOrdersSalesStat.text = "৳${salesTotal.toInt()}"
                     val todayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
                     binding.tvOrdersTodayStat.text = "আজ: ${allOrders.count { it.created_at.startsWith(todayKey) }} অর্ডার"
-                    selectedOrderIds.retainAll(viewModel.orders.value.map { it.id }.toSet())
+                    selectedOrderIds.retainAll(ordersViewModel.orders.value.map { it.id }.toSet())
                     renderVisibleOrders(orders)
                     adapter.setSelectedIds(selectedOrderIds)
                     updateSelectionUi()
@@ -167,7 +169,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         }
     }
 
-    private fun renderVisibleOrders(source: List<Order> = viewModel.filteredOrders.value) {
+    private fun renderVisibleOrders(source: List<Order> = ordersViewModel.filteredOrders.value) {
         val paymentMode = binding.spOrderPaymentFilter.selectedItemPosition
         val dateMode = binding.spOrderDateFilter.selectedItemPosition
         val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
@@ -245,11 +247,11 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                     ids.forEach { id ->
                         try {
                             if (status == "cancelled" && reason.isNotBlank()) {
-                                val oldNote = viewModel.orders.value.firstOrNull { it.id == id }?.admin_note.orEmpty()
+                                val oldNote = ordersViewModel.orders.value.firstOrNull { it.id == id }?.admin_note.orEmpty()
                                 val newNote = listOf(oldNote, "বাতিলের কারণ: $reason").filter { it.isNotBlank() }.joinToString("\n")
-                                ordersViewModel.saveOrderNote(id, newNote)
+                                ordersViewModel.saveOrderNote(id, newNote, refresh = false)
                             }
-                            ordersViewModel.updateOrderStatus(id, status)
+                            ordersViewModel.updateOrderStatus(id, status, refresh = false)
                             updatedCount++
                         } catch (cancelled: CancellationException) {
                             throw cancelled
@@ -257,7 +259,8 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                             failedIds.add(id.take(8).uppercase())
                         }
                     }
-                    listOf("orders", "products", "suppliers").forEach { table ->
+                    ordersViewModel.refreshOrders().join()
+                    listOf("products", "suppliers").forEach { table ->
                         runCatching { viewModel.refreshTable(table) }
                     }
                     if (failedIds.isEmpty()) {
@@ -523,7 +526,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
     }
 
     private fun confirmStatusChange(orderId: String, status: String) {
-        val order = viewModel.orders.value.firstOrNull { it.id == orderId } ?: return
+        val order = ordersViewModel.orders.value.firstOrNull { it.id == orderId } ?: return
         val isCancel = status == "cancelled"
         if (isCancel) { showCancellationReasonDialog(order); return }
         val title = if (status == "delivered") "ডেলিভারি সম্পন্ন হয়েছে?" else "অর্ডার কনফার্ম করবেন?"
