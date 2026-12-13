@@ -441,3 +441,42 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Inspect `AdminViewModel` customer state/query/refresh/realtime ownership and the presentation module's resource ownership; then add a customer-domain read contract plus application composition implementation for customer list data, and extract only the users/reviews/chats screen, adapter and customer dialogs into `:feature:customer-ui`. Rewire `AdminNavigator`/MainActivity to route those three keys to the customer fragment, preserve all other generic management keys, and remove `:feature:management-ui -> :feature:customer-ui`.
 - Handoff note:
   - The live branch head at session start was `3820bbe5bd1d70c332be8fcca2bf372cd307e8eb`. Do not redo the Finance/Customer ViewModel module moves. Continue from customer query/state and resource ownership, not from a cosmetic fragment relocation. Keep PR #43 Draft; do not build APK or merge without explicit authorization.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `e2e85b44d255a7272378f308fb61e0ce8723819e`
+- Ending commit: recorded by this handoff-document commit.
+- Scope: Move Customer-owned list state loading behind the Customer feature ViewModel, reducing its dependency on the legacy AdminViewModel before screen extraction.
+- Changed files:
+  - `feature/customer-ui/src/main/java/com/mmbazaar/admin/ui/customers/CustomerViewModel.kt` — added feature-owned StateFlows for users, reviews and chats; added parallel refresh and individual refresh operations; retained existing customer commands.
+  - `feature/customer-ui/build.gradle.kts` — added the Android coroutines dependency required by the ViewModel's parallel loading.
+  - `FEATURE_MIGRATION_STATUS.md` — documented this implementation slice and next handoff.
+- Completed:
+  - CustomerViewModel now owns observable state for customer users, reviews and chats, and can load these datasets through CustomerRepository without reading AdminViewModel.
+  - `refreshCustomerData()` requests users, reviews and chats concurrently; individual refresh methods are also available for pull-to-refresh and post-action refresh.
+  - Existing command methods and repository composition contract remain unchanged.
+- In progress:
+  - Customer screen extraction remains pending. The generic ManagementListFragment still renders the three customer routes and currently collects legacy AdminViewModel flows.
+- Pending / not changed:
+  - Guest-customer synthesis still needs orders data from the shared orders feature/domain boundary.
+  - Review product-title lookup still needs catalog-owned product summary data through an exported domain contract.
+  - Customer chat auto-welcome currently relies on GlobalSettings supplied by the existing shared settings state; the customer UI migration must preserve this behavior or introduce a domain-level settings read contract.
+  - No navigation, layout resource, backend schema, RPC, serialization, cache, or role-policy changes were made.
+- Architecture / dependency decisions:
+  - Customer-owned users/reviews/chats state must be read from CustomerViewModel in the extracted screen, not from AdminViewModel.
+  - Orders and product summaries must cross feature boundaries through stable domain contracts/events, not by depending on another feature's UI or data implementation.
+  - Keep generic ManagementListFragment for non-customer sections until each section is independently migrated.
+- Verification:
+  - Re-read complete status file and verified current branch, PR #43 (open/Draft), and live branch head before changes.
+  - Inspected CustomerRepository, its legacy adapter, CustomerViewModel, AdminViewModel and Customer UI Gradle configuration.
+  - Source edits were committed through GitHub Contents API.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - `refreshCustomerData()` uses concurrent repository calls; verify exception handling and loading/error state in the eventual screen before relying on it for UX. Current method propagates a failed child request through the launched coroutine, matching the repository's suspend failure behavior.
+  - The Customer UI module still has no extracted Fragment/layout resources; its screen remains in management-ui.
+- Next action:
+  1. Create the Customer-owned Fragment and adapter in `:feature:customer-ui`, consume `CustomerViewModel.users/reviews/chats`, and wire it through the shell's existing navigation boundary. First add domain-level query contracts for order summaries and product summaries needed by the existing UI (and preserve chat settings behavior); then route only `users`, `reviews`, and `chats` away from ManagementListFragment and remove `:feature:management-ui -> :feature:customer-ui`.
+- Handoff note:
+  - Continue from this commit. Do not repeat the ViewModel move or its state-flow additions. Do not move the mixed staff/customer dialogs file wholesale. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
