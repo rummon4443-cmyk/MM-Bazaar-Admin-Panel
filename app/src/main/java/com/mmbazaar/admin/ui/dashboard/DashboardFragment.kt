@@ -395,7 +395,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         binding.statBlocked.tvStatLabel.text = "Blocked"
         binding.statBlocked.tvStatIcon.text = "⊘"
 
-        binding.statSales.root.contentDescription = "Total sales. Tap to view orders."
+        binding.statSales.root.contentDescription = "Confirmed sales from delivered own products and supplier COD settlements."
         binding.statOrders.root.contentDescription = "Total orders. Tap to view orders."
         binding.statProfit.root.contentDescription = "Net profit. Tap to view orders."
         binding.statPending.root.contentDescription = "Pending orders. Tap to view pending orders."
@@ -676,7 +676,8 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 "Supplier outstanding" to stats.supplierDue.toInt().toString(),
                 "Supplier adjustments" to stats.supplierAdjustments.toInt().toString(),
                 "Other recorded expenses" to stats.otherExpensesTotal.toInt().toString(),
-                "Total expenses" to stats.totalExpenses.toInt().toString()            ).forEach { append(cell(it.first)).append(',').append(cell(it.second)).append('\n') }
+                "Total expenses" to stats.totalExpenses.toInt().toString()
+            ).forEach { append(cell(it.first)).append(',').append(cell(it.second)).append('\n') }
             append("\nOrders\nOrder ID,Customer,Phone,Status,Total,Created at\n")
             viewModel.orders.value.forEach { order ->
                 append(listOf(order.id, order.customer_name, order.phone, order.status,
