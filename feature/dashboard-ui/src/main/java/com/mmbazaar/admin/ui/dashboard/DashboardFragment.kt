@@ -46,6 +46,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
     private val viewModel: AdminViewModel by activityViewModels()
+    private val financeViewModel: FinanceViewModel by activityViewModels()
     private val headerAnimators = mutableListOf<Animator>()
     private var chartRangeDays: Int? = 30
     private var chartRangeLabel = "Last 30 days"
@@ -147,7 +148,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 return@setOnClickListener
             }
             viewModel.runTask("খরচ যোগ হয়েছে", "expenses") {
-                viewModel.repo.addExpense(title, amount)
+                financeViewModel.addExpense(title, amount)
             }
             binding.etExpTitle.text?.clear()
             binding.etExpAmount.text?.clear()
@@ -160,7 +161,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 .setNegativeButton("বাতিল", null)
                 .setPositiveButton("ডিলিট") { _, _ ->
                     viewModel.runTask("খরচ ডিলিট হয়েছে", "expenses") {
-                        viewModel.repo.deleteExpense(exp.id)
+                        financeViewModel.deleteExpense(exp.id)
                     }
                 }
                 .show()
@@ -765,7 +766,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                     .setNegativeButton("বাতিল", null)
                     .setPositiveButton("ডিলিট") { _, _ ->
                         viewModel.runTask("খরচ ডিলিট হয়েছে", "expenses") {
-                            viewModel.repo.deleteExpense(expense.id)
+                            financeViewModel.deleteExpense(expense.id)
                         }
                     }
                     .show()
