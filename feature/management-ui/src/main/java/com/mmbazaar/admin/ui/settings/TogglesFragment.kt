@@ -65,6 +65,12 @@ class TogglesFragment : Fragment(R.layout.fragment_toggles) {
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
+            settingsViewModel.loadError.collect { message ->
+                if (!message.isNullOrBlank()) viewModel.showMsg(message, true)
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
             settingsViewModel.toggles.collect { toggles ->
                 isPopulating = true
                 binding.swBrand.isChecked = toggles.f_p_brand
