@@ -413,9 +413,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
                 return
             }
-            ordersFeatureViewModel.orderStatusFilter.value = status
-            ordersFeatureViewModel.orderSearchQuery.value = ""
-            (activity as? AdminNavigator)?.openOrders("dashboard-orders")
+            (activity as? AdminNavigator)?.openOrdersWithFilter(status, "dashboard-orders")
         }
 
         fun openManagement(key: String) {
@@ -464,9 +462,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
                 return
             }
-            ordersFeatureViewModel.orderStatusFilter.value = "pending"
-            ordersFeatureViewModel.orderSearchQuery.value = ""
-            (activity as? AdminNavigator)?.openOrders("dashboard-alert-pending")
+            (activity as? AdminNavigator)?.openOrdersWithFilter("pending", "dashboard-alert-pending")
         }
 
         fun openManagement(key: String) {
