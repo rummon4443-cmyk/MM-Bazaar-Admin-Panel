@@ -21,6 +21,7 @@ include(
     ":feature:management-ui",
     ":feature:marketing-domain",
     ":feature:marketing-data",
+    ":feature:marketing-ui",
     ":feature:catalog-domain",
     ":feature:catalog-data",
     ":feature:orders-domain",

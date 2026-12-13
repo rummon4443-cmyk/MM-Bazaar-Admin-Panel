@@ -1724,3 +1724,10 @@ Append a dated entry under **Work log / Handoff history** using this template:
 
 ### 2026-12-14 | Refund adapter scope correction
 - Made RefundAdapter an inner class so row actions can invoke the containing fragment's confirmation handler. Static source correction only; Gradle verification remains pending.
+
+
+### 2026-12-14 | Marketing UI feature extraction
+- Added `:feature:marketing-ui` with MarketingManagementFragment, MarketingViewModel, marketing form dialogs and form/confirmation helpers.
+- MarketingViewModel owns marketing lists plus product/settings context for bundle and home-offer forms; writes use MarketingRepository and SettingsRepository.
+- Rewiring the existing banners/ads/coupons/bundles navigation keys and removing the old management-ui implementation is the follow-up step.
+- Static source inspection only. Gradle compilation/tests and device verification have not been run.

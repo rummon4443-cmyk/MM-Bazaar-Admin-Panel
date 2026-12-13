@@ -35,6 +35,7 @@ jobs:
           :feature:finance-domain:test
           :feature:marketing-domain:test
           :feature:marketing-data:testDebugUnitTest
+          :feature:marketing-ui:testDebugUnitTest
           :feature:customer-domain:test
           :feature:inventory-domain:test
           :feature:operations-domain:test
