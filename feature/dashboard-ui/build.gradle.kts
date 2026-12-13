@@ -32,6 +32,9 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("io.coil-kt:coil:2.7.0")
     implementation(project(":feature:dashboard-domain"))
+    implementation(project(":feature:customer-domain"))
+    implementation(project(":feature:finance-domain"))
+    implementation(project(":feature:inventory-domain"))
     implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
     testImplementation("junit:junit:4.13.2")
 }
