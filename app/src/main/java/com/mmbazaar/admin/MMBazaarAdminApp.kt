@@ -6,14 +6,14 @@ import com.google.android.material.color.DynamicColors
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.data.repository.AdminRepository
 import com.mmbazaar.admin.data.repository.LegacyCustomerRepository
-import com.mmbazaar.admin.data.repository.LegacyFinanceRepository
 import com.mmbazaar.admin.ui.FeatureRepositoryOwner
 import com.mmbazaar.admin.domain.customer.CustomerRepository
 import com.mmbazaar.admin.domain.finance.FinanceRepository
+import com.mmbazaar.admin.data.finance.SupabaseFinanceRepository
 
 class MMBazaarAdminApp : Application(), FeatureRepositoryOwner {
     override val financeRepository: FinanceRepository by lazy {
-        LegacyFinanceRepository(AdminRepository(SupabaseClient(this)))
+        SupabaseFinanceRepository(SupabaseClient(this))
     }
 
     override val customerRepository: CustomerRepository by lazy {
