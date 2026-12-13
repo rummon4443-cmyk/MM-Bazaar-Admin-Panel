@@ -20,7 +20,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Catalog | Done: `CatalogRepository` | In progress: `CatalogViewModel`, `CatalogManagementViewModel` | In progress: product save/delete/stock, category operations and image upload | Pending: product/category lists, search and filter state | Pending: legacy adapter delegates to `AdminRepository` | In progress: screens still consume shared state |
 | Supplier | Done: `SupplierRepository` | In progress: `SupplierViewModel` | In progress: supplier CRUD, settlement, COD, adjustment, remittance and sync commands | Pending: supplier/order/product state and sync selection | Pending: legacy adapter delegates to `AdminRepository` | In progress: supplier UI package exists; shared section wiring remains |
 | Inventory | Done: `InventoryRepository` | In progress: `InventoryViewModel` | In progress: own inventory summary, purchases and stock adjustments | Pending: product selector state | Pending: legacy adapter delegates to `AdminRepository` | In progress: inventory UI package exists; shared state remains |
-| Settings | Done: `SettingsRepository` | In progress: `SettingsViewModel` | In progress: store settings and feature-toggle saves | Pending: settings/toggle state and control-center data | Pending: legacy adapter delegates to `AdminRepository` | In progress: settings UI package exists; shared state remains |
+| Settings | Done: `:feature:settings:settings-domain` `SettingsRepository` | In progress: `SettingsViewModel` injects the feature contract but remains in management-ui | In progress: settings/toggle writes use the feature-owned repository; screen task/state wiring remains legacy | Pending: settings/toggle state and control-center data remain in `AdminViewModel` | In progress: direct `SupabaseSettingsRepository` added; build not verified | In progress: SettingsFragment/TogglesFragment and control center remain in management-ui |
 | Marketing | Done: `MarketingRepository` | In progress: `MarketingViewModel` | In progress: banner, ad, coupon and bundle operations | Pending: marketing list state | Pending: legacy adapter delegates to `AdminRepository` | In progress: feature package exists; shared section/dialog wiring remains |
 | Customers / Communications | Done: `CustomerRepository` | In progress: `CustomerViewModel` | In progress: customer block, reviews and chat commands | Pending: customer, review and chat list state | Pending: legacy adapter delegates to `AdminRepository` | In progress: feature package exists; shared section/dialog wiring remains |
 | Staff / Operations | Done: `OperationsRepository` | In progress: `OperationsViewModel` | In progress: staff create/update and block/unblock | Pending: staff and activity list state | Pending: legacy adapter delegates to `AdminRepository` | In progress: feature package exists; shared section/dialog wiring remains |
@@ -1070,3 +1070,60 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Locate and inspect the exact `LegacySettingsRepository` implementation and the `TogglesFragment`/feature-toggle command flow; then define the Settings domain contract from the existing settings read/write behavior without changing RPCs, payloads or serialization.
 - Handoff note:
   - Resume on `refactor/supplier-domain`; the latest verified PR #43 head at the end of this audit was `adeb13dc232ec51062e694449c55b672d21ee02e`. Recheck the PR head before editing because this SHA annotation is a follow-up documentation-only commit. Do not restart the Catalog, Supplier or Inventory work. Do not move SettingsFragment alone: first map and isolate the shared-state inputs used by SettingsControlCenter. Keep PR #43 Draft; do not merge or build an APK without explicit user authorization.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `2719e5330ec64373ee644a9e5f4174b9c1dce6db`
+- Ending commit: `1d77c1d31a4df0bc6ebb785a13044b6fdcb31521` (last implementation / verification-workflow commit; this handoff record is a documentation-only follow-up commit).
+- Scope: Establish the feature-owned Settings domain and direct Supabase data boundary; inject it into the existing Settings command ViewModel.
+- Changed files:
+  - `feature/settings/settings-domain/build.gradle.kts` — created the Kotlin/JVM Settings domain module.
+  - `feature/settings/settings-domain/src/main/kotlin/com/mmbazaar/admin/domain/settings/SettingsRepository.kt` — added the feature-owned settings repository contract.
+  - `feature/settings/settings-data/build.gradle.kts` and `feature/settings/settings-data/src/main/AndroidManifest.xml` — created the Android Settings data module with dependencies on core data/model and its own domain.
+  - `feature/settings/settings-data/src/main/java/com/mmbazaar/admin/data/settings/SupabaseSettingsRepository.kt` — added direct Supabase reads/writes for global settings and storefront feature toggles.
+  - `settings.gradle.kts` — registered `:feature:settings:settings-domain` and `:feature:settings:settings-data`.
+  - `core/feature-contracts/build.gradle.kts` and `core/feature-contracts/src/main/kotlin/com/mmbazaar/admin/ui/FeatureRepositoryOwner.kt` — exposed the Settings domain contract at the composition boundary.
+  - `app/build.gradle.kts` and `app/src/main/java/com/mmbazaar/admin/MMBazaarAdminApp.kt` — added the Settings data dependency and composed `SupabaseSettingsRepository`.
+  - `feature/management-ui/build.gradle.kts` — added only the exported Settings domain dependency for the transitional SettingsViewModel.
+  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/settings/SettingsViewModel.kt` — replaced direct construction of `LegacySettingsRepository(AdminRepository(SupabaseClient(app)))` with injection from `FeatureRepositoryOwner.settingsRepository`.
+  - `.github/workflows/verify-modules.yml` — added Settings domain and data module test tasks to the manual verification workflow.
+  - `FEATURE_MIGRATION_STATUS.md` — updated the Settings status row and recorded this handoff.
+- Completed:
+  - Settings now has a feature-owned domain contract and an independent data implementation module.
+  - App composition constructs `SupabaseSettingsRepository` and exposes it through `FeatureRepositoryOwner`.
+  - SettingsViewModel no longer constructs `SupabaseClient`, `AdminRepository` or `LegacySettingsRepository` directly.
+  - The new data implementation preserves `admin_get_settings`, `admin_save_settings`, the `global_config` and `feature_toggles` IDs, `p_id`/`p_data` payload keys, serialization through existing model classes, and the best-effort global-settings activity log side effect.
+  - The manual verification workflow now includes `:feature:settings:settings-domain:test` and `:feature:settings:settings-data:testDebugUnitTest`.
+- In progress:
+  - SettingsViewModel is still physically located in `:feature:management-ui`; it is a transitional command boundary only.
+  - SettingsFragment and TogglesFragment still read/write screen state and task feedback through `AdminViewModel`.
+  - SettingsControlCenter still reads dashboard, order, product, customer, activity and sync state from `AdminViewModel`; it must be isolated before Settings UI can be moved into a dependency-safe `:feature:settings:settings-ui`.
+- Pending / not changed:
+  - No `:feature:settings:settings-ui` module was created and no Settings Fragment/layout/resource was moved.
+  - `LegacySettingsRepository` and the old `:data:repository` SettingsRepository compatibility contract remain in place pending a complete call-site audit and screen migration.
+  - Shared Settings state, feature-toggle state, refresh orchestration and feedback still remain in `AdminViewModel`.
+  - No Supabase schema, RPC name/signature, setting ID, payload key, serialized model field, RLS/role check or cache behavior was changed.
+  - No Kotlin unit tests, Gradle compilation, APK build or device test was run.
+- Architecture / dependency decisions:
+  - The new modules follow the accepted feature-first path: `:feature:settings:settings-domain` and `:feature:settings:settings-data`.
+  - `settings-data -> settings-domain`; `settings-data -> core:data/core:model`; `settings-domain -> core:model`.
+  - The app composition root owns the concrete Supabase implementation. Feature UI consumes only the Settings domain contract through the application owner; it must not depend on the Settings data module.
+  - The transitional `:feature:management-ui` dependency on Settings domain is an exported-contract dependency, not a dependency on another feature's implementation. Remove it when SettingsViewModel moves to settings-ui.
+  - Do not move SettingsControlCenter unchanged into settings-ui: it is currently coupled to cross-feature shared state. Extract narrow read contracts or migrate the required operational data owners before moving the helper.
+- Verification:
+  - Re-fetched and inspected the current branch, PR #43, commit and exact source files before editing.
+  - Verified the new module registration, app composition, repository interface implementation and transitional ViewModel injection by reading the committed source files.
+  - Confirmed the verification workflow is **manual-only** (`workflow_dispatch`) and explicitly does not build/upload an APK.
+  - The available GitHub connection exposes workflow-run reads but no workflow-dispatch action; therefore the manual verification workflow could not be triggered from this session.
+  - GitHub Actions run for this new commit: **Not run / no run found**.
+  - Gradle compilation and unit tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - New Kotlin and Gradle changes are not compile-verified. In particular, the Settings data module must be included in the manual workflow and its tasks must pass before the implementation can be marked Done.
+  - The existing Settings screens still depend on shared AdminViewModel state; moving them prematurely would violate the module dependency rules.
+  - PR #43 remains Draft. Do not merge or build an APK without explicit user authorization.
+- Next action:
+  1. Extract Settings state/query ownership from `AdminViewModel` into SettingsViewModel using the new SettingsRepository plus narrow exported contracts for any cross-feature data needed by SettingsControlCenter; then create `:feature:settings:settings-ui` and move SettingsFragment/TogglesFragment only after their dependencies are feature-safe.
+- Handoff note:
+  - Continue on `refactor/supplier-domain` / PR #43 from the live PR head after this documentation-only handoff commit. Settings now has domain/data modules and app composition, but Settings UI ownership is not migrated. Keep the PR Draft, do not alter the accepted architecture/safety rules, and do not repeat Catalog, Supplier or Inventory work.
