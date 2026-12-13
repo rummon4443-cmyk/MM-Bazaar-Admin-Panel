@@ -38,6 +38,8 @@ dependencies {
     implementation(project(":feature:orders-data"))
     implementation(project(":feature:customer-domain"))
     implementation(project(":feature:orders-domain"))
+    implementation(project(":feature:supplier-domain"))
+    implementation(project(":feature:supplier-data"))
     implementation(project(":feature:customer-data"))
     implementation("com.google.android.material:material:1.12.0")
     testImplementation("junit:junit:4.13.2")
