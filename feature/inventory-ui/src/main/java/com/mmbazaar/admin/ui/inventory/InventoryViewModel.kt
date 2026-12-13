@@ -18,13 +18,12 @@ class InventoryViewModel(app: Application) : AndroidViewModel(app) {
     private val owner = app as? FeatureRepositoryOwner
         ?: error("Application must provide feature repositories")
     private val repository: InventoryRepository = owner.inventoryRepository
-    private val catalogRepository = owner.catalogRepository
 
-    private val _products = MutableStateFlow(catalogRepository.readCachedProducts())
+    private val _products = MutableStateFlow(repository.readCachedProducts())
     val products: StateFlow<List<Product>> = _products.asStateFlow()
 
     fun refreshProducts() = viewModelScope.launch {
-        safeFetch { catalogRepository.fetchProducts() }.onSuccess { _products.value = it }
+        safeFetch { repository.fetchProducts() }.onSuccess { _products.value = it }
     }
 
     suspend fun fetchSummary(): JsonObject = repository.fetchOwnInventorySummary()

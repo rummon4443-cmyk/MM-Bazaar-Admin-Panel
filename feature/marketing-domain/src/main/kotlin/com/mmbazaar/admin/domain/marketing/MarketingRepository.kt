@@ -4,10 +4,16 @@ import com.mmbazaar.admin.data.model.AdCampaign
 import com.mmbazaar.admin.data.model.Banner
 import com.mmbazaar.admin.data.model.BundleOffer
 import com.mmbazaar.admin.data.model.Coupon
+import com.mmbazaar.admin.data.model.Product
+import com.mmbazaar.admin.data.model.GlobalSettings
 import kotlinx.serialization.json.JsonObject
 
 /** Marketing feature persistence contract. */
 interface MarketingRepository {
+    fun readCachedProducts(): List<Product>
+    suspend fun fetchProducts(): List<Product>
+    suspend fun fetchSettings(): GlobalSettings
+    suspend fun saveSettings(settings: GlobalSettings)
     suspend fun fetchBanners(): List<Banner>
     suspend fun fetchAds(): List<AdCampaign>
     suspend fun fetchCoupons(): List<Coupon>

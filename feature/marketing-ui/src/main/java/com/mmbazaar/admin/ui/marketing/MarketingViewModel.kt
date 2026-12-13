@@ -20,8 +20,6 @@ import kotlinx.serialization.json.JsonObject
 class MarketingViewModel(app: Application) : AndroidViewModel(app) {
     private val owner = app as? FeatureRepositoryOwner ?: error("Application must provide feature repositories")
     private val repository: MarketingRepository = owner.marketingRepository
-    private val catalogRepository = owner.catalogRepository
-    private val settingsRepository = owner.settingsRepository
     private val _banners = MutableStateFlow<List<Banner>>(emptyList())
     val banners: StateFlow<List<Banner>> = _banners.asStateFlow()
     private val _ads = MutableStateFlow<List<AdCampaign>>(emptyList())
@@ -30,7 +28,7 @@ class MarketingViewModel(app: Application) : AndroidViewModel(app) {
     val coupons: StateFlow<List<Coupon>> = _coupons.asStateFlow()
     private val _bundles = MutableStateFlow<List<BundleOffer>>(emptyList())
     val bundles: StateFlow<List<BundleOffer>> = _bundles.asStateFlow()
-    private val _products = MutableStateFlow<List<Product>>(catalogRepository.readCachedProducts())
+    private val _products = MutableStateFlow<List<Product>>(repository.readCachedProducts())
     val products: StateFlow<List<Product>> = _products.asStateFlow()
     private val _settings = MutableStateFlow(GlobalSettings())
     val settings: StateFlow<GlobalSettings> = _settings.asStateFlow()
@@ -45,8 +43,8 @@ class MarketingViewModel(app: Application) : AndroidViewModel(app) {
             val a = async { safeFetch(_ads.value) { repository.fetchAds() } }
             val c = async { safeFetch(_coupons.value) { repository.fetchCoupons() } }
             val u = async { safeFetch(_bundles.value) { repository.fetchBundles() } }
-            val p = async { safeFetch(_products.value) { catalogRepository.fetchProducts() } }
-            val s = async { safeFetch(_settings.value) { settingsRepository.fetchSettings().first } }
+            val p = async { safeFetch(_products.value) { repository.fetchProducts() } }
+            val s = async { safeFetch(_settings.value) { repository.fetchSettings() } }
             _banners.value = b.await()
             _ads.value = a.await()
             _coupons.value = c.await()
@@ -83,7 +81,7 @@ class MarketingViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun saveBundle(id: String?, payload: JsonObject) = repository.saveBundle(id, payload)
     suspend fun deleteBundle(id: String) = repository.deleteBundle(id)
     suspend fun saveHomeOffers(settings: GlobalSettings) {
-        settingsRepository.saveSettings(settings)
+        repository.saveSettings(settings)
         _settings.value = settings
     }
 }

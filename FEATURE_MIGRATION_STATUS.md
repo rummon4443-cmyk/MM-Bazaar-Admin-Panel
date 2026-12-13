@@ -1920,3 +1920,12 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Static source review only. Gradle build/tests, CI, APK and device verification were not run.
 
 - Dependency correction: dashboard-domain is a settings-data implementation dependency only (for DashboardStatsMapper); settings-domain and settings-ui retain no dashboard-domain dependency.
+
+
+### 2026-12-14 | Catalog, Inventory, Marketing and Orders UI boundaries
+- CatalogRepository now exposes supplier lookup as Catalog form context; SupabaseCatalogRepository composes SupplierRepository in catalog-data. Catalog UI no longer depends on supplier-domain.
+- InventoryRepository now exposes cached/fetched product selector data; SupabaseInventoryRepository composes CatalogRepository in inventory-data. Inventory UI no longer depends on catalog-domain.
+- MarketingRepository now owns product/settings form context; SupabaseMarketingRepository composes CatalogRepository and SettingsRepository in marketing-data. Marketing UI no longer depends on those cross-feature domain modules.
+- Orders UI no longer declares supplier-domain as a direct dependency; order context and supplier fulfillment calls remain behind OrdersRepository.
+- App composition passes feature contracts into the corresponding data implementations. Existing Supabase operations and RPC/table contracts are unchanged.
+- Static source inspection only; Gradle build/tests, CI, APK and device verification were not run.

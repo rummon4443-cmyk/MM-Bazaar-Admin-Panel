@@ -19,7 +19,6 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:feature-contracts"))
     implementation(project(":feature:inventory-domain"))
-    implementation(project(":feature:catalog-domain"))
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.fragment:fragment-ktx:1.8.5")
     implementation("androidx.core:core-ktx:1.15.0")

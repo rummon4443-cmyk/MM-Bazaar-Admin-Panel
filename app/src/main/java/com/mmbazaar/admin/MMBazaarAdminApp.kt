@@ -40,11 +40,11 @@ class MMBazaarAdminApp : Application(), FeatureRepositoryOwner {
     }
 
     override val inventoryRepository: InventoryRepository by lazy {
-        SupabaseInventoryRepository(SupabaseClient(this))
+        SupabaseInventoryRepository(SupabaseClient(this), catalogRepository)
     }
 
     override val catalogRepository: CatalogRepository by lazy {
-        SupabaseCatalogRepository(SupabaseClient(this))
+        SupabaseCatalogRepository(SupabaseClient(this), supplierRepository)
     }
 
     override val supplierRepository: SupplierRepository by lazy {
@@ -76,7 +76,7 @@ class MMBazaarAdminApp : Application(), FeatureRepositoryOwner {
     }
 
     override val marketingRepository: MarketingRepository by lazy {
-        SupabaseMarketingRepository(SupabaseClient(this))
+        SupabaseMarketingRepository(SupabaseClient(this), catalogRepository, settingsRepository)
     }
 
     override fun onCreate() {

@@ -6,12 +6,18 @@ import com.mmbazaar.admin.data.model.BundleOffer
 import com.mmbazaar.admin.data.model.Coupon
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.domain.marketing.MarketingRepository
+import com.mmbazaar.admin.domain.catalog.CatalogRepository
+import com.mmbazaar.admin.domain.settings.SettingsRepository
+import com.mmbazaar.admin.data.model.Product
+import com.mmbazaar.admin.data.model.GlobalSettings
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.JsonObject
 
 /** Marketing-owned Supabase access preserving the former AdminRepository contract. */
 class SupabaseMarketingRepository(
-    private val client: SupabaseClient
+    private val client: SupabaseClient,
+    private val catalogRepository: CatalogRepository,
+    private val settingsRepository: SettingsRepository
 ) : MarketingRepository {
     private val json = client.json
 
@@ -28,6 +34,14 @@ class SupabaseMarketingRepository(
         }
         return all
     }
+
+    override fun readCachedProducts(): List<Product> = catalogRepository.readCachedProducts()
+
+    override suspend fun fetchProducts(): List<Product> = catalogRepository.fetchProducts()
+
+    override suspend fun fetchSettings(): GlobalSettings = settingsRepository.fetchSettings().first
+
+    override suspend fun saveSettings(settings: GlobalSettings) = settingsRepository.saveSettings(settings)
 
     override suspend fun fetchBanners(): List<Banner> =
         fetchAllRows("banners?select=*&order=sort_order.asc")

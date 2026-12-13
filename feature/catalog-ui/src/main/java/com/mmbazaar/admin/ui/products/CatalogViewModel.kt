@@ -11,7 +11,6 @@ import com.mmbazaar.admin.data.model.Supplier
 import com.mmbazaar.admin.data.filter.ProductFilter
 import com.mmbazaar.admin.data.filter.ProductFilterPolicy
 import com.mmbazaar.admin.domain.catalog.CatalogRepository
-import com.mmbazaar.admin.domain.supplier.SupplierRepository
 import com.mmbazaar.admin.ui.FeatureRepositoryOwner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -37,7 +36,6 @@ class CatalogViewModel(app: Application) : AndroidViewModel(app) {
     private val owner = app as? FeatureRepositoryOwner
         ?: error("Application must provide feature repositories")
     private val repository: CatalogRepository = owner.catalogRepository
-    private val supplierRepository: SupplierRepository = owner.supplierRepository
 
     private val _products = MutableStateFlow(repository.readCachedProducts())
     val products: StateFlow<List<Product>> = _products.asStateFlow()
@@ -69,7 +67,7 @@ class CatalogViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshCatalogData() = viewModelScope.launch {
         val productsRequest = async { safeFetch { repository.fetchProducts() } }
         val categoriesRequest = async { safeFetch { repository.fetchCategories() } }
-        val suppliersRequest = async { safeFetch { supplierRepository.fetchSuppliers() } }
+        val suppliersRequest = async { safeFetch { repository.fetchSuppliers() } }
         productsRequest.await().onSuccess { _products.value = it }
         categoriesRequest.await().onSuccess { _categories.value = it }
         suppliersRequest.await().onSuccess { _suppliers.value = it }

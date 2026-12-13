@@ -4,8 +4,10 @@ import android.util.Base64
 import com.mmbazaar.admin.data.model.Category
 import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.model.ProductCategoryReview
+import com.mmbazaar.admin.data.model.Supplier
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.domain.catalog.CatalogRepository
+import com.mmbazaar.admin.domain.supplier.SupplierRepository
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonNull
@@ -26,7 +28,8 @@ import java.util.TimeZone
 
 /** Catalog-owned Supabase implementation preserving existing product/category contracts. */
 class SupabaseCatalogRepository(
-    private val client: SupabaseClient
+    private val client: SupabaseClient,
+    private val supplierRepository: SupplierRepository
 ) : CatalogRepository {
     private val json = client.json
 
@@ -65,6 +68,8 @@ class SupabaseCatalogRepository(
         client.saveCache("categories", json.encodeToString(categories))
         return categories
     }
+
+    override suspend fun fetchSuppliers(): List<Supplier> = supplierRepository.fetchSuppliers()
 
     override suspend fun searchProductIds(query: String): List<String> {
         if (query.isBlank()) return emptyList()
