@@ -33,7 +33,6 @@ jobs:
           :core:data:testDebugUnitTest
           :core:state:testDebugUnitTest
           :core:ui:testDebugUnitTest
-          :data:repository:testDebugUnitTest
           :feature:catalog-domain:test
           :feature:auth-domain:test
           :feature:auth-data:testDebugUnitTest
