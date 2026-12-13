@@ -1863,3 +1863,29 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Continue source-level dependency and feature-boundary cleanup; update this file with every source change.
 - Handoff note:
   - Keep PR #43 Draft. Do not merge or build an APK without explicit approval.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `6da977e0a346e1f37d0198eef98a538e6c46d536`
+- Scope: Remove Dashboard UI's direct dependency on Orders and Catalog UI ViewModels.
+- Changed files:
+  - `core/ui/src/main/java/com/mmbazaar/admin/ui/AdminNavigator.kt` — added query-aware navigation contract methods for Orders and Products.
+  - `feature/dashboard-ui/src/main/java/com/mmbazaar/admin/ui/dashboard/DashboardFragment.kt` — delegates search navigation through AdminNavigator instead of directly mutating other feature ViewModels.
+  - `feature/admin-shell-ui/src/main/java/com/mmbazaar/admin/ui/MainActivity.kt` — shell now applies search query to the owning feature ViewModel before navigating.
+  - `FEATURE_MIGRATION_STATUS.md` — records the dependency inversion and remaining audit.
+- Completed:
+  - Dashboard UI no longer imports or obtains OrdersViewModel / CatalogViewModel.
+  - Search behavior remains owned by the destination feature ViewModels; navigation and role checks remain in the shell.
+- In progress:
+  - Continue auditing feature UI modules for cross-feature UI implementation dependencies and incomplete route wiring.
+- Pending / not changed:
+  - No Gradle tests, CI rerun, APK build or device verification, per owner direction.
+- Verification:
+  - Static source inspection only; no build correctness claim.
+- Risks / blockers:
+  - New AdminNavigator methods require any other implementers of this interface to be updated if present; current repository source has MainActivity as its implementation.
+- Next action:
+  1. Continue source-level feature boundary cleanup and update this file with each source change.
+- Handoff note:
+  - Keep PR #43 Draft. Do not merge or build an APK without explicit approval.

@@ -7,7 +7,9 @@ package com.mmbazaar.admin.ui
  */
 interface AdminNavigator {
     fun openOrders(backStackName: String)
+    fun openOrdersSearch(query: String, backStackName: String)
     fun openProducts(backStackName: String)
+    fun openProductsSearch(query: String, backStackName: String)
     fun openOwnProducts(backStackName: String)
     fun openFinance(backStackName: String)
     fun openManagement(key: String, backStackName: String)

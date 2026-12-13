@@ -18,6 +18,8 @@ import com.mmbazaar.admin.util.AdminUtils
 import com.mmbazaar.admin.ui.dashboard.DashboardFragment
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.ui.auth.AuthViewModel
+import com.mmbazaar.admin.ui.orders.OrdersViewModel
+import com.mmbazaar.admin.ui.products.CatalogViewModel
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
 import com.mmbazaar.admin.ui.products.CategoryManagementFragment
@@ -42,6 +44,8 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     private lateinit var binding: ActivityMainBinding
     private val viewModel: AdminSessionViewModel by viewModels()
     private val authViewModel: AuthViewModel by viewModels()
+    private val ordersViewModel: OrdersViewModel by viewModels()
+    private val catalogViewModel: CatalogViewModel by viewModels()
     private lateinit var realtimeClient: SupabaseClient
     private var lastBackTime = 0L
 
@@ -179,6 +183,18 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             .replace(R.id.fragmentContainer, OrdersFragment())
             .addToBackStack(backStackName)
             .commit()
+    }
+
+    override fun openOrdersSearch(query: String, backStackName: String) {
+        if (!viewModel.isSectionAllowed("orders")) return
+        ordersViewModel.orderSearchQuery.value = query
+        openOrders(backStackName)
+    }
+
+    override fun openProductsSearch(query: String, backStackName: String) {
+        if (!viewModel.isSectionAllowed("products")) return
+        catalogViewModel.productSearchQuery.value = query
+        openProducts(backStackName)
     }
 
     override fun openProducts(backStackName: String) {

@@ -36,8 +36,6 @@ import com.mmbazaar.admin.presentation.databinding.FragmentDashboardBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
 import com.mmbazaar.admin.ui.AdminSessionViewModel
 import com.mmbazaar.admin.ui.AdminNavigator
-import com.mmbazaar.admin.ui.orders.OrdersViewModel
-import com.mmbazaar.admin.ui.products.CatalogViewModel
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -49,8 +47,6 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private val binding get() = _binding!!
     private val viewModel: AdminSessionViewModel by activityViewModels()
     private val dashboardViewModel: DashboardViewModel by activityViewModels()
-    private val ordersFeatureViewModel: OrdersViewModel by activityViewModels()
-    private val catalogFeatureViewModel: CatalogViewModel by activityViewModels()
     private val activityLogViewModel: DashboardActivityLogViewModel by activityViewModels()
     private val headerAnimators = mutableListOf<Animator>()
     private var chartRangeDays: Int? = 30
@@ -140,12 +136,11 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                     }
                     val searchOrders = dashboardSearchTarget == "orders" ||
                         (dashboardSearchTarget == "auto" && matchedOrder && viewModel.isSectionAllowed("orders"))
+                    val navigator = activity as? AdminNavigator
                     if (searchOrders && viewModel.isSectionAllowed("orders")) {
-                        ordersFeatureViewModel.orderSearchQuery.value = q
-                        (activity as? AdminNavigator)?.openOrders("dashboard-search-orders")
+                        navigator?.openOrdersSearch(q, "dashboard-search-orders")
                     } else if (!searchOrders && viewModel.isSectionAllowed("products")) {
-                        catalogFeatureViewModel.productSearchQuery.value = q
-                        (activity as? AdminNavigator)?.openProducts("dashboard-search-products")
+                        navigator?.openProductsSearch(q, "dashboard-search-products")
                     } else {
                         viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
                     }
