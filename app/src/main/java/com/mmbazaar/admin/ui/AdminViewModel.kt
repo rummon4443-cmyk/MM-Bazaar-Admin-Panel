@@ -4,7 +4,8 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mmbazaar.admin.data.model.*
-import com.mmbazaar.admin.data.filter.AdminListFilterPolicy
+import com.mmbazaar.admin.data.filter.ProductFilterPolicy
+import com.mmbazaar.admin.data.filter.OrderFilterPolicy
 import com.mmbazaar.admin.data.filter.ProductFilter
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.data.repository.AdminRepository
@@ -70,13 +71,13 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
             val rankedIds = if (query.isBlank()) emptyList() else runCatching {
                 repo.searchProductIds(query)
             }.getOrNull().orEmpty()
-            AdminListFilterPolicy.filterProducts(prodList, catList, query, filter, rankedIds)
+            ProductFilterPolicy.filterProducts(prodList, catList, query, filter, rankedIds)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val filteredOrders: StateFlow<List<Order>> = combine(
         orders, orderSearchQuery.debounce(200), orderStatusFilter
     ) { orderList, query, status ->
-        AdminListFilterPolicy.filterOrders(orderList, query, status)
+        OrderFilterPolicy.filterOrders(orderList, query, status)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val dashboardStats: StateFlow<DashboardStats> = combine(
