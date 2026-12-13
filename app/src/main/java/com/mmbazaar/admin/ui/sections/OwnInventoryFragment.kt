@@ -383,7 +383,7 @@ class OwnInventoryFragment : Fragment() {
         hint = hintText
         inputType = type
         textSize = 15f
-        singleLine = (type and InputType.TYPE_TEXT_FLAG_MULTI_LINE) == 0
+        setSingleLine((type and InputType.TYPE_TEXT_FLAG_MULTI_LINE) == 0)
         minHeight = dp(54)
         setPadding(dp(16), dp(13), dp(16), dp(13))
         AdminUtils.styleFormField(this)

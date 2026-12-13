@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.mmbazaar.admin.R
 import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.databinding.DialogProductFormBinding
 import com.mmbazaar.admin.ui.AdminViewModel
