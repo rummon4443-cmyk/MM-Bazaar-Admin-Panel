@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.*
 import android.graphics.drawable.GradientDrawable
 import android.view.View
+import android.widget.EditText
 import com.google.android.material.snackbar.Snackbar
 import android.net.Uri
 import androidx.core.content.FileProvider
@@ -18,6 +19,17 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 object AdminUtils {
+    fun styleFormField(field: EditText) {
+        val density = field.resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+        field.textSize = 15f
+        field.setTextColor(field.context.getColor(R.color.text_main))
+        field.setHintTextColor(field.context.getColor(R.color.text_muted))
+        field.minHeight = dp(54)
+        field.setPadding(dp(16), dp(13), dp(16), dp(13))
+        field.background = androidx.core.content.ContextCompat.getDrawable(field.context, R.drawable.bg_login_field)
+    }
+
     fun showFeedback(anchor: View, message: String, isError: Boolean = false) {
         val context = anchor.context
         val snackbar = Snackbar.make(
