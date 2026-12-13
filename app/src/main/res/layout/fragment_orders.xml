@@ -9,20 +9,20 @@
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="10dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="12dp"
         app:cardBackgroundColor="@color/palette_navy"
-        app:cardCornerRadius="20dp"
-        app:cardElevation="3dp"
-        app:strokeColor="@color/palette_gold"
+        app:cardCornerRadius="22dp"
+        app:cardElevation="2dp"
+        app:strokeColor="#66D4AF63"
         app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="9dp">
+            android:padding="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -52,7 +52,7 @@
                         android:layout_marginTop="0dp"
                         android:text="অর্ডার ম্যানেজমেন্ট"
                         android:textColor="@color/header_title"
-                        android:textSize="16sp"
+                        android:textSize="18sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -69,8 +69,8 @@
                     android:id="@+id/btnRefreshOrders"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="34dp"
-                    android:minHeight="34dp"
+                    android:layout_height="38dp"
+                    android:minHeight="38dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:paddingStart="10dp"
@@ -79,7 +79,7 @@
                     android:textColor="@color/palette_ivory"
                     android:textSize="11sp"
                     app:cornerRadius="11dp"
-                    app:strokeColor="@color/palette_gold" />
+                    app:strokeColor="#66D4AF63" />
             </LinearLayout>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -95,8 +95,8 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etOrderSearch"
                     android:layout_width="match_parent"
-                    android:layout_height="40dp"
-                    android:minHeight="40dp"
+                    android:layout_height="46dp"
+                    android:minHeight="46dp"
                     android:gravity="center_vertical"
                     android:paddingStart="4dp"
                     android:paddingEnd="8dp"
@@ -109,7 +109,7 @@
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="10dp"
         android:layout_marginBottom="4dp"
         android:fillViewport="false"
         android:overScrollMode="never"
@@ -190,9 +190,9 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
+        android:layout_marginStart="12dp"
         android:layout_marginTop="3dp"
-        android:layout_marginEnd="10dp"
+        android:layout_marginEnd="12dp"
         android:orientation="horizontal">
 
         <com.google.android.material.card.MaterialCardView
@@ -248,9 +248,9 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
+        android:layout_marginStart="12dp"
         android:layout_marginTop="4dp"
-        android:layout_marginEnd="10dp"
+        android:layout_marginEnd="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -279,9 +279,9 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
+        android:layout_marginStart="12dp"
         android:layout_marginTop="4dp"
-        android:layout_marginEnd="10dp"
+        android:layout_marginEnd="12dp"
         android:orientation="horizontal">
 
         <Spinner
@@ -297,9 +297,9 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
+        android:layout_marginStart="12dp"
         android:layout_marginTop="5dp"
-        android:layout_marginEnd="10dp"
+        android:layout_marginEnd="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -317,8 +317,8 @@
             android:id="@+id/btnSelectAllOrders"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:minHeight="34dp"
+            android:layout_height="38dp"
+            android:minHeight="38dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:text="সব নির্বাচন"
@@ -329,9 +329,9 @@
             android:id="@+id/btnBulkOrderAction"
             style="@style/Widget.Material3.Button"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
+            android:layout_height="38dp"
             android:layout_marginStart="5dp"
-            android:minHeight="34dp"
+            android:minHeight="38dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:enabled="false"
