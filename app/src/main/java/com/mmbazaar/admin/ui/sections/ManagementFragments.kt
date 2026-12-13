@@ -74,6 +74,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                     "bundles" -> "এখনো কোনো বান্ডেল তৈরি করা হয়নি"
                     "categories" -> "এখনো কোনো ক্যাটাগরি তৈরি করা হয়নি"
                     "banners" -> "এখনো কোনো ব্যানার যোগ করা হয়নি"
+                    "ads" -> "এখনো কোনো বিজ্ঞাপন তৈরি করা হয়নি"
                     "coupons" -> "এখনো কোনো কুপন তৈরি করা হয়নি"
                     "users" -> "এখনো কোনো কাস্টমার পাওয়া যায়নি"
                     "reviews" -> "এখনো কোনো রিভিউ পাওয়া যায়নি"
@@ -95,6 +96,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             "bundles" to "🎁 বান্ডেল ও হোম অফার",
             "categories" to "📑 ক্যাটাগরি",
             "banners" to "🎨 ব্যানার",
+            "ads" to "📣 বিজ্ঞাপন পরিচালনা",
             "coupons" to "🎟️ কুপন",
             "users" to "👥 কাস্টমার (রেজিস্টার্ড + গেস্ট)",
             "reviews" to "⭐ রিভিউ",
@@ -107,7 +109,8 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             "dropship" to "সাপ্লায়ার, পেমেন্ট, পণ্য এবং সিঙ্ক রিপোর্ট পরিচালনা করুন",
             "bundles" to "বান্ডেল তৈরি করুন এবং হোমপেজ অফার আপডেট করুন",
             "categories" to "ক্যাটাগরি তৈরি, সাজানো ও সক্রিয়তা নিয়ন্ত্রণ করুন",
-            "banners" to "প্রচারমূলক ব্যানার ও গন্তব্য লিংক পরিচালনা করুন",
+            "banners" to "হোমপেজের স্লাইডার ব্যানার পরিচালনা করুন",
+            "ads" to "হোম স্ক্রিনের বিজ্ঞাপন, ছবি, CTA, লিংক ও সক্রিয়তা নিয়ন্ত্রণ করুন",
             "coupons" to "ডিসকাউন্ট কোড, সীমা ও ব্যবহার পর্যবেক্ষণ করুন",
             "users" to "কাস্টমার, গেস্ট অর্ডার ও অ্যাকাউন্ট স্ট্যাটাস দেখুন",
             "reviews" to "রিভিউয়ের উত্তর দিন এবং অনুপযুক্ত রিভিউ সরান",
@@ -116,12 +119,13 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             "staff" to "স্টাফ অ্যাকাউন্ট ও অনুমতি পরিচালনা করুন"
         )[key] ?: "এই সেকশনের তথ্য ও কার্যক্রম পরিচালনা করুন"
 
-        binding.fabAdd.visibility = if (key in listOf("dropship", "bundles", "categories", "banners", "coupons", "staff")) View.VISIBLE else View.GONE
+        binding.fabAdd.visibility = if (key in listOf("dropship", "bundles", "categories", "banners", "ads", "coupons", "staff")) View.VISIBLE else View.GONE
         binding.fabAdd.setOnClickListener {
             when (key) {
                 "dropship" -> showSupplierDialog(null)
                 "categories" -> showCategoryDialog(null)
                 "banners" -> showBannerDialog(null)
+                "ads" -> showAdDialog(null)
                 "coupons" -> showCouponDialog(null)
                 "bundles" -> showBundleOrOfferDialog()
                 "staff" -> showStaffDialog(null)
@@ -224,6 +228,18 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                             "ডিলিট" to {
                                 confirmDestructive("ক্যাটাগরি ডিলিট", "${c.name} ক্যাটাগরিটি মুছে ফেলবেন?") {
                                     viewModel.runTask("ডিলিট হয়েছে", "categories") { viewModel.repo.deleteCategory(c.id) }
+                                }
+                            }
+                        ))
+                    }))
+                }
+                "ads" -> viewModel.ads.collectLatest { list ->
+                    adapter.submit(filterRows(list.map { ad ->
+                        RowUi(ad.title.ifBlank { "হোম বিজ্ঞাপন" }, "${ad.subtitle}\n${if (ad.is_active) "সক্রিয়" else "নিষ্ক্রিয়"} • অর্ডার: ${ad.sort_order}", ad.image_url, badge = ad.badge_text, actions = listOf(
+                            "এডিট" to { showAdDialog(ad) },
+                            "ডিলিট" to {
+                                confirmDestructive("বিজ্ঞাপন ডিলিট", "‘${ad.title}’ বিজ্ঞাপনটি মুছে ফেলবেন?") {
+                                    viewModel.runTask("বিজ্ঞাপন ডিলিট হয়েছে", "ads") { viewModel.repo.deleteAd(ad.id) }
                                 }
                             }
                         ))
@@ -684,6 +700,52 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                     if (b == null) put("created_at", AdminUtils.nowIso())
                 }
                 viewModel.runTask("ব্যানার সেভ হয়েছে", "banners") { viewModel.repo.saveBanner(b?.id, payload) }
+            }
+        )
+    }
+
+    private fun showAdDialog(ad: AdCampaign?) {
+        val box = formContainer()
+        val title = supplierField(box, "বিজ্ঞাপনের শিরোনাম *", ad?.title ?: "")
+        val subtitle = supplierField(box, "ছোট বিবরণ", ad?.subtitle ?: "")
+        val badge = supplierField(box, "ব্যাজ / ক্যাম্পেইন লেবেল", ad?.badge_text ?: "FEATURED")
+        val button = supplierField(box, "বাটনের লেখা", ad?.button_text ?: "এখনই দেখুন")
+        val image = supplierField(box, "বিজ্ঞাপনের ছবির URL *", ad?.image_url ?: "", android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI)
+        val link = supplierField(box, "গন্তব্য লিংক (পণ্য / ওয়েবসাইট)", ad?.link_url ?: "", android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI)
+        val order = supplierField(box, "প্রদর্শনের অগ্রাধিকার", (ad?.sort_order ?: 1).toString(), android.text.InputType.TYPE_CLASS_NUMBER)
+        val active = CheckBox(requireContext()).apply {
+            text = "বিজ্ঞাপন সক্রিয়"
+            isChecked = ad?.is_active ?: true
+            setPadding(dp(2), dp(10), dp(2), dp(8))
+        }
+        box.addView(active)
+        showValidatedForm(
+            AlertDialog.Builder(requireContext()).setTitle(if (ad == null) "নতুন বিজ্ঞাপন" else "বিজ্ঞাপন সম্পাদনা").setView(formScroll(box)),
+            validate = {
+                val imageUrl = image.text.toString().trim()
+                val linkUrl = link.text.toString().trim()
+                val linkScheme = runCatching { android.net.Uri.parse(linkUrl).scheme }.getOrNull()
+                when {
+                    title.text.toString().trim().isBlank() -> "বিজ্ঞাপনের শিরোনাম লিখুন।"
+                    imageUrl.isBlank() || !android.util.Patterns.WEB_URL.matcher(imageUrl).matches() -> "সঠিক ছবির URL দিন।"
+                    linkUrl.isNotBlank() && linkScheme !in listOf("http", "https", "mmbazaar") -> "গন্তব্য লিংক http(s) অথবা mmbazaar হতে হবে।"
+                    (order.text.toString().toIntOrNull() ?: -1) < 0 -> "অগ্রাধিকার শূন্য বা তার বেশি দিন।"
+                    else -> null
+                }
+            },
+            onSave = {
+                val payload = buildJsonObject {
+                    put("title", title.text.toString().trim())
+                    put("subtitle", subtitle.text.toString().trim())
+                    put("badge_text", badge.text.toString().trim().ifBlank { "FEATURED" })
+                    put("button_text", button.text.toString().trim().ifBlank { "এখনই দেখুন" })
+                    put("image_url", image.text.toString().trim())
+                    put("link_url", link.text.toString().trim())
+                    put("sort_order", order.text.toString().toIntOrNull() ?: 1)
+                    put("is_active", active.isChecked)
+                    if (ad == null) put("created_at", AdminUtils.nowIso())
+                }
+                viewModel.runTask("বিজ্ঞাপন সেভ হয়েছে", "ads") { viewModel.repo.saveAd(ad?.id, payload) }
             }
         )
     }
