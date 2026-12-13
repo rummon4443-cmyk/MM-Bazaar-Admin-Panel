@@ -14,8 +14,6 @@ interface MarketingRepository {
     suspend fun fetchProducts(): List<Product>
     suspend fun fetchSettings(): GlobalSettings
     suspend fun saveSettings(settings: GlobalSettings)
-    suspend fun fetchSettings(): GlobalSettings
-    suspend fun saveSettings(settings: GlobalSettings)
     suspend fun fetchBanners(): List<Banner>
     suspend fun fetchAds(): List<AdCampaign>
     suspend fun fetchCoupons(): List<Coupon>
