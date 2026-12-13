@@ -2339,3 +2339,13 @@ Append a dated entry under **Work log / Handoff history** using this template:
   - Explicitly documented the nested Gradle feature path layout as a remaining gap rather than implying it is already complete.
   - Recorded Run #105 as the latest successful module verification while distinguishing it from APK/device/backend/visual QA.
 - No source behavior changed in this documentation-only update. PR #43 remains Draft; no APK build or merge.
+
+
+## APK build failure and workflow correction (2026-12-14)
+
+- Main-branch APK workflow run `49166880304` (commit `d3e38c82abbccfeed5b0ebb9f3bb4ac9ebf2cb11`) failed before APK packaging.
+- Root cause: `.github/workflows/build_apk.yml` still referenced retired Gradle projects `:data:repository` and `:feature:management-ui`, so Gradle stopped with `Cannot locate tasks that match ':data:repository:testDebugUnitTest' as project 'data' not found`.
+- Corrected the APK workflow to use the current module task list from `.github/workflows/verify-modules.yml`, including settings, operations, auth, feature data/UI modules and `:app:compileDebugKotlin`. APK assembly remains a separate step after checks.
+- Workflow correction commit: `72892a25b0b9165f3a391ed0ce7e7a861dcbc95f`.
+- Verification state: correction committed to `main`; a fresh APK workflow run is still required. No APK artifact has been produced by the failed run.
+- Next action: manually dispatch `Build MM Bazaar Admin APK` on `main` and inspect test/build output; only claim delivery after `MM-ADMIN.apk` is present in the successful run artifact.
