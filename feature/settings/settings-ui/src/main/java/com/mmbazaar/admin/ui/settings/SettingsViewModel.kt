@@ -64,16 +64,6 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
 
-    private suspend fun <T> loadOrKeep(current: T, load: suspend () -> T): T {
-        return try {
-            load()
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            current
-        }
-    }
-
     fun refresh() {
         viewModelScope.launch {
             try {

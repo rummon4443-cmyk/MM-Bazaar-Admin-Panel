@@ -18,11 +18,11 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Dashboard | Done: `:feature:dashboard-domain` now exposes a read-only DashboardRepository aggregate contract including activity-log read model | In progress: DashboardViewModel owns dashboard snapshots and derived DashboardStats; shell identity/authorization remains in AdminSessionViewModel | In progress: dashboard reads and refreshes route through DashboardRepository; navigation/search commands remain with feature destination ViewModels | In progress: dashboard datasets, metrics and realtime refresh are feature-owned; shell identity and section authorization remain shared | Done at source level: `:feature:dashboard-data` composes Orders, Catalog, Supplier, Customer, Finance and Operations domain contracts; no cross-feature data implementation dependency | In progress: DashboardFragment observes DashboardViewModel; compile, runtime and reference-image verification not run |
 | Finance | Done: `:feature:finance-domain` `FinanceRepository` | In progress: FinanceViewModel owns expense state | In progress: expense add/delete use FinanceRepository | In progress: expense list is feature-owned; dashboard finance summary remains a Dashboard concern | In progress: `SupabaseFinanceRepository` is directly composed in app; Gradle verification pending | Done for expense screen: FinanceFragment/FinanceViewModel live in `:feature:finance-ui`; dashboard finance summary remains shared |
 | Orders | Done: `:feature:orders-domain` `OrdersRepository` | In progress: OrdersViewModel owns order state, filters and context | In progress: order status, notes, refund, delete, supplier fulfillment and courier commands use OrdersRepository | In progress: OrdersFragment and RefundManagementFragment use feature-owned order state; verify all realtime and role-specific edge cases | In progress: `SupabaseOrdersRepository` is directly composed in app; Gradle verification pending | In progress: primary Orders and refund request screens now live in `:feature:orders-ui`; compile/device verification pending |
-| Catalog | Done: `:feature:catalog-domain` `CatalogRepository` | In progress: CatalogViewModel owns product/category state, supplier context and product filters | In progress: product CRUD/stock/image/category-review and category CRUD commands route through CatalogRepository | In progress: product and category list/search state are feature-owned | In progress: `SupabaseCatalogRepository` is directly composed in app; Gradle verification pending | In progress: ProductsFragment and the new CategoryManagementFragment are in `:feature:catalog-ui`; category route is rewired, pending compile/device verification |
+| Catalog | Done: `:feature:catalog-domain` `CatalogRepository` | In progress: CatalogViewModel owns product/category state, supplier context and product filters | In progress: product CRUD/stock/image/category-review and category CRUD commands route through CatalogRepository | In progress: product and category list/search state are feature-owned | In progress: `SupabaseCatalogRepository` composes `SupplierRepository` at the app boundary; Catalog UI has no Supplier domain dependency; Gradle verification pending | In progress: ProductsFragment and the new CategoryManagementFragment are in `:feature:catalog-ui`; category route is rewired, pending compile/device verification |
 | Supplier | Done: `:feature:supplier-domain` `SupplierRepository` | In progress: SupplierViewModel owns supplier/product/order/sync run/event state | In progress: supplier CRUD, settlement, COD, adjustment, remittance and sync commands route through SupplierRepository | In progress: core supplier/sync state is feature-owned; confirm remaining route/realtime coverage | In progress: `SupabaseSupplierRepository` is directly composed in app; Gradle verification pending | In progress: supplier UI module exists; shared navigation and management presentation need final audit |
-| Inventory | Done: `:feature:inventory-domain` `InventoryRepository` | In progress: InventoryViewModel owns product selection state | In progress: own inventory summary, purchases and stock adjustments use InventoryRepository | In progress: product selector is sourced from CatalogRepository; refresh/realtime coverage needs final audit | In progress: `SupabaseInventoryRepository` is directly composed in app; Gradle verification pending | In progress: OwnInventoryFragment is feature-owned; remaining route/device verification pending |
+| Inventory | Done: `:feature:inventory-domain` `InventoryRepository` | In progress: InventoryViewModel owns product selection state | In progress: own inventory summary, purchases and stock adjustments use InventoryRepository | In progress: product selector is sourced from CatalogRepository; refresh/realtime coverage needs final audit | In progress: `SupabaseInventoryRepository` composes `CatalogRepository` at the app boundary; Inventory UI has no Catalog domain dependency; Gradle verification pending | In progress: OwnInventoryFragment is feature-owned; remaining route/device verification pending |
 | Settings | Done: `:feature:settings:settings-domain` `SettingsRepository` | In progress: `SettingsViewModel` owns settings/toggle StateFlows in `:feature:settings:settings-ui`; module compilation not verified | In progress: writes use the feature repository; legacy task/refresh feedback remains | In progress: SettingsViewModel consumes a settings-owned control-center snapshot; cross-feature aggregation is composed in settings-data | In progress: direct `SupabaseSettingsRepository` added; build not verified | In progress: SettingsFragment, TogglesFragment and SettingsControlCenter now live in `:feature:settings:settings-ui`; source boundary moved, but Gradle verification remains |
-| Marketing | Done: `:feature:marketing-domain` `MarketingRepository` | In progress: MarketingViewModel in `:feature:marketing-ui` owns banner/ad/coupon/bundle and form-context state | In progress: campaign, coupon, bundle and home-offer commands use Marketing/Settings repositories | In progress: marketing list and form context are feature-owned | In progress: `:feature:marketing-data` implements direct Supabase access; Gradle verification pending | In progress: MarketingManagementFragment and forms now live in `:feature:marketing-ui`; compile/device verification pending |
+| Marketing | Done: `:feature:marketing-domain` `MarketingRepository` | In progress: MarketingViewModel in `:feature:marketing-ui` owns banner/ad/coupon/bundle and form-context state | In progress: campaign, coupon, bundle and home-offer commands use Marketing/Settings repositories | In progress: marketing list and form context are feature-owned | In progress: `:feature:marketing-data` implements Supabase access and composes Catalog/Settings contracts; Marketing UI depends only on Marketing domain; Gradle verification pending | In progress: MarketingManagementFragment and forms now live in `:feature:marketing-ui`; compile/device verification pending |
 | Customers / Communications | Done: `:feature:customer-domain` `CustomerRepository` | In progress: CustomerViewModel owns customer, review, chat, order and product snapshots | In progress: block, review reply/delete, chat read/send and auto-welcome commands use CustomerRepository | In progress: customer/review/chat lists are feature-owned; verify all realtime and role-specific edge cases | In progress: `SupabaseCustomerRepository` is directly composed in app; Gradle verification pending | In progress: CustomerListFragment is feature-owned in `:feature:customer-ui`; final route/device verification pending |
 | Staff / Operations | Done: `:feature:operations-domain` `OperationsRepository` | In progress: `OperationsViewModel` in `:feature:operations-ui` owns Staff/Activity screen state; `DashboardActivityLogViewModel` in `:feature:dashboard-ui` owns the Dashboard recent-activity snapshot via DashboardRepository; build not verified | In progress: Staff create/edit/block/unblock now run through the Operations-owned screen and ViewModel | In progress: Staff/Activity UI and state live in `:feature:operations-ui`; Dashboard recent activity now uses its own ViewModel rather than `AdminViewModel.logs` | In progress: `:feature:operations-data` implements staff and activity-log access; build not verified | Done: dedicated OperationsListFragment owns both routes; management-ui no longer owns Staff/Activity screens or depends on operations-ui |
 | Authentication | Done: `:feature:auth-domain` `AuthRepository` | Done: `AuthViewModel` in `:feature:auth-ui` owns session verification and sign-out calls | Done: LoginActivity routes credential login and existing-session verification through AuthViewModel; MainActivity logout also uses AuthViewModel | Done: authentication verification is feature-owned; shell retains only navigation and display state | Done: `SupabaseAuthRepository` in `:feature:auth-data` directly implements the feature contract and is composed by `MMBazaarAdminApp` | Done: LoginActivity is wired to AuthViewModel; biometric and existing-session behavior retained |
@@ -31,7 +31,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 
 | Workstream | Status | Evidence / remaining work |
 |---|---|---|
-| Feature repository contracts | Done | Contracts exist for Auth, Orders, Catalog, Supplier, Inventory, Finance, Customers, Marketing, Settings and Operations; Operations now lives in `:feature:operations-domain`. |
+| Feature repository contracts | Done | Contracts exist for Auth, Dashboard, Orders, Catalog, Supplier, Inventory, Finance, Customers, Marketing, Settings and Operations; Operations now lives in `:feature:operations-domain`. |
 | Compatibility adapters | Done | `:data:repository` and its `LegacyFeatureRepositoryAdapters` were removed after feature ViewModels and screen commands moved to their owning repositories. |
 | Feature-owned ViewModels | In progress | Orders, Catalog, Supplier, Inventory, Finance, Customer, Settings, Marketing, Operations, Authentication and Dashboard now have feature-owned repository-backed ViewModels and bounded state. Continue auditing remaining shared presentation and cross-feature contracts. |
 | Management UI organization | Done for all currently exposed sections | Orders/refunds, Catalog/products/categories, Marketing, Settings, Customer, Supplier, Inventory and Operations screens are routed to their owning feature UI modules. SectionsFragment is moved to admin-shell-ui; the generic management-ui module is retired. Dashboard data is feature-owned, with remaining auth/role/navigation state tracked separately. |
@@ -1858,14 +1858,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - App composition passes feature contracts into the corresponding data implementations. Existing Supabase operations and RPC/table contracts are unchanged.
 - Static source inspection only; Gradle build/tests, CI, APK and device verification were not run.
 
-### 2026-12-14 | Catalog, Inventory, Marketing and Orders UI boundaries
-- CatalogRepository now exposes supplier lookup as Catalog form context; SupabaseCatalogRepository composes SupplierRepository in catalog-data. Catalog UI no longer depends on supplier-domain.
-- InventoryRepository now exposes cached/fetched product selector data; SupabaseInventoryRepository composes CatalogRepository in inventory-data. Inventory UI no longer depends on catalog-domain.
-- MarketingRepository now owns product/settings form context; SupabaseMarketingRepository composes CatalogRepository and SettingsRepository in marketing-data. Marketing UI no longer depends on those cross-feature domain modules.
-- Orders UI no longer declares supplier-domain as a direct dependency; order context and supplier fulfillment calls remain behind OrdersRepository.
-- App composition passes feature contracts into the corresponding data implementations. Existing Supabase operations and RPC/table contracts are unchanged.
-- Static source inspection only; Gradle build/tests, CI, APK and device verification were not run.
-
 
 ### 2026-12-14 | Source cleanup after dependency inversion
 - Removed duplicate import, interface declaration, implementation method and Gradle dependency lines introduced while batching the cross-feature boundary changes. No behavior change intended.
@@ -1879,3 +1871,39 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Static source inspection only; build/tests/CI/APK/device verification not run.
 
 - Removed the remaining unused `:feature:inventory-domain` dependency from catalog-ui after confirming no Catalog UI source imports Inventory domain types.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `d236d6a28cea3f97a21144e9deb8442aebd89a36`
+- Latest commit: `f2bf6629238533400fc8a3884c3810637b779f3c`
+- Scope: Continue feature independence by moving cross-feature read-model composition out of UI modules and into feature data boundaries.
+- Changed files/modules:
+  - Dashboard: DashboardRepository, FeatureDashboardRepository, DashboardActivityLogViewModel, dashboard-data/dashboard-ui Gradle dependencies, app composition.
+  - Settings: SettingsControlCenterRepository/Snapshot, FeatureSettingsControlCenterRepository, SettingsViewModel and settings-domain/settings-data/settings-ui dependencies.
+  - Catalog: CatalogRepository supplier context, SupabaseCatalogRepository, CatalogViewModel and catalog module dependencies.
+  - Inventory: InventoryRepository product context, SupabaseInventoryRepository, InventoryViewModel and inventory module dependencies.
+  - Marketing: MarketingRepository product/settings context, SupabaseMarketingRepository, MarketingViewModel and marketing module dependencies.
+  - Orders: removed the unused supplier-domain dependency from orders-ui.
+  - `FEATURE_MIGRATION_STATUS.md`: reconciled the feature rows and handoff record.
+- Completed:
+  - Dashboard UI consumes only DashboardRepository for cross-feature overview and recent activity; its UI module now depends only on dashboard-domain for feature-domain types.
+  - Settings UI consumes a settings-owned control-center contract; cross-feature reads are composed in settings-data.
+  - Catalog, Inventory and Marketing UI modules no longer call other feature repositories directly; their data modules compose the required feature contracts.
+  - Orders UI no longer has a direct Supplier domain dependency.
+  - Application composition now supplies the corresponding repositories; backend RPCs, tables and existing feature commands remain delegated to their original implementations.
+- In progress:
+  - Final whole-repository feature-boundary and navigation audit.
+  - Visual QA for all grids/forms/toasts and dashboard accounting/reference behavior.
+- Pending / not verified:
+  - No Gradle build, tests, CI rerun, APK build or device verification, per owner instruction.
+  - PR #43 remains Draft and unmerged.
+- Verification:
+  - Static source and dependency inspection only. Compilation and runtime correctness are not claimed.
+- Risks / blockers:
+  - Existing CI failures have not been diagnosed; all recent source changes remain build-unverified.
+  - Do not call the refactor complete until the remaining audit and user-facing visual checks are resolved.
+- Next action:
+  1. Continue the remaining feature-boundary/navigation audit and update this file after each coherent change.
+- Handoff note:
+  - Keep PR #43 Draft. Do not merge or build an APK without explicit approval.
