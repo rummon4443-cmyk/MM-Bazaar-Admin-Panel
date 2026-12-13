@@ -20,7 +20,6 @@ import com.mmbazaar.admin.presentation.databinding.FragmentListWithFabBinding
 import com.mmbazaar.admin.presentation.databinding.FragmentSettingsBinding
 import com.mmbazaar.admin.presentation.databinding.FragmentTogglesBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
-import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
