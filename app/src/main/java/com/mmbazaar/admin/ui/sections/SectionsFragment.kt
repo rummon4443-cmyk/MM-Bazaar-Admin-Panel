@@ -1,5 +1,6 @@
 package com.mmbazaar.admin.ui.sections
 
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -9,6 +10,7 @@ import android.widget.TextView
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.mmbazaar.admin.R
@@ -55,9 +57,23 @@ class SectionsFragment : Fragment(R.layout.fragment_sections) {
         val allowed = sections.filter { viewModel.isSectionAllowed(it.key) }
         val adapter = SectionAdapter(allowed) { openSection(it.key) }
 
-        val columnCount = (resources.configuration.screenWidthDp / 175).coerceIn(2, 4)
+        val screenWidthDp = resources.configuration.screenWidthDp
+        val columnCount = when {
+            screenWidthDp >= 900 -> 4
+            screenWidthDp >= 600 -> 3
+            else -> 2
+        }
         recycler.layoutManager = GridLayoutManager(requireContext(), columnCount)
         recycler.setHasFixedSize(true)
+        recycler.clipToPadding = false
+        recycler.setPadding(
+            recycler.paddingLeft,
+            recycler.paddingTop,
+            recycler.paddingRight,
+            dp(8)
+        )
+        recycler.addItemDecoration(SectionGridSpacing(dp(8)))
+        recycler.itemAnimator = androidx.recyclerview.widget.DefaultItemAnimator()
         recycler.adapter = adapter
         count.text = "${allowed.size} টি সেকশন"
 
@@ -78,6 +94,9 @@ class SectionsFragment : Fragment(R.layout.fragment_sections) {
         applyFilter("")
     }
 
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
+
     private fun openSection(key: String) {
         val fragment: Fragment = when (key) {
             "orders" -> OrdersFragment()
@@ -95,6 +114,25 @@ class SectionsFragment : Fragment(R.layout.fragment_sections) {
     }
 }
 
+private class SectionGridSpacing(private val spacing: Int) : RecyclerView.ItemDecoration() {
+    override fun getItemOffsets(
+        outRect: Rect,
+        view: View,
+        parent: RecyclerView,
+        state: RecyclerView.State
+    ) {
+        val columns = (parent.layoutManager as? GridLayoutManager)?.spanCount ?: 2
+        val position = parent.getChildAdapterPosition(view)
+        if (position == RecyclerView.NO_POSITION) return
+
+        val column = position % columns
+        outRect.left = spacing - column * spacing / columns
+        outRect.right = (column + 1) * spacing / columns
+        outRect.top = spacing
+        outRect.bottom = spacing
+    }
+}
+
 class SectionAdapter(
     private var items: List<SectionTile>,
     private val onClick: (SectionTile) -> Unit
@@ -103,8 +141,16 @@ class SectionAdapter(
     inner class VH(val binding: ItemSectionTileBinding) : RecyclerView.ViewHolder(binding.root)
 
     fun submit(next: List<SectionTile>) {
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize() = items.size
+            override fun getNewListSize() = next.size
+            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
+                items[oldItemPosition].key == next[newItemPosition].key
+            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int) =
+                items[oldItemPosition] == next[newItemPosition]
+        })
         items = next
-        notifyDataSetChanged()
+        diff.dispatchUpdatesTo(this)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH =
