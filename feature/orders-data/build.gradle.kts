@@ -19,4 +19,5 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":data:repository"))
     implementation(project(":feature:orders-domain"))
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 }
