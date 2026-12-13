@@ -182,7 +182,7 @@ Append a dated entry under **Work log / Handoff history** using this template:
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43
 - Starting commit: `2ed7e66ccd4efc8e05c0cf41669fc5d8ca4aac83`
-- Ending commit: `69917a12e06203134f7696188e64cc97fe61a948`
+- Ending commit: `8abfcf4680578dca496b8b7880f799b0e5250560`
 - Scope: Architecture documentation and contributor handoff continuity.
 - Changed files:
   - `FEATURE_MIGRATION_STATUS.md` — added the mandatory read-first rule, single-source-of-truth policy, per-session update requirement, standard work-log template, resume procedure, shared safety rules and handoff completion condition.
@@ -210,3 +210,41 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Inspect current source dependencies and move the existing ViewModels into their owning feature UI module/package without changing behavior; update the status table and this work log with the exact files and evidence.
 - Handoff note:
   - Resume by reading this document, checking the latest PR #43 head/branch state, then continue from the next action above. Do not repeat the documentation work or assume any unverified build status.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43
+- Starting commit: `8abfcf4680578dca496b8b7880f799b0e5250560`
+- Ending commit: <to be recorded by this documentation commit>
+- Scope: Initial source/dependency audit for feature ViewModel ownership.
+- Changed files:
+  - `FEATURE_MIGRATION_STATUS.md` — corrected the previous handoff's ending SHA and recorded verified source/dependency findings.
+- Completed:
+  - Verified PR #43 is still open, Draft, and points to `8abfcf4680578dca496b8b7880f799b0e5250560`.
+  - Re-read the migration plan and inspected `settings.gradle.kts`, Dashboard UI, Management UI, FinanceViewModel, CustomerViewModel, FinanceRepository, CustomerRepository and their domain Gradle scripts.
+  - Confirmed FinanceViewModel is currently compiled in dashboard-ui and directly used by DashboardFragment through `activityViewModels()`; it constructs LegacyFinanceRepository/AdminRepository itself.
+  - Confirmed CustomerViewModel is currently compiled in management-ui and also constructs LegacyCustomerRepository/AdminRepository itself.
+  - Confirmed FinanceRepository and CustomerRepository contracts currently live under `data/repository`, not their feature domain modules. Their signatures also expose core model types, so moving them requires checking model ownership and all adapter/consumer edges.
+  - Confirmed settings.gradle.kts still includes flat UI modules and no dedicated finance-ui/customer-ui modules.
+- In progress:
+  - Mapping screen construction, dependency injection/manual ViewModel factory paths, domain contract ownership and all consumers before module relocation.
+- Pending / not changed:
+  - No Kotlin source or Gradle files changed in this audit step.
+  - No new UI/data modules created; no ViewModel moved.
+  - No backend, Supabase, serialization, cache, accounting or UI behavior changed.
+- Architecture / dependency decisions:
+  - Do not add dashboard-ui -> finance-ui or management-ui -> customer-ui merely to make the ViewModel class visible; that would create cross-feature UI coupling contrary to the accepted dependency rules.
+  - Relocation must be paired with a stable domain-level action contract and composition-root wiring, or a screen ownership move, after all call sites and lifecycle scopes are mapped.
+  - Feature repository interfaces must move to their owning domain module only after confirming all referenced model types are available from core:model and adapters can implement the relocated interfaces without reverse dependencies.
+- Verification:
+  - GitHub PR metadata and branch head fetched successfully.
+  - Source files and recursive repository tree fetched successfully.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - Existing ViewModels instantiate legacy repositories directly, and DashboardFragment/Management UI currently own their construction/lifecycle access. A naive file move would break module visibility or introduce forbidden cross-feature UI dependencies.
+  - No compile/test evidence exists for the current PR head.
+- Next action:
+  1. Trace every construction/reference of FinanceViewModel and CustomerViewModel, then define feature-domain action contracts and composition-root wiring before moving either class.
+- Handoff note:
+  - This is an audit-only commit. Continue from the exact call-site/dependency trace; do not repeat the initial audit or perform a cosmetic module move.
