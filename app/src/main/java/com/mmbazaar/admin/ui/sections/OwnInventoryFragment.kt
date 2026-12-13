@@ -374,16 +374,16 @@ class OwnInventoryFragment : Fragment() {
     private fun productSpinner(products: List<Product>) = Spinner(requireContext()).apply {
         adapter = ArrayAdapter(
             requireContext(),
-            android.R.layout.simple_spinner_dropdown_item,
+            android.R.layout.simple_spinner_item,
             products.map { "${it.title} • স্টক ${it.stock} টি" }
-        )
+        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
     }
 
     private fun editField(hintText: String, type: Int) = EditText(requireContext()).apply {
         hint = hintText
         inputType = type
         textSize = 14f
-        singleLine = type and InputType.TYPE_TEXT_FLAG_MULTI_LINE == 0
+        singleLine = (type and InputType.TYPE_TEXT_FLAG_MULTI_LINE) == 0
         setPadding(dp(12), dp(10), dp(12), dp(10))
         background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_login_field)
     }
