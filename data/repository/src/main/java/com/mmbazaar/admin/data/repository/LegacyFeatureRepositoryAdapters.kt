@@ -84,6 +84,9 @@ class LegacyFinanceRepository(private val source: AdminRepository) : FinanceDoma
 }
 
 class LegacyCustomerRepository(private val source: AdminRepository) : CustomerDomainRepository {
+    override suspend fun fetchCustomerOrders() = source.fetchOrders()
+    override suspend fun fetchCustomerProducts() = source.fetchProducts()
+    override suspend fun fetchCustomerSettings() = source.fetchSettings().first
     override suspend fun fetchUsers() = source.fetchUsers()
     override suspend fun toggleBlockUser(id: String, currentlyBlocked: Boolean) = source.toggleBlockUser(id, currentlyBlocked)
     override suspend fun fetchReviews() = source.fetchReviews()
