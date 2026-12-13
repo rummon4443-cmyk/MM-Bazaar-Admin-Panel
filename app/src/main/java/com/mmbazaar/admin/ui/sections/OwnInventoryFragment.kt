@@ -382,9 +382,10 @@ class OwnInventoryFragment : Fragment() {
     private fun editField(hintText: String, type: Int) = EditText(requireContext()).apply {
         hint = hintText
         inputType = type
-        textSize = 14f
+        textSize = 15f
         singleLine = (type and InputType.TYPE_TEXT_FLAG_MULTI_LINE) == 0
-        setPadding(dp(12), dp(10), dp(12), dp(10))
+        minHeight = dp(54)
+        setPadding(dp(16), dp(13), dp(16), dp(13))
         background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_login_field)
     }
 

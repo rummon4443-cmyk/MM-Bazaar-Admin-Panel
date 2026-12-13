@@ -2,6 +2,8 @@
 <resources>
     <style name="Theme.MMBazaarAdmin" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/palette_navy</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MMBazaar.Dialog</item>
+        <item name="android:alertDialogTheme">@style/ThemeOverlay.MMBazaar.Dialog</item>
         <item name="colorOnPrimary">@color/palette_ivory</item>
         <item name="colorPrimaryContainer">@color/palette_emerald</item>
         <item name="colorOnPrimaryContainer">@color/palette_ivory</item>
