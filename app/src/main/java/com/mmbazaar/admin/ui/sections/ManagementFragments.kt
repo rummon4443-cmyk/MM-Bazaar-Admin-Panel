@@ -371,7 +371,8 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
 
     private fun formContainer(): LinearLayout = LinearLayout(requireContext()).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(20), dp(12), dp(20), dp(18))
+        setPadding(dp(18), dp(10), dp(18), dp(18))
+        clipToPadding = false
     }
 
     private fun formScroll(content: View): ScrollView = ScrollView(requireContext()).apply {
@@ -392,7 +393,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val error = validate()
                 if (error != null) {
-                    Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show()
+                    viewModel.showMsg(error, true)
                 } else {
                     dialog.dismiss()
                     onSave()
@@ -400,6 +401,11 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             }
         }
         dialog.show()
+        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        dialog.window?.setLayout(
+            minOf(resources.displayMetrics.widthPixels - dp(28), dp(560)),
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        )
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(android.graphics.Color.rgb(23, 107, 80))
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(android.graphics.Color.rgb(100, 116, 139))
     }
@@ -600,10 +606,10 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         val note = supplierField(box, "নোট", "", multiline = true)
         val methodLabel = TextView(requireContext()).apply {
             text = "পেমেন্ট মাধ্যম"
-            textSize = 12f
+            textSize = 13f
             setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(android.graphics.Color.rgb(71, 85, 105))
-            setPadding(dp(2), dp(10), dp(2), dp(6))
+            setTextColor(android.graphics.Color.rgb(47, 59, 78))
+            setPadding(dp(2), dp(12), dp(2), dp(7))
         }
         box.addView(methodLabel)
         val methodSpinner = Spinner(requireContext())
@@ -645,11 +651,11 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         val edit = EditText(requireContext()).apply {
             setText(value)
             this.inputType = inputType
-            textSize = 14f
+            textSize = 15f
             setTextColor(android.graphics.Color.rgb(31, 41, 55))
-            setHintTextColor(android.graphics.Color.rgb(148, 163, 184))
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-            minHeight = (52 * resources.displayMetrics.density).toInt()
+            setHintTextColor(android.graphics.Color.rgb(125, 139, 157))
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            minHeight = (56 * resources.displayMetrics.density).toInt()
             background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_login_field)
             if (multiline) {
                 minLines = 2
