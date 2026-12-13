@@ -23,7 +23,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Settings | Done: `:feature:settings:settings-domain` `SettingsRepository` | In progress: `SettingsViewModel` owns settings/toggle StateFlows in `:feature:settings:settings-ui`; UI module build not verified | In progress: writes use the feature repository; legacy task/refresh feedback remains | In progress: SettingsViewModel owns the immutable `SettingsControlCenterData` snapshot and assembles it through exported Orders, Catalog, Customer, Finance and Operations domain contracts; settings screens still remain in management-ui | In progress: direct `SupabaseSettingsRepository` added; build not verified | In progress: Settings screens and control-center helper remain in management-ui; no independent screen module move yet |
 | Marketing | Done: `MarketingRepository` | In progress: `MarketingViewModel` | In progress: banner, ad, coupon and bundle operations | Pending: marketing list state | Pending: legacy adapter delegates to `AdminRepository` | In progress: feature package exists; shared section/dialog wiring remains |
 | Customers / Communications | Done: `CustomerRepository` | In progress: `CustomerViewModel` | In progress: customer block, reviews and chat commands | Pending: customer, review and chat list state | Pending: legacy adapter delegates to `AdminRepository` | In progress: feature package exists; shared section/dialog wiring remains |
-| Staff / Operations | Done: `:feature:operations-domain` `OperationsRepository` | In progress: `OperationsViewModel` owns staff/activity StateFlows, lazy queries and staff task feedback; build not verified | In progress: create/update/block use the feature ViewModel and refresh feature state | In progress: staff/activity lists are feature-owned in OperationsViewModel; legacy AdminViewModel copies remain for compatibility | In progress: `:feature:operations-data` implements staff and activity-log access; build not verified | In progress: staff/activity list screens now consume OperationsViewModel; screen and dialogs still reside in `:feature:management-ui` |
+| Staff / Operations | Done: `:feature:operations-domain` `OperationsRepository` | In progress: `OperationsViewModel` now lives in `:feature:operations-ui` and owns staff/activity StateFlows, lazy queries and task feedback; build not verified | In progress: create/update/block use the feature ViewModel and refresh feature state | In progress: staff/activity lists are feature-owned in OperationsViewModel; legacy AdminViewModel copies remain for compatibility | In progress: `:feature:operations-data` implements staff and activity-log access; build not verified | In progress: OperationsViewModel is in dedicated `:feature:operations-ui`; Staff/Activity fragments, dialogs and shared list presentation remain in `:feature:management-ui` |
 | Authentication | Done: `AuthRepository` contract only | Pending: legacy auth flow remains | Pending: login/session flow migration | Pending: authentication/session ownership | Pending: legacy adapter delegates to `AdminRepository` | Pending: login screen migration |
 
 ## Cross-cutting migration status
@@ -33,7 +33,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Feature repository contracts | Done | Contracts exist for Auth, Orders, Catalog, Supplier, Inventory, Finance, Customers, Marketing, Settings and Operations; Operations now lives in `:feature:operations-domain`. |
 | Compatibility adapters | In progress | `Legacy*Repository` adapters exist, but all still delegate to the monolithic `AdminRepository`. |
 | Feature-owned ViewModels | In progress | OperationsViewModel owns staff/activity queries and state; SettingsViewModel owns settings/toggles and the control-center read snapshot; other feature ViewModels still do not own all feature state and queries. |
-| Management UI organization | In progress | Focused packages exist under `:feature:management-ui`; this is package separation, not independent Gradle UI modules. |
+| Management UI organization | In progress | OperationsViewModel now has a dedicated `:feature:operations-ui` module; Staff/Activity screen fragments and shared dialogs/list presentation remain in `:feature:management-ui`, alongside other focused packages. |
 | Navigation boundary | In progress | `AdminNavigator` is the navigation interface; shared management section/dialog code remains. |
 | Removal of legacy `AdminViewModel` | Pending | It still owns shared lists, filters, settings, session/role, refresh orchestration and realtime lifecycle. |
 | Removal of legacy `AdminRepository` | Pending | It still contains the backend operations used by all compatibility adapters and shared state orchestration. |
@@ -1397,3 +1397,41 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Inspect section routing, navigation contracts, shared layout/resource ownership and Gradle dependencies, then extract Staff and Activity presentation into a dedicated `:feature:operations-ui` module without changing existing navigation keys or screen behavior.
 - Handoff note:
   - This work addresses the Settings control-center dependency blocker in parallel with the latest Operations handoff. Continue from the live PR #43 head, preserve the Settings UI's exported-domain-only dependency direction, keep PR #43 Draft, and do not claim build/test success.
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `2bb489a07823c3ded5f1b5614d64cbe7abee0f88`
+- Ending commit: `b531faa0ec7eed9fbaaca498a8396469a73c86cf` (source implementation; this handoff is committed in a documentation-only follow-up).
+- Scope: Establish the dedicated Operations UI module boundary as the first dependency-safe extraction step.
+- Changed files:
+  - `feature/operations-ui/build.gradle.kts` — added an Android library UI module depending on core model/data, feature contracts and its own Operations domain only.
+  - `feature/operations-ui/src/main/java/com/mmbazaar/admin/ui/staff/OperationsViewModel.kt` — moved OperationsViewModel unchanged from management-ui into the dedicated module, preserving its package and state/query/command behavior.
+  - `feature/management-ui/build.gradle.kts` — added a dependency on the new operations-ui module so existing Staff/Activity screen code can continue using OperationsViewModel.
+  - `settings.gradle.kts` — registered `:feature:operations-ui`.
+  - `FEATURE_MIGRATION_STATUS.md` — updated Operations and management UI status and recorded this handoff.
+- Completed:
+  - OperationsViewModel is now compiled from the dedicated Operations UI module source set rather than management-ui.
+  - The existing Kotlin package and public ViewModel API remain unchanged, avoiding screen call-site and navigation-key changes in this step.
+  - The new module depends on the Operations domain contract and shared core APIs; it has no dependency on management-ui or another feature's data module.
+- In progress:
+  - Staff and Activity list fragments, dialogs, adapters and presentation still live in `:feature:management-ui`; the UI extraction is not complete.
+  - Existing management-ui continues to depend on the new operations-ui module as a temporary host integration.
+- Pending / not changed:
+  - No navigation key, screen ID, layout, user-visible text, Supabase table/RPC contract, payload, role behavior or business rule was intentionally changed.
+  - Legacy AdminViewModel staff/log compatibility state and refresh paths remain pending a full call-site audit.
+  - Gradle compilation, unit tests, APK build and device verification: **Not run**.
+- Architecture / dependency decisions:
+  - Added `:feature:operations-ui -> :feature:operations-domain`, `:feature:operations-ui -> :core:data/:core:model/:core:feature-contracts`, and temporary `:feature:management-ui -> :feature:operations-ui`.
+  - Kept the ViewModel package name stable to avoid changing existing references; package relocation can be considered only after the full UI module extraction and import audit.
+- Verification:
+  - Inspected the latest PR #43 head, AGENTS.md, ARCHITECTURE.md, FEATURE_MIGRATION_STATUS.md, OperationsViewModel, management section routing/presentation, AdminNavigator, and relevant Gradle files.
+  - Confirmed the branch ref update succeeded to source commit `b531faa0ec7eed9fbaaca498a8396469a73c86cf`.
+  - Gradle compilation/unit tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - New Gradle module and transitive dependency resolution are not compile-verified.
+  - Staff/Activity screen implementation remains in the shared ManagementFragments and dialog files; this step only relocates the feature ViewModel.
+- Next action:
+  1. Extract Staff and Activity screen fragments plus their dedicated presentation adapter/dialog dependencies into `:feature:operations-ui`, then rewire the existing management section route through the current navigation contract without changing the existing keys or screen behavior.
+- Handoff note:
+  - Continue from source commit `b531faa0ec7eed9fbaaca498a8396469a73c86cf`. Do not move generic management dialogs or shared list adapters unless they are made Operations-specific; preserve shared functionality for the other management sections. Keep PR #43 Draft and do not claim build/test success.
