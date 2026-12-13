@@ -66,7 +66,7 @@ class CategoryManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
                     viewModel.categories.collect { adapter.submit(filter(it)) }
                 }
                 launch {
-                    viewModel.toastEvent.collect { (message, _) ->
+                    viewModel.toastEvent.collect { (message, isError) ->
                         AdminToast.show(binding.root, message, isError)
                     }
                 }
