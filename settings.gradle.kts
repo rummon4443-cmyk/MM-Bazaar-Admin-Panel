@@ -35,5 +35,7 @@ include(
     ":feature:customer-ui",
     ":feature:inventory-domain",
     ":feature:inventory-data",
-    ":feature:inventory-ui"
+    ":feature:inventory-ui",
+    ":feature:settings:settings-domain",
+    ":feature:settings:settings-data"
 )
