@@ -112,7 +112,7 @@ class LoginActivity : AppCompatActivity() {
         binding.btnLogin.isEnabled = false
         binding.btnLogin.text = "সেশন যাচাই হচ্ছে..."
         lifecycleScope.launch {
-            repo.verifySessionOrLogin(null, null)
+            authViewModel.verifySessionOrLogin(null, null)
                 .onSuccess { (name, role) -> openMain(name, role.key) }
                 .onFailure {
                     binding.btnLogin.isEnabled = true

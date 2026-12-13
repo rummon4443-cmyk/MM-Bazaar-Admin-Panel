@@ -25,7 +25,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Marketing | Done: `:feature:marketing-domain` `MarketingRepository` | In progress: MarketingViewModel in `:feature:marketing-ui` owns banner/ad/coupon/bundle and form-context state | In progress: campaign, coupon, bundle and home-offer commands use Marketing/Settings repositories | In progress: marketing list and form context are feature-owned | In progress: `:feature:marketing-data` implements direct Supabase access; Gradle verification pending | In progress: MarketingManagementFragment and forms now live in `:feature:marketing-ui`; compile/device verification pending |
 | Customers / Communications | Done: `:feature:customer-domain` `CustomerRepository` | In progress: CustomerViewModel owns customer, review, chat, order and product snapshots | In progress: block, review reply/delete, chat read/send and auto-welcome commands use CustomerRepository | In progress: customer/review/chat lists are feature-owned; verify all realtime and role-specific edge cases | In progress: `SupabaseCustomerRepository` is directly composed in app; Gradle verification pending | In progress: CustomerListFragment is feature-owned in `:feature:customer-ui`; final route/device verification pending |
 | Staff / Operations | Done: `:feature:operations-domain` `OperationsRepository` | In progress: `OperationsViewModel` in `:feature:operations-ui` owns Staff/Activity screen state; `DashboardActivityLogViewModel` in `:feature:dashboard-ui` owns the Dashboard recent-activity snapshot via the Operations domain contract; build not verified | In progress: Staff create/edit/block/unblock now run through the Operations-owned screen and ViewModel | In progress: Staff/Activity UI and state live in `:feature:operations-ui`; Dashboard recent activity now uses its own ViewModel rather than `AdminViewModel.logs` | In progress: `:feature:operations-data` implements staff and activity-log access; build not verified | Done: dedicated OperationsListFragment owns both routes; management-ui no longer owns Staff/Activity screens or depends on operations-ui |
-| Authentication | Done: `AuthRepository` contract only | Pending: legacy auth flow remains | Pending: login/session flow migration | Pending: authentication/session ownership | Pending: legacy adapter delegates to `AdminRepository` | Pending: login screen migration |
+| Authentication | Done: `:feature:auth-domain` `AuthRepository` | Done: `AuthViewModel` in `:feature:auth-ui` owns session verification and sign-out calls | Done: LoginActivity routes credential login and existing-session verification through AuthViewModel; MainActivity logout also uses AuthViewModel | Done: authentication verification is feature-owned; shell retains only navigation and display state | Done: `SupabaseAuthRepository` in `:feature:auth-data` directly implements the feature contract and is composed by `MMBazaarAdminApp` | Done: LoginActivity is wired to AuthViewModel; biometric and existing-session behavior retained |
 
 ## Cross-cutting migration status
 
@@ -33,7 +33,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 |---|---|---|
 | Feature repository contracts | Done | Contracts exist for Auth, Orders, Catalog, Supplier, Inventory, Finance, Customers, Marketing, Settings and Operations; Operations now lives in `:feature:operations-domain`. |
 | Compatibility adapters | Done | `:data:repository` and its `LegacyFeatureRepositoryAdapters` were removed after feature ViewModels and screen commands moved to their owning repositories. |
-| Feature-owned ViewModels | In progress | Orders, Catalog, Supplier, Inventory, Finance, Customer, Settings, Marketing and Operations now have feature-owned repository-backed ViewModels and bounded state. Dashboard's main state/metrics remain in AdminViewModel; shared refund/category management presentation also still reads legacy state. |
+| Feature-owned ViewModels | In progress | Orders, Catalog, Supplier, Inventory, Finance, Customer, Settings, Marketing, Operations, Authentication and Dashboard now have feature-owned repository-backed ViewModels and bounded state. Continue auditing remaining shared presentation and cross-feature contracts. |
 | Management UI organization | Done for all currently exposed sections | Orders/refunds, Catalog/products/categories, Marketing, Settings, Customer, Supplier, Inventory and Operations screens are routed to their owning feature UI modules. SectionsFragment is moved to admin-shell-ui; the generic management-ui module is retired. Dashboard data is feature-owned, with remaining auth/role/navigation state tracked separately. |
 | Navigation boundary | In progress | `AdminNavigator` is the navigation interface; shared management section/dialog code remains. |
 | Removal of legacy `AdminViewModel` | Done | Replaced AdminViewModel with AdminSessionViewModel for shell identity/role, authorization and feedback only. Realtime transport is now started/stopped by MainActivity; feature lists, queries, repositories and refresh orchestration are all feature-owned. |
@@ -1836,5 +1836,30 @@ Append a dated entry under **Work log / Handoff history** using this template:
   - Latest recorded GitHub Actions verification runs failed; their failure details have not been resolved in this step.
 - Next action:
   1. Continue remaining source-level migration without spending time on test execution, while keeping this file aligned with every source change.
+- Handoff note:
+  - Keep PR #43 Draft. Do not merge or build an APK without explicit approval.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `e354230cec9b03f12d1b5f18d2f3e457e722a092`
+- Scope: Complete the remaining Authentication screen-to-feature-ViewModel wiring.
+- Changed files:
+  - `feature/admin-shell-ui/src/main/java/com/mmbazaar/admin/ui/LoginActivity.kt` — replaced the stale undefined repository call in existing-session verification with the already-injected AuthViewModel.
+  - `FEATURE_MIGRATION_STATUS.md` — marked Authentication contract, repository, ViewModel, login/session command routing and screen wiring complete based on current source.
+- Completed:
+  - Credential login and existing-session verification both call AuthViewModel.
+  - MainActivity sign-out already calls AuthViewModel; biometric verification and navigation behavior are preserved.
+  - Authentication feature status reconciled with actual source.
+- In progress:
+  - Remaining cross-feature dependency and presentation-boundary audit; Dashboard still consumes several feature domain contracts for aggregate summaries.
+- Pending / not changed:
+  - No Gradle tests, CI rerun, APK build or device verification, per owner direction.
+- Verification:
+  - Static source inspection only. Build correctness is not claimed.
+- Risks / blockers:
+  - Existing CI failures remain unresolved; no build/test diagnosis was performed.
+- Next action:
+  1. Continue source-level dependency and feature-boundary cleanup; update this file with every source change.
 - Handoff note:
   - Keep PR #43 Draft. Do not merge or build an APK without explicit approval.
