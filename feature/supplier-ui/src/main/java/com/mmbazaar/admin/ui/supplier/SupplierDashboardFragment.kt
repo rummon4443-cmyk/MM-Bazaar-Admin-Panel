@@ -10,7 +10,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -24,7 +23,6 @@ import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
-import com.mmbazaar.admin.presentation.R
 import com.mmbazaar.admin.data.model.ResellhatSyncRun
 import com.mmbazaar.admin.data.model.Supplier
 import com.mmbazaar.admin.data.supplier.SupplierBalancePolicy
@@ -308,7 +306,7 @@ class SupplierDashboardFragment : Fragment() {
         chart.invalidate()
         val currentId = supplierViewModel.selectedRunId.value
         if (currentId != latest.id) {
-            viewModel.selectedResellhatRunId.value = latest.id
+            supplierViewModel.selectedRunId.value = latest.id
             supplierViewModel.refreshSyncEvents()
         }
     }
@@ -341,15 +339,11 @@ class SupplierDashboardFragment : Fragment() {
             runCatching { supplierViewModel.triggerSync() }
                 .onSuccess {
                     supplierViewModel.showMsg("Resellhat Sync সম্পন্ন", false)
-                    runCatching { viewModel.refreshTable("resellhat_sync_runs") }
-                        .onFailure { supplierViewModel.showMsg("Sync রিপোর্ট রিফ্রেশ হয়নি: ${it.message}", true) }
-                    runCatching { viewModel.refreshTable("products") }
-                        .onFailure { supplierViewModel.showMsg("পণ্য তালিকা রিফ্রেশ হয়নি: ${it.message}", true) }
+supplierViewModel.refreshSupplierDashboard().join()
                 }
                 .onFailure {
                     supplierViewModel.showMsg("Sync ব্যর্থ: ${it.message}", true)
-                    runCatching { viewModel.refreshTable("resellhat_sync_runs") }
-                        .onFailure { supplierViewModel.showMsg("Sync রিপোর্ট রিফ্রেশ হয়নি: ${it.message}", true) }
+supplierViewModel.refreshSupplierDashboard().join()
                 }
             if (isAdded) {
                 syncButton.isEnabled = true
@@ -393,8 +387,7 @@ class SupplierDashboardFragment : Fragment() {
                     imageBackfillButton.text = "স্থানান্তর চলছে… $migrated টি সফল"
                 }
                 supplierViewModel.showMsg("পুরোনো ছবির কাজ শেষ। সফল $migrated, ব্যর্থ $failed, বাদ $skipped।", failed > 0)
-                runCatching { viewModel.refreshTable("products") }
-                    .onFailure { supplierViewModel.showMsg("পণ্যের তালিকা রিফ্রেশ হয়নি: ${it.message}", true) }
+supplierViewModel.refreshSupplierDashboard().join()
             } catch (error: Exception) {
                 supplierViewModel.showMsg("ছবি স্থানান্তর থেমেছে। সফল $migrated, ব্যর্থ $failed, বাদ $skipped। কারণ: ${error.message}", true)
             } finally {
