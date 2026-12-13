@@ -363,3 +363,39 @@ Append a dated entry under **Work log / Handoff history** using this template:
   2. Keep the current legacy adapters as compatibility implementations until dedicated feature data modules are ready.
 - Handoff note:
   - Continue from the application composition-root implementation at commit `051a090a83133cea8074819bc1ae44cdae70b041`. Compile verification is still pending and must not be claimed.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43
+- Starting commit: `1ccc6c94a56cb70e4845f5b9b48402020fcb1454`
+- Ending commit: recorded by this status update.
+- Scope: Create dedicated Finance and Customer UI modules and relocate their ViewModels.
+- Changed files:
+  - `feature/finance-ui/build.gradle.kts` and `FinanceViewModel.kt` — created the Finance UI module and moved FinanceViewModel into its owning package.
+  - `feature/customer-ui/build.gradle.kts` and `CustomerViewModel.kt` — created the Customer UI module and moved CustomerViewModel into its owning package.
+  - `settings.gradle.kts` — registered both modules.
+  - `feature/dashboard-ui/build.gradle.kts` and `DashboardFragment.kt` — wired Finance UI module and updated the ViewModel import.
+  - `feature/management-ui/build.gradle.kts` — wired Customer UI module; existing package reference remains source-compatible.
+  - Removed the former ViewModel source files from dashboard-ui and management-ui.
+- Completed:
+  - Dedicated `:feature:finance-ui` and `:feature:customer-ui` Gradle modules now exist.
+  - FinanceViewModel and CustomerViewModel source ownership is now in the corresponding feature UI modules.
+  - Existing Application-provided repository contracts and activity-scoped ViewModel usage are preserved.
+- In progress:
+  - Extract Customer screen/dialog ownership from the mixed ManagementListFragment and split Dashboard finance presentation responsibilities from dashboard-owned analytics.
+- Pending / not changed:
+  - The customer management list and communication dialogs remain in management-ui; only the CustomerViewModel has moved.
+  - Finance expense controls remain embedded in DashboardFragment; only FinanceViewModel has moved.
+  - Legacy adapters still delegate to AdminRepository.
+- Architecture / dependency decisions:
+  - dashboard-ui and management-ui temporarily depend on their feature-owned UI module to retain the existing activityViewModels() call sites without changing behavior. This is an interim migration edge, not the final feature-isolated screen composition.
+- Verification:
+  - GitHub source/build file writes and old-file deletions completed.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - New Gradle modules and dependency edges remain uncompiled; Android Gradle Plugin/module configuration must be verified.
+- Next action:
+  1. Extract customer-owned screens/dialogs out of ManagementListFragment and move the actual customer UI into customer-ui, then remove management-ui -> customer-ui dependency.
+- Handoff note:
+  - Continue from the current branch head. Do not claim build success until Gradle verification has actually run.
