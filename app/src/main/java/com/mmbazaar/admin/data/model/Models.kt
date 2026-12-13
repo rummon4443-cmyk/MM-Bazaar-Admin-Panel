@@ -372,6 +372,33 @@ data class FeatureToggles(
     val f_s_wa_checkout: Boolean = true
 )
 
+@Serializable
+data class DashboardFinancialSummary(
+    val own_sales: Double = 0.0,
+    val own_cogs: Double = 0.0,
+    val supplier_collected: Double = 0.0,
+    val supplier_product_cost: Double = 0.0,
+    val supplier_delivery_cost: Double = 0.0,
+    val supplier_other_deductions: Double = 0.0,
+    val supplier_remitted: Double = 0.0,
+    val supplier_adjustments: Double = 0.0,
+    val supplier_due: Double = 0.0,
+    val other_expenses_total: Double = 0.0,
+    val total_sales: Double = 0.0,
+    val gross_profit: Double = 0.0,
+    val total_expenses: Double = 0.0,
+    val net_profit: Double = 0.0,
+    val total_orders: Int = 0,
+    val pending_orders: Int = 0,
+    val delivered_orders: Int = 0,
+    val cancelled_orders: Int = 0,
+    val refunded_orders: Int = 0,
+    val today_orders: Int = 0,
+    val today_sales: Double = 0.0,
+    val month_orders: Int = 0,
+    val month_sales: Double = 0.0
+)
+
 data class DashboardStats(
     val totalSales: Double = 0.0,
     val totalOrders: Int = 0,
@@ -383,5 +410,19 @@ data class DashboardStats(
     val blockedCustomers: Int = 0,
     val todayOrders: Int = 0,
     val todaySales: Double = 0.0,
-    val otherExpensesTotal: Double = 0.0
+    val otherExpensesTotal: Double = 0.0,
+    val deliveredOrders: Int = 0,
+    val cancelledOrders: Int = 0,
+    val refundedOrders: Int = 0,
+    val ownSales: Double = 0.0,
+    val ownCogs: Double = 0.0,
+    val supplierCollected: Double = 0.0,
+    val supplierProductCost: Double = 0.0,
+    val supplierDeliveryCost: Double = 0.0,
+    val supplierOtherDeductions: Double = 0.0,
+    val supplierRemitted: Double = 0.0,
+    val supplierAdjustments: Double = 0.0,
+    val grossProfit: Double = 0.0,
+    val monthOrders: Int = 0,
+    val monthSales: Double = 0.0
 )
