@@ -5,19 +5,19 @@
     style="@style/Widget.Material3.CardView.Elevated"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="5dp"
+    android:layout_margin="6dp"
     android:foreground="?attr/selectableItemBackground"
     app:cardBackgroundColor="@color/bg_card"
-    app:cardCornerRadius="19dp"
-    app:cardElevation="4dp"
-    app:strokeColor="@color/palette_gold"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="2dp"
+    app:strokeColor="#1F176B50"
     app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="8dp">
+        android:padding="9dp">
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
@@ -30,7 +30,7 @@
             <ImageView
                 android:id="@+id/ivProduct"
                 android:layout_width="match_parent"
-                android:layout_height="126dp"
+                android:layout_height="142dp"
                 android:contentDescription="প্রোডাক্টের ছবি, বড় করে দেখতে চাপ দিন"
                 android:clickable="true"
                 android:focusable="true"
@@ -47,7 +47,7 @@
             android:minLines="2"
             android:gravity="center_vertical"
             android:textColor="@color/text_main"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
@@ -63,7 +63,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="40dp"
+            android:layout_height="42dp"
             android:layout_marginTop="7dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
