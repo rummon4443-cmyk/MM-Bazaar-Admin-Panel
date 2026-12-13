@@ -15,7 +15,7 @@ interface CatalogRepository {
     suspend fun saveProduct(id: String?, payload: JsonObject)
     suspend fun deleteProduct(id: String)
     suspend fun fetchCategoryReviews(): List<ProductCategoryReview>
-    suspend fun runCategoryVisionBatch(limit: Int = 5): JsonObject
+    suspend fun runCategoryVisionBatch(limit: Int): JsonObject
     suspend fun approveCategoryReview(productId: String, categoryId: String)
     suspend fun saveCategory(id: String?, name: String, order: Int, active: Boolean)
     suspend fun deleteCategory(id: String)

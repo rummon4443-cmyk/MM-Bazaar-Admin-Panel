@@ -304,12 +304,12 @@ class AdminRepository(val client: SupabaseClient) :
     suspend fun fetchResellhatSyncEvents(runId: String): List<ResellhatSyncEvent> =
         fetchAllRows("resellhat_sync_events?select=*&run_id=eq.$runId&order=created_at.desc&limit=100")
 
-    suspend fun triggerResellhatSync(mode: String = "full"): JsonObject {
+    suspend fun triggerResellhatSync(mode: String): JsonObject {
         val response = client.invokeFunction("resellhat-sync", """{"action":"sync","mode":"$mode"}""")
         return j.parseToJsonElement(response).jsonObject
     }
 
-    suspend fun backfillResellhatImageBatch(cursor: String?, limit: Int = 20): JsonObject {
+    suspend fun backfillResellhatImageBatch(cursor: String?, limit: Int): JsonObject {
         val payload = buildJsonObject {
             if (cursor.isNullOrBlank()) put("cursor", JsonNull) else put("cursor", cursor)
             put("limit", limit.coerceIn(1, 20))
@@ -321,7 +321,7 @@ class AdminRepository(val client: SupabaseClient) :
     suspend fun fetchCategoryReviews(): List<ProductCategoryReview> =
         fetchAllRows("product_category_reviews?select=*&status=eq.pending&order=confidence.asc")
 
-    suspend fun runCategoryVisionBatch(limit: Int = 5): JsonObject {
+    suspend fun runCategoryVisionBatch(limit: Int): JsonObject {
         val body = buildJsonObject {
             put("action", "batch")
             put("limit", limit.coerceIn(1, 10))

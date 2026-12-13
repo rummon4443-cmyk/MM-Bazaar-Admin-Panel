@@ -9,9 +9,9 @@ interface SupplierRepository {
     suspend fun saveSupplier(id: String?, payload: JsonObject)
     suspend fun deleteSupplier(id: String)
     suspend fun fetchSupplierSettlement(supplierId: String): JsonObject
-    suspend fun recordSupplierCod(supplierId: String, orderId: String, amount: Double, note: String)
+    suspend fun recordSupplierCod(supplierId: String, orderId: String, supplierOrderRef: String, collected: Double, productCost: Double, deliveryCost: Double, otherDeductions: Double, note: String)
     suspend fun recordSupplierAdjustment(supplierId: String, deltaAmount: Double, orderId: String, reason: String)
-    suspend fun recordSupplierRemittance(supplierId: String, amount: Double, reference: String, note: String)
+    suspend fun recordSupplierRemittance(supplierId: String, amount: Double, method: String, transactionRef: String, note: String)
     suspend fun paySupplier(supplier: Supplier, amount: Double, note: String)
     suspend fun resetSupplierBalance(id: String)
     suspend fun fetchResellhatSyncRuns(): List<ResellhatSyncRun>
