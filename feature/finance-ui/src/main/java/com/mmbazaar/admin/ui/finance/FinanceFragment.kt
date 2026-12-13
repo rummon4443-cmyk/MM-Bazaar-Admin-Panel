@@ -112,12 +112,12 @@ class FinanceFragment : Fragment(R.layout.fragment_list_with_fab) {
         }
         val title = EditText(requireContext()).apply {
             hint = "খরচের বিবরণ *"
-            singleLine = true
+            isSingleLine = true
         }
         val amount = EditText(requireContext()).apply {
             hint = "টাকার পরিমাণ *"
             inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
-            singleLine = true
+            isSingleLine = true
         }
         container.addView(title, LinearLayout.LayoutParams(-1, dp(52)))
         container.addView(amount, LinearLayout.LayoutParams(-1, dp(52)))
