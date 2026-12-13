@@ -7,10 +7,16 @@ import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.ui.FeatureRepositoryOwner
 import com.mmbazaar.admin.domain.customer.CustomerRepository
 import com.mmbazaar.admin.domain.finance.FinanceRepository
+import com.mmbazaar.admin.domain.orders.OrdersRepository
 import com.mmbazaar.admin.data.finance.SupabaseFinanceRepository
 import com.mmbazaar.admin.data.customer.SupabaseCustomerRepository
+import com.mmbazaar.admin.data.orders.LegacyOrdersDataRepository
 
 class MMBazaarAdminApp : Application(), FeatureRepositoryOwner {
+    override val ordersRepository: OrdersRepository by lazy {
+        LegacyOrdersDataRepository(SupabaseClient(this))
+    }
+
     override val financeRepository: FinanceRepository by lazy {
         SupabaseFinanceRepository(SupabaseClient(this))
     }
