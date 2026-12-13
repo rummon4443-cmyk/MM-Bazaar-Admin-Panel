@@ -107,7 +107,11 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
                 if (it.user_id != "guest" && it.user_id.isNotBlank()) add(it.user_id)
                 else if (it.phone.isNotBlank()) add(it.phone)
             }
-            chatList.forEach { add(it.id) }
+            chatList.forEach { chat ->
+                val customerKey = chat.user_id.takeIf { it.isNotBlank() && it != "guest" }
+                    ?: chat.phone.takeIf { it.isNotBlank() }
+                if (customerKey != null) add(customerKey)
+            }
         }
         DashboardStats(
             totalSales = finance.total_sales,
