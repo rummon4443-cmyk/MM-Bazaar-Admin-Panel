@@ -32,6 +32,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
 
 data class RowUi(
     val title: String,
@@ -195,14 +197,10 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                         if (s.whatsapp.isNotBlank()) acts.add("🟢 WA" to { AdminUtils.openWhatsApp(requireContext(), s.whatsapp, "হ্যালো ${s.name}") })
                         val isResellhat = s.id == "fw2EDBdANABh1eilCTXd" ||
                             s.name.contains("resell", ignoreCase = true)
-                        acts.add("💰 পেমেন্ট" to { showSupplierPayDialog(s) })
+                        acts.add("📒 COD হিসাব" to { showSupplierLedgerDialog(s) })
+                        acts.add("↕ সমন্বয়" to { showSupplierAdjustmentDialog(s) })
                         acts.add("এডিট" to { showSupplierDialog(s) })
-                        acts.add("রিসেট" to {
-                            if (isResellhat) showResellhatResetConfirmation(s)
-                            else confirmDestructive("ব্যালেন্স রিসেট", "${s.name}-এর সব বিল, পেমেন্ট ও পেমেন্ট ইতিহাস শূন্য হবে।") {
-                                viewModel.runTask("ব্যালেন্স রিসেট", "suppliers") { viewModel.repo.resetSupplierBalance(s.id) }
-                            }
-                        })
+                        if (isResellhat) acts.add("রিসেট" to { showResellhatResetConfirmation(s) })
                         if (isResellhat) {
                             acts.add(0, "📊 Sync রিপোর্ট" to { openResellhatDashboard(s.id) })
                         } else {
@@ -214,7 +212,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                         }
                         RowUi(
                             s.name,
-                            "📞 ${s.phone} • $count পণ্য • বাকি: ৳${s.dueAmount.toInt()}",
+                            "📞 ${s.phone} • $count পণ্য • COD হিসাব দেখুন",
                             badge = if (isResellhat) "LIVE REPORT" else null,
                             actions = acts,
                             onRowClick = if (isResellhat) ({ openResellhatDashboard(s.id) }) else null
@@ -464,10 +462,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             box, "লাভের হার (%)", (s?.profit_percent ?: 30.0).toString(),
             android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
         )
-        val totalBill = supplierField(
-            box, "মোট বিল (৳)", (s?.total_bill ?: 0.0).toString(),
-            android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
-        )
         if (isResellhat) {
             box.addView(TextView(requireContext()).apply {
                 text = "প্রাইসিং নিয়ম: ক্রয়মূল্য + নির্ধারিত লাভ (%); অতিরিক্ত ডেলিভারি চার্জ যোগ হবে না।"
@@ -487,13 +481,11 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                 .setView(formScroll(box)),
             validate = {
                 val profitValue = profit.text.toString().toDoubleOrNull()
-                val billValue = totalBill.text.toString().toDoubleOrNull()
                 val deliveryValue = delivery?.text?.toString()?.toDoubleOrNull()
                 val apiEndpoint = endpoint.text.toString().trim()
                 when {
                     name.text.toString().trim().isBlank() -> "সাপ্লায়ারের নাম লিখুন।"
                     profitValue == null || profitValue < 0 -> "লাভের হার শূন্য বা তার বেশি দিন।"
-                    billValue == null || billValue < 0 -> "মোট বিলের পরিমাণ সঠিকভাবে দিন।"
                     delivery != null && (deliveryValue == null || deliveryValue < 0) -> "ডেলিভারি চার্জ শূন্য বা তার বেশি দিন।"
                     apiEndpoint.isNotBlank() && !android.util.Patterns.WEB_URL.matcher(apiEndpoint).matches() -> "সঠিক API Endpoint URL দিন।"
                     else -> null
@@ -509,7 +501,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                     put("api_endpoint", endpoint.text.toString().trim())
                     put("profit_percent", profit.text.toString().toDoubleOrNull() ?: 30.0)
                     put("delivery_cost", if (isResellhat) 0.0 else delivery?.text?.toString()?.toDoubleOrNull() ?: 130.0)
-                    put("total_bill", totalBill.text.toString().toDoubleOrNull() ?: 0.0)
                     put("updated_at", AdminUtils.nowIso())
                     if (s == null) {
                         put("total_paid", 0.0)
@@ -522,74 +513,118 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         )
     }
 
-    private fun showSupplierPayDialog(s: Supplier) {
+
+    private fun showSupplierLedgerDialog(s: Supplier) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching { viewModel.repo.fetchSupplierSettlement(s.id) }
+                .onSuccess { ledger ->
+                    fun amount(key: String) = ledger[key]?.jsonPrimitive?.doubleOrNull ?: 0.0
+                    val summary = "কাস্টমারের কাছ থেকে আদায়: ৳${amount("collected_total").toInt()}\n" +
+                        "পণ্যের আসল দাম: ৳${amount("product_cost_total").toInt()}\n" +
+                        "সাপ্লায়ারের ডেলিভারি: ৳${amount("delivery_cost_total").toInt()}\n" +
+                        "অন্যান্য কর্তন: ৳${amount("other_deductions_total").toInt()}\n" +
+                        "রিটার্ন / সমন্বয়: ৳${amount("adjustments_total").toInt()}\n" +
+                        "আপনাকে পাঠিয়েছে: ৳${amount("remitted_total").toInt()}\n\n" +
+                        "সাপ্লায়ারের কাছে আপনার পাওনা: ৳${amount("outstanding").toInt()}"
+                    AlertDialog.Builder(requireContext()).setTitle("সাপ্লায়ার হিসাব • ${s.name}")
+                        .setMessage(summary)
+                        .setPositiveButton("COD আদায় যোগ") { _, _ -> showSupplierCodDialog(s) }
+                        .setNeutralButton("টাকা গ্রহণ যোগ") { _, _ -> showSupplierRemittanceDialog(s, amount("outstanding")) }
+                        .setNegativeButton("বন্ধ", null).show()
+                }
+                .onFailure { viewModel.showMsg("হিসাব লোড হয়নি: ${it.message}", true) }
+        }
+    }
+
+    private fun showSupplierAdjustmentDialog(s: Supplier) {
         val box = formContainer()
-        val summary = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(16), dp(18), dp(16))
-            background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_luxury_header)
-        }
-        summary.addView(TextView(requireContext()).apply {
-            text = "বর্তমান বকেয়া"
-            textSize = 12f
-            setTextColor(android.graphics.Color.WHITE)
-        })
-        summary.addView(TextView(requireContext()).apply {
-            text = "৳${s.dueAmount.toInt()}"
-            textSize = 27f
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(android.graphics.Color.WHITE)
-            setPadding(0, dp(6), 0, dp(5))
-        })
-        summary.addView(TextView(requireContext()).apply {
-            text = "মোট বিল ৳${s.total_bill.toInt()}   •   পরিশোধ ৳${s.total_paid.toInt()}"
-            textSize = 11f
-            setTextColor(android.graphics.Color.rgb(235, 229, 211))
-        })
-        box.addView(summary, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(18) })
-
-        val history = s.payment_history.takeLast(5).reversed().joinToString("\n") {
-            "৳${it.amount.toInt()}  •  ${it.date.take(10)}\n${it.note}"
-        }
-        if (history.isNotBlank()) {
-            box.addView(TextView(requireContext()).apply {
-                text = "সাম্প্রতিক পেমেন্ট"
-                textSize = 13f
-                setTypeface(null, android.graphics.Typeface.BOLD)
-                setTextColor(android.graphics.Color.rgb(31, 47, 70))
-                setPadding(0, 0, 0, dp(8))
-            })
-            box.addView(TextView(requireContext()).apply {
-                text = history
-                textSize = 12f
-                setTextColor(android.graphics.Color.rgb(100, 116, 139))
-                setLineSpacing(dp(5).toFloat(), 1f)
-                setPadding(dp(14), dp(12), dp(14), dp(12))
-                background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_glass_card)
-            }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(18) })
-        }
-
-        val amount = supplierField(
-            box, "পেমেন্টের পরিমাণ (৳) *", "",
-            android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
-        )
-        val note = supplierField(box, "পেমেন্ট নোট", "", multiline = true)
-        showValidatedForm(
-            AlertDialog.Builder(requireContext()).setTitle("সাপ্লায়ার পেমেন্ট • ${s.name}").setView(formScroll(box)),
+        val orderId = supplierField(box, "সম্পর্কিত অর্ডার ID (ঐচ্ছিক)", "")
+        val amount = supplierField(box, "সমন্বয় (৳) *  |  পাওনা বাড়াতে +, কমাতে -", "", 8194)
+        val reason = supplierField(box, "কারণ / রিটার্নের বিবরণ *", "", multiline = true)
+        showValidatedForm(AlertDialog.Builder(requireContext()).setTitle("রিটার্ন / হিসাব সমন্বয়").setView(formScroll(box)),
             validate = {
                 val value = amount.text.toString().toDoubleOrNull()
                 when {
-                    value == null || value <= 0 -> "পেমেন্টের পরিমাণ শূন্যের বেশি দিন।"
-                    value > s.dueAmount -> "পেমেন্টের পরিমাণ বর্তমান বকেয়ার চেয়ে বেশি হতে পারে না।"
+                    value == null || value == 0.0 -> "শূন্য ছাড়া সমন্বয়ের পরিমাণ দিন।"
+                    reason.text.toString().trim().isBlank() -> "সমন্বয়ের কারণ লিখুন।"
                     else -> null
                 }
             },
             onSave = {
-                viewModel.runTask("পেমেন্ট সেভ হয়েছে", "suppliers") {
-                    viewModel.repo.paySupplier(s, amount.text.toString().toDoubleOrNull() ?: 0.0, note.text.toString().trim())
+                viewModel.runTask("হিসাব সমন্বয় সেভ হয়েছে", "suppliers") {
+                    viewModel.repo.recordSupplierAdjustment(s.id, amount.text.toString().toDouble(), orderId.text.toString(), reason.text.toString())
+                }
+            })
+    }
+
+    private fun showSupplierCodDialog(s: Supplier) {
+        val box = formContainer()
+        box.addView(TextView(requireContext()).apply {
+            text = "শুধু সাপ্লায়ারের ডেলিভারি সম্পন্ন এবং কাস্টমারের টাকা বাস্তবে আদায় হওয়ার পর এই হিসাব যোগ করুন।"
+            textSize = 12f
+            setTextColor(android.graphics.Color.rgb(71, 85, 105))
+            setPadding(dp(4), dp(4), dp(4), dp(12))
+        })
+        val orderId = supplierField(box, "MM BAZAAR অর্ডার ID *", "")
+        val ref = supplierField(box, "সাপ্লায়ার অর্ডার রেফারেন্স", "")
+        val collected = supplierField(box, "বাস্তবে কাস্টমারের কাছ থেকে আদায় (৳) *", "", 8194)
+        val cost = supplierField(box, "পণ্যের আসল দাম (৳) *", "", 8194)
+        val delivery = supplierField(box, "সাপ্লায়ারের বাস্তব ডেলিভারি খরচ (৳) *", "", 8194)
+        val other = supplierField(box, "অন্যান্য অনুমোদিত কর্তন (৳)", "0", 8194)
+        val note = supplierField(box, "নোট", "", multiline = true)
+        showValidatedForm(AlertDialog.Builder(requireContext()).setTitle("বাস্তব COD আদায় নিশ্চিত করুন").setView(formScroll(box)),
+            validate = {
+                val a=collected.text.toString().toDoubleOrNull(); val p=cost.text.toString().toDoubleOrNull()
+                val d=delivery.text.toString().toDoubleOrNull(); val o=other.text.toString().toDoubleOrNull()
+                when {
+                    orderId.text.toString().trim().isBlank() -> "অর্ডার ID দিন।"
+                    a == null || p == null || d == null || o == null || listOf(a,p,d,o).any { it < 0 } -> "সব টাকার পরিমাণ সঠিকভাবে দিন।"
+                    a-p-d-o < 0 -> "কর্তন আদায় করা টাকার বেশি হতে পারবে না।"
+                    else -> null
+                }
+            },
+            onSave = {
+                viewModel.runTask("COD হিসাব সেভ হয়েছে", "suppliers") {
+                    viewModel.repo.recordSupplierCod(s.id, orderId.text.toString(), ref.text.toString(),
+                        collected.text.toString().toDouble(), cost.text.toString().toDouble(),
+                        delivery.text.toString().toDouble(), other.text.toString().toDoubleOrNull() ?: 0.0, note.text.toString())
+                }
+            })
+    }
+
+    private fun showSupplierRemittanceDialog(s: Supplier, due: Double) {
+        if (due <= 0) { viewModel.showMsg("এখনো সাপ্লায়ারের কাছ থেকে পাওনা নেই।", true); return }
+        val box = formContainer()
+        val amount = supplierField(box, "আপনি যত টাকা পেয়েছেন (৳) *", "", 8194)
+        val ref = supplierField(box, "Transaction ID / রেফারেন্স", "")
+        val note = supplierField(box, "নোট", "", multiline = true)
+        val methodLabel = TextView(requireContext()).apply {
+            text = "পেমেন্ট মাধ্যম"
+            textSize = 12f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(android.graphics.Color.rgb(71, 85, 105))
+            setPadding(dp(2), dp(10), dp(2), dp(6))
+        }
+        box.addView(methodLabel)
+        val methodSpinner = Spinner(requireContext())
+        methodSpinner.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, listOf("বিকাশ", "নগদ", "হাতে নগদ"))
+        box.addView(methodSpinner, LinearLayout.LayoutParams(-1, dp(48)))
+        val dialog = AlertDialog.Builder(requireContext()).setTitle("সাপ্লায়ার থেকে টাকা গ্রহণ")
+            .setView(formScroll(box)).setNegativeButton("বাতিল", null).setPositiveButton("সেভ", null).create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val value = amount.text.toString().toDoubleOrNull()
+                if (value == null || value <= 0 || value > due) {
+                    amount.error = "৳${due.toInt()} এর মধ্যে সঠিক পরিমাণ দিন"
+                    return@setOnClickListener
+                }
+                dialog.dismiss()
+                viewModel.runTask("টাকা গ্রহণের হিসাব সেভ হয়েছে", "suppliers") {
+                    viewModel.repo.recordSupplierRemittance(s.id, value, listOf("bkash", "nagad", "cash")[methodSpinner.selectedItemPosition], ref.text.toString(), note.text.toString())
                 }
             }
-        )
+        }
+        dialog.show()
     }
 
     private fun supplierField(
