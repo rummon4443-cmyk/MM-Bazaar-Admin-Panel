@@ -197,6 +197,20 @@ data class Banner(
 )
 
 @Serializable
+data class AdCampaign(
+    val id: String = "",
+    val title: String = "",
+    val subtitle: String = "",
+    val badge_text: String = "FEATURED",
+    val button_text: String = "এখনই দেখুন",
+    val image_url: String = "",
+    val link_url: String = "",
+    val sort_order: Int = 1,
+    val is_active: Boolean = true,
+    val created_at: String = ""
+)
+
+@Serializable
 data class Coupon(
     val id: String = "",
     val code: String = "",
