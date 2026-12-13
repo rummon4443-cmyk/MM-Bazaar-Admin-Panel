@@ -24,7 +24,6 @@ import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.ui.catalog.CatalogManagementViewModel
 import com.mmbazaar.admin.ui.marketing.MarketingViewModel
 import com.mmbazaar.admin.ui.orders.ManagementOrdersViewModel
-import com.mmbazaar.admin.ui.staff.OperationsViewModel
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -48,7 +47,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
 
     internal val catalogManagementViewModel: CatalogManagementViewModel by activityViewModels()
     internal val marketingViewModel: MarketingViewModel by activityViewModels()
-    internal val operationsViewModel: OperationsViewModel by activityViewModels()
     internal val ordersFeatureViewModel: ManagementOrdersViewModel by activityViewModels()
     internal val settingsViewModel: com.mmbazaar.admin.ui.settings.SettingsViewModel by activityViewModels()
     private var searchQuery = ""
@@ -66,14 +64,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         _binding = FragmentListWithFabBinding.bind(view)
         val key = arguments?.getString("KEY") ?: return
 
-        if (key == "staff") {
-            viewLifecycleOwner.lifecycleScope.launch {
-                operationsViewModel.toastEvent.collect { (message, isError) ->
-                    viewModel.showMsg(message, isError)
-                }
-            }
-        }
-
         val adapter = SimpleRowAdapter { itemCount ->
             binding.tvSecCount.text = "$itemCount টি"
             binding.tvSecEmpty.visibility = if (itemCount == 0) View.VISIBLE else View.GONE
@@ -88,8 +78,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                     "banners" -> "এখনো কোনো ব্যানার যোগ করা হয়নি"
                     "ads" -> "এখনো কোনো বিজ্ঞাপন তৈরি করা হয়নি"
                     "coupons" -> "এখনো কোনো কুপন তৈরি করা হয়নি"
-                    "activity" -> "এখনো কোনো অ্যাক্টিভিটি লগ নেই"
-                    "staff" -> "এখনো কোনো স্টাফ যোগ করা হয়নি"
                     else -> "এই সেকশনে এখনো কোনো তথ্য নেই"
                 }
             }
@@ -106,8 +94,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             "banners" to "🎨 ব্যানার",
             "ads" to "📣 বিজ্ঞাপন পরিচালনা",
             "coupons" to "🎟️ কুপন",
-            "activity" to "📝 অ্যাক্টিভিটি লগ",
-            "staff" to "👔 স্টাফ তালিকা"
         )[key] ?: key
         binding.tvSecDescription.text = mapOf(
             "refunds" to "রিফান্ড রিকোয়েস্ট যাচাই, অনুমোদন ও প্রত্যাখ্যান করুন",
@@ -116,11 +102,9 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             "banners" to "হোমপেজের স্লাইডার ব্যানার পরিচালনা করুন",
             "ads" to "হোম স্ক্রিনের বিজ্ঞাপন, ছবি, CTA, লিংক ও সক্রিয়তা নিয়ন্ত্রণ করুন",
             "coupons" to "ডিসকাউন্ট কোড, সীমা ও ব্যবহার পর্যবেক্ষণ করুন",
-            "activity" to "অ্যাডমিন প্যানেলের সাম্প্রতিক কার্যক্রম দেখুন",
-            "staff" to "স্টাফ অ্যাকাউন্ট ও অনুমতি পরিচালনা করুন"
         )[key] ?: "এই সেকশনের তথ্য ও কার্যক্রম পরিচালনা করুন"
 
-        binding.fabAdd.visibility = if (key in listOf("bundles", "categories", "banners", "ads", "coupons", "staff")) View.VISIBLE else View.GONE
+        binding.fabAdd.visibility = if (key in listOf("bundles", "categories", "banners", "ads", "coupons")) View.VISIBLE else View.GONE
         binding.fabAdd.setOnClickListener {
             when (key) {
                 "categories" -> showCategoryDialog(null)
@@ -128,7 +112,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                 "ads" -> showAdDialog(null)
                 "coupons" -> showCouponDialog(null)
                 "bundles" -> showBundleOrOfferDialog()
-                "staff" -> showStaffDialog(null)
             }
         }
 
@@ -148,18 +131,8 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         _binding?.swipeRefreshList?.isRefreshing = true
         _binding?.btnSecRefresh?.isEnabled = false
         viewLifecycleOwner.lifecycleScope.launch {
-            val table = when (key) {
-                "refunds" -> "orders"
-                "activity" -> "activity_logs"
-                else -> key
-            }
-            runCatching {
-                when (key) {
-                    "activity" -> operationsViewModel.refreshActivityLogs()
-                    "staff" -> operationsViewModel.refreshStaff()
-                    else -> viewModel.refreshTable(table)
-                }
-            }
+            val table = if (key == "refunds") "orders" else key
+            runCatching { viewModel.refreshTable(table) }
                 .onSuccess { viewModel.showMsg("তালিকা আপডেট হয়েছে", false) }
                 .onFailure { viewModel.showMsg("রিফ্রেশ করা যায়নি: ${it.message}", true) }
             refreshInProgress = false
@@ -251,32 +224,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                             }
                         ))
                     }))
-                }
-                "activity" -> {
-                    runCatching { operationsViewModel.ensureActivityLogsLoaded() }
-                        .onFailure { viewModel.showMsg("অ্যাক্টিভিটি লগ লোড করা যায়নি: ${it.message}", true) }
-                    operationsViewModel.activityLogs.collectLatest { list ->
-                        adapter.submit(filterRows(list.map { RowUi(it.action, "${it.by} • ${it.at.take(16)}") }))
-                    }
-                }
-                "staff" -> {
-                    runCatching { operationsViewModel.ensureStaffLoaded() }
-                        .onFailure { viewModel.showMsg("স্টাফ তালিকা লোড করা যায়নি: ${it.message}", true) }
-                    operationsViewModel.staff.collectLatest { list ->
-                        adapter.submit(filterRows(list.map { s ->
-                            RowUi("${s.name}${if (!s.is_active) " (ব্লকড)" else ""}", "📧 ${s.email} • ${s.role}", actions = listOf(
-                                "এডিট" to { showStaffDialog(s) },
-                                (if (s.is_active) "ব্লক" else "আনব্লক") to {
-                                    val action = if (s.is_active) "ব্লক" else "আনব্লক"
-                                    confirmDestructive("স্টাফ $action", "${s.name}-এর স্টাফ অ্যাকাউন্ট $action করবেন?") {
-                                        operationsViewModel.runStaffTask("স্টাফ অ্যাকাউন্ট আপডেট হয়েছে") {
-                                            operationsViewModel.toggleBlockStaff(s.id, !s.is_active)
-                                        }
-                                    }
-                                }
-                            ))
-                        }))
-                    }
                 }
             }
         }

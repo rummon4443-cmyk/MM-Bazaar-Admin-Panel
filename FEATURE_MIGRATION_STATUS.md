@@ -23,7 +23,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Settings | Done: `:feature:settings:settings-domain` `SettingsRepository` | In progress: `SettingsViewModel` owns settings/toggle StateFlows in `:feature:settings:settings-ui`; UI module build not verified | In progress: writes use the feature repository; legacy task/refresh feedback remains | In progress: SettingsViewModel owns the immutable `SettingsControlCenterData` snapshot and assembles it through exported Orders, Catalog, Customer, Finance and Operations domain contracts; settings screens still remain in management-ui | In progress: direct `SupabaseSettingsRepository` added; build not verified | In progress: Settings screens and control-center helper remain in management-ui; no independent screen module move yet |
 | Marketing | Done: `MarketingRepository` | In progress: `MarketingViewModel` | In progress: banner, ad, coupon and bundle operations | Pending: marketing list state | Pending: legacy adapter delegates to `AdminRepository` | In progress: feature package exists; shared section/dialog wiring remains |
 | Customers / Communications | Done: `CustomerRepository` | In progress: `CustomerViewModel` | In progress: customer block, reviews and chat commands | Pending: customer, review and chat list state | Pending: legacy adapter delegates to `AdminRepository` | In progress: feature package exists; shared section/dialog wiring remains |
-| Staff / Operations | Done: `:feature:operations-domain` `OperationsRepository` | In progress: `OperationsViewModel` in `:feature:operations-ui` owns staff/activity StateFlows, lazy queries and task feedback; build not verified | In progress: create/update/block use the feature ViewModel and refresh feature state | In progress: dedicated `OperationsListFragment` now reads feature-owned state; legacy AdminViewModel copies remain for compatibility | In progress: `:feature:operations-data` implements staff and activity-log access; build not verified | In progress: Staff/Activity navigation now opens `:feature:operations-ui`; old branches/dialog extension remain in `:feature:management-ui` pending cleanup |
+| Staff / Operations | Done: `:feature:operations-domain` `OperationsRepository` | In progress: `OperationsViewModel` in `:feature:operations-ui` owns staff/activity StateFlows, lazy queries and task feedback; build not verified | In progress: Staff create/edit/block/unblock now run through the Operations-owned screen and ViewModel | In progress: Staff/Activity UI now lives in `:feature:operations-ui`; legacy AdminViewModel staff/log compatibility state remains pending call-site audit | In progress: `:feature:operations-data` implements staff and activity-log access; build not verified | Done: dedicated OperationsListFragment owns both routes; management-ui no longer owns Staff/Activity screens or depends on operations-ui |
 | Authentication | Done: `AuthRepository` contract only | Pending: legacy auth flow remains | Pending: login/session flow migration | Pending: authentication/session ownership | Pending: legacy adapter delegates to `AdminRepository` | Pending: login screen migration |
 
 ## Cross-cutting migration status
@@ -1475,3 +1475,32 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Audit Staff/Activity helper references, remove the now-dead branches and Staff-only dialog extension from management-ui, then remove its temporary Operations UI dependency if no remaining references exist.
 - Handoff note:
   - Continue from source commit `b994edeadd043a289b06dcd0d02ce4b6e812e406`. Keep PR #43 Draft; do not build an APK or merge without explicit approval.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `70797e93ef69bad805d411bd26d4aa7f62a7def9`
+- Scope: Remove obsolete Staff and Activity presentation code from the generic Management UI after the dedicated Operations routes were verified.
+- Changed files:
+  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/sections/ManagementFragments.kt` — removed Staff/Activity empty states, titles/descriptions, FAB action, refresh branches, StateFlow collectors and OperationsViewModel dependency. Generic management screens continue to use their existing AdminViewModel and feature-specific presentation ViewModels.
+  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/sections/CustomerCommunicationDialogs.kt` — deleted; audit confirmed this file contained only the Staff create/edit dialog extension and its call site was removed with the legacy Staff branch.
+  - `feature/management-ui/build.gradle.kts` — removed the now-unneeded `:feature:operations-ui` dependency.
+  - `FEATURE_MIGRATION_STATUS.md` — updated Operations status and recorded this cleanup.
+- Completed:
+  - MainActivity remains the sole section-level routing point for the existing `staff` and `activity` keys, both routed to `OperationsListFragment`.
+  - ManagementListFragment no longer imports or instantiates OperationsViewModel and has no Staff/Activity-specific rendering, refresh or mutation branch.
+  - Staff dialog code is no longer duplicated in management-ui; the dedicated Operations screen owns its form and actions.
+  - management-ui no longer depends on operations-ui, removing the temporary feature-to-feature UI dependency.
+- Pending / not changed:
+  - Legacy AdminViewModel staff/activity StateFlows, refresh cases and realtime callback remain transitional compatibility paths; they were not deleted because the full repository-wide caller audit and build verification are still pending.
+  - No database schema, Supabase contract, RLS, staff role semantics, model serialization or navigation key was intentionally changed.
+- Verification:
+  - Static source audit confirmed no OperationsViewModel or Staff dialog references remain in ManagementFragments and management-ui Gradle dependencies.
+  - Gradle compilation/unit tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - The new Operations fragment and module dependency graph remain unverified by Gradle; do not treat static source review as a successful build.
+- Next action:
+  1. Run repository-wide references for legacy AdminViewModel staff/activity state and refresh APIs, remove only proven-dead compatibility code after checking app composition and realtime callers, then compile/test the affected module graph.
+- Handoff note:
+  - Continue from the cleanup source commit and this status update. Keep PR #43 Draft; do not build an APK or merge without explicit approval.
