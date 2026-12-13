@@ -540,3 +540,41 @@ Append a dated entry under **Work log / Handoff history** using this template:
   - APK/device verification: **Not run**.
 - Next action:
   1. Continue Finance screen ownership extraction. Do not merge PR #43.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Scope: Extract Finance expense management from DashboardFragment into the Finance UI feature.
+- Changed files:
+  - `core/ui/src/main/java/com/mmbazaar/admin/ui/AdminNavigator.kt` — added the shell-owned `openFinance(backStackName)` navigation contract.
+  - `feature/finance-ui/src/main/java/com/mmbazaar/admin/ui/finance/FinanceViewModel.kt` — added Finance-owned expenses StateFlow, refresh operation and mutation refresh behavior through FinanceRepository.
+  - `feature/finance-ui/src/main/java/com/mmbazaar/admin/ui/finance/FinanceFragment.kt` — added the Finance-owned expense list, search, refresh, add dialog and delete action using shared presentation bindings.
+  - `feature/finance-ui/build.gradle.kts` — added core presentation/model, Fragment, RecyclerView, Material and lifecycle dependencies required by the Finance screen.
+  - `feature/dashboard-ui/src/main/java/com/mmbazaar/admin/ui/dashboard/DashboardFragment.kt` — removed FinanceViewModel dependency and expense mutation controls; dashboard keeps its read-only recent-expense summary and routes “View All” to Finance.
+  - `core/ui/src/main/res/layout/fragment_dashboard.xml` — removed inline expense entry fields/button while retaining the expense summary and recent list.
+  - `feature/dashboard-ui/build.gradle.kts` — removed the interim dashboard-ui -> finance-ui dependency.
+  - `feature/admin-shell-ui/src/main/java/com/mmbazaar/admin/ui/MainActivity.kt` — implemented the Finance navigation destination.
+  - `feature/admin-shell-ui/build.gradle.kts` — added the shell -> finance-ui composition dependency.
+  - `FEATURE_MIGRATION_STATUS.md` — recorded this extraction and verification state.
+- Completed:
+  - Finance UI now owns expense list state, refresh, add and delete operations.
+  - Dashboard retains read-only expense totals/recent items and opens Finance for full expense management.
+  - Dashboard UI no longer imports or depends on Finance UI; the application shell composes Finance through AdminNavigator.
+  - Existing FinanceRepository contract and AdminRepository-backed legacy adapter are retained; backend tables/RPCs/payloads are unchanged.
+- Pending / not changed:
+  - Finance data implementation remains the legacy adapter; independent `:feature:finance-data` module extraction is pending.
+  - Dashboard financial summary and analytics remain dashboard-owned; only expense management moved.
+  - No finance accounting formulas, settlement behavior, cache policy, role checks or backend semantics were changed.
+- Verification:
+  - Fetched and checked the resulting DashboardFragment, dashboard layout, FinanceFragment, FinanceViewModel, navigation contract and all three affected Gradle files.
+  - Confirmed DashboardFragment no longer references FinanceViewModel or the removed expense input IDs; dashboard layout retains the read-only summary and recent-expense list.
+  - Confirmed dashboard-ui no longer depends on finance-ui and admin-shell-ui now composes finance-ui.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - FinanceFragment and the new shell dependency have not been compiled. Verify view binding/resource visibility, navigation and lifecycle behavior with Gradle.
+  - The Dashboard recent-expense list is intentionally read-only; add/delete controls now live only in FinanceFragment.
+- Next action:
+  1. Audit the remaining feature dependency graph and extract independent Finance data implementation without changing the existing repository's backend behavior. Continue with other feature data/domain ownership gaps; do not merge PR #43.
+- Handoff note:
+  - Finance expense screen extraction is implemented. Keep PR #43 Draft and do not merge or build APK without explicit authorization.
