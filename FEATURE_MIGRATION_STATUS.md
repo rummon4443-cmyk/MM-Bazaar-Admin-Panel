@@ -1668,3 +1668,8 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Initial load and pull-to-refresh for these four sections now invoke MarketingViewModel.refresh(); successful Marketing writes refresh the feature-owned snapshots.
 - Existing ManagementListFragment still provides shared list/form presentation and AdminViewModel remains the current task/toast wrapper for mutations; complete feature UI extraction is still pending.
 - Static source review confirmed the four Marketing list collectors no longer read AdminViewModel. Gradle compilation/tests and device verification have not been run.
+
+
+### 2026-12-14 | Marketing composition dependency correction
+- Added the Marketing domain project as a direct dependency of `:core:feature-contracts`, which owns the public `FeatureRepositoryOwner.marketingRepository` type.
+- This aligns the contract module's compile classpath with its public interface. Static dependency review only; Gradle compilation remains unrun.
