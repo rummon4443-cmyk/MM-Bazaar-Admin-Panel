@@ -33,5 +33,7 @@ include(
     ":feature:customer-data",
     ":feature:finance-ui",
     ":feature:customer-ui",
-    ":feature:inventory-domain"
+    ":feature:inventory-domain",
+    ":feature:inventory-data",
+    ":feature:inventory-ui"
 )
