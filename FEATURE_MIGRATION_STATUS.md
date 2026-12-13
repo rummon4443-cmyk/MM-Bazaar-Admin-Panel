@@ -55,8 +55,8 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 ## Compatibility and safety notes
 
 - The current feature ViewModels are a staged command boundary, not proof of complete feature isolation.
-- `Legacy*Repository` adapters deliberately preserve the existing backend implementation during migration. They are temporary and must not become the final architecture.
-- `AdminViewModel` remains a compatibility owner until feature state, queries, refresh behavior and realtime subscriptions have been migrated safely.
+- The former `Legacy*Repository` adapters and monolithic `AdminRepository` have been removed from the active project graph. Preserve the feature-owned Supabase implementations as the source of truth.
+- `AdminSessionViewModel` is the shell-only owner for admin identity/role, access policy and feedback; it must not regain feature data state or repository orchestration.
 - Do not change database schema, Supabase RPC contracts, RLS behavior, order status semantics, supplier settlement formulas, serialized model field names or cache keys as incidental refactoring.
 - Keep the PR in Draft until source migration and automated verification are complete.
 - Do not build an APK or merge the PR without explicit user authorization.
@@ -102,9 +102,11 @@ ViewModel source locations:
 7. Do not create a duplicate feature implementation during migration. Retire `:feature:management-ui` only after its remaining screens are assigned to their owning feature UI modules and navigation is rewired.
 
 ### Current gap against target
-The current repository still has flat modules such as `:feature:dashboard-ui` and a shared `:feature:management-ui`. Dedicated `:feature:finance-ui` and `:feature:customer-ui` modules do exist, as do `:feature:catalog-data`, `:feature:orders-data`, `:feature:supplier-data`, `:feature:inventory-data`, `:feature:finance-data`, and `:feature:customer-data`. A dedicated `:feature:dashboard-data` module and standalone Marketing UI/Data modules were not found in the current `settings.gradle.kts` module list. Several feature ViewModels remain in dashboard/management packages and are not yet fully feature-owned. The compatibility adapters still delegate to `AdminRepository`.
+The latest migration retires `:feature:management-ui` and `:data:repository`, removes the monolithic `AdminRepository` and `AdminViewModel`, and adds feature-owned Marketing and Authentication modules. Feature UI modules now own the currently exposed section screens, and the shell session ViewModel is limited to identity, role/access policy and feedback.
 
-These are target-state requirements, not claims that the migration is already complete. Apply them in small dependency-safe steps, then run module verification before changing the PR out of Draft.
+Remaining architecture gaps are narrower but still material: Dashboard remains a flat `:feature:dashboard-ui` module without a dedicated dashboard-data module; some cross-feature domain contracts are consumed by Dashboard for aggregate summaries; navigation still uses shared shell contracts; and several feature ViewModels are staged rather than fully audited for all realtime, role-specific and edge-case behavior. The target nested feature directory layout is not yet fully reflected in Gradle project paths.
+
+These are target-state requirements, not claims that the migration is complete. Preserve the existing backend and UI behavior while closing the remaining boundaries.
 
 
 ## Mandatory handoff and continuity protocol (for every contributor / AI agent)
