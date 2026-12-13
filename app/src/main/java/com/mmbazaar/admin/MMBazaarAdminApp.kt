@@ -5,16 +5,22 @@ import android.util.Log
 import com.google.android.material.color.DynamicColors
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.ui.FeatureRepositoryOwner
+import com.mmbazaar.admin.domain.catalog.CatalogRepository
 import com.mmbazaar.admin.domain.customer.CustomerRepository
 import com.mmbazaar.admin.domain.finance.FinanceRepository
 import com.mmbazaar.admin.domain.orders.OrdersRepository
 import com.mmbazaar.admin.domain.supplier.SupplierRepository
 import com.mmbazaar.admin.data.finance.SupabaseFinanceRepository
 import com.mmbazaar.admin.data.customer.SupabaseCustomerRepository
+import com.mmbazaar.admin.data.catalog.SupabaseCatalogRepository
 import com.mmbazaar.admin.data.orders.SupabaseOrdersRepository
 import com.mmbazaar.admin.data.supplier.SupabaseSupplierRepository
 
 class MMBazaarAdminApp : Application(), FeatureRepositoryOwner {
+    override val catalogRepository: CatalogRepository by lazy {
+        SupabaseCatalogRepository(SupabaseClient(this))
+    }
+
     override val supplierRepository: SupplierRepository by lazy {
         SupabaseSupplierRepository(SupabaseClient(this))
     }
