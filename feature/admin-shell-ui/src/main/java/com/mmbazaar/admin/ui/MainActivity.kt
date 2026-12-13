@@ -185,6 +185,13 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             .commit()
     }
 
+    override fun openOrdersWithFilter(status: String, backStackName: String) {
+        if (!viewModel.isSectionAllowed("orders")) return
+        ordersViewModel.orderStatusFilter.value = status
+        ordersViewModel.orderSearchQuery.value = ""
+        openOrders(backStackName)
+    }
+
     override fun openOrdersSearch(query: String, backStackName: String) {
         if (!viewModel.isSectionAllowed("orders")) return
         ordersViewModel.orderSearchQuery.value = query
