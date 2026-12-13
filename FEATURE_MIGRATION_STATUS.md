@@ -32,12 +32,12 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Workstream | Status | Evidence / remaining work |
 |---|---|---|
 | Feature repository contracts | Done | Contracts exist for Auth, Orders, Catalog, Supplier, Inventory, Finance, Customers, Marketing, Settings and Operations; Operations now lives in `:feature:operations-domain`. |
-| Compatibility adapters | In progress | Legacy adapters remain in `data/repository`; MarketingViewModel, CatalogManagementViewModel and ManagementOrdersViewModel no longer construct their legacy adapters. Full repository-wide reference audit is still required before deleting unused adapters. |
+| Compatibility adapters | Done | `:data:repository` and its `LegacyFeatureRepositoryAdapters` were removed after feature ViewModels and screen commands moved to their owning repositories. |
 | Feature-owned ViewModels | In progress | Orders, Catalog, Supplier, Inventory, Finance, Customer, Settings, Marketing and Operations now have feature-owned repository-backed ViewModels and bounded state. Dashboard's main state/metrics remain in AdminViewModel; shared refund/category management presentation also still reads legacy state. |
 | Management UI organization | Done for all currently exposed sections | Orders/refunds, Catalog/products/categories, Marketing, Settings, Customer, Supplier, Inventory and Operations screens are routed to their owning feature UI modules. SectionsFragment is moved to admin-shell-ui; the generic management-ui module is retired. Dashboard data is feature-owned, with remaining auth/role/navigation state tracked separately. |
 | Navigation boundary | In progress | `AdminNavigator` is the navigation interface; shared management section/dialog code remains. |
 | Removal of legacy `AdminViewModel` | In progress | AdminViewModel now owns only admin identity/role, authorization, feedback events and realtime transport lifecycle. Feature lists, filters, queries, refresh orchestration and feature commands have been removed; authentication composition and role/session ownership are the remaining shell concerns. |
-| Removal of legacy `AdminRepository` | In progress | AdminViewModel, LoginActivity, admin-shell-ui and dashboard-ui no longer depend on data:repository. The legacy module remains isolated in settings.gradle.kts for a final source-reference audit and safe retirement. |
+| Removal of legacy `AdminRepository` | Done | Removed the `:data:repository` module, monolithic AdminRepository, legacy adapters and duplicate data-layer contracts. App runtime modules now depend on feature-owned repository implementations. |
 | Automated verification | Not verified | No Gradle compilation or module tests have been run for the current PR head. |
 | APK/device verification | Not run | No APK has been built; do not build one without explicit user authorization. |
 
@@ -1789,3 +1789,10 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Removed direct `:data:repository` dependencies from app and dashboard-ui. AdminViewModel, LoginActivity and admin-shell-ui were already migrated away from AdminRepository.
 - Legacy `data/repository` source remains isolated in the Gradle settings until a repository-wide reference audit is completed; it is no longer part of the app/dashboard compile graph.
 - Static dependency inspection only; Gradle compilation remains unrun.
+
+
+### 2026-12-14 | Retire monolithic data/repository module
+- Removed `:data:repository` from settings.gradle.kts and deleted its AdminRepository, LegacyFeatureRepositoryAdapters and duplicate repository contracts.
+- Audited all remaining module Gradle files: no other module declares a dependency on `:data:repository`. App, dashboard-ui, admin-shell-ui and core/state had already been detached.
+- Feature data implementations and feature-owned contracts now provide the active app repository graph, including Auth, Catalog, Customer, Finance, Inventory, Marketing, Operations, Orders, Settings and Supplier.
+- This removes the monolithic AdminRepository source from the project. Gradle compilation/tests and device verification remain pending.

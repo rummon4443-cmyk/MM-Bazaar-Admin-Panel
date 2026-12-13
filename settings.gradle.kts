@@ -13,7 +13,6 @@ include(
     ":core:state",
     ":core:feature-contracts",
     ":core:ui",
-    ":data:repository",
     ":feature:admin-shell-ui",
     ":feature:dashboard-ui",
     ":feature:orders-ui",
