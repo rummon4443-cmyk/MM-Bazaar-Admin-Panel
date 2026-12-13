@@ -30,7 +30,7 @@ class SectionsFragment : Fragment(R.layout.fragment_sections) {
     private val sections = listOf(
         SectionTile("refunds", "↩", "রিফান্ড", "ফেরত ও রিফান্ড রিকোয়েস্ট"),
         SectionTile("dropship", "🚚", "সাপ্লায়ার", "সাপ্লায়ার, পেমেন্ট ও সিঙ্ক"),
-        SectionTile("ownproducts", "▣", "নিজস্ব পণ্য", "নিজস্ব পণ্যের তালিকা ও ব্যবস্থাপনা"),
+        SectionTile("ownproducts", "▣", "নিজস্ব পণ্যের হিসাব", "স্টক, ক্রয়, বিক্রি ও লাভ-ক্ষতির হিসাব"),
         SectionTile("bundles", "🎁", "বান্ডেল ও অফার", "প্যাকেজ, বান্ডেল ও হোম অফার"),
         SectionTile("categories", "▤", "ক্যাটাগরি", "পণ্যের ক্যাটাগরি সাজান"),
         SectionTile("banners", "▧", "ব্যানার", "হোমপেজের স্লাইডার ব্যানার"),
@@ -82,7 +82,7 @@ class SectionsFragment : Fragment(R.layout.fragment_sections) {
         val fragment: Fragment = when (key) {
             "orders" -> OrdersFragment()
             "products" -> ProductsFragment.newInstance(false)
-            "ownproducts" -> ProductsFragment.newInstance(true)
+            "ownproducts" -> OwnInventoryFragment()
             "settings" -> SettingsFragment()
             "toggles" -> TogglesFragment()
             else -> ManagementListFragment.newInstance(key)
