@@ -7,8 +7,6 @@ import kotlinx.serialization.json.JsonObject
 interface InventoryRepository {
     fun readCachedProducts(): List<Product>
     suspend fun fetchProducts(): List<Product>
-    fun readCachedProducts(): List<Product>
-    suspend fun fetchProducts(): List<Product>
     suspend fun fetchOwnInventorySummary(): JsonObject
     suspend fun recordOwnProductPurchase(
         productId: String,

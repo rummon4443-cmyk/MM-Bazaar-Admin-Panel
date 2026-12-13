@@ -18,8 +18,6 @@ dependencies {
     implementation(project(":feature:marketing-domain"))
     implementation(project(":feature:catalog-domain"))
     implementation(project(":feature:settings:settings-domain"))
-    implementation(project(":feature:catalog-domain"))
-    implementation(project(":feature:settings:settings-domain"))
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     testImplementation("junit:junit:4.13.2")
 }

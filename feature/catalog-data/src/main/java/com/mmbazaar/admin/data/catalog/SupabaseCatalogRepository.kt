@@ -71,7 +71,6 @@ class SupabaseCatalogRepository(
 
     override suspend fun fetchSuppliers(): List<Supplier> = supplierRepository.fetchSuppliers()
 
-    override suspend fun fetchSuppliers(): List<Supplier> = supplierRepository.fetchSuppliers()
 
     override suspend fun searchProductIds(query: String): List<String> {
         if (query.isBlank()) return emptyList()
