@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Bundle
 import android.content.Intent
+import android.content.ClipData
 import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
@@ -17,6 +18,7 @@ import android.widget.Spinner
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.widget.doAfterTextChanged
+import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -42,11 +44,17 @@ import com.google.android.material.textfield.TextInputLayout
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.text.DecimalFormat
 
 class OrdersFragment : Fragment(R.layout.fragment_orders) {
 
@@ -588,36 +596,156 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
     private fun sendToSuppliers(order: Order) {
         val suppliers = viewModel.suppliers.value.associateBy { it.id }
         val products = viewModel.products.value.associateBy { it.id }
-        val grouped = order.items.groupBy { it.supplierId ?: products[it.id]?.supplier_id }
-        val ready = grouped.entries.mapNotNull { (sid, items) ->
-            val sup = sid?.let { suppliers[it] }
-            if (sup != null && sup.whatsapp.isNotBlank()) sup to items else null
+        val grouped = order.items.groupBy { item ->
+            item.supplierId?.takeIf { it.isNotBlank() }
+                ?: products[item.id]?.supplier_id?.takeIf { !it.isNullOrBlank() && it != "own" }
+        }
+        val ready = grouped.mapNotNull { (supplierId, items) ->
+            val supplier = supplierId?.let { suppliers[it] }
+            if (supplier != null && supplier.whatsapp.isNotBlank()) Triple(supplier, items, products) else null
         }
         if (ready.isEmpty()) {
-            viewModel.showMsg("সাপ্লায়ারের WhatsApp নম্বর দেওয়া নেই", true)
+            viewModel.showMsg("এই অর্ডারের পণ্যের জন্য বৈধ সাপ্লায়ার বা WhatsApp নম্বর পাওয়া যায়নি", true)
             return
         }
-        viewModel.runTask("সাপ্লায়ারকে পাঠানো হয়েছে", "orders", "products", "suppliers") {
-            viewModel.repo.updateOrderStatus(order.id, "supplier_ordered")
+        val unmatchedCount = grouped.filterKeys { it == null || suppliers[it]?.whatsapp.isNullOrBlank() }.values.sumOf { it.size }
+        if (unmatchedCount > 0) {
+            viewModel.showMsg("$unmatchedCount টি পণ্যের সাপ্লায়ার/WhatsApp নম্বর পাওয়া যায়নি; শুধু শনাক্ত হওয়া পণ্য পাঠানো হবে", true)
         }
         if (ready.size == 1) {
-            AdminUtils.openWhatsApp(requireContext(), ready.first().first.whatsapp, buildMsg(order, ready.first().second))
+            val (supplier, items, productMap) = ready.first()
+            shareSupplierOrder(order, supplier, items, productMap)
         } else {
-            val names = ready.map { "${it.first.name} (${it.second.size} টি পণ্য)" }.toTypedArray()
+            val labels = ready.map { (supplier, items) -> "${supplier.name} (${items.size} টি পণ্য)" }.toTypedArray()
             MaterialAlertDialogBuilder(requireContext())
                 .setTitle("কোন সাপ্লায়ারকে পাঠাবেন?")
-                .setItems(names) { _, idx ->
-                    AdminUtils.openWhatsApp(requireContext(), ready[idx].first.whatsapp, buildMsg(order, ready[idx].second))
-                }.setNegativeButton("বাতিল", null)
+                .setItems(labels) { _, index ->
+                    val (supplier, items, productMap) = ready[index]
+                    shareSupplierOrder(order, supplier, items, productMap)
+                }
+                .setNegativeButton("বাতিল", null)
                 .show()
         }
     }
 
-    private fun buildMsg(o: Order, items: List<OrderItem>): String {
-        val txt = items.mapIndexed { i, it ->
-            "${i + 1}. ${it.title}\n   সাইজ: ${it.selectedSize.ifBlank { "নেই" }} | কালার: ${it.selectedColor.ifBlank { "নেই" }}\n   পরিমাণ: ${it.qty} টি | মূল্য: ৳${it.price.toInt()}"
+    private fun shareSupplierOrder(
+        order: Order,
+        supplier: com.mmbazaar.admin.data.model.Supplier,
+        items: List<OrderItem>,
+        products: Map<String, com.mmbazaar.admin.data.model.Product>
+    ) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val resolvedItems = items.map { item ->
+                val product = products[item.id]
+                item.copy(
+                    purchasePrice = item.purchasePrice.takeIf { it > 0.0 } ?: (product?.purchase_price ?: 0.0),
+                    imageUrl = item.imageUrl.ifBlank { product?.image_url.orEmpty() }
+                )
+            }
+            val message = buildMsg(order, supplier.name, supplier.whatsapp, resolvedItems)
+            val imageFiles = withContext(Dispatchers.IO) {
+                resolvedItems.mapIndexedNotNull { index, item ->
+                    val imageUrl = item.imageUrl.trim()
+                    if (!imageUrl.startsWith("https://", true) && !imageUrl.startsWith("http://", true)) {
+                        null
+                    } else {
+                        runCatching {
+                            val connection = (URL(imageUrl).openConnection() as HttpURLConnection).apply {
+                                connectTimeout = 10_000
+                                readTimeout = 15_000
+                                instanceFollowRedirects = true
+                            }
+                            try {
+                                connection.connect()
+                                if (connection.responseCode !in 200..299) throw IllegalStateException("Image HTTP ${connection.responseCode}")
+                                val file = File(requireContext().cacheDir, "supplier_${order.id.take(8)}_${index + 1}.img")
+                                connection.inputStream.use { input ->
+                                    file.outputStream().use { output ->
+                                        val buffer = ByteArray(8 * 1024)
+                                        var total = 0L
+                                        while (true) {
+                                            val count = input.read(buffer)
+                                            if (count < 0) break
+                                            total += count
+                                            if (total > 12L * 1024L * 1024L) throw IllegalStateException("Image too large")
+                                            output.write(buffer, 0, count)
+                                        }
+                                    }
+                                }
+                                file.takeIf { it.length() > 0L }
+                            } finally {
+                                connection.disconnect()
+                            }
+                        }.getOrNull()
+                    }
+                }
+            }
+            if (!isAdded) return@launch
+            if (imageFiles.isEmpty()) {
+                AdminUtils.openWhatsApp(requireContext(), supplier.whatsapp, message)
+                viewModel.showMsg("পণ্যের ছবি ডাউনলোড করা যায়নি; অর্ডারের তথ্য WhatsApp-এ খোলা হয়েছে", true)
+                return@launch
+            }
+            runCatching {
+                val uris = ArrayList(imageFiles.map {
+                    FileProvider.getUriForFile(requireContext(), "${requireContext().packageName}.fileprovider", it)
+                })
+                val shareIntent = if (uris.size == 1) {
+                    Intent(Intent.ACTION_SEND).apply {
+                        type = "image/*"
+                        putExtra(Intent.EXTRA_STREAM, uris.first())
+                    }
+                } else {
+                    Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+                        type = "image/*"
+                        putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+                    }
+                }
+                shareIntent.putExtra(Intent.EXTRA_TEXT, message)
+                shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                val clip = ClipData.newUri(requireContext().contentResolver, "Supplier order images", uris.first())
+                uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
+                shareIntent.clipData = clip
+                startActivity(Intent.createChooser(shareIntent, "WhatsApp-এ সাপ্লায়ার অর্ডার ও ছবি শেয়ার করুন"))
+                viewModel.showMsg("${imageFiles.size} টি পণ্যের ছবি সংযুক্ত হয়েছে। শেয়ার তালিকা থেকে WhatsApp বেছে সাপ্লায়ারের চ্যাটে পাঠান।")
+            }.onFailure {
+                viewModel.showMsg("ছবি শেয়ার করা যায়নি: ${it.message}", true)
+            }
+        }
+    }
+
+    private fun buildMsg(
+        order: Order,
+        supplierName: String,
+        supplierPhone: String,
+        items: List<OrderItem>
+    ): String {
+        val money = DecimalFormat("#,##0.##")
+        val text = items.mapIndexed { index, item ->
+            val unitCost = item.purchasePrice
+            val totalCost = unitCost * item.qty.coerceAtLeast(0)
+            buildString {
+                append("${index + 1}. ${item.title}")
+                append("\n   সাইজ: ${item.selectedSize.ifBlank { "নেই" }} | কালার: ${item.selectedColor.ifBlank { "নেই" }}")
+                append("\n   পরিমাণ: ${item.qty} টি")
+                append("\n   একক ক্রয়মূল্য: ${if (unitCost > 0.0) "৳${money.format(unitCost)}" else "সেট করা নেই"}")
+                append("\n   মোট ক্রয়মূল্য: ${if (unitCost > 0.0) "৳${money.format(totalCost)}" else "হিসাব করা যায়নি"}")
+                if (item.imageUrl.isNotBlank()) append("\n   পণ্যের ছবি/লিংক: ${item.imageUrl}")
+            }
         }.joinToString("\n\n")
-        return "📦 নতুন অর্ডার #${o.id.take(8).uppercase()}\n👤 গ্রাহক: ${o.customer_name}\n📞 ফোন: ${o.phone}\n📍 ঠিকানা: ${o.address}\n\n🛒 পণ্য:\n$txt\n\nধন্যবাদ, MM BAZAAR।"
+        val missingPrice = items.count { it.purchasePrice <= 0.0 }
+        return buildString {
+            append("📦 নতুন সাপ্লায়ার অর্ডার #${order.id.take(8).uppercase()}")
+            append("\n🏪 সাপ্লায়ার: $supplierName")
+            append("\n📞 সাপ্লায়ার WhatsApp: $supplierPhone")
+            append("\n👤 গ্রাহক: ${order.customer_name}")
+            append("\n📱 গ্রাহকের ফোন: ${order.phone}")
+            append("\n📍 ঠিকানা: ${order.address}")
+            append("\n\n🛒 পণ্য:\n$text")
+            append("\n\n📦 মোট পণ্য: ${items.sumOf { it.qty.coerceAtLeast(0) }} টি")
+            append("\n💰 মোট ক্রয়মূল্য: ${if (missingPrice == 0) "৳${money.format(items.sumOf { it.purchasePrice * it.qty.coerceAtLeast(0) })}" else "অসম্পূর্ণ; $missingPrice টি পণ্যের ক্রয়মূল্য দেওয়া নেই"}")
+            append("\n\nধন্যবাদ, MM BAZAAR।")
+        }
     }
 
     override fun onDestroyView() { super.onDestroyView(); _binding = null }
