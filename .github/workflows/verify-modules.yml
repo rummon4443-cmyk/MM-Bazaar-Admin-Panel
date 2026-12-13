@@ -29,6 +29,9 @@ jobs:
           :core:ui:testDebugUnitTest
           :data:repository:testDebugUnitTest
           :feature:catalog-domain:test
+          :feature:auth-domain:test
+          :feature:auth-data:testDebugUnitTest
+          :feature:auth-ui:testDebugUnitTest
           :feature:orders-domain:test
           :feature:dashboard-domain:test
           :feature:supplier-domain:test

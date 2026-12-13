@@ -1762,3 +1762,10 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Removed core/state dependencies on data:repository and the Orders/Catalog/Dashboard domain modules; core:data remains for realtime transport and core:model for AdminRole/access policy.
 - Feature ViewModels now own data refresh and list state; AdminViewModel.startAllSync only starts the shared realtime transport that publishes RealtimeTableEvents.
 - Static source review only. Gradle compilation/tests and device verification have not been run.
+
+
+### 2026-12-14 | Authentication feature modules scaffold
+- Added dedicated `:feature:auth-domain`, `:feature:auth-data` and `:feature:auth-ui` modules for the existing admin/staff session verification flow.
+- Added the AuthRepository contract, direct Supabase implementation preserving admin/staff role checks and blocked-staff sign-out behavior, and AuthViewModel composition adapter.
+- Added the modules to settings.gradle.kts and the manual verification workflow. Application composition and LoginActivity migration follow in the next change.
+- Static source inspection only. Gradle compilation/tests and device verification have not been run.
