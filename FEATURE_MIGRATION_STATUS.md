@@ -753,3 +753,35 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Replace the transitional supplier-data adapter with direct Supabase operations, preserving supplier settlement/accounting calculations and all existing RPC contracts. Then extract Supplier UI out of management-ui.
 - Handoff note:
   - Supplier now has a domain contract and feature-owned adapter boundary. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Scope: Replace the transitional Supplier data adapter with a direct feature-owned Supabase implementation.
+- Changed files:
+  - `feature/supplier-data/src/main/java/com/mmbazaar/admin/data/supplier/SupabaseSupplierRepository.kt` — implemented all SupplierRepository operations directly with SupabaseClient.
+  - `feature/supplier-data/src/main/java/com/mmbazaar/admin/data/supplier/LegacySupplierDataRepository.kt` — removed the transitional LegacySupplierRepository wrapper.
+  - `feature/supplier-data/build.gradle.kts` — removed data:repository dependency.
+  - `app/src/main/java/com/mmbazaar/admin/MMBazaarAdminApp.kt` — composes SupabaseSupplierRepository directly.
+  - `FEATURE_MIGRATION_STATUS.md` — recorded the direct Supplier implementation.
+- Completed:
+  - All 13 SupplierRepository methods now have direct implementations in supplier-data.
+  - Preserved supplier table CRUD paths, `admin_detach_supplier_products`, settlement/COD/adjustment/remittance RPC names and parameter keys, payment history serialization, balance guard policy, reset payload, Resellhat sync function names/payloads and backfill limit clamping.
+  - Preserved existing best-effort activity log side effects and UTC timestamp format for COD, adjustment, remittance, payment and supplier sync-related operations.
+  - supplier-data no longer depends on data/repository; SupplierViewModel receives the app-composed domain repository.
+- Pending / not changed:
+  - SupplierViewModel and SupplierDashboardFragment remain in management-ui; dedicated supplier-ui extraction and navigation ownership remain pending.
+  - LegacySupplierRepository remains in data/repository for any legacy management consumers; remove only after those are migrated.
+  - No supplier settlement/accounting formulas, RPC signatures, payload keys, table names or Resellhat function contracts were intentionally changed.
+- Verification:
+  - Confirmed every SupplierRepository method has a direct override in SupabaseSupplierRepository.
+  - Confirmed supplier-data no longer declares data:repository dependency, SupplierViewModel uses FeatureRepositoryOwner, and app composition uses SupabaseSupplierRepository.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - Direct supplier implementation and dependency graph have not been compiled or integration-tested against Supabase.
+  - Supplier screen still lives in management-ui and depends on shared management state; feature UI extraction remains necessary.
+- Next action:
+  1. Create supplier-ui and move SupplierViewModel/SupplierDashboardFragment ownership into it, then route supplier sections through the shell while preserving the mixed management screen's other responsibilities.
+- Handoff note:
+  - Supplier now has supplier-domain, supplier-data and a repository-injected ViewModel; supplier screen ownership is still pending. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
