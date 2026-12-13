@@ -35,6 +35,7 @@ import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.presentation.databinding.FragmentDashboardBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
 import com.mmbazaar.admin.ui.AdminViewModel
+import com.mmbazaar.admin.ui.finance.FinanceViewModel
 import com.mmbazaar.admin.ui.AdminNavigator
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
