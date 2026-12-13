@@ -1976,3 +1976,5 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Replaced native Toast calls in Catalog, Customer, Finance, Marketing, Orders, Settings and Supplier screens with the shared presenter.
 - Preserved error state from feature toast/message events instead of discarding it; Finance's local message helper now accepts an optional error flag.
 - Static source inspection only. No Gradle build/tests/CI/APK/device verification were run.
+
+- Follow-up source cleanup: corrected the package/import boundary in the compact MarketingManagementFragment source while applying the shared toast presenter; the screen now uses the same AdminToast helper as the other feature screens.

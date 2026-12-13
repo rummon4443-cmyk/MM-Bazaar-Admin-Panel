@@ -1,5 +1,6 @@
-pimport com.mmbazaar.admin.ui.AdminToast
-ackage com.mmbazaar.admin.ui.marketing
+package com.mmbazaar.admin.ui.marketing
+
+import com.mmbazaar.admin.ui.AdminToast
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
