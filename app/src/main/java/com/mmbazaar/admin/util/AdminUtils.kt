@@ -3,6 +3,9 @@ package com.mmbazaar.admin.util
 import android.content.Context
 import android.content.Intent
 import android.graphics.*
+import android.graphics.drawable.GradientDrawable
+import android.view.View
+import com.google.android.material.snackbar.Snackbar
 import android.net.Uri
 import androidx.core.content.FileProvider
 import com.mmbazaar.admin.data.model.Order
@@ -14,6 +17,25 @@ import java.text.SimpleDateFormat
 import java.util.*
 
 object AdminUtils {
+    fun showFeedback(anchor: View, message: String, isError: Boolean = false) {
+        val context = anchor.context
+        val snackbar = Snackbar.make(
+            anchor,
+            if (isError) "⚠  $message" else "✓  $message",
+            if (isError) Snackbar.LENGTH_LONG else Snackbar.LENGTH_SHORT
+        )
+        val color = context.getColor(if (isError) R.color.status_danger else R.color.palette_navy)
+        snackbar.view.background = GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = 16f * context.resources.displayMetrics.density
+        }
+        snackbar.setTextColor(context.getColor(android.R.color.white))
+        snackbar.setAction("বন্ধ") { snackbar.dismiss() }
+        snackbar.setActionTextColor(context.getColor(R.color.palette_gold))
+        snackbar.animationMode = Snackbar.ANIMATION_MODE_SLIDE
+        snackbar.show()
+    }
+
     private val SMART_SYNONYMS = listOf(
         listOf("ঘড়ি","ঘড়ি","watch","watches","smartwatch","clock","timepiece"),
         listOf("জুতা","স্যান্ডেল","স্নিকার","shoe","shoes","sandal","sandals","sneaker","footwear","boot","loafer"),
