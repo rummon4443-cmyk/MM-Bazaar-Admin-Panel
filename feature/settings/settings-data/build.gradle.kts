@@ -25,4 +25,5 @@ dependencies {
     implementation(project(":feature:finance-domain"))
     implementation(project(":feature:dashboard-domain"))
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 }
