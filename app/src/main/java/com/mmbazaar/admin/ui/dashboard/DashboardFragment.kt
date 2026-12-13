@@ -380,7 +380,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     }
 
     private fun setupStatCards() {
-        binding.statSales.tvStatLabel.text = "Total Sales"
+        binding.statSales.tvStatLabel.text = "Confirmed Sales"
         binding.statSales.tvStatIcon.text = "▥"
         binding.statOrders.tvStatLabel.text = "Total Orders"
         binding.statOrders.tvStatIcon.text = "🛒"
@@ -660,14 +660,25 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             append("Metric,Value\n")
             val stats = viewModel.dashboardStats.value
             listOf(
-                "Total sales" to stats.totalSales.toInt().toString(),
-                "Net profit (app calculation)" to stats.netProfit.toInt().toString(),
-                "Orders" to stats.totalOrders.toString(),
-                "Customers" to stats.totalCustomers.toString(),
-                "Cost of goods plus recorded expenses" to stats.totalExpenses.toInt().toString(),
+                "Delivered sales (own products + supplier COD)" to stats.totalSales.toInt().toString(),
+                "Gross profit" to stats.grossProfit.toInt().toString(),
+                "Estimated net profit" to stats.netProfit.toInt().toString(),
+                "Total orders" to stats.totalOrders.toString(),
+                "Delivered orders" to stats.deliveredOrders.toString(),
+                "Pending orders" to stats.pendingOrders.toString(),
+                "Cancelled orders" to stats.cancelledOrders.toString(),
+                "Refunded orders" to stats.refundedOrders.toString(),
+                "Own product sales" to stats.ownSales.toInt().toString(),
+                "Own product COGS" to stats.ownCogs.toInt().toString(),
+                "Supplier COD collected" to stats.supplierCollected.toInt().toString(),
+                "Supplier product cost" to stats.supplierProductCost.toInt().toString(),
+                "Supplier delivery cost" to stats.supplierDeliveryCost.toInt().toString(),
+                "Supplier other deductions" to stats.supplierOtherDeductions.toInt().toString(),
+                "Supplier remitted to us" to stats.supplierRemitted.toInt().toString(),
+                "Supplier outstanding" to stats.supplierDue.toInt().toString(),
+                "Supplier adjustments" to stats.supplierAdjustments.toInt().toString(),
                 "Other recorded expenses" to stats.otherExpensesTotal.toInt().toString(),
-                "Supplier due" to stats.supplierDue.toInt().toString()
-            ).forEach { append(cell(it.first)).append(',').append(cell(it.second)).append('\n') }
+                "Total expenses" to stats.totalExpenses.toInt().toString()            ).forEach { append(cell(it.first)).append(',').append(cell(it.second)).append('\n') }
             append("\nOrders\nOrder ID,Customer,Phone,Status,Total,Created at\n")
             viewModel.orders.value.forEach { order ->
                 append(listOf(order.id, order.customer_name, order.phone, order.status,
