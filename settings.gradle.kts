@@ -28,6 +28,7 @@ include(
     ":feature:orders-domain",
     ":feature:orders-data",
     ":feature:dashboard-domain",
+    ":feature:dashboard-data",
     ":feature:supplier-domain",
     ":feature:supplier-data",
     ":feature:supplier-ui",

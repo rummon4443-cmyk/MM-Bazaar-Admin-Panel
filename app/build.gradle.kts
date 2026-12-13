@@ -34,6 +34,8 @@ dependencies {
     implementation(project(":core:feature-contracts"))
     implementation(project(":core:model"))
     implementation(project(":core:data"))
+    implementation(project(":feature:dashboard-domain"))
+    implementation(project(":feature:dashboard-data"))
     implementation(project(":feature:finance-domain"))
     implementation(project(":feature:marketing-domain"))
     implementation(project(":feature:marketing-data"))

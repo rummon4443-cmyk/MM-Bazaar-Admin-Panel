@@ -31,13 +31,13 @@ import kotlinx.coroutines.flow.collectLatest
 
 /** Dashboard owns its operational and financial snapshots independently of AdminViewModel. */
 class DashboardViewModel(app: Application) : AndroidViewModel(app) {
-    private val repositories = app as? FeatureRepositoryOwner
-        ?: error("Application must provide feature repositories")
+    private val dashboardRepository = (app as? FeatureRepositoryOwner)?.dashboardRepository
+        ?: error("Application must provide DashboardRepository")
 
-    private val _orders = MutableStateFlow(repositories.ordersRepository.readCachedOrders())
+    private val _orders = MutableStateFlow(dashboardRepository.readCachedOrders())
     val orders: StateFlow<List<Order>> = _orders.asStateFlow()
 
-    private val _products = MutableStateFlow(repositories.catalogRepository.readCachedProducts())
+    private val _products = MutableStateFlow(dashboardRepository.readCachedProducts())
     val products: StateFlow<List<Product>> = _products.asStateFlow()
 
     private val _suppliers = MutableStateFlow<List<Supplier>>(emptyList())
@@ -83,13 +83,13 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
         _isRefreshing.value = true
         try {
             coroutineScope {
-                val ordersRequest = async { safeFetch { repositories.ordersRepository.fetchOrders() } }
-                val productsRequest = async { safeFetch { repositories.catalogRepository.fetchProducts() } }
-                val suppliersRequest = async { safeFetch { repositories.supplierRepository.fetchSuppliers() } }
-                val usersRequest = async { safeFetch { repositories.customerRepository.fetchUsers() } }
-                val chatsRequest = async { safeFetch { repositories.customerRepository.fetchChats() } }
-                val expensesRequest = async { safeFetch { repositories.financeRepository.fetchExpenses() } }
-                val financeRequest = async { safeFetch { repositories.financeRepository.fetchDashboardFinancialSummary() } }
+                val ordersRequest = async { safeFetch { dashboardRepository.fetchOrders() } }
+                val productsRequest = async { safeFetch { dashboardRepository.fetchProducts() } }
+                val suppliersRequest = async { safeFetch { dashboardRepository.fetchSuppliers() } }
+                val usersRequest = async { safeFetch { dashboardRepository.fetchUsers() } }
+                val chatsRequest = async { safeFetch { dashboardRepository.fetchChats() } }
+                val expensesRequest = async { safeFetch { dashboardRepository.fetchExpenses() } }
+                val financeRequest = async { safeFetch { dashboardRepository.fetchFinancialSummary() } }
 
                 val ordersResult = ordersRequest.await()
                 val productsResult = productsRequest.await()

@@ -4,6 +4,8 @@ import android.app.Application
 import android.util.Log
 import com.google.android.material.color.DynamicColors
 import com.mmbazaar.admin.data.remote.SupabaseClient
+import com.mmbazaar.admin.data.dashboard.FeatureDashboardRepository
+import com.mmbazaar.admin.domain.dashboard.DashboardRepository
 import com.mmbazaar.admin.data.auth.SupabaseAuthRepository
 import com.mmbazaar.admin.ui.FeatureRepositoryOwner
 import com.mmbazaar.admin.domain.auth.AuthRepository
@@ -27,6 +29,10 @@ import com.mmbazaar.admin.data.settings.SupabaseSettingsRepository
 import com.mmbazaar.admin.data.supplier.SupabaseSupplierRepository
 
 class MMBazaarAdminApp : Application(), FeatureRepositoryOwner {
+    override val dashboardRepository: DashboardRepository by lazy {
+        FeatureDashboardRepository(ordersRepository, catalogRepository, supplierRepository, customerRepository, financeRepository)
+    }
+
     override val authRepository: AuthRepository by lazy {
         SupabaseAuthRepository(SupabaseClient(this))
     }
