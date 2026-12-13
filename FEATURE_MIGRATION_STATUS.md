@@ -2264,3 +2264,16 @@ Append a dated entry under **Work log / Handoff history** using this template:
   2. Continue until the complete verification workflow passes, then continue runtime/navigation/realtime and reference-image visual QA.
 - Handoff:
   - Continue from the latest `refactor/supplier-domain` branch head. Keep PR #43 Draft; do not build an APK or merge without explicit owner approval.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- CI failure inspected: Run #89 (`49165522758`), job `151244019831`.
+- Confirmed result: Dashboard domain tests passed; Dashboard UI, Finance UI, Customer UI, Supplier UI, Marketing UI, Operations UI, Inventory UI and several data/domain modules shown in the log compiled. Full workflow failed only at `:feature:settings:settings-data:compileDebugKotlin`.
+- Exact blocker: `FeatureSettingsControlCenterRepository.kt` imports and uses `kotlinx.coroutines` (`coroutineScope`, `async`, `CancellationException`), but `:feature:settings:settings-data` did not declare the coroutine library on its own compile classpath.
+- Changed files:
+  - `feature/settings/settings-data/build.gradle.kts` — added direct `kotlinx-coroutines-android:1.8.1` dependency, matching the version used by the other feature data module that directly uses coroutines.
+  - `FEATURE_MIGRATION_STATUS.md` — records this run, exact blocker and correction.
+- Verification: Run #89 failed at Settings Data compilation. Dashboard UI compilation is now confirmed to have completed successfully in this run; the Dashboard domain tests also passed. The new Settings dependency correction still requires a fresh full workflow run. No full-build success claim.
+- No APK build, device verification, PR merge, backend contract or accounting formula change.
+- Next action: inspect the workflow triggered by this correction and fix only the next confirmed blocker. Keep PR #43 Draft.
