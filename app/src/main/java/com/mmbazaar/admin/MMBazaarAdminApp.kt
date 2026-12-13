@@ -32,7 +32,7 @@ import com.mmbazaar.admin.data.supplier.SupabaseSupplierRepository
 
 class MMBazaarAdminApp : Application(), FeatureRepositoryOwner {
     override val dashboardRepository: DashboardRepository by lazy {
-        FeatureDashboardRepository(ordersRepository, catalogRepository, supplierRepository, customerRepository, financeRepository)
+        FeatureDashboardRepository(ordersRepository, catalogRepository, supplierRepository, customerRepository, financeRepository, operationsRepository)
     }
 
     override val authRepository: AuthRepository by lazy {

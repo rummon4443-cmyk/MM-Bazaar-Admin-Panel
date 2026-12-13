@@ -5,7 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mmbazaar.admin.data.model.ActivityLog
 import com.mmbazaar.admin.data.remote.RealtimeTableEvents
-import com.mmbazaar.admin.domain.operations.OperationsRepository
+import com.mmbazaar.admin.domain.dashboard.DashboardRepository
 import com.mmbazaar.admin.ui.FeatureRepositoryOwner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -18,9 +18,9 @@ import kotlinx.coroutines.launch
 
 /** Dashboard-owned presentation state for the recent activity widget. */
 class DashboardActivityLogViewModel(app: Application) : AndroidViewModel(app) {
-    private val repository: OperationsRepository =
-        (app as? FeatureRepositoryOwner)?.operationsRepository
-            ?: error("Application must provide OperationsRepository")
+    private val repository: DashboardRepository =
+        (app as? FeatureRepositoryOwner)?.dashboardRepository
+            ?: error("Application must provide DashboardRepository")
 
     private val _activityLogs = MutableStateFlow<List<ActivityLog>>(emptyList())
     val activityLogs: StateFlow<List<ActivityLog>> = _activityLogs.asStateFlow()
@@ -44,7 +44,7 @@ class DashboardActivityLogViewModel(app: Application) : AndroidViewModel(app) {
 
     suspend fun refreshActivityLogs() {
         try {
-            _activityLogs.value = repository.fetchLogs()
+            _activityLogs.value = repository.fetchActivityLogs()
             loaded = true
         } catch (cancelled: CancellationException) {
             throw cancelled

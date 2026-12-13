@@ -1,5 +1,6 @@
 package com.mmbazaar.admin.domain.dashboard
 
+import com.mmbazaar.admin.data.model.ActivityLog
 import com.mmbazaar.admin.data.model.AppUser
 import com.mmbazaar.admin.data.model.ChatThread
 import com.mmbazaar.admin.data.model.DashboardFinancialSummary
@@ -18,5 +19,6 @@ interface DashboardRepository {
     suspend fun fetchUsers(): List<AppUser>
     suspend fun fetchChats(): List<ChatThread>
     suspend fun fetchExpenses(): List<Expense>
+    suspend fun fetchActivityLogs(): List<ActivityLog>
     suspend fun fetchFinancialSummary(): DashboardFinancialSummary
 }
