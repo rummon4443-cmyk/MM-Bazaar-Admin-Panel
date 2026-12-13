@@ -20,7 +20,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Catalog | Done: `CatalogRepository` | In progress: `CatalogViewModel`, `CatalogManagementViewModel` | In progress: product save/delete/stock, category operations and image upload | Pending: product/category lists, search and filter state | Pending: legacy adapter delegates to `AdminRepository` | In progress: screens still consume shared state |
 | Supplier | Done: `SupplierRepository` | In progress: `SupplierViewModel` | In progress: supplier CRUD, settlement, COD, adjustment, remittance and sync commands | Pending: supplier/order/product state and sync selection | Pending: legacy adapter delegates to `AdminRepository` | In progress: supplier UI package exists; shared section wiring remains |
 | Inventory | Done: `InventoryRepository` | In progress: `InventoryViewModel` | In progress: own inventory summary, purchases and stock adjustments | Pending: product selector state | Pending: legacy adapter delegates to `AdminRepository` | In progress: inventory UI package exists; shared state remains |
-| Settings | Done: `:feature:settings:settings-domain` `SettingsRepository` | In progress: `SettingsViewModel` owns settings/toggle StateFlows in `:feature:settings:settings-ui`; UI module build not verified | In progress: writes use the feature repository; legacy task/refresh feedback remains | In progress: control center consumes immutable `SettingsControlCenterData`; its snapshot is still assembled from transitional AdminViewModel state in SettingsFragment | In progress: direct `SupabaseSettingsRepository` added; build not verified | In progress: Settings screens and control-center helper remain in management-ui; no independent screen module move yet |
+| Settings | Done: `:feature:settings:settings-domain` `SettingsRepository` | In progress: `SettingsViewModel` owns settings/toggle StateFlows in `:feature:settings:settings-ui`; UI module build not verified | In progress: writes use the feature repository; legacy task/refresh feedback remains | In progress: SettingsViewModel owns the immutable `SettingsControlCenterData` snapshot and assembles it through exported Orders, Catalog, Customer, Finance and Operations domain contracts; settings screens still remain in management-ui | In progress: direct `SupabaseSettingsRepository` added; build not verified | In progress: Settings screens and control-center helper remain in management-ui; no independent screen module move yet |
 | Marketing | Done: `MarketingRepository` | In progress: `MarketingViewModel` | In progress: banner, ad, coupon and bundle operations | Pending: marketing list state | Pending: legacy adapter delegates to `AdminRepository` | In progress: feature package exists; shared section/dialog wiring remains |
 | Customers / Communications | Done: `CustomerRepository` | In progress: `CustomerViewModel` | In progress: customer block, reviews and chat commands | Pending: customer, review and chat list state | Pending: legacy adapter delegates to `AdminRepository` | In progress: feature package exists; shared section/dialog wiring remains |
 | Staff / Operations | Done: `:feature:operations-domain` `OperationsRepository` | In progress: `OperationsViewModel` owns staff/activity StateFlows, lazy queries and staff task feedback; build not verified | In progress: create/update/block use the feature ViewModel and refresh feature state | In progress: staff/activity lists are feature-owned in OperationsViewModel; legacy AdminViewModel copies remain for compatibility | In progress: `:feature:operations-data` implements staff and activity-log access; build not verified | In progress: staff/activity list screens now consume OperationsViewModel; screen and dialogs still reside in `:feature:management-ui` |
@@ -32,7 +32,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 |---|---|---|
 | Feature repository contracts | Done | Contracts exist for Auth, Orders, Catalog, Supplier, Inventory, Finance, Customers, Marketing, Settings and Operations; Operations now lives in `:feature:operations-domain`. |
 | Compatibility adapters | In progress | `Legacy*Repository` adapters exist, but all still delegate to the monolithic `AdminRepository`. |
-| Feature-owned ViewModels | In progress | OperationsViewModel now owns staff/activity queries and state; other feature ViewModels still do not own all feature state and queries. |
+| Feature-owned ViewModels | In progress | OperationsViewModel owns staff/activity queries and state; SettingsViewModel owns settings/toggles and the control-center read snapshot; other feature ViewModels still do not own all feature state and queries. |
 | Management UI organization | In progress | Focused packages exist under `:feature:management-ui`; this is package separation, not independent Gradle UI modules. |
 | Navigation boundary | In progress | `AdminNavigator` is the navigation interface; shared management section/dialog code remains. |
 | Removal of legacy `AdminViewModel` | Pending | It still owns shared lists, filters, settings, session/role, refresh orchestration and realtime lifecycle. |
@@ -1352,3 +1352,48 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Inspect section routing, navigation contracts, shared layout/resource ownership and Gradle dependencies, then extract Staff and Activity presentation into a dedicated `:feature:operations-ui` module without changing existing navigation keys or screen behavior.
 - Handoff note:
   - Continue from the actual branch head after this documentation update. Operations list state is feature-owned at the screen boundary, but legacy AdminViewModel copies and the shared management-ui screen package remain transitional. Keep PR #43 Draft and do not claim build/test success.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `711e2a872176a201186240d9965ef5ffb2fe3cc7`
+- Ending commit: `17966492351b73c7524907461e36dbdf2f09d830` (Settings state isolation source implementation; this handoff is a documentation-only follow-up).
+- Scope: Remove SettingsFragment and TogglesFragment dependence on the application-wide AdminViewModel and move control-center snapshot ownership into SettingsViewModel.
+- Changed files:
+  - `feature/settings/settings-ui/src/main/java/com/mmbazaar/admin/ui/settings/SettingsViewModel.kt` — added the immutable SettingsControlCenterData state, feature-scoped cross-domain reads, cancellation-safe best-effort refresh, and Settings-owned message/task feedback.
+  - `feature/settings/settings-ui/build.gradle.kts` — added direct dependencies on the exported Dashboard, Orders, Catalog, Customer, Finance and Operations domain APIs used by the Settings presentation aggregator.
+  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/settings/SettingsFragment.kt` — reads the control-center snapshot from SettingsViewModel and routes settings/SEO save feedback through its task boundary; removed AdminViewModel access.
+  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/settings/TogglesFragment.kt` — routes toggle save/no-change/error feedback through SettingsViewModel; removed AdminViewModel access.
+  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/settings/SettingsControlCenter.kt` — removed the read-model declaration now owned by the Settings UI module; helper remains presentation-only.
+  - `FEATURE_MIGRATION_STATUS.md` — updated Settings ownership status and recorded this handoff.
+- Completed:
+  - SettingsFragment and TogglesFragment no longer import, instantiate or call AdminViewModel.
+  - SettingsControlCenter no longer reads shared application state; it consumes the immutable snapshot supplied by SettingsViewModel.
+  - The snapshot is assembled through exported feature repository contracts from FeatureRepositoryOwner. No feature data module is referenced by Settings UI.
+  - Settings and toggle save actions now use SettingsViewModel task/message handling, including success and failure feedback.
+  - Control-center refresh retains the last known state when individual feature reads fail and rethrows coroutine cancellation instead of swallowing it.
+- In progress:
+  - Settings screens and helper still reside in `:feature:management-ui`; moving them to the dedicated Settings UI module remains pending.
+  - Legacy AdminViewModel settings/toggle state and refresh paths remain as transitional compatibility code until remaining callers are audited.
+- Pending / not changed:
+  - No screen layout, IDs, navigation key, Supabase table/RPC contract, serialization field, role check, or persisted setting/toggle behavior intentionally changed.
+  - No AdminViewModel or AdminRepository fields/methods were deleted.
+  - Gradle compilation/unit tests, APK build and device verification: **Not run**.
+- Architecture / dependency decisions:
+  - Settings UI depends on exported domain APIs only: Dashboard, Orders, Catalog, Customer, Finance and Operations; it does not depend on their UI or data modules.
+  - SettingsViewModel is the temporary aggregation boundary for the Settings control-center snapshot; the SettingsControlCenter helper remains unaware of repositories and shared ViewModels.
+  - Existing FeatureRepositoryOwner app composition remains the source of concrete repositories.
+- Verification:
+  - Fetched the committed source files from the live branch and statically confirmed SettingsFragment, TogglesFragment and SettingsControlCenter contain no AdminViewModel/AdminRepository references.
+  - Confirmed both fragments subscribe to SettingsViewModel messages before starting refresh and that the settings-ui Gradle file declares each referenced domain module.
+  - Confirmed PR #43 remains open, Draft and unmerged at source commit `17966492351b73c7524907461e36dbdf2f09d830`.
+  - Gradle compilation/unit tests: **Not run**; no manual workflow dispatch was available through the connected GitHub actions.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - The new settings-ui cross-domain dependency graph and Kotlin source are not compile-verified.
+  - Settings refresh now performs its own feature repository reads while legacy AdminViewModel refresh remains active, so duplicate network requests may occur until the compatibility refresh path is retired.
+  - The message event carries an error flag, but the current fragments use Toast presentation for both success and failure; visual feedback styling may differ from the legacy toast event.
+- Next action:
+  1. Inspect section routing, navigation contracts, shared layout/resource ownership and Gradle dependencies, then extract Staff and Activity presentation into a dedicated `:feature:operations-ui` module without changing existing navigation keys or screen behavior.
+- Handoff note:
+  - This work addresses the Settings control-center dependency blocker in parallel with the latest Operations handoff. Continue from the live PR #43 head, preserve the Settings UI's exported-domain-only dependency direction, keep PR #43 Draft, and do not claim build/test success.
