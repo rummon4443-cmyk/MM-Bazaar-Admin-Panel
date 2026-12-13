@@ -175,3 +175,38 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - If a contributor changes the architecture, scope, or safety constraints, document the rationale and impact here before continuing.
 
 **Handoff completion condition:** A work session is not considered handed off until this file contains an accurate entry describing the ending repository state and the exact next action. The next contributor should be able to continue from this document and the repository alone, without relying on the previous chat.
+
+
+## Work log / Handoff history
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43
+- Starting commit: `2ed7e66ccd4efc8e05c0cf41669fc5d8ca4aac83`
+- Ending commit: `69917a12e06203134f7696188e64cc97fe61a948`
+- Scope: Architecture documentation and contributor handoff continuity.
+- Changed files:
+  - `FEATURE_MIGRATION_STATUS.md` — added the mandatory read-first rule, single-source-of-truth policy, per-session update requirement, standard work-log template, resume procedure, shared safety rules and handoff completion condition.
+- Completed:
+  - Documented that every new contributor/AI agent must read this file before work.
+  - Required every contributor to record complete progress, changed files, decisions, verification, blockers and exact next action in this file before handing off.
+  - Added a repeatable resume procedure so work continues from the latest verified state instead of restarting.
+- In progress:
+  - Actual source migration to the feature-first Gradle layout and independent feature data implementations.
+- Pending / not changed:
+  - No Kotlin source files or Gradle module definitions changed in this session.
+  - No finance-ui/customer-ui modules created yet.
+  - No cross-feature domain contracts or data-layer extraction implemented in this session.
+- Architecture / dependency decisions:
+  - Accepted feature-first target structure and domain-only cross-feature communication remain the governing requirements.
+  - `FEATURE_MIGRATION_STATUS.md` is the canonical handoff record for all future contributors.
+- Verification:
+  - GitHub file update completed and the resulting file was fetched successfully.
+  - Gradle compilation/tests: **Not run**.
+  - APK build/device verification: **Not run**.
+- Risks / blockers:
+  - The source migration is still incomplete; existing compatibility adapters delegate to legacy `AdminRepository`.
+  - The current repository layout still contains shared/flat UI modules. This entry records documentation work only, not code migration.
+- Next action:
+  1. Inspect current source dependencies and move the existing ViewModels into their owning feature UI module/package without changing behavior; update the status table and this work log with the exact files and evidence.
+- Handoff note:
+  - Resume by reading this document, checking the latest PR #43 head/branch state, then continue from the next action above. Do not repeat the documentation work or assume any unverified build status.
