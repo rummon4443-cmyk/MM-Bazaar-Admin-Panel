@@ -1,0 +1,15 @@
+package com.mmbazaar.admin.ui
+
+/**
+ * Navigation boundary implemented by the application shell.
+ * Feature screens request destinations without depending on MainActivity
+ * or constructing another feature's Fragment.
+ */
+interface AdminNavigator {
+    fun openOrders(backStackName: String)
+    fun openProducts(backStackName: String)
+    fun openManagement(key: String, backStackName: String)
+    fun openSection(key: String)
+    fun openMessages()
+    fun doLogout()
+}

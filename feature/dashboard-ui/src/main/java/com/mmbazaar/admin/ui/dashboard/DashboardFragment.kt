@@ -35,10 +35,7 @@ import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.presentation.databinding.FragmentDashboardBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
 import com.mmbazaar.admin.ui.AdminViewModel
-import com.mmbazaar.admin.ui.MainActivity
-import com.mmbazaar.admin.ui.orders.OrdersFragment
-import com.mmbazaar.admin.ui.products.ProductsFragment
-import com.mmbazaar.admin.ui.sections.ManagementListFragment
+import com.mmbazaar.admin.ui.AdminNavigator
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -88,10 +85,10 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         binding.swipeRefreshDash.setOnRefreshListener { viewModel.refreshAll() }
 
         binding.btnHeaderMessages.setOnClickListener {
-            (activity as? MainActivity)?.openMessages()
+            (activity as? AdminNavigator)?.openMessages()
         }
         binding.btnHeaderLogout.setOnClickListener {
-            (activity as? MainActivity)?.doLogout()
+            (activity as? AdminNavigator)?.doLogout()
         }
 
         binding.btnDashFilter.setOnClickListener { anchor ->
@@ -130,16 +127,10 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                         (dashboardSearchTarget == "auto" && matchedOrder && viewModel.isSectionAllowed("orders"))
                     if (searchOrders && viewModel.isSectionAllowed("orders")) {
                         viewModel.orderSearchQuery.value = q
-                        parentFragmentManager.beginTransaction()
-                            .replace(R.id.fragmentContainer, OrdersFragment())
-                            .addToBackStack("dashboard-search-orders")
-                            .commit()
+                        (activity as? AdminNavigator)?.openOrders("dashboard-search-orders")
                     } else if (!searchOrders && viewModel.isSectionAllowed("products")) {
                         viewModel.productSearchQuery.value = q
-                        parentFragmentManager.beginTransaction()
-                            .replace(R.id.fragmentContainer, ProductsFragment.newInstance(false))
-                            .addToBackStack("dashboard-search-products")
-                            .commit()
+                        (activity as? AdminNavigator)?.openProducts("dashboard-search-products")
                     } else {
                         viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
                     }
@@ -439,10 +430,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             }
             viewModel.orderStatusFilter.value = status
             viewModel.orderSearchQuery.value = ""
-            parentFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, OrdersFragment())
-                .addToBackStack("dashboard-orders")
-                .commit()
+            (activity as? AdminNavigator)?.openOrders("dashboard-orders")
         }
 
         fun openManagement(key: String) {
@@ -450,10 +438,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
                 return
             }
-            parentFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, ManagementListFragment.newInstance(key))
-                .addToBackStack("dashboard-$key")
-                .commit()
+            (activity as? AdminNavigator)?.openManagement(key, "dashboard-$key")
         }
 
         listOf(binding.statSales.root, binding.statOrders.root, binding.statProfit.root).forEach { card ->
@@ -496,10 +481,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             }
             viewModel.orderStatusFilter.value = "pending"
             viewModel.orderSearchQuery.value = ""
-            parentFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, OrdersFragment())
-                .addToBackStack("dashboard-alert-pending")
-                .commit()
+            (activity as? AdminNavigator)?.openOrders("dashboard-alert-pending")
         }
 
         fun openManagement(key: String) {
@@ -507,19 +489,13 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
                 return
             }
-            parentFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, ManagementListFragment.newInstance(key))
-                .addToBackStack("dashboard-alert-$key")
-                .commit()
+            (activity as? AdminNavigator)?.openManagement(key, "dashboard-alert-$key")
         }
 
         binding.tvAlertPending.setOnClickListener { openOrders() }
         binding.tvAlertLowStock.setOnClickListener {
             if (viewModel.isSectionAllowed("products")) {
-                parentFragmentManager.beginTransaction()
-                    .replace(R.id.fragmentContainer, ProductsFragment.newInstance(false))
-                    .addToBackStack("dashboard-alert-low-stock")
-                    .commit()
+                (activity as? AdminNavigator)?.openProducts("dashboard-alert-low-stock")
             } else {
                 viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
             }

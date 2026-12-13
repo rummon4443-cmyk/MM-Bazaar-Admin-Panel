@@ -23,7 +23,7 @@ import com.mmbazaar.admin.ui.sections.SectionsFragment
 import com.mmbazaar.admin.ui.sections.SettingsFragment
 import kotlinx.coroutines.launch
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), AdminNavigator {
 
     private lateinit var binding: ActivityMainBinding
     private val viewModel: AdminViewModel by viewModels()
@@ -156,18 +156,55 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // Called from DashboardFragment header buttons
-    fun openMessages() {
-        if (viewModel.isSectionAllowed("chats")) {
-            supportFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, ManagementListFragment.newInstance("chats"))
-                .addToBackStack("messages")
-                .commit()
+    override fun openOrders(backStackName: String) {
+        if (!viewModel.isSectionAllowed("orders")) return
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, OrdersFragment())
+            .addToBackStack(backStackName)
+            .commit()
+    }
+
+    override fun openProducts(backStackName: String) {
+        if (!viewModel.isSectionAllowed("products")) return
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, ProductsFragment.newInstance(false))
+            .addToBackStack(backStackName)
+            .commit()
+    }
+
+    override fun openManagement(key: String, backStackName: String) {
+        if (!viewModel.isSectionAllowed(key)) return
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, ManagementListFragment.newInstance(key))
+            .addToBackStack(backStackName)
+            .commit()
+    }
+
+    override fun openSection(key: String) {
+        if (!viewModel.isSectionAllowed(key)) return
+        when (key) {
+            "orders" -> openOrders("section-orders")
+            "products" -> openProducts("section-products")
+            "ownproducts" -> openLocalSection(OwnInventoryFragment(), key)
+            "settings" -> openLocalSection(SettingsFragment(), key)
+            "toggles" -> openLocalSection(TogglesFragment(), key)
+            else -> openManagement(key, "section-$key")
         }
     }
 
+    private fun openLocalSection(fragment: androidx.fragment.app.Fragment, key: String) {
+        supportFragmentManager.beginTransaction()
+            .setReorderingAllowed(true)
+            .replace(R.id.fragmentContainer, fragment)
+            .addToBackStack("section-$key")
+            .commit()
+    }
 
-    fun doLogout() {
+    override fun openMessages() {
+        openManagement("chats", "messages")
+    }
+
+    override fun doLogout() {
         lifecycleScope.launch {
             viewModel.client.signOut()
             startActivity(Intent(this@MainActivity, LoginActivity::class.java))

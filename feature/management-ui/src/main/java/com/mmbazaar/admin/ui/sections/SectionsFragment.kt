@@ -16,8 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.mmbazaar.admin.presentation.R
 import com.mmbazaar.admin.presentation.databinding.ItemSectionTileBinding
 import com.mmbazaar.admin.ui.AdminViewModel
-import com.mmbazaar.admin.ui.orders.OrdersFragment
-import com.mmbazaar.admin.ui.products.ProductsFragment
+import com.mmbazaar.admin.ui.AdminNavigator
 
 data class SectionTile(
     val key: String,
@@ -98,75 +97,7 @@ class SectionsFragment : Fragment(R.layout.fragment_sections) {
         (value * resources.displayMetrics.density).toInt()
 
     private fun openSection(key: String) {
-        val fragment: Fragment = when (key) {
-            "orders" -> OrdersFragment()
-            "products" -> ProductsFragment.newInstance(false)
-            "ownproducts" -> OwnInventoryFragment()
-            "settings" -> SettingsFragment()
-            "toggles" -> TogglesFragment()
-            else -> ManagementListFragment.newInstance(key)
-        }
-        parentFragmentManager.beginTransaction()
-            .setReorderingAllowed(true)
-            .replace(R.id.fragmentContainer, fragment)
-            .addToBackStack("section-$key")
-            .commit()
-    }
-}
-
-private class SectionGridSpacing(private val spacing: Int) : RecyclerView.ItemDecoration() {
-    override fun getItemOffsets(
-        outRect: Rect,
-        view: View,
-        parent: RecyclerView,
-        state: RecyclerView.State
-    ) {
-        val columns = (parent.layoutManager as? GridLayoutManager)?.spanCount ?: 2
-        val position = parent.getChildAdapterPosition(view)
-        if (position == RecyclerView.NO_POSITION) return
-
-        val column = position % columns
-        outRect.left = spacing - column * spacing / columns
-        outRect.right = (column + 1) * spacing / columns
-        outRect.top = spacing
-        outRect.bottom = spacing
-    }
-}
-
-class SectionAdapter(
-    private var items: List<SectionTile>,
-    private val onClick: (SectionTile) -> Unit
-) : RecyclerView.Adapter<SectionAdapter.VH>() {
-
-    inner class VH(val binding: ItemSectionTileBinding) : RecyclerView.ViewHolder(binding.root)
-
-    fun submit(next: List<SectionTile>) {
-        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
-            override fun getOldListSize() = items.size
-            override fun getNewListSize() = next.size
-            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
-                items[oldItemPosition].key == next[newItemPosition].key
-            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int) =
-                items[oldItemPosition] == next[newItemPosition]
-        })
-        items = next
-        diff.dispatchUpdatesTo(this)
+        (activity as? AdminNavigator)?.openSection(key)
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH =
-        VH(ItemSectionTileBinding.inflate(LayoutInflater.from(parent.context), parent, false))
-
-    override fun getItemCount(): Int = items.size
-
-    override fun onBindViewHolder(holder: VH, position: Int) {
-        val item = items[position]
-        with(holder.binding) {
-            tvTileIcon.text = item.icon
-            tvTileTitle.text = item.name
-            tvTileDescription.text = item.description
-            tvTileBadge.visibility = View.GONE
-            root.contentDescription = "${item.name}. ${item.description}"
-            root.setOnClickListener { onClick(item) }
-        }
-    }
 }
