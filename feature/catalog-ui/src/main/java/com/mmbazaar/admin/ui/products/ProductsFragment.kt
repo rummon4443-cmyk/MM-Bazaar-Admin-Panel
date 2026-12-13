@@ -1,6 +1,7 @@
 
 package com.mmbazaar.admin.ui.products
 
+import com.mmbazaar.admin.ui.AdminToast
 import android.graphics.Color
 import android.view.Gravity
 import android.view.ViewGroup
@@ -139,7 +140,7 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
         catalogViewModel.refreshCatalogData()
         viewLifecycleOwner.lifecycleScope.launch {
             catalogViewModel.toastEvent.collect { (message, _) ->
-                android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
+                AdminToast.show(binding.root, message, isError)
             }
         }
 

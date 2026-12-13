@@ -1,5 +1,6 @@
 package com.mmbazaar.admin.ui.orders
 
+import com.mmbazaar.admin.ui.AdminToast
 import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Bundle
@@ -135,7 +136,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         ordersViewModel.refreshOrdersContext()
         viewLifecycleOwner.lifecycleScope.launch {
             ordersViewModel.toastEvent.collect { (message, _) ->
-                android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
+                AdminToast.show(binding.root, message, isError)
             }
         }
 

@@ -1,5 +1,6 @@
 package com.mmbazaar.admin.ui.customers
 
+import com.mmbazaar.admin.ui.AdminToast
 import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -9,7 +10,6 @@ import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ListView
-import android.widget.Toast
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -319,7 +319,7 @@ class CustomerListFragment : Fragment(R.layout.fragment_list_with_fab) {
     }
 
     private fun showMessage(message: String, isError: Boolean = false) {
-        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+        AdminToast.show(binding.root, message, isError)
     }
 
     private fun dp(value: Int): Int =

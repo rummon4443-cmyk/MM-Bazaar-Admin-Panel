@@ -1,5 +1,6 @@
 package com.mmbazaar.admin.ui.orders
 
+import com.mmbazaar.admin.ui.AdminToast
 import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -60,7 +61,7 @@ class RefundManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
                 }
                 launch {
                     viewModel.toastEvent.collect { (message, _) ->
-                        android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
+                        AdminToast.show(binding.root, message, isError)
                     }
                 }
             }

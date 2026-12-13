@@ -1,4 +1,5 @@
-package com.mmbazaar.admin.ui.marketing
+pimport com.mmbazaar.admin.ui.AdminToast
+ackage com.mmbazaar.admin.ui.marketing
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -41,7 +42,7 @@ class MarketingManagementFragment:Fragment(R.layout.fragment_list_with_fab){
   binding.fabAdd.setOnClickListener{when(key){"banners"->showBannerDialog(null);"ads"->showAdDialog(null);"coupons"->showCouponDialog(null);"bundles"->showBundleOrOfferDialog()}}
   binding.swipeRefreshList.setOnRefreshListener{refresh()};binding.btnSecRefresh.setOnClickListener{refresh()}
   binding.etSecSearch.doAfterTextChanged{query=it?.toString()?.trim()?.lowercase().orEmpty();render(key,adapter)}
-  viewLifecycleOwner.lifecycleScope.launch{viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED){marketingViewModel.toastEvent.collect{(m,_)->android.widget.Toast.makeText(requireContext(),m,android.widget.Toast.LENGTH_SHORT).show()}}}
+  viewLifecycleOwner.lifecycleScope.launch{viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED){marketingViewModel.toastEvent.collect{(m,isError)->AdminToast.show(binding.root,m,isError)}}}
   render(key,adapter);marketingViewModel.refresh()
  }
  private fun refresh(){if(refreshing)return;refreshing=true;_binding?.swipeRefreshList?.isRefreshing=true;_binding?.btnSecRefresh?.isEnabled=false

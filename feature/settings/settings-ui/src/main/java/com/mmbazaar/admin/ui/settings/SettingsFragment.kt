@@ -1,5 +1,6 @@
 package com.mmbazaar.admin.ui.settings
 
+import com.mmbazaar.admin.ui.AdminToast
 import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -68,7 +69,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         ).bind(view)
         viewLifecycleOwner.lifecycleScope.launch {
             settingsViewModel.messages.collect { message ->
-                Toast.makeText(requireContext(), message.text, Toast.LENGTH_SHORT).show()
+                AdminToast.show(binding.root, message.text, message.isError)
             }
         }
 

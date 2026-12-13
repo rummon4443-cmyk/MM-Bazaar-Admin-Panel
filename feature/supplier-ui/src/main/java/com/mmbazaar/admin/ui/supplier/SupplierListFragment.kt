@@ -1,5 +1,6 @@
 package com.mmbazaar.admin.ui.supplier
 
+import com.mmbazaar.admin.ui.AdminToast
 import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -65,7 +66,7 @@ class SupplierListFragment : Fragment(R.layout.fragment_list_with_fab) {
         renderCurrent(adapter)
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.toastEvent.collectLatest { (message, _) ->
-                android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
+                AdminToast.show(binding.root, message, isError)
             }
         }
         refreshSuppliers()

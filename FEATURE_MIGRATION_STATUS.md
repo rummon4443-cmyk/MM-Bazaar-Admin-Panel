@@ -1969,3 +1969,10 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Finish user-facing UI and navigation review, then reconcile the status table with only source-verified results.
 - Handoff note:
   - Keep PR #43 Draft. Do not merge or build an APK without explicit approval.
+
+
+### 2026-12-14 | Shared feature toast presentation
+- Added `AdminToast` in core/ui using Material Snackbar with consistent success/error colors, white text and slide animation.
+- Replaced native Toast calls in Catalog, Customer, Finance, Marketing, Orders, Settings and Supplier screens with the shared presenter.
+- Preserved error state from feature toast/message events instead of discarding it; Finance's local message helper now accepts an optional error flag.
+- Static source inspection only. No Gradle build/tests/CI/APK/device verification were run.
