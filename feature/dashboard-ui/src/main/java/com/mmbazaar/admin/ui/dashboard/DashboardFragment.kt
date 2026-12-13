@@ -35,7 +35,6 @@ import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.presentation.databinding.FragmentDashboardBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
 import com.mmbazaar.admin.ui.AdminViewModel
-import com.mmbazaar.admin.ui.finance.FinanceViewModel
 import com.mmbazaar.admin.ui.AdminNavigator
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
@@ -47,7 +46,6 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
     private val viewModel: AdminViewModel by activityViewModels()
-    private val financeViewModel: FinanceViewModel by activityViewModels()
     private val headerAnimators = mutableListOf<Animator>()
     private var chartRangeDays: Int? = 30
     private var chartRangeLabel = "Last 30 days"
@@ -141,32 +139,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             } else false
         }
 
-        binding.btnAddExpense.setOnClickListener {
-            val title = binding.etExpTitle.text?.toString()?.trim().orEmpty()
-            val amount = binding.etExpAmount.text?.toString()?.toDoubleOrNull() ?: 0.0
-            if (title.isEmpty() || amount <= 0) {
-                viewModel.showMsg("সঠিক বিবরণ ও টাকা দিন", true)
-                return@setOnClickListener
-            }
-            viewModel.runTask("খরচ যোগ হয়েছে", "expenses") {
-                financeViewModel.addExpense(title, amount)
-            }
-            binding.etExpTitle.text?.clear()
-            binding.etExpAmount.text?.clear()
-        }
-
-        val expAdapter = ExpenseAdapter { exp ->
-            AlertDialog.Builder(requireContext())
-                .setTitle("খরচ মুছে ফেলবেন?")
-                .setMessage("${exp.title} • ৳${exp.amount.toInt()}")
-                .setNegativeButton("বাতিল", null)
-                .setPositiveButton("ডিলিট") { _, _ ->
-                    viewModel.runTask("খরচ ডিলিট হয়েছে", "expenses") {
-                        financeViewModel.deleteExpense(exp.id)
-                    }
-                }
-                .show()
-        }
+        val expAdapter = ExpenseAdapter()
         binding.rvExpenses.layoutManager = LinearLayoutManager(requireContext())
         binding.rvExpenses.adapter = expAdapter
         binding.tvExpenseViewAll.setOnClickListener { showAllExpenses() }
@@ -749,31 +722,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     }
 
     private fun showAllExpenses() {
-        val expenses = viewModel.expenses.value.sortedByDescending { it.created_at }
-        if (expenses.isEmpty()) {
-            viewModel.showMsg("এখনো কোনো খরচ যোগ করা হয়নি")
-            return
-        }
-        val labels = expenses.map {
-            "${it.title}  •  ৳${it.amount.toInt()}\n${it.created_at.take(10)}"
-        }.toTypedArray()
-        AlertDialog.Builder(requireContext())
-            .setTitle("সব খরচ (${expenses.size})")
-            .setItems(labels) { _, which ->
-                val expense = expenses[which]
-                AlertDialog.Builder(requireContext())
-                    .setTitle("খরচ মুছে ফেলবেন?")
-                    .setMessage("${expense.title} • ৳${expense.amount.toInt()}")
-                    .setNegativeButton("বাতিল", null)
-                    .setPositiveButton("ডিলিট") { _, _ ->
-                        viewModel.runTask("খরচ ডিলিট হয়েছে", "expenses") {
-                            financeViewModel.deleteExpense(expense.id)
-                        }
-                    }
-                    .show()
-            }
-            .setPositiveButton("বন্ধ করুন", null)
-            .show()
+        (activity as? AdminNavigator)?.openFinance("dashboard-expenses")
     }
 
     private fun setupChartStyle() {
@@ -1001,9 +950,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     }
 }
 
-private class ExpenseAdapter(private val onDelete: (Expense) -> Unit) :
-    RecyclerView.Adapter<ExpenseAdapter.VH>() {
-
+private class ExpenseAdapter : RecyclerView.Adapter<ExpenseAdapter.VH>() {
     private var list = emptyList<Expense>()
 
     fun submit(items: List<Expense>) {
@@ -1023,16 +970,5 @@ private class ExpenseAdapter(private val onDelete: (Expense) -> Unit) :
         holder.b.tvRowTitle.text = expense.title
         holder.b.tvRowSubtitle.text = "৳${expense.amount.toInt()} • ${expense.created_at.take(10)}"
         holder.b.llRowActions.removeAllViews()
-        holder.b.llRowActions.addView(
-            MaterialButton(
-                holder.b.root.context,
-                null,
-                com.google.android.material.R.attr.materialButtonOutlinedStyle
-            ).apply {
-                text = "ডিলিট"
-                textSize = 11f
-                setOnClickListener { onDelete(expense) }
-            }
-        )
     }
 }
