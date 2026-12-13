@@ -616,3 +616,37 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Extract CustomerRepository into an independent customer-data module, preserving users/reviews/chats query paths, RPCs, auto-welcome behavior and settings payload semantics. Then continue remaining feature data modules and eliminate monolithic AdminRepository coupling.
 - Handoff note:
   - Finance data/UI ownership is now split into finance-domain, finance-data and finance-ui. FeatureRepositoryOwner lives in core:feature-contracts. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Scope: Extract CustomerRepository from the monolithic data/repository module into an independent customer-data feature module.
+- Changed files:
+  - `feature/customer-data/build.gradle.kts`, `feature/customer-data/src/main/AndroidManifest.xml`, and `feature/customer-data/src/main/java/com/mmbazaar/admin/data/customer/SupabaseCustomerRepository.kt` — created the customer-data module and implemented all CustomerRepository operations.
+  - `settings.gradle.kts` — registered `:feature:customer-data`.
+  - `app/build.gradle.kts` and `app/src/main/java/com/mmbazaar/admin/MMBazaarAdminApp.kt` — added the module dependency and compose SupabaseCustomerRepository for the Customer feature.
+  - `data/repository/src/main/java/com/mmbazaar/admin/data/repository/LegacyFeatureRepositoryAdapters.kt` — removed LegacyCustomerRepository and its customer-domain alias import.
+  - `data/repository/build.gradle.kts` — removed the customer-domain dependency.
+  - `FEATURE_MIGRATION_STATUS.md` — documented the customer-data extraction and handoff.
+- Completed:
+  - All CustomerRepository methods now have a dedicated Supabase implementation in `:feature:customer-data`: customer contextual orders/products/settings, users, block/unblock, reviews, review reply/delete and rating recalculation, chats, message reads/sends, and auto-welcome.
+  - Existing REST table paths, filters, ordering, 500-row pagination, `admin_get_orders`, `admin_get_products`, `admin_get_settings`, `admin_set_user_blocked`, request parameter names, payload keys and response decoding were preserved.
+  - Orders/products continue writing the same shared cache keys; chat read/send and auto-welcome retain their prior patch/post sequence and conditional message insertion.
+  - Application composition now provides SupabaseCustomerRepository directly; LegacyCustomerRepository and LegacyFinanceRepository are both retired from data/repository.
+  - data/repository no longer depends on customer-domain or finance-domain.
+- Pending / not changed:
+  - The monolithic AdminRepository remains in place for legacy AdminViewModel and other not-yet-extracted features; customer/finance operations still exist there until all legacy consumers are migrated.
+  - Independent data modules for orders, catalog, supplier, inventory, dashboard and remaining settings/operations are pending.
+  - No Supabase tables, RPC names/signatures, query filters, payload keys, serialization models, cache key names, role policies or accounting semantics were intentionally changed.
+- Verification:
+  - Confirmed every method declared by CustomerRepository has a corresponding override in SupabaseCustomerRepository.
+  - Confirmed app composition uses SupabaseCustomerRepository and SupabaseFinanceRepository, settings.gradle registers both data modules, and data/repository no longer references customer/finance domain adapters.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - The new customer-data Android module and copied Supabase operations have not been compiled or integration-tested against the backend. Verify JSON decoding for SettingRow/Review, RPC availability and the exact REST response behavior before deployment.
+  - Keep legacy AdminRepository methods until all legacy consumers stop depending on AdminViewModel; deleting them now would break dashboard/shared screens.
+- Next action:
+  1. Continue the remaining feature repository/data extraction, beginning with orders/catalog boundaries and reducing AdminViewModel ownership. Keep all legacy operations until each consumer is migrated.
+- Handoff note:
+  - Finance and Customer now have dedicated domain/data/UI modules. FeatureRepositoryOwner is in core:feature-contracts. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
