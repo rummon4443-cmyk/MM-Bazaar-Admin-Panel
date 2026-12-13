@@ -1,4 +1,4 @@
-package com.mmbazaar.admin.ui.sections
+package com.mmbazaar.admin.ui.supplier
 
 import android.app.AlertDialog
 import android.graphics.Color

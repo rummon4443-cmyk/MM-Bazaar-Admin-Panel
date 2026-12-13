@@ -1,4 +1,4 @@
-package com.mmbazaar.admin.ui.sections
+package com.mmbazaar.admin.ui.inventory
 
 import android.app.AlertDialog
 import android.os.Bundle
