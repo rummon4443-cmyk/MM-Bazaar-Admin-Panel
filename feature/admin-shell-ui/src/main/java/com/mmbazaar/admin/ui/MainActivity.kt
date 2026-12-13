@@ -19,6 +19,7 @@ import com.mmbazaar.admin.ui.dashboard.DashboardFragment
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
 import com.mmbazaar.admin.ui.sections.ManagementListFragment
+import com.mmbazaar.admin.ui.staff.OperationsListFragment
 import com.mmbazaar.admin.ui.customers.CustomerListFragment
 import com.mmbazaar.admin.ui.finance.FinanceFragment
 import com.mmbazaar.admin.ui.supplier.SupplierListFragment
@@ -200,6 +201,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
         val destination = when {
             key in CUSTOMER_SECTION_KEYS -> CustomerListFragment.newInstance(key)
             key == "dropship" -> SupplierListFragment()
+            key == "staff" || key == "activity" -> OperationsListFragment.newInstance(key)
             else -> ManagementListFragment.newInstance(key)
         }
         supportFragmentManager.beginTransaction()
