@@ -9,6 +9,7 @@ import android.widget.*
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -39,6 +40,7 @@ class TogglesFragment : Fragment(R.layout.fragment_toggles) {
     private var _binding: FragmentTogglesBinding? = null
     private val binding get() = _binding!!
     private val viewModel: AdminViewModel by activityViewModels()
+    private val settingsViewModel: SettingsViewModel by viewModels()
     private var isPopulating = false
     private var hasUnsavedChanges = false
     private var pendingToggles: FeatureToggles? = null
@@ -109,7 +111,7 @@ class TogglesFragment : Fragment(R.layout.fragment_toggles) {
             pendingToggles = updated
             binding.btnSaveToggles.isEnabled = false
             val task = viewModel.runTask("ফিচার কন্ট্রোল সেভ হয়েছে", "settings") {
-                viewModel.repo.saveToggles(updated)
+                settingsViewModel.saveToggles(updated)
             }
             task.invokeOnCompletion {
                 activity?.runOnUiThread {

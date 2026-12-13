@@ -39,6 +39,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
     private val viewModel: AdminViewModel by activityViewModels()
+    private val settingsViewModel: SettingsViewModel by viewModels()
     private var isPopulatingSettings = false
     private var hasUnsavedChanges = false
 
@@ -125,7 +126,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                 policy_privacy = binding.etPolPrivacy.text.toString()
             )
             viewModel.runTask("সব সেটিংস সেভ হয়েছে", "settings") {
-                viewModel.repo.saveSettings(updated)
+                settingsViewModel.saveSettings(updated)
             }
         }
     }
