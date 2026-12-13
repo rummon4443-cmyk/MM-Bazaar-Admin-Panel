@@ -25,6 +25,7 @@ dependencies {
     implementation(project(":feature:management-ui"))
     implementation(project(":feature:customer-ui"))
     implementation(project(":feature:finance-ui"))
+    implementation(project(":feature:supplier-ui"))
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.fragment:fragment-ktx:1.8.5")
