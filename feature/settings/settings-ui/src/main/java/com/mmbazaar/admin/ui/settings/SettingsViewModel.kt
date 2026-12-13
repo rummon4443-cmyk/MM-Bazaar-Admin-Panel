@@ -32,6 +32,8 @@ data class SettingsUiMessage(val text: String, val isError: Boolean)
 class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     private val repositories = app as FeatureRepositoryOwner
     private val repository = repositories.settingsRepository
+    private var lastChats: List<ChatThread> = emptyList()
+    private var lastFinance = DashboardFinancialSummary()
 
     private val _settings = MutableStateFlow(GlobalSettings())
     val settings: StateFlow<GlobalSettings> = _settings.asStateFlow()
@@ -67,6 +69,16 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
 
+    private suspend fun <T> loadOrKeep(current: T, load: suspend () -> T): T {
+        return try {
+            load()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            current
+        }
+    }
+
     fun refresh() {
         viewModelScope.launch {
             try {
@@ -87,32 +99,25 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 val snapshot = coroutineScope {
                     val orders = async {
-                        runCatching { repositories.ordersRepository.fetchOrders() }
-                            .getOrDefault(_controlCenterData.value.orders)
+                        loadOrKeep(_controlCenterData.value.orders) { repositories.ordersRepository.fetchOrders() }
                     }
                     val products = async {
-                        runCatching { repositories.catalogRepository.fetchProducts() }
-                            .getOrDefault(_controlCenterData.value.products)
+                        loadOrKeep(_controlCenterData.value.products) { repositories.catalogRepository.fetchProducts() }
                     }
                     val categories = async {
-                        runCatching { repositories.catalogRepository.fetchCategories() }
-                            .getOrDefault(_controlCenterData.value.categories)
+                        loadOrKeep(_controlCenterData.value.categories) { repositories.catalogRepository.fetchCategories() }
                     }
                     val users = async {
-                        runCatching { repositories.customerRepository.fetchUsers() }
-                            .getOrDefault(_controlCenterData.value.users)
+                        loadOrKeep(_controlCenterData.value.users) { repositories.customerRepository.fetchUsers() }
                     }
                     val chats = async {
-                        runCatching { repositories.customerRepository.fetchChats() }
-                            .getOrDefault(emptyList())
+                        loadOrKeep(lastChats) { repositories.customerRepository.fetchChats().also { lastChats = it } }
                     }
                     val logs = async {
-                        runCatching { repositories.operationsRepository.fetchLogs() }
-                            .getOrDefault(_controlCenterData.value.logs)
+                        loadOrKeep(_controlCenterData.value.logs) { repositories.operationsRepository.fetchLogs() }
                     }
                     val finance = async {
-                        runCatching { repositories.financeRepository.fetchDashboardFinancialSummary() }
-                            .getOrDefault(DashboardFinancialSummary())
+                        loadOrKeep(lastFinance) { repositories.financeRepository.fetchDashboardFinancialSummary().also { lastFinance = it } }
                     }
                     val loadedOrders = orders.await()
                     val loadedUsers = users.await()
