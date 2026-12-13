@@ -785,3 +785,36 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Create supplier-ui and move SupplierViewModel/SupplierDashboardFragment ownership into it, then route supplier sections through the shell while preserving the mixed management screen's other responsibilities.
 - Handoff note:
   - Supplier now has supplier-domain, supplier-data and a repository-injected ViewModel; supplier screen ownership is still pending. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Scope: Create supplier-ui and move the SupplierViewModel and Resellhat supplier dashboard into the feature-owned UI module.
+- Changed files:
+  - `feature/supplier-ui/build.gradle.kts` and `feature/supplier-ui/src/main/AndroidManifest.xml` — created the supplier UI module with its presentation, lifecycle, chart and domain dependencies.
+  - `feature/supplier-ui/src/main/java/com/mmbazaar/admin/ui/supplier/SupplierViewModel.kt` — moved the repository-injected SupplierViewModel into supplier-ui.
+  - `feature/supplier-ui/src/main/java/com/mmbazaar/admin/ui/supplier/SupplierDashboardFragment.kt` — moved the Resellhat supplier reporting dashboard into supplier-ui.
+  - Removed the former SupplierViewModel and SupplierDashboardFragment source files from management-ui.
+  - `feature/management-ui/build.gradle.kts` — added supplier-ui dependency as an interim composition edge for the still-management-owned supplier list and dialogs.
+  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/sections/SupplierManagementDialogs.kt` — corrected the Resellhat dashboard destination package to the supplier feature package.
+  - `settings.gradle.kts` — registered supplier-ui.
+  - `FEATURE_MIGRATION_STATUS.md` — recorded the partial supplier UI extraction.
+- Completed:
+  - SupplierViewModel and SupplierDashboardFragment source ownership now lives in supplier-ui.
+  - SupplierViewModel continues to receive SupplierRepository through FeatureRepositoryOwner.
+  - Existing Resellhat dashboard refresh, product/order summary, sync history/events, chart, full-sync and image-backfill behaviors remain in the moved fragment.
+- Pending / not changed:
+  - The supplier list branch, supplier CRUD/settlement dialogs and their shared helpers still live in ManagementListFragment/SupplierManagementDialogs.kt.
+  - management-ui -> supplier-ui is an interim dependency until the supplier list and dialogs are extracted and MainActivity routes the supplier key directly to SupplierListFragment.
+  - SupplierDashboardFragment still consumes AdminViewModel for shared suppliers/products/orders/sync state; feature-owned supplier state extraction remains pending.
+- Verification:
+  - Confirmed source files moved to supplier-ui, former management-ui files were deleted, module registration/dependency exists, and the dashboard package reference was updated.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - supplier-ui and management-ui dependency changes have not been compiled.
+  - Do not remove management-ui -> supplier-ui until no management source references SupplierViewModel or SupplierDashboardFragment.
+- Next action:
+  1. Extract the supplier list and supplier-only dialogs into SupplierListFragment, route `dropship` through the shell to supplier-ui, and then remove management-ui -> supplier-ui.
+- Handoff note:
+  - Supplier data is direct Supabase-backed; SupplierViewModel and Resellhat dashboard now live in supplier-ui. Supplier list extraction is the next pending step. Keep PR #43 Draft; no merge or APK without explicit authorization.
