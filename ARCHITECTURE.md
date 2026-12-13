@@ -9,7 +9,7 @@ The Android app is split into application shell, shared core, data/repository, d
 - `:core:data`: Supabase transport, authentication/session storage, cache and realtime client.
 - `:core:state`: legacy AdminViewModel compatibility facade and shared app/session orchestration. Feature-owned ViewModels are introduced as each screen migrates; the monolith is not considered fully removed yet.
 - `:core:ui`: shared Android resources, view bindings, AdminNavigator contract, UI utilities, invoice renderer and shared drawables.
-- `:data:repository`: legacy AdminRepository implementation plus feature-scoped repository contracts under `contracts/`. The contracts are separated by feature boundary; adapters/implementations and screen migration are the next extraction stage.
+- `:data:repository`: legacy AdminRepository implementation plus feature-scoped repository contracts under `contracts/`. The contracts are separated by feature boundary and `Legacy*Repository` adapters preserve the current backend implementation while screens migrate. Feature-owned implementations and ViewModels are the next extraction stage.
 - `:feature:dashboard-domain`, `:feature:orders-domain`, `:feature:catalog-domain`, `:feature:supplier-domain`, `:feature:finance-domain`, `:feature:customer-domain`, `:feature:inventory-domain`: pure business rules and projections.
 - `:feature:dashboard-ui`: dashboard screen and analytics presentation.
 - `:feature:orders-ui`: order list, details and order workflow presentation.
