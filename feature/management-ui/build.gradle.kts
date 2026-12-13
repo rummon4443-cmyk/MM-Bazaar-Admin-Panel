@@ -39,5 +39,6 @@ dependencies {
     implementation(project(":feature:finance-domain"))
     implementation(project(":feature:customer-domain"))
     implementation(project(":feature:settings:settings-ui"))
+    implementation(project(":feature:operations-ui"))
     testImplementation("junit:junit:4.13.2")
 }

@@ -38,6 +38,7 @@ include(
     ":feature:inventory-ui",
     ":feature:operations-domain",
     ":feature:operations-data",
+    ":feature:operations-ui",
     ":feature:settings:settings-domain",
     ":feature:settings:settings-data",
     ":feature:settings:settings-ui"
