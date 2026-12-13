@@ -123,6 +123,9 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             refreshCurrent(key, adapter)
         }
         refreshCurrent(key, adapter)
+        if (key in listOf("banners", "ads", "coupons", "bundles")) {
+            marketingViewModel.refresh()
+        }
     }
 
     private fun refreshSectionData(key: String) {
@@ -132,7 +135,13 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         _binding?.btnSecRefresh?.isEnabled = false
         viewLifecycleOwner.lifecycleScope.launch {
             val table = if (key == "refunds") "orders" else key
-            runCatching { viewModel.refreshTable(table) }
+            runCatching {
+                if (key in listOf("banners", "ads", "coupons", "bundles")) {
+                    marketingViewModel.refresh().join()
+                } else {
+                    viewModel.refreshTable(table)
+                }
+            }
                 .onSuccess { viewModel.showMsg("তালিকা আপডেট হয়েছে", false) }
                 .onFailure { viewModel.showMsg("রিফ্রেশ করা যায়নি: ${it.message}", true) }
             refreshInProgress = false
@@ -177,7 +186,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                         ))
                     }))
                 }
-                "ads" -> viewModel.ads.collectLatest { list ->
+                "ads" -> marketingViewModel.ads.collectLatest { list ->
                     adapter.submit(filterRows(list.map { ad ->
                         RowUi(ad.title.ifBlank { "হোম বিজ্ঞাপন" }, "${ad.subtitle}\n${if (ad.is_active) "সক্রিয়" else "নিষ্ক্রিয়"} • অর্ডার: ${ad.sort_order}", ad.image_url, badge = ad.badge_text, actions = listOf(
                             "এডিট" to { showAdDialog(ad) },
@@ -189,7 +198,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                         ))
                     }))
                 }
-                "banners" -> viewModel.banners.collectLatest { list ->
+                "banners" -> marketingViewModel.banners.collectLatest { list ->
                     adapter.submit(filterRows(list.map { b ->
                         RowUi(b.title.ifBlank { "ব্যানার" }, "অর্ডার: ${b.sort_order} • ${if (b.is_active) "সক্রিয়" else "নিষ্ক্রিয়"}", b.image_url.takeUnless { it.startsWith("mmbazaar-banner://") }, badge = if (b.image_url.startsWith("mmbazaar-banner://")) "BRAND" else null, actions = listOf(
                             "এডিট" to { showBannerDialog(b) },
@@ -201,7 +210,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                         ))
                     }))
                 }
-                "coupons" -> viewModel.coupons.collectLatest { list ->
+                "coupons" -> marketingViewModel.coupons.collectLatest { list ->
                     adapter.submit(filterRows(list.map { c ->
                         RowUi(c.code, "${if (c.type == "percent") "${c.value}%" else "৳${c.value}"} • ব্যবহার: ${c.used_count}/${c.usage_limit ?: "∞"}", actions = listOf(
                             "এডিট" to { showCouponDialog(c) },
@@ -213,7 +222,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                         ))
                     }))
                 }
-                "bundles" -> viewModel.bundles.collectLatest { list ->
+                "bundles" -> marketingViewModel.bundles.collectLatest { list ->
                     adapter.submit(filterRows(list.map { b ->
                         RowUi(b.name, "৳${b.price.toInt()} • ${b.products.size} টি প্রোডাক্ট", actions = listOf(
                             "এডিট" to { showBundleDialog(b) },
