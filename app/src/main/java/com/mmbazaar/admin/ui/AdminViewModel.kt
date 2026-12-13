@@ -52,6 +52,7 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
     val reviews = MutableStateFlow<List<Review>>(emptyList())
     val chats = MutableStateFlow<List<ChatThread>>(emptyList())
     val expenses = MutableStateFlow<List<Expense>>(emptyList())
+    val dashboardFinance = MutableStateFlow(DashboardFinancialSummary())
     val staff = MutableStateFlow<List<StaffMember>>(emptyList())
     val logs = MutableStateFlow<List<ActivityLog>>(emptyList())
     val settings = MutableStateFlow(GlobalSettings())
@@ -98,37 +99,43 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val dashboardStats: StateFlow<DashboardStats> = combine(
-        orders, products, suppliers, expenses, users, chats
-    ) { arr ->
-        @Suppress("UNCHECKED_CAST") val ordList = arr[0] as List<Order>
-        @Suppress("UNCHECKED_CAST") val prodList = arr[1] as List<Product>
-        @Suppress("UNCHECKED_CAST") val supList = arr[2] as List<Supplier>
-        @Suppress("UNCHECKED_CAST") val expList = arr[3] as List<Expense>
-        @Suppress("UNCHECKED_CAST") val userList = arr[4] as List<AppUser>
-        @Suppress("UNCHECKED_CAST") val chatList = arr[5] as List<ChatThread>
-
-        val prodMap = prodList.associateBy { it.id }
-        val today = AdminUtils.todayLocalDate()
-        var sales = 0.0; var dropCost = 0.0; var pend = 0; var todayOrders = 0; var todaySales = 0.0
-
-        for (o in ordList) {
-            if (o.status == "pending") pend++
-            if (o.status != "cancelled" && o.status != "refunded") {
-                sales += o.total_amount
-                for (it in o.items) {
-                    val cost = if (it.purchasePrice > 0) it.purchasePrice else (prodMap[it.id]?.purchase_price ?: 0.0)
-                    dropCost += cost * it.qty
-                }
-                if (o.created_at.startsWith(today)) { todayOrders++; todaySales += o.total_amount }
-            }
-        }
-        val otherCost = expList.sumOf { it.amount }
+        orders, users, chats, dashboardFinance
+    ) { orderList, userList, chatList, finance ->
         val unique = buildSet {
             userList.forEach { add(it.id.ifBlank { it.phone }) }
-            ordList.forEach { if (it.user_id != "guest" && it.user_id.isNotBlank()) add(it.user_id) else if (it.phone.isNotBlank()) add(it.phone) }
+            orderList.forEach {
+                if (it.user_id != "guest" && it.user_id.isNotBlank()) add(it.user_id)
+                else if (it.phone.isNotBlank()) add(it.phone)
+            }
             chatList.forEach { add(it.id) }
         }
-        DashboardStats(sales, ordList.size, sales - dropCost - otherCost, pend, dropCost + otherCost, supList.sumOf { it.dueAmount }, unique.size, userList.count { it.is_blocked }, todayOrders, todaySales, otherCost)
+        DashboardStats(
+            totalSales = finance.total_sales,
+            totalOrders = finance.total_orders,
+            netProfit = finance.net_profit,
+            pendingOrders = finance.pending_orders,
+            totalExpenses = finance.total_expenses,
+            supplierDue = finance.supplier_due,
+            totalCustomers = unique.size,
+            blockedCustomers = userList.count { it.is_blocked },
+            todayOrders = finance.today_orders,
+            todaySales = finance.today_sales,
+            otherExpensesTotal = finance.other_expenses_total,
+            deliveredOrders = finance.delivered_orders,
+            cancelledOrders = finance.cancelled_orders,
+            refundedOrders = finance.refunded_orders,
+            ownSales = finance.own_sales,
+            ownCogs = finance.own_cogs,
+            supplierCollected = finance.supplier_collected,
+            supplierProductCost = finance.supplier_product_cost,
+            supplierDeliveryCost = finance.supplier_delivery_cost,
+            supplierOtherDeductions = finance.supplier_other_deductions,
+            supplierRemitted = finance.supplier_remitted,
+            supplierAdjustments = finance.supplier_adjustments,
+            grossProfit = finance.gross_profit,
+            monthOrders = finance.month_orders,
+            monthSales = finance.month_sales
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DashboardStats())
 
     fun startAllSync() {
@@ -176,6 +183,7 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }.awaitAll()
             }
+            runCatching { dashboardFinance.value = repo.fetchDashboardFinancialSummary() }
         } finally {
             isRefreshing.value = false
         }
@@ -220,6 +228,14 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
                     runCatching { repo.triggerAutoWelcome(it, settings.value) }
                 }
             }
+        }
+        if (!isRefreshing.value && table in setOf(
+                "orders", "products", "expenses", "suppliers",
+                "supplier_cod_settlements", "supplier_remittances",
+                "supplier_settlement_adjustments", "own_inventory_purchases",
+                "own_inventory_adjustments"
+            )) {
+            runCatching { dashboardFinance.value = repo.fetchDashboardFinancialSummary() }
         }
     }
 
