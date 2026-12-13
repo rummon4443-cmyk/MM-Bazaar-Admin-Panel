@@ -958,3 +958,36 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Move product/category list, search/filter and refresh state into CatalogViewModel; then remove catalog-ui -> core:state. Continue extracting remaining feature repositories.
 - Handoff note:
   - Catalog now has catalog-domain, catalog-data and repository-injected CatalogViewModel. Keep PR #43 Draft; no merge or APK without explicit authorization.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Scope: Move Catalog product/category/supplier context, filtering, refresh and feedback state into CatalogViewModel; remove catalog-ui -> core:state.
+- Changed files:
+  - `feature/catalog-ui/src/main/java/com/mmbazaar/admin/ui/products/CatalogViewModel.kt` — added products/categories/suppliers StateFlows, search/filter state, filteredProducts flow, refresh/task orchestration and feedback events.
+  - `feature/catalog-ui/src/main/java/com/mmbazaar/admin/ui/products/ProductsFragment.kt` — switched product list, filters, category review context, refresh and task feedback to CatalogViewModel.
+  - `feature/catalog-ui/src/main/java/com/mmbazaar/admin/ui/products/ProductFormBottomSheet.kt` — switched product form, category/supplier choices, image upload feedback and save orchestration away from AdminViewModel.
+  - `feature/catalog-ui/build.gradle.kts` — removed core:state dependency and added supplier-domain for the product form's supplier lookup contract.
+  - `FEATURE_MIGRATION_STATUS.md` — documented Catalog UI state isolation.
+- Completed:
+  - ProductsFragment and ProductFormBottomSheet no longer import or reference AdminViewModel.
+  - CatalogViewModel owns cached/remote products and categories, supplier choices, search query, filter selection and filtered product results.
+  - Product filtering continues using ProductFilterPolicy and ranked searchProductIds results.
+  - Product form retains the existing image scaling/JPEG compression boundary and uses the catalog-owned image upload command.
+  - Catalog UI no longer depends on core:state, core:data or data:repository; it consumes CatalogRepository and SupplierRepository through exported domain contracts.
+- Pending / not changed:
+  - Legacy AdminViewModel continues to load products/categories for dashboard and generic management consumers; remove those legacy reads only after those screens migrate.
+  - Management-ui still retains LegacyCatalogRepository for any remaining catalog/marketing management operations.
+  - No backend RPC/table paths, product/category payload keys, category locking, stock adjustment, image upload or category-audit behavior changed.
+- Verification:
+  - Confirmed ProductsFragment and ProductFormBottomSheet contain no AdminViewModel references, catalog-ui no longer declares core:state, and CatalogViewModel owns all list/filter state used by those screens.
+  - Confirmed initial catalog refresh and toast event collection are installed at screen creation; category AI audit refresh remains intact.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - Catalog screen state migration and new dependency graph have not been compiled or integration-tested.
+  - CatalogViewModel depends on SupplierRepository for supplier choices; this is an explicit domain-contract dependency, not a supplier UI/data dependency.
+- Next action:
+  1. Continue the remaining feature-domain/data/UI boundaries, especially Inventory and Settings, then remove remaining legacy shared state/repository coupling in management-ui.
+- Handoff note:
+  - Catalog now has domain/data/UI modules and its UI no longer depends on core:state. Keep PR #43 Draft; no merge or APK without explicit authorization.
