@@ -22,17 +22,6 @@ import java.util.Locale
  * Actions that need a new server contract are deliberately presented as unavailable,
  * rather than pretending a decorative card is a working feature.
  */
-data class SettingsControlCenterData(
-    val settings: GlobalSettings,
-    val dashboardStats: DashboardStats,
-    val products: List<Product>,
-    val orders: List<Order>,
-    val users: List<AppUser>,
-    val categories: List<Category>,
-    val logs: List<ActivityLog>,
-    val isRefreshing: Boolean
-)
-
 /**
  * Presentation helper consumes a point-in-time read model and explicit write action.
  * It does not own or reach into application-wide ViewModels/repositories.

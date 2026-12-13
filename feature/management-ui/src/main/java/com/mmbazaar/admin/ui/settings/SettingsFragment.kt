@@ -8,7 +8,6 @@ import android.view.ViewGroup
 import android.widget.*
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -21,7 +20,6 @@ import com.mmbazaar.admin.presentation.databinding.FragmentListWithFabBinding
 import com.mmbazaar.admin.presentation.databinding.FragmentSettingsBinding
 import com.mmbazaar.admin.presentation.databinding.FragmentTogglesBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
-import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -39,7 +37,6 @@ import kotlinx.serialization.json.doubleOrNull
 class SettingsFragment : Fragment(R.layout.fragment_settings) {
     private var _binding: FragmentSettingsBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: AdminViewModel by activityViewModels()
     private val settingsViewModel: SettingsViewModel by viewModels()
     private var isPopulatingSettings = false
     private var hasUnsavedChanges = false
@@ -56,17 +53,17 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             data = {
                 SettingsControlCenterData(
                     settings = settingsViewModel.settings.value,
-                    dashboardStats = viewModel.dashboardStats.value,
-                    products = viewModel.products.value,
-                    orders = viewModel.orders.value,
-                    users = viewModel.users.value,
-                    categories = viewModel.categories.value,
-                    logs = viewModel.logs.value,
-                    isRefreshing = viewModel.isRefreshing.value
+                    dashboardStats = settingsViewModel.controlCenterData.value.dashboardStats,
+                    products = settingsViewModel.controlCenterData.value.products,
+                    orders = settingsViewModel.controlCenterData.value.orders,
+                    users = settingsViewModel.controlCenterData.value.users,
+                    categories = settingsViewModel.controlCenterData.value.categories,
+                    logs = settingsViewModel.controlCenterData.value.logs,
+                    isRefreshing = settingsViewModel.controlCenterData.value.isRefreshing
                 )
             },
             saveSettings = { updated ->
-                viewModel.runTask("SEO সেটিংস সেভ হয়েছে", "settings") {
+                settingsViewModel.runTask("SEO সেটিংস সেভ হয়েছে") {
                     settingsViewModel.saveSettings(updated)
                 }
             },
@@ -80,11 +77,9 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                 }
             }
         ).bind(view)
-        settingsViewModel.refresh()
-
         viewLifecycleOwner.lifecycleScope.launch {
-            settingsViewModel.loadError.collect { message ->
-                if (!message.isNullOrBlank()) viewModel.showMsg(message, true)
+            settingsViewModel.messages.collect { message ->
+                Toast.makeText(requireContext(), message.text, Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -123,12 +118,14 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             }
         }
 
+        settingsViewModel.refresh()
+
         binding.btnSaveSettings.setOnClickListener {
             val errors = validateSettings()
             if (errors.isNotEmpty()) {
                 binding.tvSettingsHealth.text = "⚠ " + errors.first()
                 binding.tvSettingsHealth.setTextColor(android.graphics.Color.rgb(180, 65, 55))
-                viewModel.showMsg(errors.first(), true)
+                settingsViewModel.showMessage(errors.first(), true)
                 return@setOnClickListener
             }
             val updated = settingsViewModel.settings.value.copy(
@@ -153,7 +150,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                 policy_return = binding.etPolReturn.text.toString(),
                 policy_privacy = binding.etPolPrivacy.text.toString()
             )
-            viewModel.runTask("সব সেটিংস সেভ হয়েছে", "settings") {
+            settingsViewModel.runTask("সব সেটিংস সেভ হয়েছে") {
                 settingsViewModel.saveSettings(updated)
             }
         }

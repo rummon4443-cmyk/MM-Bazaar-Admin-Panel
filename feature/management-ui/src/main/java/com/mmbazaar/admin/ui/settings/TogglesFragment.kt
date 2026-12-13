@@ -8,7 +8,6 @@ import android.view.ViewGroup
 import android.widget.*
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -21,7 +20,6 @@ import com.mmbazaar.admin.presentation.databinding.FragmentListWithFabBinding
 import com.mmbazaar.admin.presentation.databinding.FragmentSettingsBinding
 import com.mmbazaar.admin.presentation.databinding.FragmentTogglesBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
-import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -39,7 +37,6 @@ import kotlinx.serialization.json.doubleOrNull
 class TogglesFragment : Fragment(R.layout.fragment_toggles) {
     private var _binding: FragmentTogglesBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: AdminViewModel by activityViewModels()
     private val settingsViewModel: SettingsViewModel by viewModels()
     private var isPopulating = false
     private var hasUnsavedChanges = false
@@ -65,8 +62,8 @@ class TogglesFragment : Fragment(R.layout.fragment_toggles) {
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
-            settingsViewModel.loadError.collect { message ->
-                if (!message.isNullOrBlank()) viewModel.showMsg(message, true)
+            settingsViewModel.messages.collect { message ->
+                Toast.makeText(requireContext(), message.text, Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -111,12 +108,12 @@ class TogglesFragment : Fragment(R.layout.fragment_toggles) {
                 binding.swWaCheckout.isChecked
             )
             if (!hasUnsavedChanges) {
-                viewModel.showMsg("কোনো নতুন পরিবর্তন নেই", false)
+                settingsViewModel.showMessage("কোনো নতুন পরিবর্তন নেই", false)
                 return@setOnClickListener
             }
             pendingToggles = updated
             binding.btnSaveToggles.isEnabled = false
-            val task = viewModel.runTask("ফিচার কন্ট্রোল সেভ হয়েছে", "settings") {
+            val task = settingsViewModel.runTask("ফিচার কন্ট্রোল সেভ হয়েছে") {
                 settingsViewModel.saveToggles(updated)
             }
             task.invokeOnCompletion {
