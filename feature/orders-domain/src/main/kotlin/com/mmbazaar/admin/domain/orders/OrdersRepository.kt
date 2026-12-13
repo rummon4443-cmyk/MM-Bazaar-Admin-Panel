@@ -1,10 +1,16 @@
 package com.mmbazaar.admin.domain.orders
 
 import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.data.model.Product
+import com.mmbazaar.admin.data.model.Supplier
+import com.mmbazaar.admin.data.model.GlobalSettings
 import kotlinx.serialization.json.JsonObject
 
 /** Feature-owned contract for order queries and order lifecycle operations. */
 interface OrdersRepository {
+    suspend fun fetchOrderProducts(): List<Product>
+    suspend fun fetchOrderSuppliers(): List<Supplier>
+    suspend fun fetchOrderSettings(): GlobalSettings
     fun readCachedOrders(): List<Order>
     suspend fun fetchOrders(): List<Order>
     suspend fun updateOrderStatus(orderId: String, newStatus: String)
