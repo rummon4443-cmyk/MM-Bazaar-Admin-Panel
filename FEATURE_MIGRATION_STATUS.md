@@ -1480,6 +1480,7 @@ Append a dated entry under **Work log / Handoff history** using this template:
 ### 2026-12-14 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Starting commit: `70797e93ef69bad805d411bd26d4aa7f62a7def9`
+- Ending commit: `3995d36817daefd26db0c6e7b54ec354c13c87f4` (source and status update committed together).
 - Scope: Remove obsolete Staff and Activity presentation code from the generic Management UI after the dedicated Operations routes were verified.
 - Changed files:
   - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/sections/ManagementFragments.kt` — removed Staff/Activity empty states, titles/descriptions, FAB action, refresh branches, StateFlow collectors and OperationsViewModel dependency. Generic management screens continue to use their existing AdminViewModel and feature-specific presentation ViewModels.
