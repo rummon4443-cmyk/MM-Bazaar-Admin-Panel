@@ -51,15 +51,35 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         setupSettingsSearch()
         setupLivePreview()
         setupDirtyTracking()
-        SettingsControlCenter(this, viewModel) { target ->
-            when (target) {
-                "store" -> scrollToSection(binding.sectionStoreProfile)
-                "payment" -> scrollToSection(binding.sectionPaymentConfig)
-                "delivery" -> scrollToSection(binding.sectionDeliveryPricing)
-                "system" -> scrollToSection(binding.sectionSystemControls)
-                "policies" -> scrollToSection(binding.sectionStorePolicies)
+        SettingsControlCenter(
+            fragment = this,
+            data = {
+                SettingsControlCenterData(
+                    settings = settingsViewModel.settings.value,
+                    dashboardStats = viewModel.dashboardStats.value,
+                    products = viewModel.products.value,
+                    orders = viewModel.orders.value,
+                    users = viewModel.users.value,
+                    categories = viewModel.categories.value,
+                    logs = viewModel.logs.value,
+                    isRefreshing = viewModel.isRefreshing.value
+                )
+            },
+            saveSettings = { updated ->
+                viewModel.runTask("SEO সেটিংস সেভ হয়েছে", "settings") {
+                    settingsViewModel.saveSettings(updated)
+                }
+            },
+            scrollTo = { target ->
+                when (target) {
+                    "store" -> scrollToSection(binding.sectionStoreProfile)
+                    "payment" -> scrollToSection(binding.sectionPaymentConfig)
+                    "delivery" -> scrollToSection(binding.sectionDeliveryPricing)
+                    "system" -> scrollToSection(binding.sectionSystemControls)
+                    "policies" -> scrollToSection(binding.sectionStorePolicies)
+                }
             }
-        }.bind(view)
+        ).bind(view)
         settingsViewModel.refresh()
 
         viewLifecycleOwner.lifecycleScope.launch {

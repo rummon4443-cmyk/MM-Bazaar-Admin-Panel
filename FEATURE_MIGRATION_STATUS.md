@@ -20,7 +20,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Catalog | Done: `CatalogRepository` | In progress: `CatalogViewModel`, `CatalogManagementViewModel` | In progress: product save/delete/stock, category operations and image upload | Pending: product/category lists, search and filter state | Pending: legacy adapter delegates to `AdminRepository` | In progress: screens still consume shared state |
 | Supplier | Done: `SupplierRepository` | In progress: `SupplierViewModel` | In progress: supplier CRUD, settlement, COD, adjustment, remittance and sync commands | Pending: supplier/order/product state and sync selection | Pending: legacy adapter delegates to `AdminRepository` | In progress: supplier UI package exists; shared section wiring remains |
 | Inventory | Done: `InventoryRepository` | In progress: `InventoryViewModel` | In progress: own inventory summary, purchases and stock adjustments | Pending: product selector state | Pending: legacy adapter delegates to `AdminRepository` | In progress: inventory UI package exists; shared state remains |
-| Settings | Done: `:feature:settings:settings-domain` `SettingsRepository` | In progress: `SettingsViewModel` owns settings/toggle StateFlows in `:feature:settings:settings-ui`; UI module build not verified | In progress: writes use the feature repository; legacy task/refresh feedback remains | In progress: settings/toggle state moved; cross-feature control-center data remains in `AdminViewModel` | In progress: direct `SupabaseSettingsRepository` added; build not verified | In progress: SettingsFragment/TogglesFragment observe feature state but remain in management-ui; control center remains shared |
+| Settings | Done: `:feature:settings:settings-domain` `SettingsRepository` | In progress: `SettingsViewModel` owns settings/toggle StateFlows in `:feature:settings:settings-ui`; UI module build not verified | In progress: writes use the feature repository; legacy task/refresh feedback remains | In progress: control center consumes immutable `SettingsControlCenterData`; its snapshot is still assembled from transitional AdminViewModel state in SettingsFragment | In progress: direct `SupabaseSettingsRepository` added; build not verified | In progress: Settings screens and control-center helper remain in management-ui; no independent screen module move yet |
 | Marketing | Done: `MarketingRepository` | In progress: `MarketingViewModel` | In progress: banner, ad, coupon and bundle operations | Pending: marketing list state | Pending: legacy adapter delegates to `AdminRepository` | In progress: feature package exists; shared section/dialog wiring remains |
 | Customers / Communications | Done: `CustomerRepository` | In progress: `CustomerViewModel` | In progress: customer block, reviews and chat commands | Pending: customer, review and chat list state | Pending: legacy adapter delegates to `AdminRepository` | In progress: feature package exists; shared section/dialog wiring remains |
 | Staff / Operations | Done: `OperationsRepository` | In progress: `OperationsViewModel` | In progress: staff create/update and block/unblock | Pending: staff and activity list state | Pending: legacy adapter delegates to `AdminRepository` | In progress: feature package exists; shared section/dialog wiring remains |
@@ -1219,3 +1219,44 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Replace SettingsControlCenter's AdminViewModel constructor dependency with a narrow immutable snapshot/action contract; populate it at the composition boundary through exported feature-domain repositories, then move the helper and screens only after all direct legacy references are removed.
 - Handoff note:
   - Continue from the resulting PR head, re-read this status file first, and keep the Settings screens in management-ui until their cross-feature data and task-feedback dependencies are isolated. Keep PR #43 Draft.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `57d65dbb4c10815707fe5eed411b97717b516eb3`
+- Ending commit: <to be recorded by this handoff commit>
+- Scope: Remove the SettingsControlCenter helper's direct dependency on the application-wide AdminViewModel by introducing an immutable read model and an explicit save action.
+- Changed files:
+  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/settings/SettingsControlCenter.kt` — added `SettingsControlCenterData` containing the exact settings, dashboard, product, order, customer, category, activity and refresh values used by the helper; changed the helper to read through a snapshot provider and call an injected settings-save action; removed its AdminViewModel import and all direct AdminViewModel/repository accesses.
+  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/settings/SettingsFragment.kt` — assembles the immutable snapshot from current transitional state owners and injects SEO save through `SettingsViewModel.saveSettings`, preserving the existing AdminViewModel task-feedback behavior.
+  - `FEATURE_MIGRATION_STATUS.md` — updated the Settings status row and appended this handoff.
+- Completed:
+  - `SettingsControlCenter` no longer knows about `AdminViewModel` or `AdminRepository`.
+  - The helper receives a point-in-time immutable data contract and one explicit write callback; the SEO write now routes through the feature-owned SettingsRepository via SettingsViewModel instead of calling the legacy repository directly.
+  - Existing dialog text, CSV/export content, search results, invoice selection, settings calculations, navigation keys and local preference behavior are preserved.
+- In progress:
+  - `SettingsFragment` still assembles the snapshot from AdminViewModel compatibility state for cross-feature data and continues to use AdminViewModel for task feedback.
+  - `SettingsFragment` and `TogglesFragment` remain in `:feature:management-ui`; moving them requires a dedicated screen-host and resource/navigation dependency review.
+- Pending / not changed:
+  - No feature-domain API or cross-feature data module dependency was introduced.
+  - No Supabase schema/RPC/payload, serialization field, cache key, role check, accounting behavior, layout, screen ID or navigation key changed.
+  - No legacy AdminViewModel state or AdminRepository method was deleted.
+  - Gradle compilation, unit tests, APK build and device verification: **Not run**.
+- Architecture / dependency decisions:
+  - `SettingsControlCenterData` is a read-only UI projection owned by the Settings presentation package; its callback is the only write action.
+  - The current fragment is the temporary composition boundary. It reads compatibility state and passes values to the helper; the helper itself has no cross-feature state owner dependency.
+  - The SEO save action now uses `:feature:settings:settings-ui` ViewModel and its exported SettingsRepository boundary.
+  - Do not move the screen helper to a separate module until its Android resource/FileProvider and navigation dependencies are audited.
+- Verification:
+  - Source-level audit confirmed every former helper access to settings/dashboardStats/products/orders/users/categories/logs/isRefreshing is represented in `SettingsControlCenterData`.
+  - Source-level audit confirmed `SettingsControlCenter.kt` contains no `AdminViewModel`, `viewModel` or `AdminRepository` reference.
+  - Gradle compilation/unit tests: **Not run**; manual GitHub workflow is `workflow_dispatch` and connected GitHub actions expose no workflow dispatch operation.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - The fragment still owns transitional snapshot assembly from AdminViewModel. A later extraction must provide these datasets through exported domain contracts or a stable cross-feature read model without adding UI-to-data or feature-data-to-feature-data dependencies.
+  - The code changes are not compile-verified.
+  - PR #43 remains Draft; no APK build or merge was performed.
+- Next action:
+  1. Inspect available exported Orders/Catalog/Customer/Finance/Operations domain APIs and current app composition. Introduce only the smallest stable Settings control-center read contract that can be populated at the composition boundary without depending on another feature's data module; then remove the remaining AdminViewModel dependency from SettingsFragment/TogglesFragment task feedback/refresh in a separate safe step.
+- Handoff note:
+  - Continue from the resulting PR head after this status update. The helper no longer depends on AdminViewModel, but its snapshot provider is still temporarily backed by AdminViewModel state in SettingsFragment. Keep the PR Draft and do not claim build/test success.

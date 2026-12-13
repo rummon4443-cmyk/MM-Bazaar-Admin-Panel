@@ -10,8 +10,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import com.mmbazaar.admin.presentation.R
-import com.mmbazaar.admin.data.model.Order
-import com.mmbazaar.admin.ui.AdminViewModel
+import com.mmbazaar.admin.data.model.*
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -23,11 +22,28 @@ import java.util.Locale
  * Actions that need a new server contract are deliberately presented as unavailable,
  * rather than pretending a decorative card is a working feature.
  */
+data class SettingsControlCenterData(
+    val settings: GlobalSettings,
+    val dashboardStats: DashboardStats,
+    val products: List<Product>,
+    val orders: List<Order>,
+    val users: List<AppUser>,
+    val categories: List<Category>,
+    val logs: List<ActivityLog>,
+    val isRefreshing: Boolean
+)
+
+/**
+ * Presentation helper consumes a point-in-time read model and explicit write action.
+ * It does not own or reach into application-wide ViewModels/repositories.
+ */
 class SettingsControlCenter(
     private val fragment: Fragment,
-    private val viewModel: AdminViewModel,
+    private val data: () -> SettingsControlCenterData,
+    private val saveSettings: (GlobalSettings) -> Unit,
     private val scrollTo: (String) -> Unit
 ) {
+    private val state get() = data()
     private val context get() = fragment.requireContext()
     private val prefs get() = context.getSharedPreferences("settings_local_prefs", 0)
     private val money = { value: Double -> "৳" + String.format(Locale.US, "%,.2f", value) }
@@ -117,7 +133,7 @@ class SettingsControlCenter(
                 if (subtotal == null || subtotal < 0) {
                     info("সঠিক অঙ্ক দিন", "অর্ডারের পণ্যমূল্য শূন্য বা তার বেশি হতে হবে।")
                 } else {
-                    val s = viewModel.settings.value
+                    val s = state.settings
                     val delivery = if (zone.checkedRadioButtonId == zone.getChildAt(0).id) s.del_in else s.del_out
                     val free = s.free_delivery_threshold > 0 && subtotal >= s.free_delivery_threshold
                     val charge = if (free) 0.0 else delivery
@@ -128,7 +144,7 @@ class SettingsControlCenter(
     }
 
     private fun deliveryZones() {
-        val s = viewModel.settings.value
+        val s = state.settings
         info("বর্তমান ডেলিভারি জোন", "ঢাকার ভেতর: ${money(s.del_in)}\nঢাকার বাইরে: ${money(s.del_out)}\nফ্রি ডেলিভারি: ${if (s.free_delivery_threshold > 0) money(s.free_delivery_threshold) + " বা বেশি অর্ডারে" else "বন্ধ"}\n\nএগুলো Global Settings-এর বর্তমান সার্ভার কনফিগারেশন।")
     }
 
@@ -158,13 +174,13 @@ class SettingsControlCenter(
     }
 
     private fun salesIntelligence() {
-        val s = viewModel.dashboardStats.value
+        val s = state.dashboardStats
         info("Sales Intelligence", "আজকের অর্ডার: ${s.todayOrders}\nআজকের বিক্রি: ${money(s.todaySales)}\nমোট অর্ডার: ${s.totalOrders}\nমোট বিক্রি: ${money(s.totalSales)}")
     }
 
     private fun lowStock() {
         val threshold = prefs.getInt("low_stock_threshold", 5).coerceAtLeast(0)
-        val low = viewModel.products.value.filter { it.is_active && it.stock <= threshold }.sortedBy { it.stock }
+        val low = state.products.filter { it.is_active && it.stock <= threshold }.sortedBy { it.stock }
         val body = if (low.isEmpty()) "কম স্টকের পণ্য পাওয়া যায়নি (সীমা: $threshold)।" else
             low.take(40).joinToString("\n") { "• ${it.title}: ${it.stock} টি" } +
                 if (low.size > 40) "\nআরও ${low.size - 40}টি পণ্য আছে।" else ""
@@ -172,7 +188,7 @@ class SettingsControlCenter(
     }
 
     private fun orderIntelligence() {
-        val orders = viewModel.orders.value
+        val orders = state.orders
         val pending = orders.count { it.status == "pending" }
         val cancelled = orders.count { it.status == "cancelled" }
         val delivered = orders.count { it.status == "delivered" }
@@ -181,13 +197,13 @@ class SettingsControlCenter(
     }
 
     private fun customerInsights() {
-        val users = viewModel.users.value
-        val repeatPhones = viewModel.orders.value.groupingBy { it.phone }.eachCount().count { it.key.isNotBlank() && it.value > 1 }
-        info("Customer Insights", "রেজিস্টার্ড কাস্টমার: ${users.size}\nব্লকড কাস্টমার: ${users.count { it.is_blocked }}\nএকাধিক অর্ডার করেছেন: $repeatPhones জন\nগেস্ট অর্ডার: ${viewModel.orders.value.count { it.user_id == "guest" }}")
+        val users = state.users
+        val repeatPhones = state.orders.groupingBy { it.phone }.eachCount().count { it.key.isNotBlank() && it.value > 1 }
+        info("Customer Insights", "রেজিস্টার্ড কাস্টমার: ${users.size}\nব্লকড কাস্টমার: ${users.count { it.is_blocked }}\nএকাধিক অর্ডার করেছেন: $repeatPhones জন\nগেস্ট অর্ডার: ${state.orders.count { it.user_id == "guest" }}")
     }
 
     private fun profitAndExpense() {
-        val s = viewModel.dashboardStats.value
+        val s = state.dashboardStats
         info("Profit & Expense", "মোট বিক্রি: ${money(s.totalSales)}\nমোট খরচ: ${money(s.totalExpenses)}\nআনুমানিক নেট লাভ: ${money(s.netProfit)}\nসাপ্লায়ার বকেয়া: ${money(s.supplierDue)}\n\nএটি বর্তমান লোড করা ডেটার হিসাব; অ্যাকাউন্টিং স্টেটমেন্ট নয়।")
     }
 
@@ -209,11 +225,11 @@ class SettingsControlCenter(
                 val q = input.text.toString().trim().lowercase()
                 if (q.isBlank()) return@setPositiveButton
                 val results = buildList {
-                    viewModel.orders.value.filter { it.id.lowercase().contains(q) || it.customer_name.lowercase().contains(q) || it.phone.contains(q) }.take(8)
+                    state.orders.filter { it.id.lowercase().contains(q) || it.customer_name.lowercase().contains(q) || it.phone.contains(q) }.take(8)
                         .forEach { add("অর্ডার #${it.id.take(8)} · ${it.customer_name} · ${it.phone}") }
-                    viewModel.products.value.filter { it.title.lowercase().contains(q) }.take(8)
+                    state.products.filter { it.title.lowercase().contains(q) }.take(8)
                         .forEach { add("পণ্য · ${it.title} · স্টক ${it.stock}") }
-                    viewModel.users.value.filter { it.name.lowercase().contains(q) || it.phone.contains(q) }.take(8)
+                    state.users.filter { it.name.lowercase().contains(q) || it.phone.contains(q) }.take(8)
                         .forEach { add("কাস্টমার · ${it.name} · ${it.phone}") }
                 }
                 info("সার্চ ফলাফল", results.take(20).joinToString("\n").ifBlank { "কোনো ফলাফল পাওয়া যায়নি।" })
@@ -222,13 +238,13 @@ class SettingsControlCenter(
 
     private fun exportReport() {
         val rows = mutableListOf("type,id,title,phone,amount,status")
-        viewModel.orders.value.forEach { o ->
+        state.orders.forEach { o ->
             rows += listOf("order", o.id, o.customer_name, o.phone, o.total_amount.toString(), o.status).joinToString(",") { csv(it) }
         }
-        viewModel.products.value.forEach { p ->
+        state.products.forEach { p ->
             rows += listOf("product", p.id, p.title, "", p.price.toString(), "stock:${p.stock}").joinToString(",") { csv(it) }
         }
-        viewModel.users.value.forEach { u ->
+        state.users.forEach { u ->
             rows += listOf("customer", u.id, u.name, u.phone, "", if (u.is_blocked) "blocked" else "active").joinToString(",") { csv(it) }
         }
         shareFile("mm_bazaar_report.csv", rows.joinToString("\n"), "text/csv")
@@ -237,7 +253,7 @@ class SettingsControlCenter(
     private fun csv(value: String) = "\"" + value.replace("\"", "\"\"") + "\""
 
     private fun invoiceReceipt() {
-        val order = viewModel.orders.value.firstOrNull()
+        val order = state.orders.firstOrNull()
         if (order == null) {
             info("Invoice & Receipt", "ইনভয়েস তৈরির জন্য আগে অর্ডার ডেটা লোড হতে হবে।")
             return
@@ -252,18 +268,18 @@ class SettingsControlCenter(
     }
 
     private fun activityHistory() {
-        val logs = viewModel.logs.value
+        val logs = state.logs
         info("Activity History", logs.take(40).joinToString("\n") { "${it.at.take(16)} · ${it.by}: ${it.action}" }.ifBlank { "কোনো activity log লোড হয়নি।" })
     }
 
     private fun syncHealth() {
-        val msg = "Sync চলছে: ${viewModel.isRefreshing.value}\nঅর্ডার: ${viewModel.orders.value.size}\nপণ্য: ${viewModel.products.value.size}\nক্যাটাগরি: ${viewModel.categories.value.size}\nকাস্টমার: ${viewModel.users.value.size}\nActivity log: ${viewModel.logs.value.size}"
+        val msg = "Sync চলছে: ${state.isRefreshing}\nঅর্ডার: ${state.orders.size}\nপণ্য: ${state.products.size}\nক্যাটাগরি: ${state.categories.size}\nকাস্টমার: ${state.users.size}\nActivity log: ${state.logs.size}"
         info("Sync Health Monitor", msg)
     }
 
     private fun offlineStatus() {
-        val cachedOrders = viewModel.orders.value.size
-        val cachedProducts = viewModel.products.value.size
+        val cachedOrders = state.orders.size
+        val cachedProducts = state.products.size
         info("Offline Read-only", "এই মুহূর্তে মেমোরিতে অর্ডার ${cachedOrders}টি এবং পণ্য ${cachedProducts}টি আছে। Orders, Products ও Categories-এর disk cache আছে।\n\nঅফলাইন অবস্থায় write action-গুলো globalভাবে block করা হয়নি; তাই এই স্ক্রিনকে নিরাপদ read-only mode হিসেবে গণ্য করবেন না।")
     }
 
@@ -299,7 +315,7 @@ class SettingsControlCenter(
     }
 
     private fun seoSettings() {
-        val settings = viewModel.settings.value
+        val settings = state.settings
         val title = EditText(context).apply {
             setText(settings.seo_title)
             hint = "Meta title"
@@ -320,14 +336,17 @@ class SettingsControlCenter(
         AlertDialog.Builder(context).setTitle("SEO & Social Metadata").setView(box)
             .setNegativeButton("বাতিল", null)
             .setPositiveButton("সার্ভারে সেভ") { _, _ ->
-                viewModel.runTask("SEO সেটিংস সেভ হয়েছে", "settings") {
-                    viewModel.repo.saveSettings(settings.copy(seo_title = title.text.toString().trim(), seo_desc = desc.text.toString().trim()))
-                }
+                saveSettings(
+                    settings.copy(
+                        seo_title = title.text.toString().trim(),
+                        seo_desc = desc.text.toString().trim()
+                    )
+                )
             }.show()
     }
 
     private fun supportContact() {
-        val settings = viewModel.settings.value
+        val settings = state.settings
         val whatsapp = settings.whatsapp.trim()
         val phone = settings.phone.trim()
         if (whatsapp.isNotBlank()) {
