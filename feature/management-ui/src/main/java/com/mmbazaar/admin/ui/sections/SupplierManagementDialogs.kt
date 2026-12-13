@@ -70,7 +70,7 @@ internal fun ManagementListFragment.showResellhatResetConfirmation(s: Supplier) 
             .setNegativeButton("বাতিল", null)
             .setPositiveButton("রিসেট করুন") { _, _ ->
                 viewModel.runTask("ব্যালেন্স রিসেট", "suppliers") {
-                    viewModel.repo.resetSupplierBalance(s.id)
+                    supplierViewModel.resetBalance(s.id)
                 }
             }
             .show()
@@ -141,7 +141,7 @@ internal fun ManagementListFragment.showSupplierDialog(s: Supplier?) {
                         put("created_at", AdminUtils.nowIso())
                     }
                 }
-                viewModel.runTask("সাপ্লায়ার সেভ হয়েছে", "suppliers") { viewModel.repo.saveSupplier(s?.id, payload) }
+                viewModel.runTask("সাপ্লায়ার সেভ হয়েছে", "suppliers") { supplierViewModel.saveSupplier(s?.id, payload) }
             }
         )
     }
@@ -149,7 +149,7 @@ internal fun ManagementListFragment.showSupplierDialog(s: Supplier?) {
 
 internal fun ManagementListFragment.showSupplierLedgerDialog(s: Supplier) {
         viewLifecycleOwner.lifecycleScope.launch {
-            runCatching { viewModel.repo.fetchSupplierSettlement(s.id) }
+            runCatching { supplierViewModel.loadSettlement(s.id) }
                 .onSuccess { ledger ->
                     fun amount(key: String) = ledger[key]?.jsonPrimitive?.doubleOrNull ?: 0.0
                     val summary = "কাস্টমারের কাছ থেকে আদায়: ৳${amount("collected_total").toInt()}\n" +
@@ -185,7 +185,7 @@ internal fun ManagementListFragment.showSupplierAdjustmentDialog(s: Supplier) {
             },
             onSave = {
                 viewModel.runTask("হিসাব সমন্বয় সেভ হয়েছে", "suppliers") {
-                    viewModel.repo.recordSupplierAdjustment(s.id, amount.text.toString().toDouble(), orderId.text.toString(), reason.text.toString())
+                    supplierViewModel.recordAdjustment(s.id, amount.text.toString().toDouble(), orderId.text.toString(), reason.text.toString())
                 }
             })
     }
@@ -218,7 +218,7 @@ internal fun ManagementListFragment.showSupplierCodDialog(s: Supplier) {
             },
             onSave = {
                 viewModel.runTask("COD হিসাব সেভ হয়েছে", "suppliers") {
-                    viewModel.repo.recordSupplierCod(s.id, orderId.text.toString(), ref.text.toString(),
+                    supplierViewModel.recordCod(s.id, orderId.text.toString(), ref.text.toString(),
                         collected.text.toString().toDouble(), cost.text.toString().toDouble(),
                         delivery.text.toString().toDouble(), other.text.toString().toDoubleOrNull() ?: 0.0, note.text.toString())
                 }
@@ -253,7 +253,7 @@ internal fun ManagementListFragment.showSupplierRemittanceDialog(s: Supplier, du
                 }
                 dialog.dismiss()
                 viewModel.runTask("টাকা গ্রহণের হিসাব সেভ হয়েছে", "suppliers") {
-                    viewModel.repo.recordSupplierRemittance(s.id, value, listOf("bkash", "nagad", "cash")[methodSpinner.selectedItemPosition], ref.text.toString(), note.text.toString())
+                    supplierViewModel.recordRemittance(s.id, value, listOf("bkash", "nagad", "cash")[methodSpinner.selectedItemPosition], ref.text.toString(), note.text.toString())
                 }
             }
         }

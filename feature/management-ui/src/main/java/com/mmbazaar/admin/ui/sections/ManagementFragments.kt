@@ -41,6 +41,14 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
     private var _binding: FragmentListWithFabBinding? = null
     private val binding get() = _binding!!
     internal val viewModel: AdminViewModel by activityViewModels()
+
+    internal val catalogManagementViewModel: CatalogManagementViewModel by activityViewModels()
+    internal val marketingViewModel: MarketingViewModel by activityViewModels()
+    internal val customerViewModel: CustomerViewModel by activityViewModels()
+    internal val operationsViewModel: OperationsViewModel by activityViewModels()
+    internal val ordersFeatureViewModel: ManagementOrdersViewModel by activityViewModels()
+    internal val supplierViewModel: com.mmbazaar.admin.ui.supplier.SupplierViewModel by activityViewModels()
+    internal val settingsViewModel: com.mmbazaar.admin.ui.settings.SettingsViewModel by activityViewModels()
     private var searchQuery = ""
     private var refreshJob: Job? = null
     private var refreshInProgress = false
@@ -168,14 +176,14 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                             "✓ অ্যাপ্রুভ" to {
                                 confirmDestructive("রিফান্ড অনুমোদন", "অর্ডার #${o.id.take(8)}-এর রিফান্ড অনুমোদন করবেন?", danger = false) {
                                     viewModel.runTask("রিফান্ড অ্যাপ্রুভ", "orders", "products", "suppliers") {
-                                        viewModel.repo.handleRefund(o, "approved")
+                                        ordersFeatureViewModel.handleRefund(o, "approved")
                                     }
                                 }
                             },
                             "✕ রিজেক্ট" to {
                                 confirmDestructive("রিফান্ড প্রত্যাখ্যান", "এই রিফান্ড রিকোয়েস্টটি প্রত্যাখ্যান করবেন?") {
                                     viewModel.runTask("রিফান্ড রিজেক্ট", "orders") {
-                                        viewModel.repo.handleRefund(o, "rejected")
+                                        ordersFeatureViewModel.handleRefund(o, "rejected")
                                     }
                                 }
                             }
@@ -199,7 +207,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                         } else {
                             acts.add("ডিলিট" to {
                                 confirmDestructive("সাপ্লায়ার ডিলিট", "${s.name} সাপ্লায়ারটি মুছে ফেলবেন? সংশ্লিষ্ট পণ্যের সংযোগ বিচ্ছিন্ন হবে।") {
-                                    viewModel.runTask("ডিলিট হয়েছে", "suppliers", "products") { viewModel.repo.deleteSupplier(s.id) }
+                                    viewModel.runTask("ডিলিট হয়েছে", "suppliers", "products") { supplierViewModel.deleteSupplier(s.id) }
                                 }
                             })
                         }
@@ -218,7 +226,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                             "এডিট" to { showCategoryDialog(c) },
                             "ডিলিট" to {
                                 confirmDestructive("ক্যাটাগরি ডিলিট", "${c.name} ক্যাটাগরিটি মুছে ফেলবেন?") {
-                                    viewModel.runTask("ডিলিট হয়েছে", "categories") { viewModel.repo.deleteCategory(c.id) }
+                                    viewModel.runTask("ডিলিট হয়েছে", "categories") { catalogManagementViewModel.deleteCategory(c.id) }
                                 }
                             }
                         ))
@@ -230,7 +238,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                             "এডিট" to { showAdDialog(ad) },
                             "ডিলিট" to {
                                 confirmDestructive("বিজ্ঞাপন ডিলিট", "‘${ad.title}’ বিজ্ঞাপনটি মুছে ফেলবেন?") {
-                                    viewModel.runTask("বিজ্ঞাপন ডিলিট হয়েছে", "ads") { viewModel.repo.deleteAd(ad.id) }
+                                    viewModel.runTask("বিজ্ঞাপন ডিলিট হয়েছে", "ads") { marketingViewModel.deleteAd(ad.id) }
                                 }
                             }
                         ))
@@ -242,7 +250,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                             "এডিট" to { showBannerDialog(b) },
                             "ডিলিট" to {
                                 confirmDestructive("ব্যানার ডিলিট", "এই ব্যানারটি মুছে ফেলবেন?") {
-                                    viewModel.runTask("ডিলিট হয়েছে", "banners") { viewModel.repo.deleteBanner(b.id) }
+                                    viewModel.runTask("ডিলিট হয়েছে", "banners") { marketingViewModel.deleteBanner(b.id) }
                                 }
                             }
                         ))
@@ -254,7 +262,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                             "এডিট" to { showCouponDialog(c) },
                             "ডিলিট" to {
                                 confirmDestructive("কুপন ডিলিট", "কুপন ${c.code} মুছে ফেলবেন?") {
-                                    viewModel.runTask("ডিলিট হয়েছে", "coupons") { viewModel.repo.deleteCoupon(c.id) }
+                                    viewModel.runTask("ডিলিট হয়েছে", "coupons") { marketingViewModel.deleteCoupon(c.id) }
                                 }
                             }
                         ))
@@ -266,7 +274,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                             "এডিট" to { showBundleDialog(b) },
                             "ডিলিট" to {
                                 confirmDestructive("বান্ডেল ডিলিট", "${b.name} বান্ডেলটি মুছে ফেলবেন?") {
-                                    viewModel.runTask("ডিলিট হয়েছে", "bundles") { viewModel.repo.deleteBundle(b.id) }
+                                    viewModel.runTask("ডিলিট হয়েছে", "bundles") { marketingViewModel.deleteBundle(b.id) }
                                 }
                             }
                         ))
@@ -286,7 +294,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                                 val action = if (u.is_blocked) "আনব্লক" else "ব্লক"
                                 confirmDestructive("কাস্টমার $action", "${u.name}-কে $action করবেন?") {
                                     viewModel.runTask("কাস্টমার স্ট্যাটাস আপডেট হয়েছে", "users") {
-                                        viewModel.repo.toggleBlockUser(u.id, u.is_blocked)
+                                        customerViewModel.toggleBlockUser(u.id, u.is_blocked)
                                     }
                                 }
                             })
@@ -298,10 +306,10 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                     val prods = viewModel.products.value.associateBy { it.id }
                     adapter.submit(filterRows(list.map { r ->
                         RowUi("${r.user_name} (${"⭐".repeat(r.rating.toInt().coerceIn(0, 5))})", "পণ্য: ${prods[r.product_id]?.title ?: "অজানা"}\n${r.text}${if (!r.reply.isNullOrBlank()) "\n💬 উত্তর: ${r.reply}" else ""}", actions = listOf(
-                            "💬 উত্তর" to { showSimpleInput("রিভিউয়ের উত্তর") { rep -> viewModel.runTask("উত্তর সেভ", "reviews") { viewModel.repo.replyReview(r.id, rep) } } },
+                            "💬 উত্তর" to { showSimpleInput("রিভিউয়ের উত্তর") { rep -> viewModel.runTask("উত্তর সেভ", "reviews") { customerViewModel.replyReview(r.id, rep) } } },
                             "ডিলিট" to {
                                 confirmDestructive("রিভিউ ডিলিট", "এই রিভিউটি স্থায়ীভাবে মুছে ফেলবেন?") {
-                                    viewModel.runTask("ডিলিট হয়েছে", "reviews", "products") { viewModel.repo.deleteReview(r.id, r.product_id) }
+                                    viewModel.runTask("ডিলিট হয়েছে", "reviews", "products") { customerViewModel.deleteReview(r.id, r.product_id) }
                                 }
                             }
                         ))
@@ -323,7 +331,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                                 val action = if (s.is_active) "ব্লক" else "আনব্লক"
                                 confirmDestructive("স্টাফ $action", "${s.name}-এর স্টাফ অ্যাকাউন্ট $action করবেন?") {
                                     viewModel.runTask("স্টাফ অ্যাকাউন্ট আপডেট হয়েছে", "staff") {
-                                        viewModel.repo.toggleBlockStaff(s.id, !s.is_active)
+                                        operationsViewModel.toggleBlockStaff(s.id, !s.is_active)
                                     }
                                 }
                             }

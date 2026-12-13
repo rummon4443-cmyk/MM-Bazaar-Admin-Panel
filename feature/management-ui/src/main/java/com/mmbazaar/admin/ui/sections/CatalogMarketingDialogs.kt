@@ -61,7 +61,7 @@ internal fun ManagementListFragment.showCategoryDialog(c: Category?) {
             },
             onSave = {
                 viewModel.runTask("ক্যাটাগরি সেভ হয়েছে", "categories") {
-                    viewModel.repo.saveCategory(
+                    catalogManagementViewModel.saveCategory(
                         c?.id,
                         name.text.toString().trim(),
                         order.text.toString().toIntOrNull() ?: 1,
@@ -134,7 +134,7 @@ internal fun ManagementListFragment.showBannerDialog(b: Banner?) {
                     put("is_active", active.isChecked)
                     if (b == null) put("created_at", AdminUtils.nowIso())
                 }
-                viewModel.runTask("ব্র্যান্ড ব্যানার সেভ হয়েছে", "banners") { viewModel.repo.saveBanner(b?.id, payload) }
+                viewModel.runTask("ব্র্যান্ড ব্যানার সেভ হয়েছে", "banners") { marketingViewModel.saveBanner(b?.id, payload) }
             }
         )
     }
@@ -180,7 +180,7 @@ internal fun ManagementListFragment.showAdDialog(ad: AdCampaign?) {
                     put("is_active", active.isChecked)
                     if (ad == null) put("created_at", AdminUtils.nowIso())
                 }
-                viewModel.runTask("বিজ্ঞাপন সেভ হয়েছে", "ads") { viewModel.repo.saveAd(ad?.id, payload) }
+                viewModel.runTask("বিজ্ঞাপন সেভ হয়েছে", "ads") { marketingViewModel.saveAd(ad?.id, payload) }
             }
         )
     }
@@ -251,7 +251,7 @@ internal fun ManagementListFragment.showCouponDialog(c: Coupon?) {
                     put("is_active", active.isChecked)
                     if (c == null) { put("used_count", 0); put("created_at", AdminUtils.nowIso()) }
                 }
-                viewModel.runTask("কুপন সেভ হয়েছে", "coupons") { viewModel.repo.saveCoupon(c?.id, couponCode, payload) }
+                viewModel.runTask("কুপন সেভ হয়েছে", "coupons") { marketingViewModel.saveCoupon(c?.id, couponCode, payload) }
             }
         )
     }
@@ -308,7 +308,7 @@ internal fun ManagementListFragment.showBundleDialog(b: BundleOffer?) {
                             put("is_active", true)
                             if (b == null) put("created_at", AdminUtils.nowIso())
                         }
-                        viewModel.runTask("বান্ডেল সেভ হয়েছে", "bundles") { viewModel.repo.saveBundle(b?.id, payload) }
+                        viewModel.runTask("বান্ডেল সেভ হয়েছে", "bundles") { marketingViewModel.saveBundle(b?.id, payload) }
                     }
                 )
             }
@@ -345,7 +345,7 @@ internal fun ManagementListFragment.showHomeOffersDialog() {
                     offer3_title = offer3Title.text.toString().trim(),
                     offer3_sub = offer3Subtitle.text.toString().trim()
                 )
-                viewModel.runTask("হোমপেজ অফার সেভ হয়েছে", "settings") { viewModel.repo.saveSettings(updated) }
+                viewModel.runTask("হোমপেজ অফার সেভ হয়েছে", "settings") { settingsViewModel.saveSettings(updated) }
             }
         )
     }

@@ -78,7 +78,7 @@ internal fun ManagementListFragment.showStaffDialog(s: StaffMember?) {
             },
             onSave = {
                 viewModel.runTask("স্টাফ তথ্য সেভ হয়েছে", "staff") {
-                    viewModel.repo.saveStaff(
+                    operationsViewModel.saveStaff(
                         s?.id,
                         name.text.toString().trim(),
                         email.text.toString().trim(),
@@ -91,7 +91,7 @@ internal fun ManagementListFragment.showStaffDialog(s: StaffMember?) {
     }
 
 internal fun ManagementListFragment.openChatDialog(chat: ChatThread) {
-        viewModel.runTask("চ্যাট লোড হয়েছে", "chats") { viewModel.repo.markChatRead(chat.id) }
+        viewModel.runTask("চ্যাট লোড হয়েছে", "chats") { customerViewModel.markChatRead(chat.id) }
         val box = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(12), dp(18), dp(8))
@@ -107,7 +107,7 @@ internal fun ManagementListFragment.openChatDialog(chat: ChatThread) {
         val job = viewLifecycleOwner.lifecycleScope.launch {
             while (isActive) {
                 runCatching {
-                    val msgs = viewModel.repo.fetchChatMessages(chat.id)
+                    val msgs = customerViewModel.fetchChatMessages(chat.id)
                     val items = msgs.map { "${if (it.sender_id == "admin") "🟢 আপনি: " else "👤 কাস্টমার: "}${it.text}" }
                     lv.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, items)
                     if (items.isNotEmpty()) lv.setSelection(items.lastIndex)
@@ -129,7 +129,7 @@ internal fun ManagementListFragment.openChatDialog(chat: ChatThread) {
             et.error = null
             et.text.clear()
             viewModel.runTask("মেসেজ পাঠানো হয়েছে", "chats") {
-                viewModel.repo.sendAdminChat(chat.id, txt)
+                customerViewModel.sendAdminChat(chat.id, txt)
             }
         }
     }
