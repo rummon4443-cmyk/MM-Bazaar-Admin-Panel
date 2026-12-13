@@ -202,9 +202,11 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                         val todayOrders = viewModel.orders.value.filter {
                             it.created_at.startsWith(AdminUtils.todayLocalDate())
                         }
-                        val delivered = todayOrders.count { it.status == "delivered" }
+                        val delivered = todayOrders.count {
+                            it.status in listOf("delivered", "completed") && it.refund_status != "approved"
+                        }
                         val processing = todayOrders.count {
-                            it.status !in listOf("delivered", "cancelled", "refunded")
+                            it.status !in listOf("delivered", "completed", "cancelled", "refunded")
                         }
                         binding.tvTodayOrders.text = s.todayOrders.toString()
                         binding.tvTodayDelivered.text = delivered.toString()
@@ -546,53 +548,38 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         val productMap = viewModel.products.value.associateBy { it.id }
         val quantities = mutableMapOf<String, Int>()
         viewModel.orders.value
-            .filter { it.status != "cancelled" && it.status != "refunded" }
+            .filter { it.status in listOf("delivered", "completed") && it.refund_status != "approved" }
             .forEach { order ->
                 order.items.forEach { item ->
                     quantities[item.id] = (quantities[item.id] ?: 0) + item.qty
                 }
             }
-
         val topProduct = quantities.maxByOrNull { it.value }?.let { (id, qty) ->
-            productMap[id]?.let { "${it.title} ($qty টি)" }
+            productMap[id]?.let { "\${it.title} ($qty টি)" }
         }
         val lowStockCount = viewModel.products.value.count { it.stock < 5 }
         val pendingCount = viewModel.orders.value.count { it.status == "pending" }
-        val due = viewModel.suppliers.value.sumOf { it.dueAmount }
-        val expenses = viewModel.expenses.value.sumOf { it.amount }
-
+        val due = viewModel.dashboardStats.value.supplierDue
+        val expenses = viewModel.dashboardStats.value.otherExpensesTotal
         val primaryInsight = when {
-            pendingCount >= 10 ->
-                "$pendingCount টি অর্ডার Pending আছে। আগে অর্ডারগুলো প্রসেস করলে কাস্টমার অপেক্ষা কমবে।"
-            lowStockCount > 0 ->
-                "$lowStockCount টি পণ্যের স্টক ৫-এর নিচে। স্টক শেষ হওয়ার আগে রিস্টক যাচাই করুন।"
-            due > 0 ->
-                "সাপ্লায়ার বকেয়া ৳${due.toInt()}। পেমেন্টের হিসাব মিলিয়ে নিন।"
-            topProduct != null ->
-                "সবচেয়ে বেশি অর্ডার হওয়া পণ্য: $topProduct। এর স্টক নিয়মিত পর্যবেক্ষণ করুন।"
-            else ->
-                "নতুন অর্ডার ও বিক্রির তথ্য আসলে এখানে ব্যবসার গুরুত্বপূর্ণ পরামর্শ দেখানো হবে।"
+            pendingCount >= 10 -> "$pendingCount টি অর্ডার Pending আছে। আগে অর্ডারগুলো প্রসেস করুন।"
+            lowStockCount > 0 -> "$lowStockCount টি পণ্যের স্টক ৫-এর নিচে। রিস্টক যাচাই করুন।"
+            due > 0 -> "সাপ্লায়ার বকেয়া ৳\${due.toInt()}। পেমেন্টের হিসাব মিলিয়ে নিন।"
+            topProduct != null -> "সবচেয়ে বেশি ডেলিভারি হওয়া পণ্য: $topProduct।"
+            else -> "নতুন ডেলিভারি ও COD হিসাব এলে এখানে ব্যবসার গুরুত্বপূর্ণ পরামর্শ দেখানো হবে।"
         }
-
         binding.tvBusinessInsight.text =
-            "$primaryInsight\nমোট রেকর্ডকৃত খরচ: ৳${expenses.toInt()}।"
+            "$primaryInsight\\nমোট রেকর্ডকৃত অন্যান্য খরচ: ৳\${expenses.toInt()}।"
     }
 
-
     private fun updateExecutiveOverview() {
-        val orders = viewModel.orders.value.filter {
-            it.status != "cancelled" && it.status != "refunded"
-        }
-        val today = AdminUtils.todayLocalDate()
-        val month = today.take(7)
-        val todayOrders = orders.filter { it.created_at.startsWith(today) }
-        val monthOrders = orders.filter { it.created_at.startsWith(month) }
-        val todayRevenue = todayOrders.sumOf { it.total_amount }
-        val averageOrder = if (orders.isEmpty()) 0.0 else orders.sumOf { it.total_amount } / orders.size
-        binding.tvExecOrders.text = todayOrders.size.toString()
-        binding.tvExecRevenue.text = "৳${todayRevenue.toInt()}"
-        binding.tvExecAverage.text = "৳${averageOrder.toInt()}"
-        binding.tvExecMonth.text = "৳${monthOrders.sumOf { it.total_amount }.toInt()}"
+        val stats = viewModel.dashboardStats.value
+        val averageOrder = if (stats.deliveredOrders == 0) 0.0
+            else stats.totalSales / stats.deliveredOrders
+        binding.tvExecOrders.text = stats.todayOrders.toString()
+        binding.tvExecRevenue.text = "৳\${stats.todaySales.toInt()}"
+        binding.tvExecAverage.text = "৳\${averageOrder.toInt()}"
+        binding.tvExecMonth.text = "৳\${stats.monthSales.toInt()}"
     }
 
     private fun updateInventoryIntelligence() {
@@ -612,17 +599,17 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
     private fun updateCustomerIntelligence() {
         val orders = viewModel.orders.value.filter {
-            it.status != "cancelled" && it.status != "refunded"
+            it.status in listOf("delivered", "completed") && it.refund_status != "approved"
         }
         val customerOrders = orders.groupBy { order ->
             order.user_id.takeIf { it.isNotBlank() && it != "guest" }
                 ?: order.phone.takeIf { it.isNotBlank() }
-                ?: "order-${order.id}"
+                ?: "order-\${order.id}"
         }
         val repeatCustomers = customerOrders.values.count { it.size > 1 }
         val topCustomer = customerOrders.values
             .map { customerOrdersList ->
-                val spend = customerOrdersList.filter { it.status == "delivered" }.sumOf { it.total_amount }
+                val spend = customerOrdersList.sumOf { it.total_amount }
                 val first = customerOrdersList.first()
                 Triple(first.customer_name.ifBlank { "কাস্টমার" }, spend, customerOrdersList.size)
             }
@@ -630,8 +617,8 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             .maxByOrNull { it.second }
         val total = maxOf(viewModel.dashboardStats.value.totalCustomers, customerOrders.size)
         binding.tvCustomerSummary.text =
-            "মোট পরিচিত কাস্টমার: $total  •  একাধিক অর্ডার: $repeatCustomers\n" +
-                (topCustomer?.let { "সর্বোচ্চ ক্রয়: ${it.first}  •  ৳${it.second.toInt()} (${it.third} অর্ডার)" }
+            "মোট পরিচিত কাস্টমার: $total  •  একাধিক ডেলিভারি ক্রয়: $repeatCustomers\\n" +
+                (topCustomer?.let { "সর্বোচ্চ ক্রয়: \${it.first}  •  ৳\${it.second.toInt()} (\${it.third} অর্ডার)" }
                     ?: "এখনো যাচাইকৃত ডেলিভারি ক্রয়ের তথ্য নেই")
     }
 
@@ -641,10 +628,12 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             stats.otherExpensesTotal / stats.totalSales * 100.0
         } else 0.0
         binding.tvFinancialSummary.text =
-            "মোট বিক্রি: ৳${stats.totalSales.toInt()}  •  হিসাবকৃত নেট লাভ: ৳${stats.netProfit.toInt()}\n" +
-                "পণ্য ক্রয় খরচসহ মোট ব্যয়: ৳${stats.totalExpenses.toInt()}\n" +
-                "রেকর্ডকৃত অন্যান্য খরচ: ৳${stats.otherExpensesTotal.toInt()}  •  সাপ্লায়ার বকেয়া: ৳${stats.supplierDue.toInt()}\n" +
-                "বিক্রির তুলনায় অন্যান্য খরচ: ${String.format(Locale.US, "%.1f", expenseRate)}%"
+            "মোট নিশ্চিত বিক্রি: ৳\${stats.totalSales.toInt()}  •  গ্রস লাভ: ৳\${stats.grossProfit.toInt()}\\n" +
+                "নিজস্ব পণ্য: বিক্রি ৳\${stats.ownSales.toInt()} − ক্রয় ৳\${stats.ownCogs.toInt()}\\n" +
+                "সাপ্লায়ার COD: আদায় ৳\${stats.supplierCollected.toInt()} − পণ্য ৳\${stats.supplierProductCost.toInt()} − ডেলিভারি ৳\${stats.supplierDeliveryCost.toInt()} − কর্তন ৳\${stats.supplierOtherDeductions.toInt()}\\n" +
+                "সাপ্লায়ার পাঠিয়েছে: ৳\${stats.supplierRemitted.toInt()}  •  এখনো পাওনা: ৳\${stats.supplierDue.toInt()}\\n" +
+                "অন্যান্য খরচ: ৳\${stats.otherExpensesTotal.toInt()}  •  আনুমানিক নেট লাভ: ৳\${stats.netProfit.toInt()}\\n" +
+                "বিক্রির তুলনায় অন্যান্য খরচ: \${String.format(Locale.US, "%.1f", expenseRate)}%"
     }
 
     private fun updateRecentActivity(logs: List<com.mmbazaar.admin.data.model.ActivityLog>) {
@@ -851,10 +840,10 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         val prodSales = mutableMapOf<String, Int>()
         val userSpend = mutableMapOf<String, Double>()
         viewModel.orders.value.forEach { o ->
-            if (o.status != "cancelled" && o.status != "refunded") {
+            if (o.status in listOf("delivered", "completed") && o.refund_status != "approved") {
                 o.items.forEach { prodSales[it.id] = (prodSales[it.id] ?: 0) + it.qty }
             }
-            if (o.status == "delivered" && o.user_id != "guest") {
+            if (o.status in listOf("delivered", "completed") && o.refund_status != "approved" && o.user_id != "guest") {
                 userSpend[o.user_id] = (userSpend[o.user_id] ?: 0.0) + o.total_amount
             }
         }
@@ -885,7 +874,8 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         val parser = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }
         val todayDate = runCatching { parser.parse(today) }.getOrNull()
         val validOrders = orders.filter {
-            it.status != "cancelled" && it.status != "refunded" &&
+            it.status in listOf("delivered", "completed") &&
+                it.refund_status != "approved" &&
                 it.created_at.length >= 10 &&
                 it.created_at.substring(0, 10) <= today
         }
