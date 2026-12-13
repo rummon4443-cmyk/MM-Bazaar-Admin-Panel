@@ -16,9 +16,8 @@ android {
 dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:model"))
-    implementation(project(":core:data"))
     implementation(project(":core:state"))
-    implementation(project(":data:repository"))
+    implementation(project(":core:feature-contracts"))
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
