@@ -1,7 +1,7 @@
 -- Supplier settlement ledger. Starts empty; legacy supplier totals/history are intentionally untouched.
 create table if not exists public.supplier_cod_settlements (
   id uuid primary key default gen_random_uuid(),
-  supplier_id uuid not null references public.suppliers(id) on delete restrict,
+  supplier_id text not null references public.suppliers(id) on delete restrict,
   order_id text not null references public.orders(id) on delete restrict,
   supplier_order_ref text not null default '',
   collected_amount numeric(12,2) not null check (collected_amount >= 0),
@@ -27,7 +27,7 @@ alter table public.supplier_cod_settlements enable row level security;
 alter table public.supplier_remittances enable row level security;
 revoke all on public.supplier_cod_settlements, public.supplier_remittances from anon, authenticated;
 
-create or replace function public.admin_get_supplier_settlement(p_supplier_id uuid)
+create or replace function public.admin_get_supplier_settlement(p_supplier_id text)
 returns jsonb language plpgsql stable security definer
 set search_path = public, private, pg_temp
 as $$
@@ -96,9 +96,9 @@ begin
   return v_id;
 end; $$;
 
-revoke all on function public.admin_get_supplier_settlement(uuid) from public;
-revoke all on function public.admin_record_supplier_cod(uuid,text,text,numeric,numeric,numeric,numeric,text) from public;
-revoke all on function public.admin_record_supplier_remittance(uuid,numeric,text,text,text) from public;
+revoke all on function public.admin_get_supplier_settlement(text) from public;
+revoke all on function public.admin_record_supplier_cod(text,text,text,numeric,numeric,numeric,numeric,text) from public;
+revoke all on function public.admin_record_supplier_remittance(text,numeric,text,text,text) from public;
 grant execute on function public.admin_get_supplier_settlement(uuid) to authenticated;
 grant execute on function public.admin_record_supplier_cod(uuid,text,text,numeric,numeric,numeric,numeric,text) to authenticated;
 grant execute on function public.admin_record_supplier_remittance(uuid,numeric,text,text,text) to authenticated;
