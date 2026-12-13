@@ -2320,3 +2320,14 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Scope limitations: this is module verification and app Kotlin compilation, not APK packaging, device/runtime verification, backend integration verification, screenshot comparison or proof that every feature migration criterion is complete.
 - No APK build, device verification or PR merge.
 - Next action: continue the remaining feature-boundary/state/realtime audit and reference-design visual QA; keep PR #43 Draft until those checks and any remaining migration work are complete.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Scope: Fix a Dashboard-to-Orders navigation presentation edge case found during post-compile behavior review.
+- Changed files:
+  - `feature/orders-ui/src/main/java/com/mmbazaar/admin/ui/orders/OrdersFragment.kt` — initializes the selected status chip from the existing OrdersViewModel filter when the screen opens. Dashboard shortcuts can now set the pending/all filter through AdminNavigator and the Orders screen shows the matching selected chip instead of visually suggesting a different filter.
+  - `FEATURE_MIGRATION_STATUS.md` — records the behavior correction and pending verification.
+- Verification baseline: Run #105 (`49166061129`) passed all module verification tasks and `:app:compileDebugKotlin` before this additional chip-state correction. The new change requires a follow-up workflow run.
+- No backend, accounting, Supabase, serialized model or repository behavior changed. No APK build, device verification or PR merge.
+- Next action: verify the chip-state correction in the next full module workflow and continue the feature navigation/realtime audit.
