@@ -17,7 +17,6 @@ import com.mmbazaar.admin.data.model.Supplier
 import com.mmbazaar.admin.presentation.R
 import com.mmbazaar.admin.presentation.databinding.FragmentListWithFabBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
-import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
@@ -27,8 +26,8 @@ import kotlinx.coroutines.launch
 class SupplierListFragment : Fragment(R.layout.fragment_list_with_fab) {
     private var _binding: FragmentListWithFabBinding? = null
     private val binding get() = _binding!!
-    internal val viewModel: AdminViewModel by activityViewModels()
-    internal val supplierViewModel: SupplierViewModel by activityViewModels()
+    internal val viewModel: SupplierViewModel by activityViewModels()
+    internal val supplierViewModel: SupplierViewModel get() = viewModel
     private var searchQuery = ""
     private var refreshJob: Job? = null
     private var refreshInProgress = false
@@ -64,6 +63,11 @@ class SupplierListFragment : Fragment(R.layout.fragment_list_with_fab) {
         }
 
         renderCurrent(adapter)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.toastEvent.collectLatest { (message, _) ->
+                android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
         refreshSuppliers()
     }
 
@@ -73,9 +77,8 @@ class SupplierListFragment : Fragment(R.layout.fragment_list_with_fab) {
         _binding?.swipeRefreshList?.isRefreshing = true
         _binding?.btnSecRefresh?.isEnabled = false
         viewLifecycleOwner.lifecycleScope.launch {
-            runCatching { viewModel.refreshTable("suppliers") }
-                .onSuccess { viewModel.showMsg("সাপ্লায়ার তালিকা আপডেট হয়েছে") }
-                .onFailure { viewModel.showMsg("সাপ্লায়ার রিফ্রেশ হয়নি: ${it.message}", true) }
+            viewModel.refreshSupplierList().join()
+            viewModel.showMsg("সাপ্লায়ার তালিকা আপডেট হয়েছে")
             refreshInProgress = false
             _binding?.swipeRefreshList?.isRefreshing = false
             _binding?.btnSecRefresh?.isEnabled = true
