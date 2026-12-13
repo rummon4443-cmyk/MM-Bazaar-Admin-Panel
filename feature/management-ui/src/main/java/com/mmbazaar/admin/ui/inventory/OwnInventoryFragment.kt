@@ -15,6 +15,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -34,6 +35,7 @@ import java.util.Locale
 
 class OwnInventoryFragment : Fragment() {
     private val viewModel: AdminViewModel by activityViewModels()
+    private val inventoryViewModel: InventoryViewModel by viewModels()
     private var summaryContainer: LinearLayout? = null
     private var purchasesContainer: LinearLayout? = null
     private var adjustmentsContainer: LinearLayout? = null
@@ -154,7 +156,7 @@ class OwnInventoryFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 viewModel.refreshTable("products")
-                val summary = viewModel.repo.fetchOwnInventorySummary()
+                val summary = inventoryViewModel.fetchSummary()
                 renderSummary(summary)
                 statusText?.visibility = View.GONE
             } catch (error: Exception) {
@@ -306,7 +308,7 @@ class OwnInventoryFragment : Fragment() {
                 dialog.dismiss()
                 viewLifecycleOwner.lifecycleScope.launch {
                     runCatching {
-                        viewModel.repo.recordOwnProductPurchase(
+                        inventoryViewModel.recordPurchase(
                             product.id, qty, unitCost,
                             vendor.text.toString(), invoice.text.toString(), note.text.toString()
                         )
@@ -354,7 +356,7 @@ class OwnInventoryFragment : Fragment() {
                 dialog.dismiss()
                 viewLifecycleOwner.lifecycleScope.launch {
                     runCatching {
-                        viewModel.repo.adjustOwnProductStock(product.id, amount, why)
+                        inventoryViewModel.adjustStock(product.id, amount, why)
                         loadSummary()
                     }.onFailure { toast("স্টক সমন্বয় হয়নি: ${it.message}", true) }
                 }
