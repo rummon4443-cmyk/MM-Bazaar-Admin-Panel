@@ -1811,3 +1811,30 @@ Append a dated entry under **Work log / Handoff history** using this template:
 ### 2026-12-14 | Enable automatic verification for the active refactor branch
 - Added push and pull_request triggers to Verify MM Bazaar Admin Modules while retaining manual workflow_dispatch.
 - The workflow remains compile/unit-test only and contains no APK build or deployment task. The next push will start a verifiable CI run; no Gradle result is claimed before it completes.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `64f9d15d50659cd6391409e7e7fbd2d4f65dcee2`
+- Ending commit: `33453e24e6bec93b9d4420852ee44e845b4fc382`
+- Scope: Correct stale migration documentation to match the latest source architecture.
+- Changed files:
+  - `FEATURE_MIGRATION_STATUS.md` — replaced obsolete statements that management-ui, AdminRepository, AdminViewModel and legacy adapters remained active; documented the current remaining architecture gaps and shell-only session ViewModel.
+- Completed:
+  - The current-gap section now reflects the latest feature modules and retired legacy modules.
+  - Compatibility notes no longer instruct contributors to preserve adapters that have already been removed.
+- In progress:
+  - Feature-level edge-case/realtime review and remaining navigation/dependency boundary work.
+- Pending / not changed:
+  - No application source code changed in this documentation-only correction.
+  - Per owner direction, no Gradle tests, CI rerun, APK build or device verification performed in this work step.
+- Architecture / dependency decisions:
+  - No architecture change; documentation reconciled to the existing source state.
+- Verification:
+  - Static comparison against current migration status and PR changed-file inventory; no build or tests run.
+- Risks / blockers:
+  - Latest recorded GitHub Actions verification runs failed; their failure details have not been resolved in this step.
+- Next action:
+  1. Continue remaining source-level migration without spending time on test execution, while keeping this file aligned with every source change.
+- Handoff note:
+  - Keep PR #43 Draft. Do not merge or build an APK without explicit approval.
