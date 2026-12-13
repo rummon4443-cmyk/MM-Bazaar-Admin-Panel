@@ -45,6 +45,7 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
     val selectedResellhatRunId = MutableStateFlow("")
     val categories = MutableStateFlow<List<Category>>(emptyList())
     val banners = MutableStateFlow<List<Banner>>(emptyList())
+    val ads = MutableStateFlow<List<AdCampaign>>(emptyList())
     val coupons = MutableStateFlow<List<Coupon>>(emptyList())
     val bundles = MutableStateFlow<List<BundleOffer>>(emptyList())
     val users = MutableStateFlow<List<AppUser>>(emptyList())
@@ -162,7 +163,7 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
                 // এরপর বাকি ডেটা, সর্বোচ্চ ৩টি Request একসঙ্গে
                 val remaining = listOf(
                     "suppliers", "expenses", "chats", "settings",
-                    "banners", "coupons", "users", "reviews",
+                    "banners", "ads", "coupons", "users", "reviews",
                     "bundles", "staff", "activity_logs"
                 )
                 val semaphore = Semaphore(3)
@@ -200,6 +201,7 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             "banners" -> banners.value = repo.fetchBanners()
+            "ads" -> ads.value = repo.fetchAds()
             "coupons" -> coupons.value = repo.fetchCoupons()
             "bundles" -> bundles.value = repo.fetchBundles()
             "users" -> users.value = repo.fetchUsers()
@@ -225,7 +227,7 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
         AdminRole.ADMIN -> true
         AdminRole.MANAGER -> key !in listOf("activity", "settings", "staff")
         AdminRole.ORDER_MANAGER -> key in listOf("orders", "refunds", "users", "reviews", "chats")
-        AdminRole.PRODUCT_MANAGER -> key in listOf("dropship", "ownproducts", "products", "bundles", "categories", "banners", "coupons")
+        AdminRole.PRODUCT_MANAGER -> key in listOf("dropship", "ownproducts", "products", "bundles", "categories", "banners", "ads", "coupons")
     }
 
     fun showMsg(msg: String, isError: Boolean = false) = viewModelScope.launch { toastEvent.emit(msg to isError) }
