@@ -63,6 +63,12 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         settingsViewModel.refresh()
 
         viewLifecycleOwner.lifecycleScope.launch {
+            settingsViewModel.loadError.collect { message ->
+                if (!message.isNullOrBlank()) viewModel.showMsg(message, true)
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
             settingsViewModel.settings.collect { s ->
                 if (hasUnsavedChanges && !isSettingsUiMatching(s)) {
                     updateHealthStatus()
