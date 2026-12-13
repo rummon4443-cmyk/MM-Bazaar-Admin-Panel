@@ -32,6 +32,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.jsonPrimitive
 
 data class RowUi(
     val title: String,
@@ -567,11 +568,19 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         val amount = supplierField(box, "আপনি যত টাকা পেয়েছেন (৳) *", "", 8194)
         val ref = supplierField(box, "Transaction ID / রেফারেন্স", "")
         val note = supplierField(box, "নোট", "", multiline = true)
-        var method = "bkash"
+        val methodLabel = TextView(requireContext()).apply {
+            text = "পেমেন্ট মাধ্যম"
+            textSize = 12f
+            setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(android.graphics.Color.rgb(71, 85, 105))
+            setPadding(dp(2), dp(10), dp(2), dp(6))
+        }
+        box.addView(methodLabel)
+        val methodSpinner = Spinner(requireContext())
+        methodSpinner.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, listOf("বিকাশ", "নগদ", "হাতে নগদ"))
+        box.addView(methodSpinner, LinearLayout.LayoutParams(-1, dp(48)))
         val dialog = AlertDialog.Builder(requireContext()).setTitle("সাপ্লায়ার থেকে টাকা গ্রহণ")
-            .setSingleChoiceItems(arrayOf("বিকাশ", "নগদ", "হাতে নগদ"), 0) { _, which ->
-                method = listOf("bkash", "nagad", "cash")[which]
-            }.setView(formScroll(box)).setNegativeButton("বাতিল", null).setPositiveButton("সেভ", null).create()
+            .setView(formScroll(box)).setNegativeButton("বাতিল", null).setPositiveButton("সেভ", null).create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val value = amount.text.toString().toDoubleOrNull()
@@ -581,81 +590,11 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                 }
                 dialog.dismiss()
                 viewModel.runTask("টাকা গ্রহণের হিসাব সেভ হয়েছে", "suppliers") {
-                    viewModel.repo.recordSupplierRemittance(s.id, value, method, ref.text.toString(), note.text.toString())
+                    viewModel.repo.recordSupplierRemittance(s.id, value, listOf("bkash", "nagad", "cash")[methodSpinner.selectedItemPosition], ref.text.toString(), note.text.toString())
                 }
             }
         }
         dialog.show()
-    }
-
-    private fun showSupplierPayDialog(s: Supplier) {
-        val box = formContainer()
-        val summary = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(16), dp(18), dp(16))
-            background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_luxury_header)
-        }
-        summary.addView(TextView(requireContext()).apply {
-            text = "বর্তমান বকেয়া"
-            textSize = 12f
-            setTextColor(android.graphics.Color.WHITE)
-        })
-        summary.addView(TextView(requireContext()).apply {
-            text = "৳${s.dueAmount.toInt()}"
-            textSize = 27f
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setTextColor(android.graphics.Color.WHITE)
-            setPadding(0, dp(6), 0, dp(5))
-        })
-        summary.addView(TextView(requireContext()).apply {
-            text = "মোট বিল ৳${s.total_bill.toInt()}   •   পরিশোধ ৳${s.total_paid.toInt()}"
-            textSize = 11f
-            setTextColor(android.graphics.Color.rgb(235, 229, 211))
-        })
-        box.addView(summary, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(18) })
-
-        val history = s.payment_history.takeLast(5).reversed().joinToString("\n") {
-            "৳${it.amount.toInt()}  •  ${it.date.take(10)}\n${it.note}"
-        }
-        if (history.isNotBlank()) {
-            box.addView(TextView(requireContext()).apply {
-                text = "সাম্প্রতিক পেমেন্ট"
-                textSize = 13f
-                setTypeface(null, android.graphics.Typeface.BOLD)
-                setTextColor(android.graphics.Color.rgb(31, 47, 70))
-                setPadding(0, 0, 0, dp(8))
-            })
-            box.addView(TextView(requireContext()).apply {
-                text = history
-                textSize = 12f
-                setTextColor(android.graphics.Color.rgb(100, 116, 139))
-                setLineSpacing(dp(5).toFloat(), 1f)
-                setPadding(dp(14), dp(12), dp(14), dp(12))
-                background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_glass_card)
-            }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(18) })
-        }
-
-        val amount = supplierField(
-            box, "পেমেন্টের পরিমাণ (৳) *", "",
-            android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
-        )
-        val note = supplierField(box, "পেমেন্ট নোট", "", multiline = true)
-        showValidatedForm(
-            AlertDialog.Builder(requireContext()).setTitle("সাপ্লায়ার পেমেন্ট • ${s.name}").setView(formScroll(box)),
-            validate = {
-                val value = amount.text.toString().toDoubleOrNull()
-                when {
-                    value == null || value <= 0 -> "পেমেন্টের পরিমাণ শূন্যের বেশি দিন।"
-                    value > s.dueAmount -> "পেমেন্টের পরিমাণ বর্তমান বকেয়ার চেয়ে বেশি হতে পারে না।"
-                    else -> null
-                }
-            },
-            onSave = {
-                viewModel.runTask("পেমেন্ট সেভ হয়েছে", "suppliers") {
-                    viewModel.repo.paySupplier(s, amount.text.toString().toDoubleOrNull() ?: 0.0, note.text.toString().trim())
-                }
-            }
-        )
     }
 
     private fun supplierField(
