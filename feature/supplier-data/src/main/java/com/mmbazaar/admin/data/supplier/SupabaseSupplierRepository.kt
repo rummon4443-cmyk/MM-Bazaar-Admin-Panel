@@ -8,10 +8,10 @@ import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.domain.supplier.SupplierRepository
 import com.mmbazaar.admin.data.supplier.SupplierBalancePolicy
 import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import java.text.SimpleDateFormat
