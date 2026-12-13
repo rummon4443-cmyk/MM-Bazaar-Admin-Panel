@@ -9,6 +9,7 @@ The app is being separated incrementally. Existing Android screens and Supabase 
 - `:feature:catalog-domain`: product filtering, Bengali/English search normalization and catalog search policy. Depends only on `:core:model`.
 - `:feature:orders-domain`: order list filtering policy. Depends only on `:core:model`.
 - `:feature:dashboard-domain`: dashboard statistics projection. Depends only on `:core:model`.
+- `:feature:supplier-domain`: pure supplier balance calculations. Depends only on `:core:model`.
 
 ## Dependency direction
 
@@ -17,7 +18,8 @@ The app is being separated incrementally. Existing Android screens and Supabase 
  ├── :core:model
  ├── :feature:catalog-domain ──> :core:model
  ├── :feature:orders-domain  ──> :core:model
- └── :feature:dashboard-domain ──> :core:model
+ ├── :feature:dashboard-domain ──> :core:model
+ └── :feature:supplier-domain ──> :core:model
 ```
 
 Domain modules must not depend on Android UI, Activities, Fragments, ViewModels, Supabase clients, or another feature module. Shared types belong in `:core:model`; feature-specific rules belong in their feature domain module.
