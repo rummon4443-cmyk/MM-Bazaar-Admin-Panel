@@ -37,12 +37,6 @@ import kotlinx.serialization.json.doubleOrNull
 
 
 
-internal fun ManagementListFragment.showCustomerOrders(u: AppUser) {
-        val list = viewModel.orders.value.filter { it.user_id == u.id || (u.phone.isNotBlank() && it.phone == u.phone) }
-        val msg = if (list.isEmpty()) "কোনো অর্ডার নেই" else list.joinToString("\n\n") { "#${it.id.take(8)} • ৳${it.total_amount.toInt()} (${it.status})" }
-        AlertDialog.Builder(requireContext()).setTitle("${u.name} - অর্ডার (${list.size})").setMessage(msg).setPositiveButton("বন্ধ", null).show()
-    }
-
 internal fun ManagementListFragment.showStaffDialog(s: StaffMember?) {
         val box = formContainer()
         val name = supplierField(box, "স্টাফের নাম *", s?.name ?: "")
@@ -90,46 +84,3 @@ internal fun ManagementListFragment.showStaffDialog(s: StaffMember?) {
         )
     }
 
-internal fun ManagementListFragment.openChatDialog(chat: ChatThread) {
-        viewModel.runTask("চ্যাট লোড হয়েছে", "chats") { customerViewModel.markChatRead(chat.id) }
-        val box = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(12), dp(18), dp(8))
-        }
-        val lv = ListView(requireContext()).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(360))
-            dividerHeight = dp(1)
-            isNestedScrollingEnabled = true
-        }
-        box.addView(lv)
-        val et = supplierField(box, "মেসেজ লিখুন *", "", multiline = true)
-
-        val job = viewLifecycleOwner.lifecycleScope.launch {
-            while (isActive) {
-                runCatching {
-                    val msgs = customerViewModel.fetchChatMessages(chat.id)
-                    val items = msgs.map { "${if (it.sender_id == "admin") "🟢 আপনি: " else "👤 কাস্টমার: "}${it.text}" }
-                    lv.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, items)
-                    if (items.isNotEmpty()) lv.setSelection(items.lastIndex)
-                }
-                delay(3000)
-            }
-        }
-        val dlg = AlertDialog.Builder(requireContext()).setTitle("💬 ${chat.user_name}")
-            .setView(box).setPositiveButton("পাঠান", null)
-            .setNegativeButton("বন্ধ") { d, _ -> job.cancel(); d.dismiss() }
-            .setOnDismissListener { job.cancel() }.create()
-        dlg.show()
-        dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            val txt = et.text.toString().trim()
-            if (txt.isBlank()) {
-                et.error = "মেসেজ লিখুন"
-                return@setOnClickListener
-            }
-            et.error = null
-            et.text.clear()
-            viewModel.runTask("মেসেজ পাঠানো হয়েছে", "chats") {
-                customerViewModel.sendAdminChat(chat.id, txt)
-            }
-        }
-    }
