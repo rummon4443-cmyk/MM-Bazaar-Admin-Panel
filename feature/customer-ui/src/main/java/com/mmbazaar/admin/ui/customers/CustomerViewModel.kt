@@ -46,46 +46,51 @@ class CustomerViewModel(app: Application) : AndroidViewModel(app) {
     val settings: StateFlow<GlobalSettings> = _settings.asStateFlow()
 
     fun refreshCustomerData() = viewModelScope.launch {
-        val usersRequest = async { repository.fetchUsers() }
-        val reviewsRequest = async { repository.fetchReviews() }
-        val chatsRequest = async { repository.fetchChats() }
-        val ordersRequest = async { repository.fetchCustomerOrders() }
-        val productsRequest = async { repository.fetchCustomerProducts() }
-        val settingsRequest = async { repository.fetchCustomerSettings() }
+        val usersRequest = async { runCatching { repository.fetchUsers() } }
+        val reviewsRequest = async { runCatching { repository.fetchReviews() } }
+        val chatsRequest = async { runCatching { repository.fetchChats() } }
+        val ordersRequest = async { runCatching { repository.fetchCustomerOrders() } }
+        val productsRequest = async { runCatching { repository.fetchCustomerProducts() } }
+        val settingsRequest = async { runCatching { repository.fetchCustomerSettings() } }
 
-        _users.value = usersRequest.await()
-        _reviews.value = reviewsRequest.await()
-        val chatList = chatsRequest.await()
-        _orders.value = ordersRequest.await()
-        _products.value = productsRequest.await()
-        val globalSettings = settingsRequest.await()
-        _settings.value = globalSettings
-        _chats.value = chatList
-        triggerWelcomeMessages(chatList, globalSettings)
+        usersRequest.await().onSuccess { _users.value = it }
+        reviewsRequest.await().onSuccess { _reviews.value = it }
+        ordersRequest.await().onSuccess { _orders.value = it }
+        productsRequest.await().onSuccess { _products.value = it }
+
+        val chatList = chatsRequest.await().getOrNull()
+        val globalSettings = settingsRequest.await().getOrNull()
+        if (globalSettings != null) _settings.value = globalSettings
+        if (chatList != null) {
+            _chats.value = chatList
+            globalSettings?.let { triggerWelcomeMessages(chatList, it) }
+        }
     }
 
     fun refreshUsers() = viewModelScope.launch {
-        val usersRequest = async { repository.fetchUsers() }
-        val ordersRequest = async { repository.fetchCustomerOrders() }
-        _users.value = usersRequest.await()
-        _orders.value = ordersRequest.await()
+        val usersRequest = async { runCatching { repository.fetchUsers() } }
+        val ordersRequest = async { runCatching { repository.fetchCustomerOrders() } }
+        usersRequest.await().onSuccess { _users.value = it }
+        ordersRequest.await().onSuccess { _orders.value = it }
     }
 
     fun refreshReviews() = viewModelScope.launch {
-        val reviewsRequest = async { repository.fetchReviews() }
-        val productsRequest = async { repository.fetchCustomerProducts() }
-        _reviews.value = reviewsRequest.await()
-        _products.value = productsRequest.await()
+        val reviewsRequest = async { runCatching { repository.fetchReviews() } }
+        val productsRequest = async { runCatching { repository.fetchCustomerProducts() } }
+        reviewsRequest.await().onSuccess { _reviews.value = it }
+        productsRequest.await().onSuccess { _products.value = it }
     }
 
     fun refreshChats() = viewModelScope.launch {
-        val chatsRequest = async { repository.fetchChats() }
-        val settingsRequest = async { repository.fetchCustomerSettings() }
-        val chatList = chatsRequest.await()
-        val globalSettings = settingsRequest.await()
-        _chats.value = chatList
-        _settings.value = globalSettings
-        triggerWelcomeMessages(chatList, globalSettings)
+        val chatsRequest = async { runCatching { repository.fetchChats() } }
+        val settingsRequest = async { runCatching { repository.fetchCustomerSettings() } }
+        val chatList = chatsRequest.await().getOrNull()
+        val globalSettings = settingsRequest.await().getOrNull()
+        if (globalSettings != null) _settings.value = globalSettings
+        if (chatList != null) {
+            _chats.value = chatList
+            globalSettings?.let { triggerWelcomeMessages(chatList, it) }
+        }
     }
 
     private suspend fun triggerWelcomeMessages(
