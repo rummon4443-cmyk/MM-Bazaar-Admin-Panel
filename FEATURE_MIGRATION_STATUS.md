@@ -290,3 +290,35 @@ Append a dated entry under **Work log / Handoff history** using this template:
   2. Keep Finance and Customer UI modules as a separate follow-on step; do not create cross-feature UI dependencies to shortcut the move.
 - Handoff note:
   - Continue from commit `7462b24a12d1e6695e8d5fbb047d9acb927de1b6` plus this status update. The contract ownership step is implemented, but compilation remains unverified.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43
+- Starting commit: `5e32008e745dacbd328c18af35cd63e9eced7f3c`
+- Ending commit: <recorded by this status-document commit>
+- Scope: Trace current ViewModel construction and app composition wiring after domain-contract extraction.
+- Changed files:
+  - `FEATURE_MIGRATION_STATUS.md` — recorded the verified construction/lifecycle findings and refined the next migration step.
+- Completed:
+  - Inspected `feature/admin-shell-ui/.../MainActivity.kt`, `feature/admin-shell-ui/build.gradle.kts`, and `core/state/.../AdminViewModel.kt`.
+  - Confirmed the app currently uses Android's default `by viewModels()` factory for AdminViewModel and `activityViewModels()` in feature fragments for FinanceViewModel/CustomerViewModel.
+  - Confirmed no custom ViewModelFactory or dependency injection/composition provider exists in the app shell.
+  - Confirmed MainActivity owns AdminViewModel, starts the shared sync/realtime lifecycle, and feature ViewModels independently instantiate SupabaseClient + AdminRepository.
+  - Confirmed admin-shell-ui already depends on feature UI modules and data/repository, while dashboard-ui and management-ui also depend directly on data/repository. Moving factories into admin-shell-ui would create a reverse dependency from feature UI to shell, so that is not a valid composition location.
+- In progress:
+  - Select a composition root accessible without introducing a feature-to-shell dependency; then inject repositories into feature ViewModels and preserve activity-scoped lifecycle behavior.
+- Pending:
+  - No additional Kotlin/Gradle files changed in this trace step.
+  - No custom factory/provider has been implemented yet.
+- Verification:
+  - MainActivity, AdminViewModel, and module dependency files fetched and inspected from the current branch.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Architecture decision:
+  - Do not place feature repository construction in admin-shell-ui if feature fragments need to call it; that creates a dependency cycle.
+  - The composition boundary must be a lower-level shared module or an application-level provider passed through a stable factory contract. Keep feature UI unaware of another feature's data implementation.
+- Next action:
+  1. Inspect `core/state/build.gradle.kts`, `core/state` package boundaries, and existing application class/manifest to choose the lowest safe composition module.
+  2. Add repository provider/factory wiring there, then remove direct SupabaseClient/AdminRepository construction from FinanceViewModel and CustomerViewModel without changing their activity scope.
+- Handoff note:
+  - Continue from the verified default-factory/no-DI finding. Do not re-audit MainActivity or invent a shell-to-feature dependency.
