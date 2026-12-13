@@ -322,3 +322,44 @@ Append a dated entry under **Work log / Handoff history** using this template:
   2. Add repository provider/factory wiring there, then remove direct SupabaseClient/AdminRepository construction from FinanceViewModel and CustomerViewModel without changing their activity scope.
 - Handoff note:
   - Continue from the verified default-factory/no-DI finding. Do not re-audit MainActivity or invent a shell-to-feature dependency.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43
+- Starting commit: `1eae0456551ab1a3725f9cde22bfbf83a363f723`
+- Ending commit: <recorded by this status-document commit>
+- Scope: Add application composition-root injection for Finance and Customer feature repositories.
+- Changed files:
+  - `core/state/src/main/java/com/mmbazaar/admin/ui/FeatureRepositoryOwner.kt` — added the shared application-to-feature repository contract.
+  - `core/state/build.gradle.kts` — added Finance and Customer domain dependencies for the contract types.
+  - `app/build.gradle.kts` — added direct composition-root dependencies.
+  - `app/src/main/java/com/mmbazaar/admin/MMBazaarAdminApp.kt` — application now lazily provides feature repositories backed by the existing legacy adapters.
+  - `feature/dashboard-ui/src/main/java/com/mmbazaar/admin/ui/dashboard/FinanceViewModel.kt` — now receives FinanceRepository from the Application contract.
+  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/customers/CustomerViewModel.kt` — now receives CustomerRepository from the Application contract.
+  - `FEATURE_MIGRATION_STATUS.md` — this work log.
+- Completed:
+  - Added an application composition contract in core/state, below feature UI and app shell, avoiding a feature-ui -> admin-shell-ui dependency.
+  - MMBazaarAdminApp implements the contract and lazily creates Finance and Customer legacy adapters.
+  - FinanceViewModel and CustomerViewModel no longer construct SupabaseClient, AdminRepository, or Legacy*Repository directly.
+  - Existing Android activityViewModels()/default ViewModel lifecycle remains unchanged.
+  - Separate AdminRepository/SupabaseClient instances are retained for Finance and Customer, matching the prior per-ViewModel construction pattern and avoiding unintended shared repository state.
+- In progress:
+  - Move Finance and Customer screens/ViewModels into dedicated feature UI modules once module wiring and resource ownership are mapped.
+  - Replace legacy adapters with independent feature data implementations in later slices.
+- Pending / not changed:
+  - LegacyFinanceRepository and LegacyCustomerRepository still delegate to AdminRepository; this step changes construction ownership, not backend implementation.
+  - No Finance/Customer UI module has been created yet.
+  - No Supabase query, table/RPC name, payload, serialization, cache, accounting, role-check, navigation or visible UI behavior was intentionally changed.
+- Verification:
+  - GitHub source and Gradle file writes succeeded.
+  - App manifest was inspected and confirms `MMBazaarAdminApp` is the configured Application class.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - The new dependency and Kotlin source wiring has not yet been compile-verified. Verify before continuing with further module moves.
+  - Any alternate test Application must implement FeatureRepositoryOwner when instantiating these ViewModels.
+- Next action:
+  1. Inspect and map Finance/Customer screen resource and navigation ownership, then create dedicated `:feature:finance-ui` and `:feature:customer-ui` modules and relocate the respective ViewModels/screens with minimal import/resource changes.
+  2. Keep the current legacy adapters as compatibility implementations until dedicated feature data modules are ready.
+- Handoff note:
+  - Continue from the application composition-root implementation at commit `051a090a83133cea8074819bc1ae44cdae70b041`. Compile verification is still pending and must not be claimed.
