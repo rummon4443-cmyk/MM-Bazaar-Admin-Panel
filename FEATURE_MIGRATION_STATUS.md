@@ -63,3 +63,44 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 ## Completion reporting
 
 Do not publish a numeric completion percentage until the feature-level deliverables above have been audited and the verification status is known. Report completed, in-progress, pending and unverified work separately.
+
+
+## Target feature architecture (accepted requirements)
+
+The final structure is feature-first. ViewModels are source files inside their owning UI module, never loose Kotlin files beside Gradle modules.
+
+```text
+feature/
+  dashboard/{dashboard-ui,dashboard-domain,dashboard-data}/
+  orders/{orders-ui,orders-domain,orders-data}/
+  catalog/{catalog-ui,catalog-domain,catalog-data}/
+  supplier/{supplier-ui,supplier-domain,supplier-data}/
+  inventory/{inventory-ui,inventory-domain,inventory-data}/
+  finance/{finance-ui,finance-domain,finance-data}/
+  customers/{customer-ui,customer-domain,customer-data}/
+  settings/{settings-ui,settings-domain,settings-data}/
+```
+
+ViewModel source locations:
+- `feature/dashboard/dashboard-ui/src/main/.../DashboardViewModel.kt`
+- `feature/orders/orders-ui/src/main/.../OrdersViewModel.kt`
+- `feature/catalog/catalog-ui/src/main/.../CatalogViewModel.kt`
+- `feature/supplier/supplier-ui/src/main/.../SupplierViewModel.kt`
+- `feature/inventory/inventory-ui/src/main/.../InventoryViewModel.kt`
+- `feature/finance/finance-ui/src/main/.../FinanceViewModel.kt`
+- `feature/customers/customer-ui/src/main/.../CustomerViewModel.kt`
+- `feature/settings/settings-ui/src/main/.../SettingsViewModel.kt`
+
+### Architecture acceptance criteria
+1. Every ViewModel is compiled as part of its feature's `*-ui` Gradle module and lives in that module's source set/package. No standalone `.kt` files at a feature directory root.
+2. Finance and Customers receive their own UI modules/packages. Their screens, cards, adapters and UI state must not remain hidden inside dashboard or generic management UI.
+3. Cross-feature collaboration follows dependency inversion. A feature may depend on another feature's exported domain contract (or a stable event contract), but must never depend on or call another feature's data module/implementation.
+4. Each feature's data module implements its own domain repository interfaces. UI depends on its own domain contracts; data implementations are wired at the composition root.
+5. Gradle dependency direction is enforced: `*-ui -> own domain`, `*-data -> own domain`; cross-feature dependencies may target exported domain APIs only. No UI-to-data or data-to-other-feature-data edges.
+6. Move existing modules/packages incrementally, updating `settings.gradle.kts`, Gradle project paths, namespaces, dependency injection/manual construction and imports together. Preserve public APIs and existing screen IDs during each move.
+7. Do not create a duplicate feature implementation during migration. Retire `:feature:management-ui` only after its remaining screens are assigned to their owning feature UI modules and navigation is rewired.
+
+### Current gap against target
+The current repository still has flat modules such as `:feature:dashboard-ui` and a shared `:feature:management-ui`; it has no dedicated finance-ui or customer-ui module. The existing feature ViewModels are already inside UI source sets, but some remain in dashboard/management packages and are not yet fully feature-owned. Existing domain modules are unevenly named/located, and dedicated per-feature data modules have not been extracted. The compatibility adapters still delegate to `AdminRepository`.
+
+These are target-state requirements, not claims that the migration is already complete. Apply them in small dependency-safe steps, then run module verification before changing the PR out of Draft.
