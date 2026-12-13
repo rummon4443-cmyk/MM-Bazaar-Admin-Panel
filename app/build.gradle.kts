@@ -29,6 +29,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":feature:admin-ui"))
     implementation(project(":core:model"))
     implementation(project(":core:data"))
     implementation(project(":core:state"))
