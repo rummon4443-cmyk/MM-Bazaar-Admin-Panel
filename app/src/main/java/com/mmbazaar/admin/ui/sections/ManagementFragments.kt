@@ -362,18 +362,18 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         dialog.show()
     }
 
-    private fun formContainer(): LinearLayout = LinearLayout(requireContext()).apply {
+    internal fun formContainer(): LinearLayout = LinearLayout(requireContext()).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(18), dp(10), dp(18), dp(18))
         clipToPadding = false
     }
 
-    private fun formScroll(content: View): ScrollView = ScrollView(requireContext()).apply {
+    internal fun formScroll(content: View): ScrollView = ScrollView(requireContext()).apply {
         isFillViewport = true
         addView(content)
     }
 
-    private fun showValidatedForm(
+    internal fun showValidatedForm(
         builder: AlertDialog.Builder,
         validate: () -> String?,
         onSave: () -> Unit
