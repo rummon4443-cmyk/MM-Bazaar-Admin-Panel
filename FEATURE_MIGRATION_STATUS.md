@@ -685,3 +685,37 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Extract Orders list state/refresh away from AdminViewModel, then replace the transitional orders-data adapter with direct Supabase operations while preserving all current order/refund/fulfillment semantics.
 - Handoff note:
   - Orders domain and feature data boundary are now established, but implementation is transitional. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Scope: Replace the transitional Orders data adapter with a direct feature-owned Supabase implementation.
+- Changed files:
+  - `feature/orders-data/src/main/java/com/mmbazaar/admin/data/orders/SupabaseOrdersRepository.kt` — implemented all OrdersRepository operations directly on SupabaseClient.
+  - `feature/orders-data/src/main/java/com/mmbazaar/admin/data/orders/LegacyOrdersDataRepository.kt` — removed the transitional wrapper around LegacyOrdersRepository/AdminRepository.
+  - `feature/orders-data/build.gradle.kts` — removed data:repository dependency and retained the direct serialization dependency.
+  - `app/src/main/java/com/mmbazaar/admin/MMBazaarAdminApp.kt` — composes SupabaseOrdersRepository directly.
+  - `app/build.gradle.kts` — exposes orders-domain directly to the application composition source.
+  - `FEATURE_MIGRATION_STATUS.md` — recorded the direct Orders implementation.
+- Completed:
+  - Orders data no longer depends on the monolithic data/repository module.
+  - Direct implementation preserves `admin_get_orders`, 500-row Range pagination, the `orders` cache key, and the prior cache decode fallback.
+  - Preserved RPC names and parameter keys for order status, refunds, order deletion, notes, supplier fulfillment and courier dispatch.
+  - Preserved the same best-effort activity log writes and UTC timestamp format for operations that previously logged activity.
+  - OrdersViewModel consumes the application-provided OrdersRepository; the feature data module implements the domain contract directly.
+- Pending / not changed:
+  - OrdersFragment still reads shared order list/filter/settings state from AdminViewModel; the screen's list/query state migration is pending.
+  - Management-ui still has its legacy order operations adapter for refund and other management flows; retire it only after those screens migrate.
+  - No RPC names/signatures, payload keys, cache key names, order status/refund semantics, supplier fulfillment fields or courier behavior were changed.
+- Verification:
+  - Confirmed all nine OrdersRepository methods are implemented by SupabaseOrdersRepository.
+  - Confirmed orders-data no longer declares data:repository dependency, OrdersViewModel no longer constructs AdminRepository, and application composition uses SupabaseOrdersRepository.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - Direct Supabase implementation and revised dependency graph have not been compiled or integration-tested against the backend.
+  - Orders UI still uses AdminViewModel for list state, so the feature's full UI/data isolation is not complete.
+- Next action:
+  1. Extract the OrdersFragment list/query/refresh state into OrdersViewModel and an orders-owned UI state flow. Then continue Catalog and Supplier repository boundaries.
+- Handoff note:
+  - Orders now has a direct feature-owned data implementation. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
