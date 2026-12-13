@@ -259,20 +259,27 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
         else if (sizes.isNotEmpty()) sizes.forEach { combos.add("$it|") }
         else if (colors.isNotEmpty()) colors.forEach { combos.add("|$it") }
         combos.forEach { key ->
-            val row = LinearLayout(requireContext()).apply { orientation = LinearLayout.HORIZONTAL }
+            val row = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+            }
             val lbl = TextView(requireContext()).apply {
                 text = key.replace("|", " / ").trim(' ', '/')
                 textSize = 13f
                 setTextColor(android.graphics.Color.rgb(49, 68, 92))
                 gravity = android.view.Gravity.CENTER_VERTICAL
-                layoutParams = LinearLayout.LayoutParams(0, dp(46), 0.58f)
+                layoutParams = LinearLayout.LayoutParams(0, dp(54), 0.58f)
             }
             val et = EditText(requireContext()).apply {
                 hint = "স্টক"
                 inputType = InputType.TYPE_CLASS_NUMBER
                 setText(existing[key]?.toString() ?: "0")
-                minHeight = dp(46)
-                layoutParams = LinearLayout.LayoutParams(0, dp(46), 0.42f)
+                minHeight = dp(54)
+                textSize = 14f
+                setTextColor(android.graphics.Color.rgb(31, 41, 55))
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+                background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_login_field)
+                layoutParams = LinearLayout.LayoutParams(0, dp(54), 0.42f)
             }
             variantInputs[key] = et; row.addView(lbl); row.addView(et)
             binding.llVariantGrid.addView(row)
