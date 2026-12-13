@@ -46,7 +46,7 @@ data class RowUi(
     val onRowClick: (() -> Unit)? = null
 )
 
-internal private class SimpleRowAdapter(
+internal class SimpleRowAdapter(
     private val onCountChanged: (Int) -> Unit
 ) : RecyclerView.Adapter<SimpleRowAdapter.VH>() {
     private var list = emptyList<RowUi>()
