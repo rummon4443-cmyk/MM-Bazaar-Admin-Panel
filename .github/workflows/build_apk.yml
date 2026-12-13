@@ -28,6 +28,7 @@ jobs:
           :feature:catalog-domain:test
           :feature:orders-domain:test
           :feature:dashboard-domain:test
+          :feature:supplier-domain:test
 
       - name: Build Debug APK
         run: gradle assembleDebug
