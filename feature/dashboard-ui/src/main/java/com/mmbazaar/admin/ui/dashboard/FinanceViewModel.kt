@@ -5,7 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.data.repository.AdminRepository
 import com.mmbazaar.admin.data.repository.LegacyFinanceRepository
-import com.mmbazaar.admin.data.repository.contracts.FinanceRepository
+import com.mmbazaar.admin.domain.finance.FinanceRepository
 
 /** Finance feature command boundary used by dashboard expense controls. */
 class FinanceViewModel(app: Application) : AndroidViewModel(app) {
