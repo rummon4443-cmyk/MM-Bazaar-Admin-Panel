@@ -57,17 +57,13 @@ class CatalogViewModel(app: Application) : AndroidViewModel(app) {
     val filteredProducts: StateFlow<List<Product>> = combine(
         products, categories, productSearchQuery.debounce(250), productFilter
     ) { productList, categoryList, query, filter ->
-        listOf(productList, categoryList, query, filter)
-    }.mapLatest { values ->
-        @Suppress("UNCHECKED_CAST")
-        val productList = values[0] as List<Product>
-        @Suppress("UNCHECKED_CAST")
-        val categoryList = values[1] as List<Category>
-        val query = values[2] as String
-        val filter = values[3] as ProductFilter
-        val rankedIds = if (query.isBlank()) emptyList() else
-            safeFetch { repository.searchProductIds(query) }.getOrNull().orEmpty()
-        ProductFilterPolicy.filterProducts(productList, categoryList, query, filter, rankedIds)
+        CatalogFilterInput(productList, categoryList, query, filter)
+    }.mapLatest { input ->
+        val rankedIds = if (input.query.isBlank()) emptyList() else
+            safeFetch { repository.searchProductIds(input.query) }.getOrNull().orEmpty()
+        ProductFilterPolicy.filterProducts(
+            input.products, input.categories, input.query, input.filter, rankedIds
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _products.value)
 
     fun refreshCatalogData() = viewModelScope.launch {
@@ -148,3 +144,10 @@ class CatalogViewModel(app: Application) : AndroidViewModel(app) {
         Result.failure(error)
     }
 }
+
+private data class CatalogFilterInput(
+    val products: List<Product>,
+    val categories: List<Category>,
+    val query: String,
+    val filter: ProductFilter
+)
