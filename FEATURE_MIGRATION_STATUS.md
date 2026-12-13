@@ -2277,3 +2277,31 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Verification: Run #89 failed at Settings Data compilation. Dashboard UI compilation is now confirmed to have completed successfully in this run; the Dashboard domain tests also passed. The new Settings dependency correction still requires a fresh full workflow run. No full-build success claim.
 - No APK build, device verification, PR merge, backend contract or accounting formula change.
 - Next action: inspect the workflow triggered by this correction and fix only the next confirmed blocker. Keep PR #43 Draft.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- CI failure inspected: Run #94 (`49165761835`), job `151244794954`, checked-out source commit `6301f4d729c6c957171cccbb97d01901f06f8827`.
+- Confirmed progress: Settings Data, Dashboard Domain tests, Finance/Customer/Supplier/Operations/Inventory UI, Marketing UI, Catalog/Orders/Supplier/Finance/Customer/Inventory data modules shown in the log compile. The run failed in Dashboard UI, Catalog UI and Orders UI.
+- Exact failures found:
+  - DashboardFragment referenced an undefined `ordersFeatureViewModel` for the two dashboard order shortcuts.
+  - CategoryManagementFragment, ProductsFragment, OrdersFragment and RefundManagementFragment destructured toast events but discarded the Boolean error flag before passing `isError` to AdminToast.
+  - ProductsFragment called a nonexistent `CatalogViewModel.refreshTable` instead of the existing `refreshCatalogTable` API.
+- Changed files:
+  - `core/ui/src/main/java/com/mmbazaar/admin/ui/AdminNavigator.kt` — added `openOrdersWithFilter(status, backStackName)` to expose an initial order filter without coupling Dashboard UI to Orders UI.
+  - `feature/admin-shell-ui/src/main/java/com/mmbazaar/admin/ui/MainActivity.kt` — implemented the new navigation handoff in the shell, setting OrdersViewModel filter/search state before opening Orders.
+  - `feature/dashboard-ui/src/main/java/com/mmbazaar/admin/ui/dashboard/DashboardFragment.kt` — routed dashboard statistic/alert shortcuts through AdminNavigator, preserving pending/all filters.
+  - `feature/catalog-ui/src/main/java/com/mmbazaar/admin/ui/products/CategoryManagementFragment.kt` — forwards the actual toast error flag.
+  - `feature/catalog-ui/src/main/java/com/mmbazaar/admin/ui/products/ProductsFragment.kt` — forwards toast error state and awaits the existing `refreshCatalogTable("products")` operation after category approval.
+  - `feature/orders-ui/src/main/java/com/mmbazaar/admin/ui/orders/OrdersFragment.kt` and `RefundManagementFragment.kt` — forward the actual toast error flag.
+  - `FEATURE_MIGRATION_STATUS.md` — records this CI failure and all corrections.
+- Architecture / behavior:
+  - Dashboard UI no longer needs to know about or instantiate the Orders feature ViewModel. The application shell owns the cross-feature navigation handoff through AdminNavigator.
+  - Existing status filter and search reset behavior for Dashboard shortcuts is preserved.
+  - Toast success/error presentation now receives the actual event Boolean; refresh uses the already exposed Catalog ViewModel API.
+  - No database, Supabase, accounting, settlement, serialization or API contract was changed.
+- Verification:
+  - Run #94 failed at Dashboard UI, Catalog UI and Orders UI Kotlin compilation with the errors listed above. Settings Data now compiles with the direct coroutine dependency.
+  - Corrective source commits have been pushed; the latest full verification must be inspected before claiming these fixes compile.
+  - No APK build, device verification or PR merge.
+- Next action: inspect the newest workflow run for these source commits; continue with any newly confirmed compiler/test failures, then audit remaining architecture and feature behavior gaps. Keep PR #43 Draft.
