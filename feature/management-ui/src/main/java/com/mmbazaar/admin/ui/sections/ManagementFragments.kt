@@ -21,7 +21,6 @@ import com.mmbazaar.admin.presentation.databinding.FragmentSettingsBinding
 import com.mmbazaar.admin.presentation.databinding.FragmentTogglesBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
 import com.mmbazaar.admin.ui.AdminViewModel
-import com.mmbazaar.admin.ui.catalog.CatalogManagementViewModel
 import com.mmbazaar.admin.ui.marketing.MarketingViewModel
 import com.mmbazaar.admin.ui.orders.ManagementOrdersViewModel
 import com.mmbazaar.admin.util.AdminUtils
@@ -45,7 +44,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
     private val binding get() = _binding!!
     internal val viewModel: AdminViewModel by activityViewModels()
 
-    internal val catalogManagementViewModel: CatalogManagementViewModel by activityViewModels()
     internal val marketingViewModel: MarketingViewModel by activityViewModels()
     internal val ordersFeatureViewModel: ManagementOrdersViewModel by activityViewModels()
     internal val settingsViewModel: com.mmbazaar.admin.ui.settings.SettingsViewModel by activityViewModels()
@@ -90,7 +88,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         binding.tvSecHeader.text = mapOf(
             "refunds" to "🔄 রিফান্ড রিকোয়েস্ট",
             "bundles" to "🎁 বান্ডেল ও হোম অফার",
-            "categories" to "📑 ক্যাটাগরি",
             "banners" to "🎨 ব্যানার",
             "ads" to "📣 বিজ্ঞাপন পরিচালনা",
             "coupons" to "🎟️ কুপন",
@@ -98,16 +95,14 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         binding.tvSecDescription.text = mapOf(
             "refunds" to "রিফান্ড রিকোয়েস্ট যাচাই, অনুমোদন ও প্রত্যাখ্যান করুন",
             "bundles" to "বান্ডেল তৈরি করুন এবং হোমপেজ অফার আপডেট করুন",
-            "categories" to "ক্যাটাগরি তৈরি, সাজানো ও সক্রিয়তা নিয়ন্ত্রণ করুন",
             "banners" to "হোমপেজের স্লাইডার ব্যানার পরিচালনা করুন",
             "ads" to "হোম স্ক্রিনের বিজ্ঞাপন, ছবি, CTA, লিংক ও সক্রিয়তা নিয়ন্ত্রণ করুন",
             "coupons" to "ডিসকাউন্ট কোড, সীমা ও ব্যবহার পর্যবেক্ষণ করুন",
         )[key] ?: "এই সেকশনের তথ্য ও কার্যক্রম পরিচালনা করুন"
 
-        binding.fabAdd.visibility = if (key in listOf("bundles", "categories", "banners", "ads", "coupons")) View.VISIBLE else View.GONE
+        binding.fabAdd.visibility = if (key in listOf("bundles", "banners", "ads", "coupons")) View.VISIBLE else View.GONE
         binding.fabAdd.setOnClickListener {
             when (key) {
-                "categories" -> showCategoryDialog(null)
                 "banners" -> showBannerDialog(null)
                 "ads" -> showAdDialog(null)
                 "coupons" -> showCouponDialog(null)
@@ -169,18 +164,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                                     viewModel.runTask("রিফান্ড রিজেক্ট", "orders") {
                                         ordersFeatureViewModel.handleRefund(o, "rejected")
                                     }
-                                }
-                            }
-                        ))
-                    }))
-                }
-                "categories" -> viewModel.categories.collectLatest { cats ->
-                    adapter.submit(filterRows(cats.map { c ->
-                        RowUi(c.name, "অর্ডার: ${c.sort_order} • ${if (c.is_active) "সক্রিয়" else "নিষ্ক্রিয়"}", actions = listOf(
-                            "এডিট" to { showCategoryDialog(c) },
-                            "ডিলিট" to {
-                                confirmDestructive("ক্যাটাগরি ডিলিট", "${c.name} ক্যাটাগরিটি মুছে ফেলবেন?") {
-                                    viewModel.runTask("ডিলিট হয়েছে", "categories") { catalogManagementViewModel.deleteCategory(c.id) }
                                 }
                             }
                         ))

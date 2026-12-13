@@ -37,41 +37,6 @@ import kotlinx.serialization.json.doubleOrNull
 
 
 
-internal fun ManagementListFragment.showCategoryDialog(c: Category?) {
-        val box = formContainer()
-        val name = supplierField(box, "ক্যাটাগরির নাম *", c?.name ?: "")
-        val order = supplierField(
-            box, "সাজানোর ক্রম", (c?.sort_order ?: 1).toString(),
-            android.text.InputType.TYPE_CLASS_NUMBER
-        )
-        val active = CheckBox(requireContext()).apply {
-            text = "ক্যাটাগরি সক্রিয়"
-            isChecked = c?.is_active ?: true
-            setPadding(dp(2), dp(10), dp(2), dp(8))
-        }
-        box.addView(active)
-        showValidatedForm(
-            AlertDialog.Builder(requireContext()).setTitle(if (c == null) "নতুন ক্যাটাগরি" else "ক্যাটাগরি এডিট").setView(formScroll(box)),
-            validate = {
-                when {
-                    name.text.toString().trim().isBlank() -> "ক্যাটাগরির নাম লিখুন।"
-                    (order.text.toString().toIntOrNull() ?: -1) < 0 -> "সাজানোর ক্রম শূন্য বা তার বেশি দিন।"
-                    else -> null
-                }
-            },
-            onSave = {
-                viewModel.runTask("ক্যাটাগরি সেভ হয়েছে", "categories") {
-                    catalogManagementViewModel.saveCategory(
-                        c?.id,
-                        name.text.toString().trim(),
-                        order.text.toString().toIntOrNull() ?: 1,
-                        active.isChecked
-                    )
-                }
-            }
-        )
-    }
-
 internal fun ManagementListFragment.showBannerDialog(b: Banner?) {
         val box = formContainer()
         val title = supplierField(box, "ব্যানারের শিরোনাম", b?.title ?: "")

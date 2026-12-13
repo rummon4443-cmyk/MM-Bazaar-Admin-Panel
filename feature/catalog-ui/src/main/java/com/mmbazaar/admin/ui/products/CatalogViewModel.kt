@@ -103,6 +103,10 @@ class CatalogViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    suspend fun saveCategory(id: String?, name: String, order: Int, active: Boolean) =
+        repository.saveCategory(id, name, order, active)
+    suspend fun deleteCategory(id: String) = repository.deleteCategory(id)
+
     suspend fun adjustSimpleStock(id: String, current: Int, delta: Int) =
         repository.adjustSimpleStock(id, current, delta)
     suspend fun deleteProduct(id: String) = repository.deleteProduct(id)

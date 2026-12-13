@@ -19,6 +19,7 @@ import com.mmbazaar.admin.ui.dashboard.DashboardFragment
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
 import com.mmbazaar.admin.ui.sections.ManagementListFragment
+import com.mmbazaar.admin.ui.products.CategoryManagementFragment
 import com.mmbazaar.admin.ui.staff.OperationsListFragment
 import com.mmbazaar.admin.ui.customers.CustomerListFragment
 import com.mmbazaar.admin.ui.finance.FinanceFragment
@@ -215,6 +216,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
         when (key) {
             "orders" -> openOrders("section-orders")
             "products" -> openProducts("section-products")
+            "categories" -> openLocalSection(CategoryManagementFragment(), key)
             "ownproducts" -> openLocalSection(OwnInventoryFragment(), key)
             "settings" -> openLocalSection(SettingsFragment(), key)
             "toggles" -> openLocalSection(TogglesFragment(), key)
