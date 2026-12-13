@@ -68,7 +68,8 @@ begin
   if p_collected_amount < 0 or p_product_cost < 0 or p_delivery_cost < 0 or coalesce(p_other_deductions,0) < 0 then raise exception 'অবৈধ টাকার পরিমাণ'; end if;
   if p_collected_amount - p_product_cost - p_delivery_cost - coalesce(p_other_deductions,0) < 0 then raise exception 'সাপ্লায়ারের কাটা খরচ সংগ্রহ করা টাকার বেশি হতে পারে না'; end if;
   if not exists (select 1 from public.orders where id=p_order_id) then raise exception 'অর্ডার পাওয়া যায়নি'; end if;
-  if not exists (select 1 from public.suppliers where id=p_supplier_id) then raise exception 'সাপ্লায়ার পাওয়া যায়নি'; end if;
+  perform 1 from public.suppliers where id=p_supplier_id for update;
+  if not found then raise exception 'সাপ্লায়ার পাওয়া যায়নি'; end if;
   insert into public.supplier_cod_settlements(supplier_id,order_id,supplier_order_ref,collected_amount,product_cost,delivery_cost,other_deductions,note,created_by)
   values(p_supplier_id,p_order_id,left(coalesce(p_supplier_order_ref,''),200),p_collected_amount,p_product_cost,p_delivery_cost,coalesce(p_other_deductions,0),left(coalesce(p_note,''),2000),auth.uid())
   returning id into v_id;
