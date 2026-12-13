@@ -23,6 +23,7 @@ dependencies {
     implementation(project(":feature:orders-ui"))
     implementation(project(":feature:catalog-ui"))
     implementation(project(":feature:management-ui"))
+    implementation(project(":feature:customer-ui"))
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.fragment:fragment-ktx:1.8.5")
