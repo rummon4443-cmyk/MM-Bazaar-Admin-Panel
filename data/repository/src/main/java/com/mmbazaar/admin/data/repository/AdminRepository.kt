@@ -17,7 +17,17 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
-class AdminRepository(val client: SupabaseClient) {
+class AdminRepository(val client: SupabaseClient) :
+    AuthRepository,
+    OrdersRepository,
+    CatalogRepository,
+    SupplierRepository,
+    InventoryRepository,
+    FinanceRepository,
+    CustomerRepository,
+    MarketingRepository,
+    SettingsRepository,
+    OperationsRepository {
     private val j = client.json
 
     private suspend inline fun <reified T> fetchAllRows(path: String): List<T> {

@@ -7,9 +7,9 @@ The Android app is split into application shell, shared core, data/repository, d
 - `:app`: thin Android application shell, manifest and application startup.
 - `:core:model`: shared serializable data models, roles/access policies and common projections.
 - `:core:data`: Supabase transport, authentication/session storage, cache and realtime client.
-- `:core:state`: AdminViewModel and app state orchestration.
+- `:core:state`: legacy AdminViewModel compatibility facade and shared app/session orchestration. Feature-owned ViewModels are introduced as each screen migrates; the monolith is not considered fully removed yet.
 - `:core:ui`: shared Android resources, view bindings, AdminNavigator contract, UI utilities, invoice renderer and shared drawables.
-- `:data:repository`: AdminRepository facade, pagination, RPC orchestration, storage uploads and backend operations.
+- `:data:repository`: legacy AdminRepository implementation plus feature-scoped repository contracts under `contracts/`. The contracts are separated by feature boundary; adapters/implementations and screen migration are the next extraction stage.
 - `:feature:dashboard-domain`, `:feature:orders-domain`, `:feature:catalog-domain`, `:feature:supplier-domain`, `:feature:finance-domain`, `:feature:customer-domain`, `:feature:inventory-domain`: pure business rules and projections.
 - `:feature:dashboard-ui`: dashboard screen and analytics presentation.
 - `:feature:orders-ui`: order list, details and order workflow presentation.
@@ -38,6 +38,8 @@ The Android app is split into application shell, shared core, data/repository, d
 :core:state ────────────> lifecycle + repository + domain policies
 :core:data ─────────────> Android Context + OkHttp + Coroutines + Serialization
 ```
+
+Repository boundary status: `AdminRepository` currently implements the feature-scoped interfaces as a compatibility implementation. This preserves every existing call path while allowing feature ViewModels to depend on only their own repository contract. The implementation is intentionally transitional; moving each feature's backend implementation into its own data module is a follow-up extraction, not yet claimed complete.
 
 Screen modules do not instantiate other feature screens directly. They use `AdminNavigator` from `:core:ui`; the application shell owns navigation and injects the appropriate screen. This keeps feature code independently changeable and avoids circular UI dependencies.
 
