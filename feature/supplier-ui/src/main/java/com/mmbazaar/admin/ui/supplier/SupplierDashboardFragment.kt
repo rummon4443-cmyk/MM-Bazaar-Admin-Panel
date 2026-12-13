@@ -28,7 +28,6 @@ import com.mmbazaar.admin.presentation.R
 import com.mmbazaar.admin.data.model.ResellhatSyncRun
 import com.mmbazaar.admin.data.model.Supplier
 import com.mmbazaar.admin.data.supplier.SupplierBalancePolicy
-import com.mmbazaar.admin.ui.AdminViewModel
 import kotlinx.serialization.json.*
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -36,7 +35,6 @@ import java.util.Date
 import java.util.Locale
 
 class SupplierDashboardFragment : Fragment() {
-    private val viewModel: AdminViewModel by activityViewModels()
     private val supplierViewModel: SupplierViewModel by viewModels()
     private var supplierId: String = ""
     private lateinit var content: LinearLayout
@@ -75,31 +73,22 @@ class SupplierDashboardFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        // Dashboard data is remote and may be unavailable (for example, a reporting
-        // table permission or network error). Never let an uncaught fetch exception
-        // terminate the Android process while this screen is opening.
+        supplierViewModel.refreshSupplierDashboard()
         viewLifecycleOwner.lifecycleScope.launch {
-            listOf("suppliers", "products", "orders", "resellhat_sync_runs").forEach { table ->
-                runCatching { viewModel.refreshTable(table) }
-                    .onFailure { error ->
-                        viewModel.showMsg(
-                            if (table.startsWith("resellhat_sync")) "Sync রিপোর্ট লোড হয়নি: ${error.message}"
-                            else "ড্যাশবোর্ড ডেটা লোড হয়নি: ${error.message}",
-                            true
-                        )
-                    }
+            supplierViewModel.toastEvent.collect { (message, _) ->
+                android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    viewModel.suppliers.collect { suppliers ->
+                    supplierViewModel.suppliers.collect { suppliers ->
                         val supplier = suppliers.firstOrNull { it.id == supplierId }
                         if (supplier != null) renderSupplier(supplier)
                     }
                 }
                 launch {
-                    viewModel.products.collect { products ->
+                    supplierViewModel.products.collect { products ->
                         val supplierProducts = products.filter { it.supplier_id == supplierId }
                         val active = supplierProducts.count { it.is_active }
                         val inactive = supplierProducts.size - active
@@ -108,7 +97,7 @@ class SupplierDashboardFragment : Fragment() {
                     }
                 }
                 launch {
-                    viewModel.orders.collect { orders ->
+                    supplierViewModel.orders.collect { orders ->
                         val related = orders.filter { order -> order.items.any { it.supplierId == supplierId } }
                         val itemCount = related.sumOf { order -> order.items.filter { it.supplierId == supplierId }.sumOf { it.qty } }
                         val itemSales = related.sumOf { order -> order.items.filter { it.supplierId == supplierId }.sumOf { it.price * it.qty } }
@@ -116,10 +105,10 @@ class SupplierDashboardFragment : Fragment() {
                     }
                 }
                 launch {
-                    viewModel.resellhatSyncRuns.collect { runs -> renderRuns(runs) }
+                    supplierViewModel.syncRuns.collect { runs -> renderRuns(runs) }
                 }
                 launch {
-                    viewModel.resellhatSyncEvents.collect { events ->
+                    supplierViewModel.syncEvents.collect { events ->
                         eventsText.text = if (events.isEmpty()) "এখনো কোনো Sync event নেই" else events.take(12).joinToString("\n\n") {
                             val icon = when (it.level) { "error" -> "✕"; "warning" -> "⚠"; "success" -> "✓"; else -> "•" }
                             "$icon ${it.product_title ?: it.event_type}\n${it.message}  •  ${it.created_at.take(16).replace("T", " ")}"
@@ -317,13 +306,10 @@ class SupplierDashboardFragment : Fragment() {
             valueTextSize = 10f
         }).apply { barWidth = 0.55f }
         chart.invalidate()
-        val currentId = viewModel.selectedResellhatRunId.value
+        val currentId = supplierViewModel.selectedRunId.value
         if (currentId != latest.id) {
             viewModel.selectedResellhatRunId.value = latest.id
-            viewLifecycleOwner.lifecycleScope.launch {
-                runCatching { viewModel.refreshTable("resellhat_sync_events") }
-                    .onFailure { viewModel.showMsg("Sync event লোড হয়নি: ${it.message}", true) }
-            }
+            supplierViewModel.refreshSyncEvents()
         }
     }
 
@@ -331,12 +317,7 @@ class SupplierDashboardFragment : Fragment() {
         refreshButton.isEnabled = false
         refreshButton.text = "লোড হচ্ছে…"
         viewLifecycleOwner.lifecycleScope.launch {
-            listOf("suppliers", "products", "orders", "resellhat_sync_runs", "resellhat_sync_events").forEach { table ->
-                runCatching { viewModel.refreshTable(table) }
-                    .onFailure { error ->
-                        viewModel.showMsg("ড্যাশবোর্ড রিফ্রেশ হয়নি: ${error.message}", true)
-                    }
-            }
+            supplierViewModel.refreshSupplierDashboard().join()
             if (isAdded) {
                 refreshButton.isEnabled = true
                 refreshButton.text = "↻  রিফ্রেশ"
@@ -359,16 +340,16 @@ class SupplierDashboardFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             runCatching { supplierViewModel.triggerSync() }
                 .onSuccess {
-                    viewModel.showMsg("Resellhat Sync সম্পন্ন", false)
+                    supplierViewModel.showMsg("Resellhat Sync সম্পন্ন", false)
                     runCatching { viewModel.refreshTable("resellhat_sync_runs") }
-                        .onFailure { viewModel.showMsg("Sync রিপোর্ট রিফ্রেশ হয়নি: ${it.message}", true) }
+                        .onFailure { supplierViewModel.showMsg("Sync রিপোর্ট রিফ্রেশ হয়নি: ${it.message}", true) }
                     runCatching { viewModel.refreshTable("products") }
-                        .onFailure { viewModel.showMsg("পণ্য তালিকা রিফ্রেশ হয়নি: ${it.message}", true) }
+                        .onFailure { supplierViewModel.showMsg("পণ্য তালিকা রিফ্রেশ হয়নি: ${it.message}", true) }
                 }
                 .onFailure {
-                    viewModel.showMsg("Sync ব্যর্থ: ${it.message}", true)
+                    supplierViewModel.showMsg("Sync ব্যর্থ: ${it.message}", true)
                     runCatching { viewModel.refreshTable("resellhat_sync_runs") }
-                        .onFailure { viewModel.showMsg("Sync রিপোর্ট রিফ্রেশ হয়নি: ${it.message}", true) }
+                        .onFailure { supplierViewModel.showMsg("Sync রিপোর্ট রিফ্রেশ হয়নি: ${it.message}", true) }
                 }
             if (isAdded) {
                 syncButton.isEnabled = true
@@ -411,11 +392,11 @@ class SupplierDashboardFragment : Fragment() {
                     cursor = next
                     imageBackfillButton.text = "স্থানান্তর চলছে… $migrated টি সফল"
                 }
-                viewModel.showMsg("পুরোনো ছবির কাজ শেষ। সফল $migrated, ব্যর্থ $failed, বাদ $skipped।", failed > 0)
+                supplierViewModel.showMsg("পুরোনো ছবির কাজ শেষ। সফল $migrated, ব্যর্থ $failed, বাদ $skipped।", failed > 0)
                 runCatching { viewModel.refreshTable("products") }
-                    .onFailure { viewModel.showMsg("পণ্যের তালিকা রিফ্রেশ হয়নি: ${it.message}", true) }
+                    .onFailure { supplierViewModel.showMsg("পণ্যের তালিকা রিফ্রেশ হয়নি: ${it.message}", true) }
             } catch (error: Exception) {
-                viewModel.showMsg("ছবি স্থানান্তর থেমেছে। সফল $migrated, ব্যর্থ $failed, বাদ $skipped। কারণ: ${error.message}", true)
+                supplierViewModel.showMsg("ছবি স্থানান্তর থেমেছে। সফল $migrated, ব্যর্থ $failed, বাদ $skipped। কারণ: ${error.message}", true)
             } finally {
                 if (isAdded) {
                     imageBackfillButton.isEnabled = true
