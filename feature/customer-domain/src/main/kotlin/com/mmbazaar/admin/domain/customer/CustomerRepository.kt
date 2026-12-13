@@ -5,9 +5,14 @@ import com.mmbazaar.admin.data.model.ChatMessage
 import com.mmbazaar.admin.data.model.ChatThread
 import com.mmbazaar.admin.data.model.GlobalSettings
 import com.mmbazaar.admin.data.model.Review
+import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.data.model.Product
 
 /** Feature-owned contract for customer, review and communication operations. */
 interface CustomerRepository {
+    suspend fun fetchCustomerOrders(): List<Order>
+    suspend fun fetchCustomerProducts(): List<Product>
+    suspend fun fetchCustomerSettings(): GlobalSettings
     suspend fun fetchUsers(): List<AppUser>
     suspend fun toggleBlockUser(id: String, currentlyBlocked: Boolean)
     suspend fun fetchReviews(): List<Review>
