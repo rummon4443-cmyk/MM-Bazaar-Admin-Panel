@@ -67,35 +67,16 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
     ) { prodList, catList, query, filter -> Triple(prodList, catList, query to filter) }
         .mapLatest { (prodList, catList, queryAndFilter) ->
             val (query, filter) = queryAndFilter
-            val catMap = catList.associateBy({ it.id }, { AdminUtils.nfc(it.name) })
-            val tokens = AdminUtils.getSmartSearchTokens(query)
-            val allowed = prodList.filter { p ->
-                when (filter) {
-                    ProductFilter.ALL -> true
-                    ProductFilter.OUT_OF_STOCK -> p.stock <= 0
-                    ProductFilter.OWN -> p.supplier_id.isNullOrBlank() || p.supplier_id == "own"
-                } && (tokens.isEmpty() || run {
-                    val hay = AdminUtils.nfc("${p.title} ${p.brand} ${p.description} ${p.category_id?.let { catMap[it] }.orEmpty()} ${p.price.toInt()}")
-                    tokens.any { hay.contains(it) }
-                })
-            }
-            if (query.isBlank()) allowed else {
-                val rankedIds = runCatching { repo.searchProductIds(query) }.getOrNull()
-                if (rankedIds.isNullOrEmpty()) allowed else {
-                    val rank = rankedIds.withIndex().associate { it.value to it.index }
-                    allowed.sortedBy { rank[it.id] ?: Int.MAX_VALUE }
-                }
-            }
+            val rankedIds = if (query.isBlank()) emptyList() else runCatching {
+                repo.searchProductIds(query)
+            }.getOrNull().orEmpty()
+            AdminListFilterPolicy.filterProducts(prodList, catList, query, filter, rankedIds)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val filteredOrders: StateFlow<List<Order>> = combine(
         orders, orderSearchQuery.debounce(200), orderStatusFilter
     ) { orderList, query, status ->
-        val q = query.trim().lowercase()
-        orderList.filter { o ->
-            (status == "all" || o.status == status) &&
-                (q.isEmpty() || o.customer_name.lowercase().contains(q) || o.phone.lowercase().contains(q) || o.address.lowercase().contains(q) || o.id.lowercase().contains(q))
-        }
+        AdminListFilterPolicy.filterOrders(orderList, query, status)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val dashboardStats: StateFlow<DashboardStats> = combine(
