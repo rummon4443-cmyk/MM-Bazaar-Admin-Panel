@@ -854,3 +854,38 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Add supplier-owned state/query flows for suppliers, related product summaries, orders and sync runs/events, then remove Supplier UI's core:state dependency. Continue remaining feature ownership migrations.
 - Handoff note:
   - Supplier screen ownership is now in supplier-ui and management-ui no longer depends on supplier feature UI. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Scope: Move supplier dashboard/list query state and refresh ownership out of AdminViewModel and remove supplier-ui -> core:state dependency.
+- Changed files:
+  - `feature/supplier-domain/src/main/kotlin/com/mmbazaar/admin/domain/supplier/SupplierRepository.kt` — added supplier-owned read contracts for related product and order summaries.
+  - `feature/supplier-data/src/main/java/com/mmbazaar/admin/data/supplier/SupabaseSupplierRepository.kt` — implemented product/order summary queries through the existing admin RPCs and preserved shared cache keys.
+  - `feature/supplier-ui/src/main/java/com/mmbazaar/admin/ui/supplier/SupplierViewModel.kt` — added StateFlows for suppliers, products, orders, sync runs/events and selected run; added refresh, toast and task handling.
+  - `feature/supplier-ui/src/main/java/com/mmbazaar/admin/ui/supplier/SupplierListFragment.kt` — switched list rendering/refresh to SupplierViewModel.
+  - `feature/supplier-ui/src/main/java/com/mmbazaar/admin/ui/supplier/SupplierDashboardFragment.kt` — replaced AdminViewModel state and refresh usage with supplier-owned state and commands.
+  - `feature/supplier-ui/src/main/java/com/mmbazaar/admin/ui/supplier/SupplierManagementDialogs.kt` — uses the SupplierViewModel-backed fragment helpers and no longer imports AdminViewModel.
+  - `feature/supplier-ui/build.gradle.kts` — removed core:state dependency.
+  - `FEATURE_MIGRATION_STATUS.md` — documented supplier state isolation.
+- Completed:
+  - Supplier list and dashboard now consume supplier-owned StateFlows rather than AdminViewModel.
+  - Supplier data provides related product/order summaries through SupplierRepository, using the same `admin_get_products` and `admin_get_orders` RPCs and `products`/`orders` cache keys.
+  - Supplier dashboard sync runs/events and selected-run state are feature-owned.
+  - Supplier dialogs use SupplierViewModel's task/feedback boundary.
+  - supplier-ui no longer depends on core:state and supplier presentation source no longer references AdminViewModel.
+- Pending / not changed:
+  - Supplier repository's own domain/data implementation is direct Supabase; contextual product/order queries intentionally use the existing shared RPCs and cache keys.
+  - Legacy AdminViewModel still refreshes shared supplier/products/orders for dashboard and other legacy screens; those paths remain until all consumers migrate.
+  - No backend schema, RPC names/signatures, payload keys, cache keys, settlement formulas or sync function semantics changed.
+- Verification:
+  - Confirmed supplier-ui source files contain no AdminViewModel references, supplier-ui build no longer declares core:state, and domain/data implementations include both contextual query methods.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - Supplier state changes and removal of core:state dependency have not been compiled or integration-tested.
+  - SupplierListFragment currently treats refresh failures as a non-fatal stale-state refresh; consider exposing an explicit feature error state after compile verification.
+- Next action:
+  1. Continue isolating Orders and Catalog UI state from AdminViewModel and establish their complete domain/data boundaries; then retire the legacy shared repository only after all consumers migrate.
+- Handoff note:
+  - Supplier UI is now feature-owned and independent of core:state. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
