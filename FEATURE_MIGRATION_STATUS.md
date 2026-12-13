@@ -1516,7 +1516,7 @@ Append a dated entry under **Work log / Handoff history** using this template:
   - `core/state/src/main/java/com/mmbazaar/admin/ui/AdminViewModel.kt` — removed the obsolete `staff` StateFlow, removed Staff from the legacy startup refresh list, and removed the legacy `staff` refresh branch. Staff screen reads and refreshes are owned by `:feature:operations-ui` / `OperationsViewModel`.
   - `FEATURE_MIGRATION_STATUS.md` — clarified that legacy activity-log state remains because Dashboard still consumes it, and recorded this audit and cleanup.
 - Completed:
-  - Audited the current Kotlin UI source tree for legacy Staff/Activity state and refresh references, including app composition, shell navigation, dashboard, management screens, and Operations UI.
+  - Audited the relevant screen and feature source files for legacy Staff/Activity state and refresh references, including app composition, shell navigation, dashboard, management screens, and Operations UI. This was a targeted call-site audit, not a complete scan of every repository file.
   - Confirmed Dashboard still collects `AdminViewModel.logs`; therefore the legacy activity-log StateFlow, refresh branch, and realtime path were deliberately retained.
   - Confirmed the new Operations screen loads Staff through `OperationsRepository` and its own ViewModel, so the old AdminViewModel Staff list/query was redundant.
   - Removed only the legacy Staff state and its startup refresh path. The generic Supabase realtime callback remains intact for other legacy tables; `RealtimeTableEvents` continues to notify OperationsViewModel about Staff and Activity Log changes.
@@ -1530,7 +1530,7 @@ Append a dated entry under **Work log / Handoff history** using this template:
   - Operations UI remains the sole owner of Staff screen state; no Dashboard-to-Operations UI dependency was introduced.
   - Legacy Activity Log state remains temporarily available to Dashboard until a domain-contract-based feature read path is wired.
 - Verification:
-  - Static source inspection confirmed Dashboard still reads `logs`, while the Staff screen uses OperationsViewModel.
+  - Static source inspection of the relevant screen call sites confirmed Dashboard still reads `logs`, while the Staff screen uses OperationsViewModel; a full repository-wide reference scan remains outstanding.
   - Confirmed the branch head before editing was `21973943ccc58749fac039c5e96d950a587aaf54`.
   - Gradle compilation/tests: **Not run**.
   - APK/device verification: **Not run**.
