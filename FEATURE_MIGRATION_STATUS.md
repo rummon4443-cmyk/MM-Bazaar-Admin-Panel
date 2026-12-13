@@ -31,9 +31,9 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 
 | Workstream | Status | Evidence / remaining work |
 |---|---|---|
-| Feature repository contracts | Done | Contracts exist for Auth, Dashboard, Orders, Catalog, Supplier, Inventory, Finance, Customers, Marketing, Settings and Operations; Operations now lives in `:feature:operations-domain`. |
+| Feature repository contracts | Done at source level | Each feature domain now exposes its own `*RepositoryProvider`; the global `FeatureRepositoryOwner` and `:core:feature-contracts` module are retired. `MMBazaarAdminApp` is the only composition root. |
 | Compatibility adapters | Done | `:data:repository` and its `LegacyFeatureRepositoryAdapters` were removed after feature ViewModels and screen commands moved to their owning repositories. |
-| Feature-owned ViewModels | In progress | Orders, Catalog, Supplier, Inventory, Finance, Customer, Settings, Marketing, Operations, Authentication and Dashboard now have feature-owned repository-backed ViewModels and bounded state. Continue auditing remaining shared presentation and cross-feature contracts. |
+| Feature-owned ViewModels | In progress | All feature ViewModels now resolve repositories through only their own domain provider interface; remaining work is route/state audit, UI verification and compilation. |
 | Management UI organization | Done for all currently exposed sections | Orders/refunds, Catalog/products/categories, Marketing, Settings, Customer, Supplier, Inventory and Operations screens are routed to their owning feature UI modules. SectionsFragment is moved to admin-shell-ui; the generic management-ui module is retired. Dashboard data is feature-owned, with remaining auth/role/navigation state tracked separately. |
 | Navigation boundary | In progress | `AdminNavigator` is the navigation interface; shared management section/dialog code remains. |
 | Removal of legacy `AdminViewModel` | Done | Replaced AdminViewModel with AdminSessionViewModel for shell identity/role, authorization and feedback only. Realtime transport is now started/stopped by MainActivity; feature lists, queries, repositories and refresh orchestration are all feature-owned. |
@@ -1916,3 +1916,31 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Removed core:feature-contracts dependencies from app and feature UI modules and removed its Gradle include. The obsolete module files are deleted in this change.
 - This removes the central interface's dependency on every feature domain from all UI modules; each UI module now sees only its own feature repository contract.
 - Static source/dependency inspection only. No Gradle build/tests/CI/APK/device checks were run.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `14260b92d8ade96362611ad7b01a3311d150ba2a`
+- Latest commit: `2f65f98a0f6bb5bfc099741633d167385e9eca9a`
+- Scope: Remove the last global feature-repository composition contract and give each feature its own provider boundary.
+- Changed files:
+  - Added `*RepositoryProvider.kt` contracts in auth, catalog, customer, dashboard, finance, inventory, marketing, operations, orders, settings and supplier domain modules.
+  - Updated all 12 feature ViewModels to resolve only their own provider interface.
+  - Updated `MMBazaarAdminApp` to implement all feature providers as the application composition root.
+  - Removed `:core:feature-contracts` from all feature UI/app Gradle dependencies and `settings.gradle.kts`; deleted the retired module files.
+- Completed:
+  - Static scan of all 12 feature ViewModels found no remaining `FeatureRepositoryOwner` references.
+  - Static scan of all 11 feature UI modules plus app found no remaining `:core:feature-contracts` Gradle dependencies.
+  - Provider contracts are colocated with their owning feature domain, so UI modules no longer compile against a global interface that exposes every feature repository.
+- In progress:
+  - Continue final dependency audit and navigation/route verification; UI grid/form/toast visual QA remains outstanding.
+- Pending / not verified:
+  - No Gradle build/tests/CI/APK/device checks were run, per owner direction.
+- Verification:
+  - Static source and Gradle dependency inspection only; compile/runtime correctness is not claimed.
+- Risks / blockers:
+  - Build remains unverified after the provider-interface migration. Any alternate test Application or preview host that instantiates feature ViewModels must implement the relevant feature provider interface.
+- Next action:
+  1. Finish remaining dependency and route audit, then reconcile the final migration status without inventing a completion percentage.
+- Handoff note:
+  - Keep PR #43 Draft. Do not merge or build an APK without explicit approval.
