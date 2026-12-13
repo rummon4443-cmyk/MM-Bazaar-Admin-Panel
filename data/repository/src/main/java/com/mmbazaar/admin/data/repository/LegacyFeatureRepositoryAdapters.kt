@@ -3,7 +3,6 @@ package com.mmbazaar.admin.data.repository
 import android.graphics.Bitmap
 import com.mmbazaar.admin.data.model.*
 import com.mmbazaar.admin.data.repository.contracts.*
-import com.mmbazaar.admin.domain.finance.FinanceRepository as FinanceDomainRepository
 import com.mmbazaar.admin.domain.customer.CustomerRepository as CustomerDomainRepository
 import kotlinx.serialization.json.JsonObject
 
@@ -74,13 +73,6 @@ class LegacyInventoryRepository(private val source: AdminRepository) : Inventory
         source.recordOwnProductPurchase(productId, quantity, unitCost, vendorName, invoiceRef, note)
     override suspend fun adjustOwnProductStock(productId: String, quantityDelta: Int, reason: String) =
         source.adjustOwnProductStock(productId, quantityDelta, reason)
-}
-
-class LegacyFinanceRepository(private val source: AdminRepository) : FinanceDomainRepository {
-    override suspend fun fetchExpenses() = source.fetchExpenses()
-    override suspend fun fetchDashboardFinancialSummary() = source.fetchDashboardFinancialSummary()
-    override suspend fun addExpense(title: String, amount: Double) = source.addExpense(title, amount)
-    override suspend fun deleteExpense(id: String) { source.deleteExpense(id); Unit }
 }
 
 class LegacyCustomerRepository(private val source: AdminRepository) : CustomerDomainRepository {
