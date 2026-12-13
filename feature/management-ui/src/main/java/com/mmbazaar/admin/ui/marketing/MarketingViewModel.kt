@@ -1,14 +1,17 @@
 package com.mmbazaar.admin.ui.marketing
+
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import com.mmbazaar.admin.data.remote.SupabaseClient
-import com.mmbazaar.admin.data.repository.AdminRepository
-import com.mmbazaar.admin.data.repository.LegacyMarketingRepository
-import com.mmbazaar.admin.data.repository.contracts.MarketingRepository
+import com.mmbazaar.admin.domain.marketing.MarketingRepository
+import com.mmbazaar.admin.ui.FeatureRepositoryOwner
 import kotlinx.serialization.json.JsonObject
 
+/** Marketing commands use the independently composed MarketingRepository. */
 class MarketingViewModel(app: Application) : AndroidViewModel(app) {
-    private val repository: MarketingRepository = LegacyMarketingRepository(AdminRepository(SupabaseClient(app)))
+    private val repository: MarketingRepository =
+        (app as? FeatureRepositoryOwner)?.marketingRepository
+            ?: error("Application must provide MarketingRepository")
+
     suspend fun saveBanner(id: String?, payload: JsonObject) = repository.saveBanner(id, payload)
     suspend fun deleteBanner(id: String) = repository.deleteBanner(id)
     suspend fun saveAd(id: String?, payload: JsonObject) = repository.saveAd(id, payload)
