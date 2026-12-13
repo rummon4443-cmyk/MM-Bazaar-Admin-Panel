@@ -29,6 +29,9 @@ jobs:
           :feature:orders-domain:test
           :feature:dashboard-domain:test
           :feature:supplier-domain:test
+          :feature:finance-domain:test
+          :feature:customer-domain:test
+          :feature:inventory-domain:test
 
       - name: Build Debug APK
         run: gradle assembleDebug
