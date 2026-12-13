@@ -1696,3 +1696,8 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - DashboardFragment now reads these datasets from DashboardViewModel; initial load, pull-to-refresh and relevant realtime table events refresh through feature repositories.
 - AdminViewModel remains for authentication/role, section authorization, dashboard search handoff and navigation-related shared filters/toast feedback. This is a staged boundary, not full AdminViewModel removal.
 - Static source review only. Gradle compilation/tests and device verification have not been run.
+
+
+### 2026-12-14 | Dashboard refresh implementation correction
+- Corrected the Flow `collectLatest` import in DashboardViewModel and made its initial-loaded flag depend on successful completion of all seven dashboard repository reads. A partial/failed initial load can therefore be retried on the next screen entry.
+- Static source inspection only; compilation remains unverified.

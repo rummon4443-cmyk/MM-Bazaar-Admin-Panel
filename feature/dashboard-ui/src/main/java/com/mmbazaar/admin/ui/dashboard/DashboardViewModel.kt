@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.collectLatest
+import kotlinx.coroutines.flow.collectLatest
 
 /** Dashboard owns its operational and financial snapshots independently of AdminViewModel. */
 class DashboardViewModel(app: Application) : AndroidViewModel(app) {
@@ -91,14 +91,26 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
                 val expensesRequest = async { safeFetch { repositories.financeRepository.fetchExpenses() } }
                 val financeRequest = async { safeFetch { repositories.financeRepository.fetchDashboardFinancialSummary() } }
 
-                ordersRequest.await().onSuccess { _orders.value = it }
-                productsRequest.await().onSuccess { _products.value = it }
-                suppliersRequest.await().onSuccess { _suppliers.value = it }
-                usersRequest.await().onSuccess { _users.value = it }
-                chatsRequest.await().onSuccess { _chats.value = it }
-                expensesRequest.await().onSuccess { _expenses.value = it }
-                financeRequest.await().onSuccess { _finance.value = it }
-                loaded = true
+                val ordersResult = ordersRequest.await()
+                val productsResult = productsRequest.await()
+                val suppliersResult = suppliersRequest.await()
+                val usersResult = usersRequest.await()
+                val chatsResult = chatsRequest.await()
+                val expensesResult = expensesRequest.await()
+                val financeResult = financeRequest.await()
+
+                ordersResult.onSuccess { _orders.value = it }
+                productsResult.onSuccess { _products.value = it }
+                suppliersResult.onSuccess { _suppliers.value = it }
+                usersResult.onSuccess { _users.value = it }
+                chatsResult.onSuccess { _chats.value = it }
+                expensesResult.onSuccess { _expenses.value = it }
+                financeResult.onSuccess { _finance.value = it }
+                loaded = listOf(
+                    ordersResult.isSuccess, productsResult.isSuccess, suppliersResult.isSuccess,
+                    usersResult.isSuccess, chatsResult.isSuccess, expensesResult.isSuccess,
+                    financeResult.isSuccess
+                ).all { it }
             }
         } finally {
             _isRefreshing.value = false
