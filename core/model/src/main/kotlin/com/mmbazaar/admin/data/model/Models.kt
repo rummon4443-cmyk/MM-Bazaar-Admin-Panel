@@ -125,9 +125,7 @@ data class Supplier(
     val total_paid: Double = 0.0,
     val payment_history: List<SupplierPaymentHistory> = emptyList(),
     val created_at: String = ""
-) {
-    val dueAmount: Double get() = total_bill - total_paid
-}
+)
 
 @Serializable
 data class ResellhatSyncRun(
