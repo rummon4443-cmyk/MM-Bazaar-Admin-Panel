@@ -1,0 +1,39 @@
+# Admin App Architecture
+
+The app is being separated incrementally. Existing Android screens and Supabase contracts remain in `:app` while pure business policies move into independently buildable modules.
+
+## Gradle modules
+
+- `:app`: Android application, navigation, screens, ViewModels, Supabase client and compatibility-facing repository.
+- `:core:model`: shared serializable data models, admin roles/access policy and dashboard projection models.
+- `:feature:catalog-domain`: product filtering, Bengali/English search normalization and catalog search policy. Depends only on `:core:model`.
+- `:feature:orders-domain`: order list filtering policy. Depends only on `:core:model`.
+
+## Dependency direction
+
+```text
+:app
+ ├── :core:model
+ ├── :feature:catalog-domain ──> :core:model
+ └── :feature:orders-domain  ──> :core:model
+```
+
+Domain modules must not depend on Android UI, Activities, Fragments, ViewModels, Supabase clients, or another feature module. Shared types belong in `:core:model`; feature-specific rules belong in their feature domain module.
+
+## UI feature boundaries
+
+Android presentation remains under `app/src/main/java/com/mmbazaar/admin/ui`:
+- `dashboard`: dashboard presentation
+- `orders`: order workflows and supplier handoff
+- `products`: catalog and product workflows
+- `sections`: supplier, own inventory, marketing, customers, communication, settings and feature controls
+
+The former combined management screen implementation has been separated into focused files for list presentation, list adapter, dialog support, supplier dialogs, catalog/marketing dialogs, customer/communication dialogs, settings and toggles. These files share the existing `ManagementListFragment` host for backward compatibility; future extraction into independent Android feature modules must preserve its navigation keys and view contracts.
+
+## Change safety rules
+
+1. Do not change Supabase table names, RPC signatures, RLS policies, order statuses, settlement calculations, or serialized model field names as part of UI refactors.
+2. Keep feature-domain code pure and independently unit-testable.
+3. A feature may depend on `:core:model`, but must not depend on another feature's implementation.
+4. Keep the `:app` repository facade and existing Fragment navigation stable until a feature migration is complete.
+5. Run `gradle test` and `gradle assembleDebug` before releasing an APK. APK workflow remains manual-only and requires explicit owner approval.
