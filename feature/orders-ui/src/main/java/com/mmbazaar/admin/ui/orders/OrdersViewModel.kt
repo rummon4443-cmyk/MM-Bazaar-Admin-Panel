@@ -3,17 +3,15 @@ package com.mmbazaar.admin.ui.orders
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.mmbazaar.admin.data.model.Order
-import com.mmbazaar.admin.data.remote.SupabaseClient
-import com.mmbazaar.admin.data.repository.AdminRepository
-import com.mmbazaar.admin.data.repository.LegacyOrdersRepository
-import com.mmbazaar.admin.data.repository.contracts.OrdersRepository
+import com.mmbazaar.admin.domain.orders.OrdersRepository
+import com.mmbazaar.admin.ui.FeatureRepositoryOwner
 import kotlinx.serialization.json.JsonObject
 
 /** Orders feature command/query boundary, isolated from the app-wide state facade. */
 class OrdersViewModel(app: Application) : AndroidViewModel(app) {
-    private val repository: OrdersRepository = LegacyOrdersRepository(
-        AdminRepository(SupabaseClient(app))
-    )
+    private val repository: OrdersRepository =
+        (app as? FeatureRepositoryOwner)?.ordersRepository
+            ?: error("Application must provide OrdersRepository")
 
     suspend fun saveOrderNote(orderId: String, note: String) = repository.saveOrderNote(orderId, note)
     suspend fun updateOrderStatus(orderId: String, status: String) = repository.updateOrderStatus(orderId, status)
