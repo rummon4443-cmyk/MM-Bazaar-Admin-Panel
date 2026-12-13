@@ -9,5 +9,6 @@ kotlin {
 dependencies {
     implementation(project(":feature:finance-domain"))
     implementation(project(":feature:orders-domain"))
+    implementation(project(":feature:supplier-domain"))
     implementation(project(":feature:customer-domain"))
 }
