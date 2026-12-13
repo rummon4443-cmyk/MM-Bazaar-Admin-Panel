@@ -4,19 +4,16 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.mmbazaar.admin.data.model.FeatureToggles
 import com.mmbazaar.admin.data.model.GlobalSettings
-import com.mmbazaar.admin.data.remote.SupabaseClient
-import com.mmbazaar.admin.data.repository.AdminRepository
-import com.mmbazaar.admin.data.repository.LegacySettingsRepository
-import com.mmbazaar.admin.data.repository.contracts.SettingsRepository
+import com.mmbazaar.admin.domain.settings.SettingsRepository
+import com.mmbazaar.admin.ui.FeatureRepositoryOwner
 
 /**
- * Settings feature command boundary. The shared AdminViewModel continues to expose
- * settings state to legacy consumers while the settings screens migrate to this API.
+ * Settings command boundary. The legacy AdminViewModel still owns screen state
+ * until SettingsFragment and the control-center data are migrated.
  */
 class SettingsViewModel(app: Application) : AndroidViewModel(app) {
-    private val repository: SettingsRepository = LegacySettingsRepository(
-        AdminRepository(SupabaseClient(app))
-    )
+    private val repository: SettingsRepository =
+        (app as FeatureRepositoryOwner).settingsRepository
 
     suspend fun saveSettings(settings: GlobalSettings) = repository.saveSettings(settings)
 
