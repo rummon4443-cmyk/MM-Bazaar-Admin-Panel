@@ -181,6 +181,13 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             .commit()
     }
 
+    override fun openOwnProducts(backStackName: String) {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, ProductsFragment.newInstance(true))
+            .addToBackStack(backStackName)
+            .commit()
+    }
+
     override fun openFinance(backStackName: String) {
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragmentContainer, FinanceFragment())
