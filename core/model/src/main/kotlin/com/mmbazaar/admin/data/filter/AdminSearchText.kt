@@ -27,21 +27,6 @@ object AdminSearchText {
         listOf("ব্যায়াম","ব্যায়াম","স্বাস্থ্য","ফিটনেস","health","fitness","gym")
     )
 
-    fun nfc(s: String): String = Normalizer.normalize(s, Normalizer.Form.NFC).lowercase(Locale.ROOT)
-
-    fun getSmartSearchTokens(rawTerm: String): List<String> {
-        val norm = nfc(rawTerm).trim()
-        if (norm.isEmpty()) return emptyList()
-        val tokens = linkedSetOf(norm)
-        for (group in SMART_SYNONYMS) {
-            val ng = group.map { nfc(it) }
-            if (ng.any { it.contains(norm) || (norm.length >= 2 && norm.contains(it)) }) {
-                tokens.addAll(ng)
-            }
-        }
-        return tokens.toList()
-    }
-
     fun nfc(s: String): String =
         Normalizer.normalize(s, Normalizer.Form.NFC).lowercase(Locale.ROOT)
 
