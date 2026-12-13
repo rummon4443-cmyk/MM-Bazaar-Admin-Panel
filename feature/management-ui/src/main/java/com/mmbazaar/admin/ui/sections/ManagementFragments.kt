@@ -50,7 +50,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
     internal val marketingViewModel: MarketingViewModel by activityViewModels()
     internal val operationsViewModel: OperationsViewModel by activityViewModels()
     internal val ordersFeatureViewModel: ManagementOrdersViewModel by activityViewModels()
-    internal val supplierViewModel: com.mmbazaar.admin.ui.supplier.SupplierViewModel by activityViewModels()
     internal val settingsViewModel: com.mmbazaar.admin.ui.settings.SettingsViewModel by activityViewModels()
     private var searchQuery = ""
     private var refreshJob: Job? = null
@@ -76,7 +75,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             } else {
                 when (key) {
                     "refunds" -> "এখন কোনো রিফান্ড রিকোয়েস্ট নেই"
-                    "dropship" -> "এখনো কোনো সাপ্লায়ার যোগ করা হয়নি"
                     "bundles" -> "এখনো কোনো বান্ডেল তৈরি করা হয়নি"
                     "categories" -> "এখনো কোনো ক্যাটাগরি তৈরি করা হয়নি"
                     "banners" -> "এখনো কোনো ব্যানার যোগ করা হয়নি"
@@ -95,7 +93,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
 
         binding.tvSecHeader.text = mapOf(
             "refunds" to "🔄 রিফান্ড রিকোয়েস্ট",
-            "dropship" to "🚚 সাপ্লায়ার তালিকা",
             "bundles" to "🎁 বান্ডেল ও হোম অফার",
             "categories" to "📑 ক্যাটাগরি",
             "banners" to "🎨 ব্যানার",
@@ -106,7 +103,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         )[key] ?: key
         binding.tvSecDescription.text = mapOf(
             "refunds" to "রিফান্ড রিকোয়েস্ট যাচাই, অনুমোদন ও প্রত্যাখ্যান করুন",
-            "dropship" to "সাপ্লায়ার, পেমেন্ট, পণ্য এবং সিঙ্ক রিপোর্ট পরিচালনা করুন",
             "bundles" to "বান্ডেল তৈরি করুন এবং হোমপেজ অফার আপডেট করুন",
             "categories" to "ক্যাটাগরি তৈরি, সাজানো ও সক্রিয়তা নিয়ন্ত্রণ করুন",
             "banners" to "হোমপেজের স্লাইডার ব্যানার পরিচালনা করুন",
@@ -116,10 +112,9 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             "staff" to "স্টাফ অ্যাকাউন্ট ও অনুমতি পরিচালনা করুন"
         )[key] ?: "এই সেকশনের তথ্য ও কার্যক্রম পরিচালনা করুন"
 
-        binding.fabAdd.visibility = if (key in listOf("dropship", "bundles", "categories", "banners", "ads", "coupons", "staff")) View.VISIBLE else View.GONE
+        binding.fabAdd.visibility = if (key in listOf("bundles", "categories", "banners", "ads", "coupons", "staff")) View.VISIBLE else View.GONE
         binding.fabAdd.setOnClickListener {
             when (key) {
-                "dropship" -> showSupplierDialog(null)
                 "categories" -> showCategoryDialog(null)
                 "banners" -> showBannerDialog(null)
                 "ads" -> showAdDialog(null)
@@ -147,7 +142,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         viewLifecycleOwner.lifecycleScope.launch {
             val table = when (key) {
                 "refunds" -> "orders"
-                "dropship" -> "suppliers"
                 "activity" -> "activity_logs"
                 else -> key
             }
@@ -182,36 +176,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                                 }
                             }
                         ))
-                    }))
-                }
-                "dropship" -> viewModel.suppliers.collectLatest { sups ->
-                    val prods = viewModel.products.value
-                    adapter.submit(filterRows(sups.map { s ->
-                        val count = prods.count { it.supplier_id == s.id }
-                        val acts = mutableListOf<Pair<String, () -> Unit>>()
-                        if (s.whatsapp.isNotBlank()) acts.add("🟢 WA" to { AdminUtils.openWhatsApp(requireContext(), s.whatsapp, "হ্যালো ${s.name}") })
-                        val isResellhat = s.id == "fw2EDBdANABh1eilCTXd" ||
-                            s.name.contains("resell", ignoreCase = true)
-                        acts.add("📒 COD হিসাব" to { showSupplierLedgerDialog(s) })
-                        acts.add("↕ সমন্বয়" to { showSupplierAdjustmentDialog(s) })
-                        acts.add("এডিট" to { showSupplierDialog(s) })
-                        if (isResellhat) acts.add("রিসেট" to { showResellhatResetConfirmation(s) })
-                        if (isResellhat) {
-                            acts.add(0, "📊 Sync রিপোর্ট" to { openResellhatDashboard(s.id) })
-                        } else {
-                            acts.add("ডিলিট" to {
-                                confirmDestructive("সাপ্লায়ার ডিলিট", "${s.name} সাপ্লায়ারটি মুছে ফেলবেন? সংশ্লিষ্ট পণ্যের সংযোগ বিচ্ছিন্ন হবে।") {
-                                    viewModel.runTask("ডিলিট হয়েছে", "suppliers", "products") { supplierViewModel.deleteSupplier(s.id) }
-                                }
-                            })
-                        }
-                        RowUi(
-                            s.name,
-                            "📞 ${s.phone} • $count পণ্য • COD হিসাব দেখুন",
-                            badge = if (isResellhat) "LIVE REPORT" else null,
-                            actions = acts,
-                            onRowClick = if (isResellhat) ({ openResellhatDashboard(s.id) }) else null
-                        )
                     }))
                 }
                 "categories" -> viewModel.categories.collectLatest { cats ->
