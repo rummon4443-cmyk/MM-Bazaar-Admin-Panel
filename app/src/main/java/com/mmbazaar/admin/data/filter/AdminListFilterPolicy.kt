@@ -3,8 +3,9 @@ package com.mmbazaar.admin.data.filter
 import com.mmbazaar.admin.data.model.Category
 import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.data.model.Product
-import com.mmbazaar.admin.ui.ProductFilter
 import com.mmbazaar.admin.util.AdminUtils
+
+enum class ProductFilter { ALL, OUT_OF_STOCK, OWN }
 
 /**
  * Pure list filtering rules shared by feature state flows.
