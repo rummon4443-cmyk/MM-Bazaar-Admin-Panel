@@ -1510,7 +1510,7 @@ Append a dated entry under **Work log / Handoff history** using this template:
 ### 2026-12-14 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Starting commit: `21973943ccc58749fac039c5e96d950a587aaf54`
-- Ending commit: <pending>
+- Ending commit: `2b73ed14ecc7d12ac2a60116df30e52c1b46c620`
 - Scope: Remove the unused legacy Staff state/query path after the repository-wide screen call-site audit.
 - Changed files:
   - `core/state/src/main/java/com/mmbazaar/admin/ui/AdminViewModel.kt` — removed the obsolete `staff` StateFlow, removed Staff from the legacy startup refresh list, and removed the legacy `staff` refresh branch. Staff screen reads and refreshes are owned by `:feature:operations-ui` / `OperationsViewModel`.
