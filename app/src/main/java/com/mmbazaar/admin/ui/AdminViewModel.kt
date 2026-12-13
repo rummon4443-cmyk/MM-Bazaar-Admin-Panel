@@ -101,45 +101,7 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
     val dashboardStats: StateFlow<DashboardStats> = combine(
         orders, users, chats, dashboardFinance
     ) { orderList, userList, chatList, finance ->
-        val unique = buildSet {
-            userList.forEach { add(it.id.ifBlank { it.phone }) }
-            orderList.forEach {
-                if (it.user_id != "guest" && it.user_id.isNotBlank()) add(it.user_id)
-                else if (it.phone.isNotBlank()) add(it.phone)
-            }
-            chatList.forEach { chat ->
-                val customerKey = chat.user_id.takeIf { it.isNotBlank() && it != "guest" }
-                    ?: chat.phone.takeIf { it.isNotBlank() }
-                if (customerKey != null) add(customerKey)
-            }
-        }
-        DashboardStats(
-            totalSales = finance.total_sales,
-            totalOrders = finance.total_orders,
-            netProfit = finance.net_profit,
-            pendingOrders = finance.pending_orders,
-            totalExpenses = finance.total_expenses,
-            supplierDue = finance.supplier_due,
-            totalCustomers = unique.size,
-            blockedCustomers = userList.count { it.is_blocked },
-            todayOrders = finance.today_orders,
-            todaySales = finance.today_sales,
-            otherExpensesTotal = finance.other_expenses_total,
-            deliveredOrders = finance.delivered_orders,
-            cancelledOrders = finance.cancelled_orders,
-            refundedOrders = finance.refunded_orders,
-            ownSales = finance.own_sales,
-            ownCogs = finance.own_cogs,
-            supplierCollected = finance.supplier_collected,
-            supplierProductCost = finance.supplier_product_cost,
-            supplierDeliveryCost = finance.supplier_delivery_cost,
-            supplierOtherDeductions = finance.supplier_other_deductions,
-            supplierRemitted = finance.supplier_remitted,
-            supplierAdjustments = finance.supplier_adjustments,
-            grossProfit = finance.gross_profit,
-            monthOrders = finance.month_orders,
-            monthSales = finance.month_sales
-        )
+        DashboardStatsMapper.map(orderList, userList, chatList, finance)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DashboardStats())
 
     fun startAllSync() {
