@@ -43,7 +43,7 @@ class LegacyCatalogRepository(private val source: AdminRepository) : CatalogRepo
     override suspend fun runCategoryVisionBatch(limit: Int) = source.runCategoryVisionBatch(limit)
     override suspend fun approveCategoryReview(productId: String, categoryId: String) = source.approveCategoryReview(productId, categoryId)
     override suspend fun saveCategory(id: String?, name: String, order: Int, active: Boolean) = source.saveCategory(id, name, order, active)
-    override suspend fun deleteCategory(id: String) = source.deleteCategory(id)
+    override suspend fun deleteCategory(id: String) { source.deleteCategory(id); Unit }
     override suspend fun uploadImageToSupabaseStorage(bitmap: Bitmap) = source.uploadImageToSupabaseStorage(bitmap)
 }
 
@@ -78,7 +78,7 @@ class LegacyFinanceRepository(private val source: AdminRepository) : FinanceRepo
     override suspend fun fetchExpenses() = source.fetchExpenses()
     override suspend fun fetchDashboardFinancialSummary() = source.fetchDashboardFinancialSummary()
     override suspend fun addExpense(title: String, amount: Double) = source.addExpense(title, amount)
-    override suspend fun deleteExpense(id: String) = source.deleteExpense(id)
+    override suspend fun deleteExpense(id: String) { source.deleteExpense(id); Unit }
 }
 
 class LegacyCustomerRepository(private val source: AdminRepository) : CustomerRepository {
@@ -100,13 +100,13 @@ class LegacyMarketingRepository(private val source: AdminRepository) : Marketing
     override suspend fun fetchCoupons() = source.fetchCoupons()
     override suspend fun fetchBundles() = source.fetchBundles()
     override suspend fun saveBanner(id: String?, payload: JsonObject) = source.saveBanner(id, payload)
-    override suspend fun deleteBanner(id: String) = source.deleteBanner(id)
+    override suspend fun deleteBanner(id: String) { source.deleteBanner(id); Unit }
     override suspend fun saveAd(id: String?, payload: JsonObject) = source.saveAd(id, payload)
-    override suspend fun deleteAd(id: String) = source.deleteAd(id)
+    override suspend fun deleteAd(id: String) { source.deleteAd(id); Unit }
     override suspend fun saveCoupon(id: String?, code: String, payload: JsonObject) = source.saveCoupon(id, code, payload)
-    override suspend fun deleteCoupon(id: String) = source.deleteCoupon(id)
+    override suspend fun deleteCoupon(id: String) { source.deleteCoupon(id); Unit }
     override suspend fun saveBundle(id: String?, payload: JsonObject) = source.saveBundle(id, payload)
-    override suspend fun deleteBundle(id: String) = source.deleteBundle(id)
+    override suspend fun deleteBundle(id: String) { source.deleteBundle(id); Unit }
 }
 
 class LegacySettingsRepository(private val source: AdminRepository) : SettingsRepository {

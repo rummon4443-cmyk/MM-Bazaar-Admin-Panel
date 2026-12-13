@@ -14,7 +14,7 @@ The Android app is split into application shell, shared core, data/repository, d
 - `:feature:dashboard-ui`: dashboard screen and analytics presentation.
 - `:feature:orders-ui`: order list, details and order workflow presentation.
 - `:feature:catalog-ui`: product list, editor and image viewer presentation.
-- `:feature:management-ui`: supplier, own inventory, customer, marketing, communication, settings and feature-control screens/dialogs.
+- `:feature:management-ui`: management section router and shared dialogs, with focused `ui.supplier`, `ui.inventory`, and `ui.settings` packages for their dedicated screens.
 - `:feature:admin-shell-ui`: Login, Splash and MainActivity; wires feature screens to the shared navigation contract.
 
 ## Dependency direction
@@ -40,6 +40,8 @@ The Android app is split into application shell, shared core, data/repository, d
 ```
 
 Repository boundary status: `AdminRepository` currently implements the feature-scoped interfaces as a compatibility implementation. This preserves every existing call path while allowing feature ViewModels to depend on only their own repository contract. The implementation is intentionally transitional; moving each feature's backend implementation into its own data module is a follow-up extraction, not yet claimed complete.
+
+Management UI package boundaries now separate supplier, own-inventory, and settings/toggle screens from the general section router. These are package boundaries inside the existing UI module; dedicated Gradle UI modules and feature-owned ViewModels are still pending.
 
 Screen modules do not instantiate other feature screens directly. They use `AdminNavigator` from `:core:ui`; the application shell owns navigation and injects the appropriate screen. This keeps feature code independently changeable and avoids circular UI dependencies.
 
