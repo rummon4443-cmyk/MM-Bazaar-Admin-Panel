@@ -1898,3 +1898,8 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - DashboardViewModel now consumes only DashboardRepository rather than directly coordinating five feature repositories. Existing parallel, independently-failing fetch behavior, cached initial state, metrics mapping and realtime refresh trigger are retained.
 - Static source inspection only. Per owner instruction, Gradle tests/build, CI rerun, APK build and device verification were not run.
 - Remaining: Dashboard screen visual/reference verification and whole-project feature-boundary review.
+
+
+### 2026-12-14 | Dashboard contract dependency wiring
+- Added the explicit `:feature:dashboard-domain` dependency to `:core:feature-contracts`, which now exposes DashboardRepository through FeatureRepositoryOwner.
+- Static dependency declaration inspection only. No Gradle tasks, tests, CI, APK or device checks were run.
