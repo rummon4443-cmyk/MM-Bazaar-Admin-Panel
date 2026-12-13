@@ -21,10 +21,11 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Run App and Feature Module Unit Tests
+      - name: Run App, Core, Data and Feature Module Unit Tests
         run: >-
           gradle testDebugUnitTest
           :core:model:test
+          :core:data:testDebugUnitTest
           :data:repository:testDebugUnitTest
           :core:state:testDebugUnitTest
           :feature:catalog-domain:test
