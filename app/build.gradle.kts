@@ -28,6 +28,12 @@ android {
 
 dependencies {
     implementation(project(":feature:admin-shell-ui"))
+    implementation(project(":core:state"))
+    implementation(project(":core:model"))
+    implementation(project(":core:data"))
+    implementation(project(":data:repository"))
+    implementation(project(":feature:finance-domain"))
+    implementation(project(":feature:customer-domain"))
     implementation("com.google.android.material:material:1.12.0")
     testImplementation("junit:junit:4.13.2")
 }
