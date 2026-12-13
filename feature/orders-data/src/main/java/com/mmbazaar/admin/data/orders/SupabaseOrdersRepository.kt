@@ -1,6 +1,10 @@
 package com.mmbazaar.admin.data.orders
 
 import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.data.model.Product
+import com.mmbazaar.admin.data.model.Supplier
+import com.mmbazaar.admin.data.model.GlobalSettings
+import com.mmbazaar.admin.data.model.SettingRow
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.domain.orders.OrdersRepository
 import kotlinx.serialization.decodeFromString
@@ -8,6 +12,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.put
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -33,6 +38,28 @@ class SupabaseOrdersRepository(
         val orders = fetchAllRows<Order>("rpc/admin_get_orders?select=*")
         client.saveCache("orders", json.encodeToString(orders))
         return orders
+    }
+
+    override suspend fun fetchOrderProducts(): List<Product> {
+        val products = fetchAllRows<Product>("rpc/admin_get_products")
+        client.saveCache("products", json.encodeToString(products))
+        return products
+    }
+
+    override suspend fun fetchOrderSuppliers(): List<Supplier> =
+        fetchAllRows("suppliers?select=*&order=created_at.desc")
+
+    override suspend fun fetchOrderSettings(): GlobalSettings {
+        val rows = json.decodeFromString<List<SettingRow>>(
+            client.rpc("admin_get_settings", "{}")
+        )
+        var settings = GlobalSettings()
+        rows.forEach { row ->
+            if (row.id == "global_config") {
+                runCatching { settings = json.decodeFromJsonElement(row.data) }
+            }
+        }
+        return settings
     }
 
     private suspend inline fun <reified T> fetchAllRows(path: String): List<T> {
