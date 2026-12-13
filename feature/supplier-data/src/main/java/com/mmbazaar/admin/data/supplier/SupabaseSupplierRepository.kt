@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.data.supplier
 
+import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.model.ResellhatSyncEvent
 import com.mmbazaar.admin.data.model.ResellhatSyncRun
 import com.mmbazaar.admin.data.model.Supplier
@@ -8,6 +10,7 @@ import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.domain.supplier.SupplierRepository
 import com.mmbazaar.admin.data.supplier.SupplierBalancePolicy
 import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -41,6 +44,18 @@ class SupabaseSupplierRepository(
 
     override suspend fun fetchSuppliers(): List<Supplier> =
         fetchAllRows("suppliers?select=*&order=created_at.desc")
+
+    override suspend fun fetchSupplierProducts(): List<Product> {
+        val products = fetchAllRows<Product>("rpc/admin_get_products")
+        client.saveCache("products", json.encodeToString(products))
+        return products
+    }
+
+    override suspend fun fetchSupplierOrders(): List<Order> {
+        val orders = fetchAllRows<Order>("rpc/admin_get_orders?select=*")
+        client.saveCache("orders", json.encodeToString(orders))
+        return orders
+    }
 
     override suspend fun saveSupplier(id: String?, payload: JsonObject) {
         if (id == null) client.post("suppliers", payload.toString())
