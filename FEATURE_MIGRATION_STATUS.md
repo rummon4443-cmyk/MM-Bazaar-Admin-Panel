@@ -923,3 +923,38 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Establish CatalogRepository domain/data boundaries and remove CatalogViewModel's direct LegacyCatalogRepository/AdminRepository construction. Then migrate Catalog UI state away from AdminViewModel.
 - Handoff note:
   - Orders now has feature-owned domain/data/UI boundaries and no core:state dependency. Keep PR #43 Draft; no merge or APK without explicit authorization.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Scope: Establish Catalog domain/data modules and remove direct legacy repository construction from CatalogViewModel.
+- Changed files:
+  - `feature/catalog-domain/src/main/kotlin/com/mmbazaar/admin/domain/catalog/CatalogRepository.kt` — added the CatalogRepository domain contract; image uploads cross the boundary as JPEG bytes rather than Android Bitmap.
+  - `feature/catalog-domain/build.gradle.kts` — added serialization JSON for JsonObject contracts.
+  - `feature/catalog-data/build.gradle.kts`, `feature/catalog-data/src/main/AndroidManifest.xml`, and `feature/catalog-data/src/main/java/com/mmbazaar/admin/data/catalog/SupabaseCatalogRepository.kt` — created direct Supabase catalog data implementation.
+  - `core/feature-contracts/build.gradle.kts` and `core/feature-contracts/src/main/kotlin/com/mmbazaar/admin/ui/FeatureRepositoryOwner.kt` — exposed CatalogRepository through application composition.
+  - `feature/catalog-ui/src/main/java/com/mmbazaar/admin/ui/products/CatalogViewModel.kt` — injects CatalogRepository through FeatureRepositoryOwner and converts the existing scaled JPEG bitmap to bytes at the UI boundary.
+  - `feature/catalog-ui/build.gradle.kts` — removed direct core:data/data:repository dependencies and added core:feature-contracts.
+  - `app/build.gradle.kts`, `app/src/main/java/com/mmbazaar/admin/MMBazaarAdminApp.kt`, and `settings.gradle.kts` — registered and composed catalog-data.
+  - `FEATURE_MIGRATION_STATUS.md` — documented the Catalog repository boundary.
+- Completed:
+  - Catalog has explicit domain and data modules; SupabaseCatalogRepository implements product/category reads, cache access, search, stock updates, product CRUD, category review/approval, category CRUD and image upload.
+  - Preserved existing `admin_get_products`, `mmb_search_products`, and `admin_review_product_category` RPC names/parameters, category-audit and image-upload function names, product/review/category table paths, pagination, cache keys and activity-log side effects.
+  - Preserved the existing image scale limit (800px), JPEG format and quality (78) before the image bytes cross the domain boundary.
+  - CatalogViewModel no longer constructs SupabaseClient/AdminRepository; it receives CatalogRepository from app composition.
+  - catalog-ui no longer has direct core:data or data:repository dependencies.
+- Pending / not changed:
+  - ProductsFragment still consumes AdminViewModel for product/category list, filter and refresh state; full Catalog UI state isolation and removal of catalog-ui -> core:state remain pending.
+  - Management-ui may still use LegacyCatalogRepository for category/marketing management; retain the legacy adapter until those consumers migrate.
+  - No backend table/RPC names, payload keys, category locking, stock adjustment or image-upload semantics were intentionally changed.
+- Verification:
+  - Confirmed every CatalogRepository method has a direct SupabaseCatalogRepository override, CatalogViewModel uses FeatureRepositoryOwner, and app/module registration is present.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - Direct catalog operations and image upload byte-boundary changes have not been compiled or integration-tested against Supabase/Storage.
+  - ProductsFragment still depends on AdminViewModel for shared state.
+- Next action:
+  1. Move product/category list, search/filter and refresh state into CatalogViewModel; then remove catalog-ui -> core:state. Continue extracting remaining feature repositories.
+- Handoff note:
+  - Catalog now has catalog-domain, catalog-data and repository-injected CatalogViewModel. Keep PR #43 Draft; no merge or APK without explicit authorization.
