@@ -23,14 +23,14 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Settings | Done: `:feature:settings:settings-domain` `SettingsRepository` | In progress: `SettingsViewModel` owns settings/toggle StateFlows in `:feature:settings:settings-ui`; UI module build not verified | In progress: writes use the feature repository; legacy task/refresh feedback remains | In progress: control center consumes immutable `SettingsControlCenterData`; its snapshot is still assembled from transitional AdminViewModel state in SettingsFragment | In progress: direct `SupabaseSettingsRepository` added; build not verified | In progress: Settings screens and control-center helper remain in management-ui; no independent screen module move yet |
 | Marketing | Done: `MarketingRepository` | In progress: `MarketingViewModel` | In progress: banner, ad, coupon and bundle operations | Pending: marketing list state | Pending: legacy adapter delegates to `AdminRepository` | In progress: feature package exists; shared section/dialog wiring remains |
 | Customers / Communications | Done: `CustomerRepository` | In progress: `CustomerViewModel` | In progress: customer block, reviews and chat commands | Pending: customer, review and chat list state | Pending: legacy adapter delegates to `AdminRepository` | In progress: feature package exists; shared section/dialog wiring remains |
-| Staff / Operations | Done: `OperationsRepository` | In progress: `OperationsViewModel` | In progress: staff create/update and block/unblock | Pending: staff and activity list state | Pending: legacy adapter delegates to `AdminRepository` | In progress: feature package exists; shared section/dialog wiring remains |
+| Staff / Operations | Done: `:feature:operations-domain` `OperationsRepository` | In progress: `OperationsViewModel` now resolves the app-composed repository; build not verified | In progress: staff create/update and block/unblock use the independent repository; staff/activity list state remains shared | Pending: staff and activity list state | In progress: `:feature:operations-data` implements staff and activity-log access; build not verified | In progress: feature package exists; shared section/dialog wiring remains |
 | Authentication | Done: `AuthRepository` contract only | Pending: legacy auth flow remains | Pending: login/session flow migration | Pending: authentication/session ownership | Pending: legacy adapter delegates to `AdminRepository` | Pending: login screen migration |
 
 ## Cross-cutting migration status
 
 | Workstream | Status | Evidence / remaining work |
 |---|---|---|
-| Feature repository contracts | Done | Contracts exist for Auth, Orders, Catalog, Supplier, Inventory, Finance, Customers, Marketing, Settings and Operations. |
+| Feature repository contracts | Done | Contracts exist for Auth, Orders, Catalog, Supplier, Inventory, Finance, Customers, Marketing, Settings and Operations; Operations now lives in `:feature:operations-domain`. |
 | Compatibility adapters | In progress | `Legacy*Repository` adapters exist, but all still delegate to the monolithic `AdminRepository`. |
 | Feature-owned ViewModels | In progress | Feature ViewModels exist for the listed command flows; they do not yet own all feature state and queries. |
 | Management UI organization | In progress | Focused packages exist under `:feature:management-ui`; this is package separation, not independent Gradle UI modules. |
@@ -1260,3 +1260,52 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Inspect available exported Orders/Catalog/Customer/Finance/Operations domain APIs and current app composition. Introduce only the smallest stable Settings control-center read contract that can be populated at the composition boundary without depending on another feature's data module; then remove the remaining AdminViewModel dependency from SettingsFragment/TogglesFragment task feedback/refresh in a separate safe step.
 - Handoff note:
   - Continue from the resulting PR head after this status update. The helper no longer depends on AdminViewModel, but its snapshot provider is still temporarily backed by AdminViewModel state in SettingsFragment. Keep the PR Draft and do not claim build/test success.
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `2d55ae6d0a234aa8b69a182ee9c22d5a3b166582`
+- Ending commit: `eac5767d43fdf90809ce91a5fe27f41b2427f68c` (source implementation; this entry is committed in a documentation-only follow-up).
+- Scope: Extract the Staff / Operations repository boundary into its own feature domain and data modules.
+- Changed files:
+  - `feature/operations-domain/build.gradle.kts` — added a Kotlin/JVM domain module depending on `:core:model`.
+  - `feature/operations-domain/src/main/kotlin/com/mmbazaar/admin/domain/operations/OperationsRepository.kt` — moved the OperationsRepository contract out of the legacy data/repository contracts package; retained staff and activity-log method signatures.
+  - `feature/operations-data/build.gradle.kts` — added an Android library module depending only on core data/model and its own domain.
+  - `feature/operations-data/src/main/java/com/mmbazaar/admin/data/operations/SupabaseOperationsRepository.kt` — added the independent Supabase implementation for staff CRUD/blocking and activity-log fetch/write, preserving existing REST paths, payload keys, ordering, limit and UTC audit timestamp behavior.
+  - `core/feature-contracts/src/main/kotlin/com/mmbazaar/admin/ui/FeatureRepositoryOwner.kt` — exposed OperationsRepository at the app composition boundary.
+  - `app/src/main/java/com/mmbazaar/admin/MMBazaarAdminApp.kt` — wired SupabaseOperationsRepository as the Operations implementation.
+  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/staff/OperationsViewModel.kt` — removed direct construction of SupabaseClient/AdminRepository/LegacyOperationsRepository and now resolves OperationsRepository from FeatureRepositoryOwner.
+  - `data/repository/src/main/java/com/mmbazaar/admin/data/repository/LegacyFeatureRepositoryAdapters.kt` — removed LegacyOperationsRepository.
+  - `data/repository/src/main/java/com/mmbazaar/admin/data/repository/contracts/OperationsRepository.kt` — deleted the obsolete contract after moving it to the feature domain.
+  - `settings.gradle.kts` — registered operations-domain and operations-data.
+  - `app/build.gradle.kts` — added operations domain/data composition dependencies.
+  - `.github/workflows/verify-modules.yml` — added operations-domain tests and operations-data unit-test task to the manual verification workflow.
+  - `FEATURE_MIGRATION_STATUS.md` — updated Staff / Operations status and this handoff.
+- Completed:
+  - Operations now has its own domain contract and independent data implementation; the implementation no longer delegates to AdminRepository.
+  - The application composition root provides OperationsRepository, and OperationsViewModel consumes that injected boundary.
+  - The legacy Operations adapter and duplicate contract were removed.
+  - Existing staff REST paths, create/update behavior, activation payload, activity_logs ordering/limit, best-effort audit write, action/by/at keys and UTC timestamp format were preserved.
+- In progress:
+  - OperationsViewModel currently exposes the two staff write commands used by the transitional screen path; the staff/activity list state and screen wiring still remain in the shared AdminViewModel/management UI.
+  - Other AdminRepository operations and compatibility adapters remain until their call sites are migrated.
+- Pending / not changed:
+  - No database schema, RPC, RLS, staff role semantics, serialized model fields, navigation IDs or screen behavior intentionally changed.
+  - No other feature's data module is referenced by Operations domain or data.
+  - Gradle compilation, unit tests, APK build and device verification: **Not run**.
+- Architecture / dependency decisions:
+  - `:feature:operations-domain` depends on `:core:model`; `:feature:operations-data` depends on `:core:data`, `:core:model` and its own domain only.
+  - App composition owns the concrete SupabaseOperationsRepository instance through FeatureRepositoryOwner.
+  - The old data/repository Operations contract and adapter were retired; AdminRepository's underlying methods remain temporarily for other shared state/callers and were not deleted.
+- Verification:
+  - Static source review confirmed the new Operations implementation contains direct Supabase operations and no AdminRepository dependency.
+  - Static source review confirmed OperationsViewModel resolves the repository through FeatureRepositoryOwner.
+  - Gradle compilation/unit tests: **Not run**. The verification workflow remains manual-only; no workflow run was triggered.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - This source change is not compile-verified. Check Android library module configuration and SupabaseClient API compatibility in the manual workflow before considering the boundary Done.
+  - Shared staff and activity-log state still depends on AdminViewModel/AdminRepository; this extraction does not claim complete Operations screen migration.
+  - PR #43 remains Draft; no APK build or merge was performed.
+- Next action:
+  1. Move staff and activity-log list/query ownership into OperationsViewModel using the new OperationsRepository, then replace the shared AdminViewModel staff/log reads at the Operations screen boundary without changing refresh behavior.
+- Handoff note:
+  - Continue from the actual branch head after this documentation update. The Operations repository implementation is independent, but shared list state is still transitional. Keep PR #43 Draft and do not claim build/test success.
