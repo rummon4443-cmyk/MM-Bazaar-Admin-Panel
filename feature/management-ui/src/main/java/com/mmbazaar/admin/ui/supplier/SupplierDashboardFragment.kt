@@ -11,6 +11,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -36,6 +37,7 @@ import java.util.Locale
 
 class SupplierDashboardFragment : Fragment() {
     private val viewModel: AdminViewModel by activityViewModels()
+    private val supplierViewModel: SupplierViewModel by viewModels()
     private var supplierId: String = ""
     private lateinit var content: LinearLayout
     private lateinit var chart: BarChart
@@ -355,7 +357,7 @@ class SupplierDashboardFragment : Fragment() {
         syncButton.isEnabled = false
         syncButton.text = "Sync চলছে…"
         viewLifecycleOwner.lifecycleScope.launch {
-            runCatching { viewModel.repo.triggerResellhatSync("full") }
+            runCatching { supplierViewModel.triggerSync() }
                 .onSuccess {
                     viewModel.showMsg("Resellhat Sync সম্পন্ন", false)
                     runCatching { viewModel.refreshTable("resellhat_sync_runs") }
@@ -396,7 +398,7 @@ class SupplierDashboardFragment : Fragment() {
             var done = false
             try {
                 while (!done) {
-                    val result = viewModel.repo.backfillResellhatImageBatch(cursor, 20)
+                    val result = supplierViewModel.backfillImages(cursor, 20)
                     pages++
                     migrated += result["migrated"]?.jsonPrimitive?.intOrNull ?: 0
                     failed += result["failed"]?.jsonPrimitive?.intOrNull ?: 0
