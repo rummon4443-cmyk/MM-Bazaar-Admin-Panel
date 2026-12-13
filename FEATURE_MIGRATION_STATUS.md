@@ -1918,3 +1918,5 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Removed cross-feature domain dependencies from settings-ui; moved those dependencies to settings-data where orchestration belongs.
 - Application composition exposes the new SettingsControlCenterRepository through FeatureRepositoryOwner.
 - Static source review only. Gradle build/tests, CI, APK and device verification were not run.
+
+- Dependency correction: dashboard-domain is a settings-data implementation dependency only (for DashboardStatsMapper); settings-domain and settings-ui retain no dashboard-domain dependency.

@@ -8,5 +8,4 @@ kotlin {
 
 dependencies {
     implementation(project(":core:model"))
-    implementation(project(":feature:dashboard-domain"))
 }
