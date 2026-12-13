@@ -7,6 +7,8 @@ import com.mmbazaar.admin.data.model.AppUser
 import com.mmbazaar.admin.data.model.ChatMessage
 import com.mmbazaar.admin.data.model.ChatThread
 import com.mmbazaar.admin.data.model.GlobalSettings
+import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.model.Review
 import com.mmbazaar.admin.domain.customer.CustomerRepository
 import com.mmbazaar.admin.ui.FeatureRepositoryOwner
@@ -34,25 +36,65 @@ class CustomerViewModel(app: Application) : AndroidViewModel(app) {
     private val _chats = MutableStateFlow<List<ChatThread>>(emptyList())
     val chats: StateFlow<List<ChatThread>> = _chats.asStateFlow()
 
+    private val _orders = MutableStateFlow<List<Order>>(emptyList())
+    val orders: StateFlow<List<Order>> = _orders.asStateFlow()
+
+    private val _products = MutableStateFlow<List<Product>>(emptyList())
+    val products: StateFlow<List<Product>> = _products.asStateFlow()
+
+    private val _settings = MutableStateFlow(GlobalSettings())
+    val settings: StateFlow<GlobalSettings> = _settings.asStateFlow()
+
     fun refreshCustomerData() = viewModelScope.launch {
         val usersRequest = async { repository.fetchUsers() }
         val reviewsRequest = async { repository.fetchReviews() }
         val chatsRequest = async { repository.fetchChats() }
+        val ordersRequest = async { repository.fetchCustomerOrders() }
+        val productsRequest = async { repository.fetchCustomerProducts() }
+        val settingsRequest = async { repository.fetchCustomerSettings() }
+
         _users.value = usersRequest.await()
         _reviews.value = reviewsRequest.await()
-        _chats.value = chatsRequest.await()
+        val chatList = chatsRequest.await()
+        _orders.value = ordersRequest.await()
+        _products.value = productsRequest.await()
+        val globalSettings = settingsRequest.await()
+        _settings.value = globalSettings
+        _chats.value = chatList
+        triggerWelcomeMessages(chatList, globalSettings)
     }
 
     fun refreshUsers() = viewModelScope.launch {
-        _users.value = repository.fetchUsers()
+        val usersRequest = async { repository.fetchUsers() }
+        val ordersRequest = async { repository.fetchCustomerOrders() }
+        _users.value = usersRequest.await()
+        _orders.value = ordersRequest.await()
     }
 
     fun refreshReviews() = viewModelScope.launch {
-        _reviews.value = repository.fetchReviews()
+        val reviewsRequest = async { repository.fetchReviews() }
+        val productsRequest = async { repository.fetchCustomerProducts() }
+        _reviews.value = reviewsRequest.await()
+        _products.value = productsRequest.await()
     }
 
     fun refreshChats() = viewModelScope.launch {
-        _chats.value = repository.fetchChats()
+        val chatsRequest = async { repository.fetchChats() }
+        val settingsRequest = async { repository.fetchCustomerSettings() }
+        val chatList = chatsRequest.await()
+        val globalSettings = settingsRequest.await()
+        _chats.value = chatList
+        _settings.value = globalSettings
+        triggerWelcomeMessages(chatList, globalSettings)
+    }
+
+    private suspend fun triggerWelcomeMessages(
+        chatList: List<ChatThread>,
+        globalSettings: GlobalSettings
+    ) {
+        chatList.filter { it.unread_for_admin && !it.welcome_message_sent }.forEach { chat ->
+            runCatching { repository.triggerAutoWelcome(chat, globalSettings) }
+        }
     }
 
     suspend fun toggleBlockUser(id: String, currentlyBlocked: Boolean) =
