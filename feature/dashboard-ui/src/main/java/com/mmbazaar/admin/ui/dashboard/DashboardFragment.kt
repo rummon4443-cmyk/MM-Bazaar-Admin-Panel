@@ -36,6 +36,8 @@ import com.mmbazaar.admin.presentation.databinding.FragmentDashboardBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
 import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.ui.AdminNavigator
+import com.mmbazaar.admin.ui.orders.OrdersViewModel
+import com.mmbazaar.admin.ui.products.CatalogViewModel
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -47,6 +49,8 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private val binding get() = _binding!!
     private val viewModel: AdminViewModel by activityViewModels()
     private val dashboardViewModel: DashboardViewModel by activityViewModels()
+    private val ordersFeatureViewModel: OrdersViewModel by activityViewModels()
+    private val catalogFeatureViewModel: CatalogViewModel by activityViewModels()
     private val activityLogViewModel: DashboardActivityLogViewModel by activityViewModels()
     private val headerAnimators = mutableListOf<Animator>()
     private var chartRangeDays: Int? = 30
@@ -137,10 +141,10 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                     val searchOrders = dashboardSearchTarget == "orders" ||
                         (dashboardSearchTarget == "auto" && matchedOrder && viewModel.isSectionAllowed("orders"))
                     if (searchOrders && viewModel.isSectionAllowed("orders")) {
-                        viewModel.orderSearchQuery.value = q
+                        ordersFeatureViewModel.orderSearchQuery.value = q
                         (activity as? AdminNavigator)?.openOrders("dashboard-search-orders")
                     } else if (!searchOrders && viewModel.isSectionAllowed("products")) {
-                        viewModel.productSearchQuery.value = q
+                        catalogFeatureViewModel.productSearchQuery.value = q
                         (activity as? AdminNavigator)?.openProducts("dashboard-search-products")
                     } else {
                         viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
@@ -414,8 +418,8 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
                 return
             }
-            viewModel.orderStatusFilter.value = status
-            viewModel.orderSearchQuery.value = ""
+            ordersFeatureViewModel.orderStatusFilter.value = status
+            ordersFeatureViewModel.orderSearchQuery.value = ""
             (activity as? AdminNavigator)?.openOrders("dashboard-orders")
         }
 
@@ -465,8 +469,8 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
                 return
             }
-            viewModel.orderStatusFilter.value = "pending"
-            viewModel.orderSearchQuery.value = ""
+            ordersFeatureViewModel.orderStatusFilter.value = "pending"
+            ordersFeatureViewModel.orderSearchQuery.value = ""
             (activity as? AdminNavigator)?.openOrders("dashboard-alert-pending")
         }
 

@@ -36,7 +36,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Feature-owned ViewModels | In progress | Orders, Catalog, Supplier, Inventory, Finance, Customer, Settings, Marketing and Operations now have feature-owned repository-backed ViewModels and bounded state. Dashboard's main state/metrics remain in AdminViewModel; shared refund/category management presentation also still reads legacy state. |
 | Management UI organization | Done for all currently exposed sections | Orders/refunds, Catalog/products/categories, Marketing, Settings, Customer, Supplier, Inventory and Operations screens are routed to their owning feature UI modules. SectionsFragment is moved to admin-shell-ui; the generic management-ui module is retired. Dashboard data is feature-owned, with remaining auth/role/navigation state tracked separately. |
 | Navigation boundary | In progress | `AdminNavigator` is the navigation interface; shared management section/dialog code remains. |
-| Removal of legacy `AdminViewModel` | Pending | Dashboard's `logs` StateFlow and `activity_logs` refresh case have been removed after the Dashboard-owned reader was wired. It still owns the remaining shared lists, filters, settings, session/role, refresh orchestration and realtime lifecycle. |
+| Removal of legacy `AdminViewModel` | In progress | AdminViewModel now owns only admin identity/role, authorization, feedback events and realtime transport lifecycle. Feature lists, filters, queries, refresh orchestration and feature commands have been removed; authentication composition and role/session ownership are the remaining shell concerns. |
 | Removal of legacy `AdminRepository` | Pending | It still contains the backend operations used by all compatibility adapters and shared state orchestration. |
 | Automated verification | Not verified | No Gradle compilation or module tests have been run for the current PR head. |
 | APK/device verification | Not run | No APK has been built; do not build one without explicit user authorization. |
@@ -1754,3 +1754,11 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Removed the management-ui dependency from admin-shell-ui, removed the module from settings.gradle.kts, and removed its obsolete manual test task.
 - Deleted the now-empty `:feature:management-ui` module source/build/manifest files. All currently exposed section keys are routed to feature-owned screens or the shell's SectionsFragment.
 - Static source/navigation/dependency inspection only. Gradle compilation/tests and device verification have not been run.
+
+
+### 2026-12-14 | AdminViewModel reduced to shell state and realtime transport
+- Replaced the monolithic AdminViewModel implementation with shell-only admin identity/role, authorization, feedback events and Supabase realtime connection lifecycle. Removed AdminRepository construction, shared feature lists, global refresh orchestration, table query routing and legacy filter state.
+- DashboardFragment now shares OrdersViewModel and CatalogViewModel search/filter state with OrdersFragment and ProductsFragment. OrdersFragment now uses activity-scoped OrdersViewModel so dashboard search handoff is preserved across navigation.
+- Removed core/state dependencies on data:repository and the Orders/Catalog/Dashboard domain modules; core:data remains for realtime transport and core:model for AdminRole/access policy.
+- Feature ViewModels now own data refresh and list state; AdminViewModel.startAllSync only starts the shared realtime transport that publishes RealtimeTableEvents.
+- Static source review only. Gradle compilation/tests and device verification have not been run.

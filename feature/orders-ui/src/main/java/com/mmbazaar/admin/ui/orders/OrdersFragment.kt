@@ -20,7 +20,7 @@ import android.widget.TextView
 import androidx.core.widget.doAfterTextChanged
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -59,7 +59,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
 
     private var _binding: FragmentOrdersBinding? = null
     private val binding get() = _binding!!
-    private val ordersViewModel: OrdersViewModel by viewModels()
+    private val ordersViewModel: OrdersViewModel by activityViewModels()
     private val selectedOrderIds = linkedSetOf<String>()
     private var currentVisibleOrders: List<Order> = emptyList()
 
