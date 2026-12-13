@@ -22,11 +22,13 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
 
     private var realtimeStarted = false
 
-    fun startAllSync() {
+    fun startRealtime() {
         if (realtimeStarted) return
         realtimeStarted = true
         client.connectRealtime(viewModelScope) { }
     }
+
+    fun stopRealtime() { client.disconnectRealtime() }
 
     fun isSectionAllowed(key: String) = AdminAccessPolicy.isAllowed(adminRole.value, key)
 

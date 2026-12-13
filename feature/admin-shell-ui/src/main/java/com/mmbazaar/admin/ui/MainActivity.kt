@@ -16,6 +16,7 @@ import com.mmbazaar.admin.data.model.AdminRole
 import com.mmbazaar.admin.presentation.databinding.ActivityMainBinding
 import com.mmbazaar.admin.util.AdminUtils
 import com.mmbazaar.admin.ui.dashboard.DashboardFragment
+import com.mmbazaar.admin.ui.auth.AuthViewModel
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
 import com.mmbazaar.admin.ui.products.CategoryManagementFragment
@@ -39,6 +40,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
 
     private lateinit var binding: ActivityMainBinding
     private val viewModel: AdminViewModel by viewModels()
+    private val authViewModel: AuthViewModel by viewModels()
     private var lastBackTime = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -103,8 +105,8 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
         updateCustomNavSelection(R.id.nav_dash)
         binding.bottomNav.selectedItemId = R.id.nav_dash
         Log.i("MMAdminStartup", "Initial Dashboard transaction requested")
-        viewModel.startAllSync()
-        Log.i("MMAdminStartup", "Initial data sync started")
+        viewModel.startRealtime()
+        Log.i("MMAdminStartup", "Realtime transport started")
 
         // Global toast/snackbar
         lifecycleScope.launch {
@@ -241,7 +243,8 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
 
     override fun doLogout() {
         lifecycleScope.launch {
-            viewModel.client.signOut()
+            viewModel.stopRealtime()
+            authViewModel.signOut()
             startActivity(Intent(this@MainActivity, LoginActivity::class.java))
             finish()
         }

@@ -1775,3 +1775,11 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Added AuthRepository to FeatureRepositoryOwner and composed SupabaseAuthRepository in MMBazaarAdminApp.
 - Added app dependencies on auth-domain and auth-data. LoginActivity migration and shell dependency changes are the follow-up step.
 - Static source inspection only; Gradle compilation/tests and device verification have not been run.
+
+
+### 2026-12-14 | LoginActivity and shell auth wiring
+- LoginActivity now uses AuthViewModel for current-session detection, login/session verification and biometric re-verification; direct SupabaseClient and AdminRepository construction removed.
+- MainActivity uses AuthViewModel for sign-out and stops the shell realtime socket before clearing the auth session.
+- Renamed AdminViewModel.startAllSync to startRealtime and added stopRealtime; the shell now starts realtime transport only, while feature ViewModels load their own data.
+- admin-shell-ui now depends on auth-ui and no longer directly depends on data:repository.
+- Static source inspection only; Gradle compilation/tests and device verification have not been run.

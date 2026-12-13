@@ -7,14 +7,14 @@ import android.os.Bundle
 import android.view.View
 import android.util.Log
 import androidx.appcompat.app.AlertDialog
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
-import com.mmbazaar.admin.data.remote.SupabaseClient
-import com.mmbazaar.admin.data.repository.AdminRepository
+import com.mmbazaar.admin.ui.auth.AuthViewModel
 import com.mmbazaar.admin.presentation.databinding.ActivityLoginBinding
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
@@ -22,8 +22,7 @@ import kotlinx.coroutines.launch
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLoginBinding
-    private lateinit var client: SupabaseClient
-    private lateinit var repo: AdminRepository
+    private val authViewModel: AuthViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -32,10 +31,7 @@ class LoginActivity : AppCompatActivity() {
         setContentView(binding.root)
         showPreviousCrashReport()
 
-        client = SupabaseClient(this)
-        repo = AdminRepository(client)
-
-        if (client.currentUserId != null) {
+        if (authViewModel.currentUserId != null) {
             val bioMgr = BiometricManager.from(this)
             val canBio = bioMgr.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS
             if (canBio) {
@@ -59,7 +55,7 @@ class LoginActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 Log.i("MMAdminStartup", "Login submitted")
                 try {
-                    repo.verifySessionOrLogin(email, pass)
+                    authViewModel.verifySessionOrLogin(email, pass)
                         .onSuccess { (name, role) ->
                             Log.i("MMAdminStartup", "Credentials and admin role verified; opening MainActivity")
                             openMain(name, role.key)

@@ -18,7 +18,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:data"))
     implementation(project(":core:state"))
-    implementation(project(":data:repository"))
+    implementation(project(":feature:auth-ui"))
     implementation(project(":feature:dashboard-ui"))
     implementation(project(":feature:orders-ui"))
     implementation(project(":feature:catalog-ui"))

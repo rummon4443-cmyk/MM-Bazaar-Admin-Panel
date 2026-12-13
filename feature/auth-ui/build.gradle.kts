@@ -15,6 +15,7 @@ android {
 dependencies {
     implementation(project(":core:feature-contracts"))
     implementation(project(":feature:auth-domain"))
+    implementation(project(":core:model"))
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     testImplementation("junit:junit:4.13.2")
