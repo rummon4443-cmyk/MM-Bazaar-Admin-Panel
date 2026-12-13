@@ -37,5 +37,6 @@ include(
     ":feature:inventory-data",
     ":feature:inventory-ui",
     ":feature:settings:settings-domain",
-    ":feature:settings:settings-data"
+    ":feature:settings:settings-data",
+    ":feature:settings:settings-ui"
 )

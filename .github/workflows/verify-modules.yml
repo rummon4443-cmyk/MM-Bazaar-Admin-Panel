@@ -37,6 +37,7 @@ jobs:
           :feature:inventory-domain:test
           :feature:settings:settings-domain:test
           :feature:settings:settings-data:testDebugUnitTest
+          :feature:settings:settings-ui:testDebugUnitTest
           :feature:dashboard-ui:testDebugUnitTest
           :feature:orders-ui:testDebugUnitTest
           :feature:catalog-ui:testDebugUnitTest
