@@ -23,6 +23,18 @@ create table if not exists public.supplier_remittances (
   created_by uuid references auth.users(id),
   created_at timestamptz not null default now()
 );
+create table if not exists public.supplier_settlement_adjustments (
+  id uuid primary key default gen_random_uuid(),
+  supplier_id text not null references public.suppliers(id) on delete restrict,
+  order_id text references public.orders(id) on delete restrict,
+  delta_amount numeric(12,2) not null check (delta_amount <> 0),
+  reason text not null,
+  created_by uuid references auth.users(id),
+  created_at timestamptz not null default now()
+);
+alter table public.supplier_settlement_adjustments enable row level security;
+revoke all on public.supplier_settlement_adjustments from anon, authenticated;
+
 alter table public.supplier_cod_settlements enable row level security;
 alter table public.supplier_remittances enable row level security;
 revoke all on public.supplier_cod_settlements, public.supplier_remittances from anon, authenticated;
@@ -41,7 +53,9 @@ begin
     'delivery_cost_total', coalesce((select sum(delivery_cost) from public.supplier_cod_settlements where supplier_id=p_supplier_id),0),
     'other_deductions_total', coalesce((select sum(other_deductions) from public.supplier_cod_settlements where supplier_id=p_supplier_id),0),
     'remitted_total', coalesce((select sum(amount) from public.supplier_remittances where supplier_id=p_supplier_id),0),
+    'adjustments_total', coalesce((select sum(delta_amount) from public.supplier_settlement_adjustments where supplier_id=p_supplier_id),0),
     'outstanding', coalesce((select sum(collected_amount-product_cost-delivery_cost-other_deductions) from public.supplier_cod_settlements where supplier_id=p_supplier_id),0)
+      + coalesce((select sum(delta_amount) from public.supplier_settlement_adjustments where supplier_id=p_supplier_id),0)
       - coalesce((select sum(amount) from public.supplier_remittances where supplier_id=p_supplier_id),0),
     'settlements', coalesce((select jsonb_agg(to_jsonb(x) order by x.created_at desc) from (
       select id, order_id, supplier_order_ref, collected_amount, product_cost, delivery_cost, other_deductions, note, created_at
@@ -88,6 +102,7 @@ begin
   perform 1 from public.suppliers where id=p_supplier_id for update;
   if not found then raise exception 'সাপ্লায়ার পাওয়া যায়নি'; end if;
   select coalesce(sum(collected_amount-product_cost-delivery_cost-other_deductions),0)
+    + coalesce((select sum(delta_amount) from public.supplier_settlement_adjustments where supplier_id=p_supplier_id),0)
     - coalesce((select sum(amount) from public.supplier_remittances where supplier_id=p_supplier_id),0)
   into v_due from public.supplier_cod_settlements where supplier_id=p_supplier_id;
   if p_amount > v_due then raise exception 'জমা পাওনা ৳% এর বেশি গ্রহণ করা যাবে না', round(v_due,2); end if;
@@ -96,6 +111,28 @@ begin
   returning id into v_id;
   return v_id;
 end; $$;
+
+
+create or replace function public.admin_record_supplier_adjustment(
+  p_supplier_id text, p_delta_amount numeric, p_order_id text default null, p_reason text default ''
+) returns uuid language plpgsql security definer
+set search_path = public, private, pg_temp
+as $
+declare v_id uuid;
+begin
+  if not private.can_manage_orders() then raise exception 'অনুমতি নেই'; end if;
+  if p_delta_amount = 0 or nullif(trim(coalesce(p_reason,'')), '') is null then raise exception 'সমন্বয়ের পরিমাণ ও কারণ দিন'; end if;
+  perform 1 from public.suppliers where id=p_supplier_id for update;
+  if not found then raise exception 'সাপ্লায়ার পাওয়া যায়নি'; end if;
+  if p_order_id is not null and not exists (select 1 from public.orders where id=p_order_id) then raise exception 'অর্ডার পাওয়া যায়নি'; end if;
+  insert into public.supplier_settlement_adjustments(supplier_id,order_id,delta_amount,reason,created_by)
+  values(p_supplier_id,p_order_id,p_delta_amount,left(trim(p_reason),2000),auth.uid())
+  returning id into v_id;
+  return v_id;
+end; $;
+
+revoke all on function public.admin_record_supplier_adjustment(text,numeric,text,text) from public;
+grant execute on function public.admin_record_supplier_adjustment(text,numeric,text,text) to authenticated;
 
 revoke all on function public.admin_get_supplier_settlement(text) from public;
 revoke all on function public.admin_record_supplier_cod(text,text,text,numeric,numeric,numeric,numeric,text) from public;
