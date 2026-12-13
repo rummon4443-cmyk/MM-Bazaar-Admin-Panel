@@ -5,6 +5,7 @@ import com.mmbazaar.admin.domain.inventory.InventoryRepository
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.jsonObject
 
 /** Direct Supabase implementation for own-inventory ledger operations. */
 class SupabaseInventoryRepository(
@@ -15,7 +16,7 @@ class SupabaseInventoryRepository(
     override suspend fun fetchOwnInventorySummary(): JsonObject =
         json.parseToJsonElement(
             client.rpc("admin_get_own_inventory_summary", "{}")
-        ).let { it as JsonObject }
+        ).jsonObject
 
     override suspend fun recordOwnProductPurchase(
         productId: String,
