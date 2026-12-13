@@ -559,6 +559,12 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
 
     private fun showSupplierCodDialog(s: Supplier) {
         val box = formContainer()
+        box.addView(TextView(requireContext()).apply {
+            text = "শুধু সাপ্লায়ারের ডেলিভারি সম্পন্ন এবং কাস্টমারের টাকা বাস্তবে আদায় হওয়ার পর এই হিসাব যোগ করুন।"
+            textSize = 12f
+            setTextColor(android.graphics.Color.rgb(71, 85, 105))
+            setPadding(dp(4), dp(4), dp(4), dp(12))
+        })
         val orderId = supplierField(box, "MM BAZAAR অর্ডার ID *", "")
         val ref = supplierField(box, "সাপ্লায়ার অর্ডার রেফারেন্স", "")
         val collected = supplierField(box, "বাস্তবে কাস্টমারের কাছ থেকে আদায় (৳) *", "", 8194)
