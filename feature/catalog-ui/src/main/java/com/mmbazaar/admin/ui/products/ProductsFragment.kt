@@ -139,7 +139,7 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
 
         catalogViewModel.refreshCatalogData()
         viewLifecycleOwner.lifecycleScope.launch {
-            catalogViewModel.toastEvent.collect { (message, _) ->
+            catalogViewModel.toastEvent.collect { (message, isError) ->
                 AdminToast.show(binding.root, message, isError)
             }
         }
@@ -418,7 +418,7 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
                         viewLifecycleOwner.lifecycleScope.launch {
                             runCatching {
                                 catalogViewModel.approveCategoryReview(review.product_id, selected.id)
-                                catalogViewModel.refreshTable("products")
+                                catalogViewModel.refreshCatalogTable("products").join()
                                 dialog.dismiss()
                                 showReview(index + 1)
                             }.onFailure {
