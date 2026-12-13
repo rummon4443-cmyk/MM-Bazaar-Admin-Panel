@@ -818,3 +818,39 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Extract the supplier list and supplier-only dialogs into SupplierListFragment, route `dropship` through the shell to supplier-ui, and then remove management-ui -> supplier-ui.
 - Handoff note:
   - Supplier data is direct Supabase-backed; SupplierViewModel and Resellhat dashboard now live in supplier-ui. Supplier list extraction is the next pending step. Keep PR #43 Draft; no merge or APK without explicit authorization.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Scope: Complete Supplier list/dialog ownership in supplier-ui and remove the interim management-ui -> supplier-ui dependency.
+- Changed files:
+  - `feature/supplier-ui/src/main/java/com/mmbazaar/admin/ui/supplier/SupplierListFragment.kt` — added supplier-owned list, search, refresh, supplier action rows and Resellhat dashboard entry.
+  - `feature/supplier-ui/src/main/java/com/mmbazaar/admin/ui/supplier/SupplierManagementDialogs.kt` — moved supplier create/edit, ledger, COD, adjustment, remittance and reset dialogs from management-ui.
+  - `feature/supplier-ui/src/main/java/com/mmbazaar/admin/ui/supplier/SupplierDialogSupport.kt` — added supplier-owned form and confirmation helpers.
+  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/sections/ManagementFragments.kt` — removed supplier ViewModel ownership, dropship list branch and supplier FAB/refresh routing from the generic management screen.
+  - Removed `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/sections/SupplierManagementDialogs.kt`.
+  - `feature/management-ui/build.gradle.kts` — removed supplier-domain and supplier-ui dependencies.
+  - `feature/admin-shell-ui/src/main/java/com/mmbazaar/admin/ui/MainActivity.kt` — routes `dropship` to SupplierListFragment.
+  - `feature/admin-shell-ui/build.gradle.kts` — added direct supplier-ui composition dependency.
+  - `FEATURE_MIGRATION_STATUS.md` — recorded Supplier screen ownership completion.
+- Completed:
+  - Supplier list, supplier-specific actions and supplier dialogs now live in supplier-ui.
+  - SupplierViewModel and SupplierDashboardFragment already live in supplier-ui; all supplier screen pieces are now owned by the feature.
+  - MainActivity routes the supplier section directly to SupplierListFragment.
+  - management-ui no longer references SupplierViewModel, SupplierDashboardFragment or supplier dialog helpers and no longer depends on supplier-ui or supplier-domain.
+  - The interim management-ui -> supplier-ui dependency has been removed; admin-shell-ui composes supplier-ui directly.
+  - Other generic management sections remain in ManagementListFragment.
+- Pending / not changed:
+  - SupplierListFragment and SupplierDashboardFragment still consume AdminViewModel for shared supplier/product/order/sync state and legacy refresh/toast behavior. Replace these reads with supplier-owned query/state contracts before removing core:state dependency from supplier-ui.
+  - Supplier dialogs still use the existing validated form behavior and repository command semantics; no backend/accounting logic was changed.
+- Verification:
+  - Confirmed no supplier ViewModel/dialog/dropship branch references remain in ManagementFragments, management-ui has no supplier-ui/domain dependency, old supplier files are removed, and shell routes dropship to SupplierListFragment.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - supplier-ui has not been compiled after moving the dialogs and list; verify binding IDs, extension helper visibility and chart dependencies with Gradle.
+  - Supplier screens still read shared AdminViewModel state and are not yet fully isolated from core:state.
+- Next action:
+  1. Add supplier-owned state/query flows for suppliers, related product summaries, orders and sync runs/events, then remove Supplier UI's core:state dependency. Continue remaining feature ownership migrations.
+- Handoff note:
+  - Supplier screen ownership is now in supplier-ui and management-ui no longer depends on supplier feature UI. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
