@@ -29,7 +29,6 @@ import com.mmbazaar.admin.presentation.R
 import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.presentation.databinding.FragmentProductsBinding
 import com.mmbazaar.admin.presentation.databinding.ItemProductBinding
-import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.data.filter.ProductFilter
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.Job
@@ -44,7 +43,6 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
     private var _binding: FragmentProductsBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: AdminViewModel by activityViewModels()
     private val catalogViewModel: CatalogViewModel by activityViewModels()
     private var categoryAuditJob: Job? = null
 
@@ -73,19 +71,19 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
             binding.etProdSearch.hint = "নিজস্ব পণ্যে খুঁজুন..."
             binding.btnAddProduct.text = "+ নতুন নিজস্ব পণ্য"
             binding.btnExportCatalog.text = "🖼️ নিজস্ব ক্যাটালগ"
-            viewModel.productFilter.value = ProductFilter.OWN
+            catalogViewModel.productFilter.value = ProductFilter.OWN
         } else {
             binding.btnBackProducts.visibility = View.GONE
             binding.chipGroupProdFilter.visibility = View.VISIBLE
             binding.btnCategoryReview.visibility = View.VISIBLE
             binding.btnCategoryAiAudit.visibility = View.VISIBLE
-            viewModel.productFilter.value = ProductFilter.ALL
+            catalogViewModel.productFilter.value = ProductFilter.ALL
             binding.chipAll.isChecked = true
         }
 
         val adapter = ProductAdapter(
             onStockChange = { product, delta ->
-                viewModel.runTask("স্টক আপডেট হয়েছে", "products") {
+                catalogViewModel.runTask("স্টক আপডেট হয়েছে", "products") {
                     catalogViewModel.adjustSimpleStock(
                         product.id,
                         product.stock,
@@ -107,7 +105,7 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
                         "'${product.title}' এবং এর সব রিভিউ ডিলিট হবে। এই কাজটি ফিরিয়ে আনা যাবে না।"
                     )
                     .setPositiveButton("ডিলিট") { _, _ ->
-                        viewModel.runTask(
+                        catalogViewModel.runTask(
                             "প্রোডাক্ট ডিলিট হয়েছে",
                             "products"
                         ) {
@@ -140,9 +138,9 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
 
         binding.swipeRefreshProd.setOnRefreshListener {
             viewLifecycleOwner.lifecycleScope.launch {
-                runCatching { viewModel.refreshTable("products") }
-                    .onSuccess { viewModel.showMsg("পণ্য তালিকা আপডেট হয়েছে", false) }
-                    .onFailure { viewModel.showMsg("পণ্য রিফ্রেশ হয়নি: ${it.message}", true) }
+                runCatching { catalogViewModel.refreshCatalogTable("products").join() }
+                    .onSuccess { catalogViewModel.showMsg("পণ্য তালিকা আপডেট হয়েছে", false) }
+                    .onFailure { catalogViewModel.showMsg("পণ্য রিফ্রেশ হয়নি: ${it.message}", true) }
                 _binding?.swipeRefreshProd?.isRefreshing = false
             }
         }
@@ -169,23 +167,23 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
         binding.btnExportCatalog.setOnClickListener {
             AdminUtils.shareCatalogImages(
                 requireContext(),
-                viewModel.filteredProducts.value
+                catalogViewModel.filteredProducts.value
             )
         }
 
         binding.etProdSearch.setText(
-            viewModel.productSearchQuery.value
+            catalogViewModel.productSearchQuery.value
         )
 
         binding.etProdSearch.doAfterTextChanged {
-            viewModel.productSearchQuery.value =
+            catalogViewModel.productSearchQuery.value =
                 it?.toString().orEmpty()
         }
 
         binding.chipGroupProdFilter.setOnCheckedStateChangeListener {
                 _, ids ->
 
-            viewModel.productFilter.value = when (ids.firstOrNull()) {
+            catalogViewModel.productFilter.value = when (ids.firstOrNull()) {
                 R.id.chipOut -> ProductFilter.OUT_OF_STOCK
                 R.id.chipOwn -> ProductFilter.OWN
                 else -> ProductFilter.ALL
@@ -196,13 +194,13 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
             viewLifecycleOwner.repeatOnLifecycle(
                 Lifecycle.State.STARTED
             ) {
-                viewModel.filteredProducts.collect { products ->
+                catalogViewModel.filteredProducts.collect { products ->
                     adapter.submitList(products)
                     binding.tvProductsCount.text = "মোট ${products.size} টি পণ্য"
                     binding.tvProductsEmpty.visibility = if (products.isEmpty()) View.VISIBLE else View.GONE
                     binding.rvProducts.visibility = if (products.isEmpty()) View.GONE else View.VISIBLE
                     binding.tvProductsEmpty.text = when {
-                        viewModel.productSearchQuery.value.isNotBlank() -> "আপনার খোঁজার সঙ্গে মেলে এমন পণ্য পাওয়া যায়নি"
+                        catalogViewModel.productSearchQuery.value.isNotBlank() -> "আপনার খোঁজার সঙ্গে মেলে এমন পণ্য পাওয়া যায়নি"
                         onlyOwn -> "এখনো কোনো নিজস্ব পণ্য যোগ করা হয়নি"
                         else -> "কোনো পণ্য পাওয়া যায়নি"
                     }
@@ -244,7 +242,12 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
                         "যাচাই হয়েছে: $total\nসঠিকভাবে মিলেছে: $verified\nAdmin review: $review\nব্যর্থ: $failed\nবাকি: $remaining\n\nচলমান রাখুন, স্ক্রিন বন্ধ করবেন না।"
                     )
                 }
-                viewModel.refreshTable("products")
+                catalogViewModel.refreshCatalogData()
+        viewLifecycleOwner.lifecycleScope.launch {
+            catalogViewModel.toastEvent.collect { (message, _) ->
+                android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
                 progress.dismiss()
                 AlertDialog.Builder(requireContext())
                     .setTitle("ক্যাটাগরি অডিটের বর্তমান ফলাফল")
@@ -274,10 +277,10 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
         viewLifecycleOwner.lifecycleScope.launch {
             val reviews = runCatching { catalogViewModel.fetchCategoryReviews() }
                 .getOrElse {
-                    viewModel.showMsg("ক্যাটাগরি রিভিউ লোড হয়নি: ${it.message}", true)
+                    catalogViewModel.showMsg("ক্যাটাগরি রিভিউ লোড হয়নি: ${it.message}", true)
                     return@launch
                 }
-            val categories = viewModel.categories.value.filter { it.is_active }
+            val categories = catalogViewModel.categories.value.filter { it.is_active }
             if (reviews.isEmpty()) {
                 AlertDialog.Builder(requireContext())
                     .setTitle("ক্যাটাগরি রিভিউ")
@@ -287,11 +290,11 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
                 return@launch
             }
             if (categories.isEmpty()) {
-                viewModel.showMsg("আগে সক্রিয় ক্যাটাগরি তৈরি করুন", true)
+                catalogViewModel.showMsg("আগে সক্রিয় ক্যাটাগরি তৈরি করুন", true)
                 return@launch
             }
 
-            val productsById = viewModel.products.value.associateBy { it.id }
+            val productsById = catalogViewModel.products.value.associateBy { it.id }
             fun dp(value: Int): Int =
                 (value * resources.displayMetrics.density).toInt()
 
@@ -412,13 +415,13 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
                         viewLifecycleOwner.lifecycleScope.launch {
                             runCatching {
                                 catalogViewModel.approveCategoryReview(review.product_id, selected.id)
-                                viewModel.refreshTable("products")
+                                catalogViewModel.refreshTable("products")
                                 dialog.dismiss()
                                 showReview(index + 1)
                             }.onFailure {
                                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true
                                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL).isEnabled = true
-                                viewModel.showMsg("ক্যাটাগরি সেভ হয়নি: ${it.message}", true)
+                                catalogViewModel.showMsg("ক্যাটাগরি সেভ হয়নি: ${it.message}", true)
                             }
                         }
                     }
