@@ -22,7 +22,6 @@ import com.mmbazaar.admin.presentation.databinding.FragmentTogglesBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
 import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.ui.marketing.MarketingViewModel
-import com.mmbazaar.admin.ui.orders.ManagementOrdersViewModel
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -45,7 +44,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
     internal val viewModel: AdminViewModel by activityViewModels()
 
     internal val marketingViewModel: MarketingViewModel by activityViewModels()
-    internal val ordersFeatureViewModel: ManagementOrdersViewModel by activityViewModels()
     internal val settingsViewModel: com.mmbazaar.admin.ui.settings.SettingsViewModel by activityViewModels()
     private var searchQuery = ""
     private var refreshJob: Job? = null
@@ -70,7 +68,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                 "আপনার খোঁজার সঙ্গে মেলে এমন কোনো তথ্য পাওয়া যায়নি"
             } else {
                 when (key) {
-                    "refunds" -> "এখন কোনো রিফান্ড রিকোয়েস্ট নেই"
                     "bundles" -> "এখনো কোনো বান্ডেল তৈরি করা হয়নি"
                     "categories" -> "এখনো কোনো ক্যাটাগরি তৈরি করা হয়নি"
                     "banners" -> "এখনো কোনো ব্যানার যোগ করা হয়নি"
@@ -86,14 +83,12 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         binding.btnSecBack.setOnClickListener { parentFragmentManager.popBackStack() }
 
         binding.tvSecHeader.text = mapOf(
-            "refunds" to "🔄 রিফান্ড রিকোয়েস্ট",
             "bundles" to "🎁 বান্ডেল ও হোম অফার",
             "banners" to "🎨 ব্যানার",
             "ads" to "📣 বিজ্ঞাপন পরিচালনা",
             "coupons" to "🎟️ কুপন",
         )[key] ?: key
         binding.tvSecDescription.text = mapOf(
-            "refunds" to "রিফান্ড রিকোয়েস্ট যাচাই, অনুমোদন ও প্রত্যাখ্যান করুন",
             "bundles" to "বান্ডেল তৈরি করুন এবং হোমপেজ অফার আপডেট করুন",
             "banners" to "হোমপেজের স্লাইডার ব্যানার পরিচালনা করুন",
             "ads" to "হোম স্ক্রিনের বিজ্ঞাপন, ছবি, CTA, লিংক ও সক্রিয়তা নিয়ন্ত্রণ করুন",
@@ -149,26 +144,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
         refreshJob?.cancel()
         refreshJob = viewLifecycleOwner.lifecycleScope.launch {
             when (key) {
-                "refunds" -> viewModel.orders.collectLatest { orders ->
-                    adapter.submit(filterRows(orders.filter { it.refund_status == "requested" }.map { o ->
-                        RowUi("#${o.id.take(8)} • ৳${o.total_amount.toInt()}", "কারণ: ${o.refund_reason ?: "নেই"}", badge = "রিফান্ড", actions = listOf(
-                            "✓ অ্যাপ্রুভ" to {
-                                confirmDestructive("রিফান্ড অনুমোদন", "অর্ডার #${o.id.take(8)}-এর রিফান্ড অনুমোদন করবেন?", danger = false) {
-                                    viewModel.runTask("রিফান্ড অ্যাপ্রুভ", "orders", "products", "suppliers") {
-                                        ordersFeatureViewModel.handleRefund(o, "approved")
-                                    }
-                                }
-                            },
-                            "✕ রিজেক্ট" to {
-                                confirmDestructive("রিফান্ড প্রত্যাখ্যান", "এই রিফান্ড রিকোয়েস্টটি প্রত্যাখ্যান করবেন?") {
-                                    viewModel.runTask("রিফান্ড রিজেক্ট", "orders") {
-                                        ordersFeatureViewModel.handleRefund(o, "rejected")
-                                    }
-                                }
-                            }
-                        ))
-                    }))
-                }
                 "ads" -> marketingViewModel.ads.collectLatest { list ->
                     adapter.submit(filterRows(list.map { ad ->
                         RowUi(ad.title.ifBlank { "হোম বিজ্ঞাপন" }, "${ad.subtitle}\n${if (ad.is_active) "সক্রিয়" else "নিষ্ক্রিয়"} • অর্ডার: ${ad.sort_order}", ad.image_url, badge = ad.badge_text, actions = listOf(
