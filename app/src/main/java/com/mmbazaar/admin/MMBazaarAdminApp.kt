@@ -12,11 +12,11 @@ import com.mmbazaar.admin.domain.supplier.SupplierRepository
 import com.mmbazaar.admin.data.finance.SupabaseFinanceRepository
 import com.mmbazaar.admin.data.customer.SupabaseCustomerRepository
 import com.mmbazaar.admin.data.orders.SupabaseOrdersRepository
-import com.mmbazaar.admin.data.supplier.LegacySupplierDataRepository
+import com.mmbazaar.admin.data.supplier.SupabaseSupplierRepository
 
 class MMBazaarAdminApp : Application(), FeatureRepositoryOwner {
     override val supplierRepository: SupplierRepository by lazy {
-        LegacySupplierDataRepository(SupabaseClient(this))
+        SupabaseSupplierRepository(SupabaseClient(this))
     }
 
     override val ordersRepository: OrdersRepository by lazy {
