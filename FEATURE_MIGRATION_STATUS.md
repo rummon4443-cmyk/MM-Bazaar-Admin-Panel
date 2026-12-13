@@ -1804,3 +1804,8 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Updated DashboardFragment, SectionsFragment and MainActivity to use AdminSessionViewModel. Removed core/state's dependency on core:data.
 - No feature list, repository, search/filter, backend command or global refresh logic remains in the shell session ViewModel.
 - Static source inspection only. Gradle compilation/tests and device verification have not been run.
+
+
+### 2026-12-14 | Enable automatic verification for the active refactor branch
+- Added push and pull_request triggers to Verify MM Bazaar Admin Modules while retaining manual workflow_dispatch.
+- The workflow remains compile/unit-test only and contains no APK build or deployment task. The next push will start a verifiable CI run; no Gradle result is claimed before it completes.

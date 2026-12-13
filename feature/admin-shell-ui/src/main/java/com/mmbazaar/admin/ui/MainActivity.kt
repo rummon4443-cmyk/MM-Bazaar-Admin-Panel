@@ -245,7 +245,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     }
 
     override fun onDestroy() {
-        realtimeClient.disconnectRealtime()
+        if (::realtimeClient.isInitialized) realtimeClient.disconnectRealtime()
         super.onDestroy()
     }
 

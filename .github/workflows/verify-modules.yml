@@ -4,6 +4,12 @@ name: Verify MM Bazaar Admin Modules
 # It is manual-only and does not run on push or pull_request.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - refactor/supplier-domain
+  pull_request:
+    branches:
+      - main
 
 jobs:
   verify:
