@@ -17,4 +17,5 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":feature:customer-domain"))
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 }
