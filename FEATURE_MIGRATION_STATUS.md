@@ -297,8 +297,7 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Starting commit: `5e32008e745dacbd328c18af35cd63e9eced7f3c`
 - Ending commit: <recorded by this status-document commit>
 - Scope: Trace current ViewModel construction and app composition wiring after domain-contract extraction.
-- Changed files:  - `FEATURE_MIGRATION_STATUS.md` — recorded the verified construction/lifecycle findings and refined the next migration step.
-- Completed:
+- Changed files:  - `FEATURE_MIGRATION_STATUS.md` — recorded the verified construction/lifecycle findings and refined the next migration step.- Completed:
   - Inspected `feature/admin-shell-ui/.../MainActivity.kt`, `feature/admin-shell-ui/build.gradle.kts`, and `core/state/.../AdminViewModel.kt`.
   - Confirmed the app currently uses Android's default `by viewModels()` factory for AdminViewModel and `activityViewModels()` in feature fragments for FinanceViewModel/CustomerViewModel.
   - Confirmed no custom ViewModelFactory or dependency injection/composition provider exists in the app shell.
@@ -597,8 +596,7 @@ Append a dated entry under **Work log / Handoff history** using this template:
   - FinanceRepository is now implemented by `:feature:finance-data`, not by the monolithic data/repository adapter.
   - Finance query pagination (500-row Range pages), expenses table path/order, `admin_get_dashboard_financial_summary` RPC, expense insert payload keys, UTC timestamp format and best-effort activity log side effect were carried over from AdminRepository.
   - Finance UI receives its repository through FeatureRepositoryOwner in core:feature-contracts; Finance UI no longer depends on core:state.  - Customer UI also no longer depends on core:state; it receives FeatureRepositoryOwner from core:feature-contracts.
-  - The old LegacyFinanceRepository adapter and its data:repository -> finance-domain edge were removed.
-- Pending / not changed:
+  - The old LegacyFinanceRepository adapter and its data:repository -> finance-domain edge were removed.- Pending / not changed:
   - CustomerRepository still uses LegacyCustomerRepository backed by AdminRepository; a dedicated customer-data module remains pending.
   - Other feature repositories/adapters remain in data/repository until their respective data modules are extracted.
   - Dashboard still uses legacy AdminViewModel for dashboard summary/state; Finance screen owns expense management only.
@@ -846,8 +844,7 @@ Append a dated entry under **Work log / Handoff history** using this template:
   - Gradle compilation/tests: **Not run**.
   - APK/device verification: **Not run**.- Risks / blockers:
   - supplier-ui has not been compiled after moving the dialogs and list; verify binding IDs, extension helper visibility and chart dependencies with Gradle.
-  - Supplier screens still read shared AdminViewModel state and are not yet fully isolated from core:state.
-- Next action:
+  - Supplier screens still read shared AdminViewModel state and are not yet fully isolated from core:state.- Next action:
   1. Add supplier-owned state/query flows for suppliers, related product summaries, orders and sync runs/events, then remove Supplier UI's core:state dependency. Continue remaining feature ownership migrations.
 - Handoff note:
   - Supplier screen ownership is now in supplier-ui and management-ui no longer depends on supplier feature UI. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
@@ -1032,14 +1029,14 @@ Append a dated entry under **Work log / Handoff history** using this template:
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Starting commit: `59a5ace42ab4b71b7009a40441f6644a3a68da8b`
-- Ending commit: this documentation-only handoff update (GitHub commit SHA is returned by the update operation).
+- Ending commit: `adeb13dc232ec51062e694449c55b672d21ee02e` (the audit handoff documentation commit; a follow-up documentation-only commit records this SHA and reconciles the branch-head handoff).
 - Scope: Resume audit for the Settings feature extraction; no production source code changed in this session.
 - Changed files:
   - `FEATURE_MIGRATION_STATUS.md` — appended the current branch/PR/commit verification, Settings ownership audit, verified blockers and a precise next action. No architecture requirements, dependency rules or safety rules were changed.
 - Completed:
   - Verified repository `rummon4443-cmyk/MM-Bazaar-Admin-Panel`, default branch `main`, and migration branch `refactor/supplier-domain`.
-  - Verified PR #43 is open and Draft, targets `main`, and its current head is `59a5ace42ab4b71b7009a40441f6644a3a68da8b`. The PR head is the active migration work branch; the repository default branch is not the migration working branch.
-  - Verified the latest PR-head commit is the Inventory extraction handoff. The latest main-branch commit is separate and does not replace the PR branch state.
+  - Verified PR #43 was open and Draft, targeted `main`, and pointed to `59a5ace42ab4b71b7009a40441f6644a3a68da8b` before this session's documentation update. The documentation commit `adeb13dc232ec51062e694449c55b672d21ee02e` then advanced the same PR head; the PR head is the active migration work branch, not the repository default branch.
+  - Verified the starting PR-head commit was the Inventory extraction handoff. The latest main-branch commit is separate and does not replace the PR branch state.
   - Verified the PR-head commit has no reported combined status checks at the time of inspection; this is not evidence of a passing build.
   - Re-read the complete migration status document, including the accepted feature-first target architecture, dependency inversion criteria, safety requirements, mandatory handoff protocol and latest Inventory handoff entry.
   - Inspected `settings.gradle.kts`, `feature/management-ui/build.gradle.kts`, `SettingsViewModel.kt`, `SettingsFragment.kt`, `SettingsControlCenter.kt`, `SettingsRepository.kt`, `FeatureRepositoryOwner.kt`, `MMBazaarAdminApp.kt`, `app/build.gradle.kts`, `feature/admin-shell-ui/build.gradle.kts` and `MainActivity.kt`.
@@ -1072,4 +1069,4 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Next action:
   1. Locate and inspect the exact `LegacySettingsRepository` implementation and the `TogglesFragment`/feature-toggle command flow; then define the Settings domain contract from the existing settings read/write behavior without changing RPCs, payloads or serialization.
 - Handoff note:
-  - Resume on `refactor/supplier-domain` at PR #43 head `59a5ace42ab4b71b7009a40441f6644a3a68da8b`. Do not restart the Catalog, Supplier or Inventory work. Do not move SettingsFragment alone: first map and isolate the shared-state inputs used by SettingsControlCenter. Keep PR #43 Draft; do not merge or build an APK without explicit user authorization.
+  - Resume on `refactor/supplier-domain`; the latest verified PR #43 head at the end of this audit was `adeb13dc232ec51062e694449c55b672d21ee02e`. Recheck the PR head before editing because this SHA annotation is a follow-up documentation-only commit. Do not restart the Catalog, Supplier or Inventory work. Do not move SettingsFragment alone: first map and isolate the shared-state inputs used by SettingsControlCenter. Keep PR #43 Draft; do not merge or build an APK without explicit user authorization.
