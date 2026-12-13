@@ -46,6 +46,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
     private val viewModel: AdminViewModel by activityViewModels()
+    private val dashboardViewModel: DashboardViewModel by activityViewModels()
     private val activityLogViewModel: DashboardActivityLogViewModel by activityViewModels()
     private val headerAnimators = mutableListOf<Animator>()
     private var chartRangeDays: Int? = 30
@@ -83,8 +84,9 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         runDashboardSafely("dashboard customization") { setupDashboardCustomization() }
         runDashboardSafely("report center") { setupReportCenter() }
         runDashboardSafely("widget preferences") { applyDashboardWidgetPreferences() }
+        dashboardViewModel.ensureLoaded()
         binding.swipeRefreshDash.setOnRefreshListener {
-            viewModel.refreshAll()
+            dashboardViewModel.refreshAll()
             viewLifecycleOwner.lifecycleScope.launch {
                 activityLogViewModel.refreshActivityLogs()
             }
@@ -127,7 +129,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 val q = v.text.toString().trim()
                 if (q.isNotEmpty()) {
                     val lower = q.lowercase()
-                    val matchedOrder = viewModel.orders.value.any {
+                    val matchedOrder = dashboardViewModel.orders.value.any {
                         it.id.lowercase().contains(lower) ||
                             it.phone.contains(q) ||
                             it.customer_name.lowercase().contains(lower)
@@ -156,7 +158,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    viewModel.isRefreshing.collect {
+                    dashboardViewModel.isRefreshing.collect {
                         binding.swipeRefreshDash.isRefreshing = it
                     }
                 }
@@ -166,7 +168,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                     }
                 }
                 launch {
-                    viewModel.dashboardStats.collect { s ->
+                    dashboardViewModel.dashboardStats.collect { s ->
                         binding.statSales.tvStatValue.text = "৳${s.totalSales.toInt()}"
                         binding.statOrders.tvStatValue.text = s.totalOrders.toString()
                         binding.statProfit.tvStatValue.text = "৳${s.netProfit.toInt()}"
@@ -177,7 +179,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                         binding.statBlocked.tvStatValue.text = s.blockedCustomers.toString()
 
                         binding.tvOtherCostTotal.text = "৳${s.otherExpensesTotal.toInt()}"
-                        val todayOrders = viewModel.orders.value.filter {
+                        val todayOrders = dashboardViewModel.orders.value.filter {
                             it.created_at.startsWith(AdminUtils.todayLocalDate())
                         }
                         val delivered = s.todayOrders
@@ -197,7 +199,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                     }
                 }
                 launch {
-                    viewModel.expenses.collect { expenses ->
+                    dashboardViewModel.expenses.collect { expenses ->
                         val recent = expenses.sortedByDescending { it.created_at }.take(5)
                         expAdapter.submit(recent)
                         binding.tvExpensesEmpty.visibility = if (expenses.isEmpty()) View.VISIBLE else View.GONE
@@ -209,7 +211,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                     }
                 }
                 launch {
-                    viewModel.orders.collect {
+                    dashboardViewModel.orders.collect {
                         updateChart(it)
                         updateSmartAlerts()
                         updateBusinessInsight()
@@ -219,21 +221,21 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                     }
                 }
                 launch {
-                    viewModel.products.collect {
+                    dashboardViewModel.products.collect {
                         updateInventoryIntelligence()
                         updateSmartAlerts()
                         updateBusinessInsight()
                     }
                 }
                 launch {
-                    viewModel.suppliers.collect {
+                    dashboardViewModel.suppliers.collect {
                         updateSmartAlerts()
                         updateFinancialIntelligence()
                         updateBusinessInsight()
                     }
                 }
                 launch {
-                    viewModel.users.collect {
+                    dashboardViewModel.users.collect {
                         updateSmartAlerts()
                         updateCustomerIntelligence()
                     }
@@ -246,7 +248,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.chats.collect { threads ->
+                dashboardViewModel.chats.collect { threads ->
                     val unread = threads.count { it.unread_for_admin }
                     binding.tvMessagesBadge.text =
                         if (unread > 99) "99+" else unread.toString()
@@ -489,10 +491,10 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     }
 
     private fun updateSmartAlerts() {
-        val pending = viewModel.orders.value.count { it.status == "pending" }
-        val lowStock = viewModel.products.value.count { it.stock < 5 }
-        val supplierDue = viewModel.dashboardStats.value.supplierDue
-        val blocked = viewModel.users.value.count { it.is_blocked }
+        val pending = dashboardViewModel.orders.value.count { it.status == "pending" }
+        val lowStock = dashboardViewModel.products.value.count { it.stock < 5 }
+        val supplierDue = dashboardViewModel.dashboardStats.value.supplierDue
+        val blocked = dashboardViewModel.users.value.count { it.is_blocked }
 
         binding.tvAlertPending.text = "🛒  Pending orders: $pending"
         binding.tvAlertLowStock.text = "📦  Low-stock products: $lowStock"
@@ -506,9 +508,9 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     }
 
     private fun updateBusinessInsight() {
-        val productMap = viewModel.products.value.associateBy { it.id }
+        val productMap = dashboardViewModel.products.value.associateBy { it.id }
         val quantities = mutableMapOf<String, Int>()
-        viewModel.orders.value
+        dashboardViewModel.orders.value
             .filter { it.status in listOf("delivered", "completed") && it.refund_status != "approved" }
             .forEach { order ->
                 order.items.forEach { item ->
@@ -518,10 +520,10 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         val topProduct = quantities.maxByOrNull { it.value }?.let { (id, qty) ->
             productMap[id]?.let { "${it.title} ($qty টি)" }
         }
-        val lowStockCount = viewModel.products.value.count { it.stock < 5 }
-        val pendingCount = viewModel.orders.value.count { it.status == "pending" }
-        val due = viewModel.dashboardStats.value.supplierDue
-        val expenses = viewModel.dashboardStats.value.otherExpensesTotal
+        val lowStockCount = dashboardViewModel.products.value.count { it.stock < 5 }
+        val pendingCount = dashboardViewModel.orders.value.count { it.status == "pending" }
+        val due = dashboardViewModel.dashboardStats.value.supplierDue
+        val expenses = dashboardViewModel.dashboardStats.value.otherExpensesTotal
         val primaryInsight = when {
             pendingCount >= 10 -> "$pendingCount টি অর্ডার Pending আছে। আগে অর্ডারগুলো প্রসেস করুন।"
             lowStockCount > 0 -> "$lowStockCount টি পণ্যের স্টক ৫-এর নিচে। রিস্টক যাচাই করুন।"
@@ -534,7 +536,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     }
 
     private fun updateExecutiveOverview() {
-        val stats = viewModel.dashboardStats.value
+        val stats = dashboardViewModel.dashboardStats.value
         val averageOrder = if (stats.deliveredOrders == 0) 0.0
             else stats.totalSales / stats.deliveredOrders
         binding.tvExecOrders.text = stats.todayOrders.toString()
@@ -544,7 +546,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     }
 
     private fun updateInventoryIntelligence() {
-        val products = viewModel.products.value
+        val products = dashboardViewModel.products.value
         val inventory = InventorySummaryMapper.map(products)
         val outOfStock = inventory.outOfStock
         val lowStock = inventory.lowStock
@@ -560,8 +562,8 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
     private fun updateCustomerIntelligence() {
         val insights = CustomerInsightsMapper.map(
-            orders = viewModel.orders.value,
-            knownCustomerCount = viewModel.dashboardStats.value.totalCustomers
+            orders = dashboardViewModel.orders.value,
+            knownCustomerCount = dashboardViewModel.dashboardStats.value.totalCustomers
         )
         binding.tvCustomerSummary.text =
             "মোট পরিচিত কাস্টমার: ${insights.totalCustomers}  •  একাধিক ডেলিভারি ক্রয়: ${insights.repeatCustomers}\n" +
@@ -571,7 +573,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     }
 
     private fun updateFinancialIntelligence() {
-        val stats = viewModel.dashboardStats.value
+        val stats = dashboardViewModel.dashboardStats.value
         val expenseRate = FinanceMetricsPolicy.expenseRatePercent(
             otherExpenses = stats.otherExpensesTotal,
             sales = stats.totalSales
@@ -607,7 +609,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         return buildString {
             append("\uFEFFMM Bazaar Dashboard Report\n")
             append("Metric,Value\n")
-            val stats = viewModel.dashboardStats.value
+            val stats = dashboardViewModel.dashboardStats.value
             listOf(
                 "Delivered sales (own products + supplier COD)" to stats.totalSales.toInt().toString(),
                 "Gross profit" to stats.grossProfit.toInt().toString(),
@@ -630,17 +632,17 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 "Total expenses" to stats.totalExpenses.toInt().toString()
             ).forEach { append(cell(it.first)).append(',').append(cell(it.second)).append('\n') }
             append("\nOrders\nOrder ID,Customer,Phone,Status,Total,Created at\n")
-            viewModel.orders.value.forEach { order ->
+            dashboardViewModel.orders.value.forEach { order ->
                 append(listOf(order.id, order.customer_name, order.phone, order.status,
                     order.total_amount.toString(), order.created_at).joinToString(",") { cell(it) }).append('\n')
             }
             append("\nExpenses\nTitle,Amount,Created at\n")
-            viewModel.expenses.value.forEach { expense ->
+            dashboardViewModel.expenses.value.forEach { expense ->
                 append(listOf(expense.title, expense.amount.toString(), expense.created_at)
                     .joinToString(",") { cell(it) }).append('\n')
             }
             append("\nInventory\nProduct,Stock,Sale price,Purchase price\n")
-            viewModel.products.value.forEach { product ->
+            dashboardViewModel.products.value.forEach { product ->
                 append(listOf(product.title, product.stock.toString(), product.price.toString(),
                     product.purchase_price.toString()).joinToString(",") { cell(it) }).append('\n')
             }
@@ -722,7 +724,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                         else -> "All time"
                     }
                     binding.tvAnalyticsPeriod.text = "$chartRangeLabel  ▾"
-                    updateChart(viewModel.orders.value)
+                    updateChart(dashboardViewModel.orders.value)
                     true
                 }
                 show()
@@ -776,7 +778,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private fun updateLiveReport(todayOrders: Int, todaySales: Double) {
         val prodSales = mutableMapOf<String, Int>()
         val userSpend = mutableMapOf<String, Double>()
-        viewModel.orders.value.forEach { o ->
+        dashboardViewModel.orders.value.forEach { o ->
             if (o.status in listOf("delivered", "completed") && o.refund_status != "approved") {
                 o.items.forEach { prodSales[it.id] = (prodSales[it.id] ?: 0) + it.qty }
             }
@@ -784,8 +786,8 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 userSpend[o.user_id] = (userSpend[o.user_id] ?: 0.0) + o.total_amount
             }
         }
-        val prodMap = viewModel.products.value.associateBy { it.id }
-        val userMap = viewModel.users.value.associateBy { it.id }
+        val prodMap = dashboardViewModel.products.value.associateBy { it.id }
+        val userMap = dashboardViewModel.users.value.associateBy { it.id }
 
         val topProds = prodSales.entries.sortedByDescending { it.value }.take(3)
             .mapNotNull { (pid, qty) -> prodMap[pid]?.let { "• ${it.title} ($qty টি)" } }
@@ -795,7 +797,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             .mapNotNull { (uid, amt) -> userMap[uid]?.let { "• ${it.name} (৳${amt.toInt()})" } }
             .joinToString("\n").ifEmpty { "ডেটা নেই" }
 
-        val lowStock = viewModel.products.value.filter { it.stock < 5 }.take(4)
+        val lowStock = dashboardViewModel.products.value.filter { it.stock < 5 }.take(4)
             .joinToString("\n") { "• ${it.title} (স্টক: ${it.stock})" }
             .ifEmpty { "সব প্রোডাক্টের স্টক ঠিক আছে" }
 
