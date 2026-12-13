@@ -399,3 +399,45 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Extract customer-owned screens/dialogs out of ManagementListFragment and move the actual customer UI into customer-ui, then remove management-ui -> customer-ui dependency.
 - Handoff note:
   - Continue from the current branch head. Do not claim build success until Gradle verification has actually run.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `3820bbe5bd1d70c332be8fcca2bf372cd307e8eb`
+- Ending commit: recorded by this status-document commit.
+- Scope: Customer screen ownership and navigation/dependency audit following the dedicated UI module handoff.
+- Changed files:
+  - `FEATURE_MIGRATION_STATUS.md` — recorded the verified current branch/PR state, corrected the actual scope of the previous UI-module step, and documented the concrete screen extraction boundary and blockers below.
+- Completed:
+  - Re-read this entire handoff document before editing and verified the live branch ref points to `3820bbe5bd1d70c332be8fcca2bf372cd307e8eb`.
+  - Verified PR #43 is open, Draft, targets `main`, and uses `refactor/supplier-domain` as its head branch.
+  - Verified `:feature:customer-ui` and `:feature:finance-ui` already exist and are registered in `settings.gradle.kts`; their ViewModels are already in their respective source sets. The prior handoff's “create modules and move ViewModels” work is therefore complete as a source change, but remains uncompiled.
+  - Traced Customer screen ownership: `SectionsFragment` opens section keys through `AdminNavigator.openSection(key)`; `ManagementListFragment` is the generic list screen for customer keys `users`, `reviews`, and `chats`, as well as refunds, supplier, catalog/marketing and staff sections.
+  - Confirmed customer rows currently combine `AdminViewModel` state flows (`users`, `orders`, `reviews`, `chats`, `products`) with `CustomerViewModel` commands. Guest customer rows are synthesized from orders; review labels join product data; customer-order details use the shared orders flow; chat polling uses CustomerViewModel.
+  - Confirmed `CustomerCommunicationDialogs.kt` is not a customer-only file: it also contains the staff creation dialog and calls generic ManagementListFragment helper methods. Moving it wholesale would incorrectly move staff UI into Customer.
+  - Confirmed `:feature:management-ui` currently depends on `:feature:customer-ui` solely to resolve CustomerViewModel, while Customer UI module currently contains only that ViewModel. This is an interim UI-to-UI dependency and does not meet the final dependency rule.
+  - Confirmed customer screen layout and generated binding imports currently come from the shared presentation resource module (`com.mmbazaar.admin.presentation.R`, `FragmentListWithFabBinding`, `ItemSimpleRowBinding`), so moving the fragment requires an explicit resource ownership/wiring decision rather than a Kotlin file move alone.
+- In progress:
+  - Customer UI screen extraction. The feature-owned ViewModel is in customer-ui, but the actual users/reviews/chats screen, list adapter, dialogs and navigation are still in generic management-ui.
+- Pending / not changed:
+  - No Kotlin source, Gradle dependency or navigation code was changed in this audit slice; no behavior or backend contract was altered.
+  - Finance expense presentation remains in DashboardFragment; Finance UI module currently contains only FinanceViewModel.
+  - Independent Customer/Finance data modules and removal of legacy AdminRepository delegation remain pending.
+- Architecture / dependency decisions:
+  - Do not move `ManagementListFragment` or `CustomerCommunicationDialogs.kt` wholesale: both contain non-customer responsibilities.
+  - Do not add a customer-ui -> management-ui or customer-ui -> admin-shell-ui edge. Customer UI must own its screen and adapter, and request navigation through the existing stable navigation boundary.
+  - Before extracting the customer screen, introduce a customer-specific list/query boundary for the customer-owned state currently read from AdminViewModel, or explicitly retain only a domain-level shared read contract. Do not let customer-ui depend on another feature's UI module or data implementation.
+  - Preserve the existing generic ManagementListFragment route for refunds, dropship, bundles, categories, banners, ads, coupons, activity and staff while routing only users/reviews/chats to the customer-owned screen.
+- Verification:
+  - Read the complete `FEATURE_MIGRATION_STATUS.md`, fetched the current branch ref, PR #43 metadata, recursive source tree, and the relevant Kotlin/Gradle/navigation files from the live branch.
+  - GitHub source reads succeeded.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - Customer UI module currently lacks the actual screen and has only a ViewModel; management-ui -> customer-ui is an interim dependency that must be removed.
+  - Customer list rendering is coupled to AdminViewModel-owned shared state and presentation resources. Moving it without first defining a query/state boundary would either preserve an invalid dependency or silently change refresh/data behavior.
+  - Finance UI has the same incomplete screen-ownership issue: only FinanceViewModel moved; expense controls remain in DashboardFragment.
+- Next action:
+  1. Inspect `AdminViewModel` customer state/query/refresh/realtime ownership and the presentation module's resource ownership; then add a customer-domain read contract plus application composition implementation for customer list data, and extract only the users/reviews/chats screen, adapter and customer dialogs into `:feature:customer-ui`. Rewire `AdminNavigator`/MainActivity to route those three keys to the customer fragment, preserve all other generic management keys, and remove `:feature:management-ui -> :feature:customer-ui`.
+- Handoff note:
+  - The live branch head at session start was `3820bbe5bd1d70c332be8fcca2bf372cd307e8eb`. Do not redo the Finance/Customer ViewModel module moves. Continue from customer query/state and resource ownership, not from a cosmetic fragment relocation. Keep PR #43 Draft; do not build APK or merge without explicit authorization.
