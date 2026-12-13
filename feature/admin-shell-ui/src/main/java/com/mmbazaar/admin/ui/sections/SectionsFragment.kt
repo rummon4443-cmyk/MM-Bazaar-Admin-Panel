@@ -10,7 +10,6 @@ import android.widget.TextView
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.mmbazaar.admin.presentation.R
@@ -100,4 +99,61 @@ class SectionsFragment : Fragment(R.layout.fragment_sections) {
         (activity as? AdminNavigator)?.openSection(key)
     }
 
+}
+
+
+private class SectionAdapter(
+    initialItems: List<SectionTile>,
+    private val onClick: (SectionTile) -> Unit
+) : RecyclerView.Adapter<SectionAdapter.ViewHolder>() {
+    private var items = initialItems
+
+    fun submit(rows: List<SectionTile>) {
+        items = rows
+        notifyDataSetChanged()
+    }
+
+    inner class ViewHolder(val binding: ItemSectionTileBinding) :
+        RecyclerView.ViewHolder(binding.root)
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
+        ViewHolder(
+            ItemSectionTileBinding.inflate(
+                LayoutInflater.from(parent.context),
+                parent,
+                false
+            )
+        )
+
+    override fun getItemCount(): Int = items.size
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val item = items[position]
+        with(holder.binding) {
+            tvTileIcon.text = item.icon
+            tvTileTitle.text = item.name
+            tvTileDescription.text = item.description
+            tvTileBadge.visibility = View.GONE
+            root.setOnClickListener { onClick(item) }
+        }
+    }
+}
+
+private class SectionGridSpacing(private val spacing: Int) :
+    RecyclerView.ItemDecoration() {
+    override fun getItemOffsets(
+        outRect: Rect,
+        view: View,
+        parent: RecyclerView,
+        state: RecyclerView.State
+    ) {
+        val position = parent.getChildAdapterPosition(view)
+        if (position == RecyclerView.NO_POSITION) return
+        val columns = (parent.layoutManager as? GridLayoutManager)?.spanCount ?: 1
+        val column = position % columns
+        outRect.left = spacing - column * spacing / columns
+        outRect.right = (column + 1) * spacing / columns
+        outRect.top = spacing
+        outRect.bottom = spacing
+    }
 }

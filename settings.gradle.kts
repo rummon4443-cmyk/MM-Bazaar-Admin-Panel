@@ -18,7 +18,6 @@ include(
     ":feature:dashboard-ui",
     ":feature:orders-ui",
     ":feature:catalog-ui",
-    ":feature:management-ui",
     ":feature:marketing-domain",
     ":feature:marketing-data",
     ":feature:marketing-ui",

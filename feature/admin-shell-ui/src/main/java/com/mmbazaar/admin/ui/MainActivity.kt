@@ -18,7 +18,6 @@ import com.mmbazaar.admin.util.AdminUtils
 import com.mmbazaar.admin.ui.dashboard.DashboardFragment
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
-import com.mmbazaar.admin.ui.sections.ManagementListFragment
 import com.mmbazaar.admin.ui.products.CategoryManagementFragment
 import com.mmbazaar.admin.ui.orders.RefundManagementFragment
 import com.mmbazaar.admin.ui.marketing.MarketingManagementFragment
@@ -205,7 +204,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             key in CUSTOMER_SECTION_KEYS -> CustomerListFragment.newInstance(key)
             key == "dropship" -> SupplierListFragment()
             key == "staff" || key == "activity" -> OperationsListFragment.newInstance(key)
-            else -> ManagementListFragment.newInstance(key)
+            else -> return
         }
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragmentContainer, destination)
