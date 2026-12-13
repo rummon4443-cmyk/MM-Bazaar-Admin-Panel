@@ -722,30 +722,52 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         items: List<OrderItem>
     ): String {
         val money = DecimalFormat("#,##0.##")
-        val text = items.mapIndexed { index, item ->
-            val unitCost = item.purchasePrice
-            val totalCost = unitCost * item.qty.coerceAtLeast(0)
+        fun taka(value: Double) = "৳${money.format(value)}"
+        val validItems = items.filter { it.qty > 0 }
+        val missingPurchasePrice = validItems.count { it.purchasePrice <= 0.0 }
+        val purchaseTotal = validItems.filter { it.purchasePrice > 0.0 }
+            .sumOf { it.purchasePrice * it.qty }
+        val sellingTotal = validItems.sumOf { it.price.coerceAtLeast(0.0) * it.qty }
+        val itemDetails = validItems.mapIndexed { index, item ->
+            val quantity = item.qty
+            val purchaseUnit = item.purchasePrice
+            val sellingUnit = item.price.coerceAtLeast(0.0)
+            val purchaseLine = purchaseUnit * quantity
+            val sellingLine = sellingUnit * quantity
             buildString {
-                append("${index + 1}. ${item.title}")
-                append("\n   সাইজ: ${item.selectedSize.ifBlank { "নেই" }} | কালার: ${item.selectedColor.ifBlank { "নেই" }}")
-                append("\n   পরিমাণ: ${item.qty} টি")
-                append("\n   একক ক্রয়মূল্য: ${if (unitCost > 0.0) "৳${money.format(unitCost)}" else "সেট করা নেই"}")
-                append("\n   মোট ক্রয়মূল্য: ${if (unitCost > 0.0) "৳${money.format(totalCost)}" else "হিসাব করা যায়নি"}")
-                if (item.imageUrl.isNotBlank()) append("\n   পণ্যের ছবি/লিংক: ${item.imageUrl}")
+                append("━━━━━━━━━━━━━━━━━━")
+                append("\n🛍️ পণ্য ${index + 1}: ${item.title}")
+                append("\n📏 সাইজ: ${item.selectedSize.ifBlank { "প্রযোজ্য নয়" }}")
+                append("\n🎨 রং: ${item.selectedColor.ifBlank { "প্রযোজ্য নয়" }}")
+                append("\n🔢 পরিমাণ: $quantity পিস")
+                append("\n\n📥 সাপ্লায়ার ক্রয়মূল্য (প্রতি পিস): ${if (purchaseUnit > 0.0) taka(purchaseUnit) else "তথ্য নেই"}")
+                append("\n📥 এই পণ্যের মোট ক্রয়মূল্য: ${if (purchaseUnit > 0.0) taka(purchaseLine) else "হিসাব করা যায়নি"}")
+                append("\n🏷️ কাস্টমার বিক্রয়মূল্য (প্রতি পিস): ${taka(sellingUnit)}")
+                append("\n🏷️ কাস্টমারের মোট বিক্রয়মূল্য: ${taka(sellingLine)}")
+                if (item.imageUrl.isNotBlank()) append("\n🖼️ ছবির লিংক: ${item.imageUrl}")
             }
         }.joinToString("\n\n")
-        val missingPrice = items.count { it.purchasePrice <= 0.0 }
         return buildString {
-            append("📦 নতুন সাপ্লায়ার অর্ডার #${order.id.take(8).uppercase()}")
+            append("📦 *MM BAZAAR | সাপ্লায়ার অর্ডার*")
+            append("\n🧾 অর্ডার নম্বর: #${order.id.take(8).uppercase()}")
             append("\n🏪 সাপ্লায়ার: $supplierName")
-            append("\n📞 সাপ্লায়ার WhatsApp: $supplierPhone")
-            append("\n👤 গ্রাহক: ${order.customer_name}")
-            append("\n📱 গ্রাহকের ফোন: ${order.phone}")
-            append("\n📍 ঠিকানা: ${order.address}")
-            append("\n\n🛒 পণ্য:\n$text")
-            append("\n\n📦 মোট পণ্য: ${items.sumOf { it.qty.coerceAtLeast(0) }} টি")
-            append("\n💰 মোট ক্রয়মূল্য: ${if (missingPrice == 0) "৳${money.format(items.sumOf { it.purchasePrice * it.qty.coerceAtLeast(0) })}" else "অসম্পূর্ণ; $missingPrice টি পণ্যের ক্রয়মূল্য দেওয়া নেই"}")
-            append("\n\nধন্যবাদ, MM BAZAAR।")
+            append("\n📞 WhatsApp: $supplierPhone")
+            append("\n\n👤 *কাস্টমারের তথ্য*")
+            append("\nনাম: ${order.customer_name.ifBlank { "নাম দেওয়া হয়নি" }}")
+            append("\nমোবাইল: ${order.phone.ifBlank { "নম্বর দেওয়া হয়নি" }}")
+            append("\nডেলিভারি ঠিকানা: ${order.address.ifBlank { "ঠিকানা দেওয়া হয়নি" }}")
+            if (order.notes.isNotBlank()) append("\nকাস্টমারের নির্দেশনা: ${order.notes}")
+            append("\n\n📋 *পণ্যের বিবরণ ও মূল্য*")
+            append("\n$itemDetails")
+            append("\n\n━━━━━━━━━━━━━━━━━━")
+            append("\n📦 মোট পরিমাণ: ${validItems.sumOf { it.qty }} পিস")
+            append("\n📥 *সর্বমোট সাপ্লায়ার ক্রয়মূল্য: ${if (missingPurchasePrice == 0) taka(purchaseTotal) else taka(purchaseTotal) + " ( $missingPurchasePrice টি পণ্যের ক্রয়মূল্য অনুপস্থিত )"}*")
+            append("\n🏷️ *কাস্টমারের পণ্য বিক্রয়মূল্য: ${taka(sellingTotal)}*")
+            append("\n🚚 কাস্টমারের ডেলিভারি চার্জ: ${taka(order.delivery_charge)}")
+            append("\n💳 কাস্টমারের অর্ডার সর্বমোট: ${taka(order.total_amount)}")
+            append("\n\nℹ️ নোট: ক্রয়মূল্য সাপ্লায়ারের হিসাবের জন্য এবং বিক্রয়মূল্য MM BAZAAR-এর কাস্টমার অর্ডারের রেফারেন্স হিসেবে দেওয়া হলো।")
+            append("\n\nধন্যবাদ,")
+            append("\n*MM BAZAAR টিম*")
         }
     }
 
