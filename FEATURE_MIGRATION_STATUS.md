@@ -522,3 +522,21 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Inspect the new customer feature source/dependency graph for compile issues and stale CustomerViewModel/customer-dialog references. Then continue Finance screen ownership extraction and independent feature data modules. Do not merge PR #43.
 - Handoff note:
   - Customer screen extraction is implemented. Continue from the current branch head; do not restore the management-ui -> customer-ui dependency or customer list ownership in AdminViewModel. Keep PR #43 Draft; no merge or APK generation without explicit authorization.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Scope: Harden CustomerViewModel refresh behavior after screen extraction.
+- Changed files:
+  - `feature/customer-ui/src/main/java/com/mmbazaar/admin/ui/customers/CustomerViewModel.kt` — isolate repository fetch failures per dataset and rethrow coroutine cancellation rather than swallowing it.
+  - `FEATURE_MIGRATION_STATUS.md` — record the reliability follow-up.
+- Completed:
+  - Customer list refreshes no longer allow an ordinary backend/network exception in one dataset request to cancel all sibling requests or escape the ViewModel refresh coroutine.
+  - CancellationException is explicitly rethrown so lifecycle cancellation remains effective.
+  - Successful dataset results continue updating their own StateFlows independently; failed requests leave their last known state intact.
+- Verification:
+  - Confirmed the source edit exists on the branch.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Next action:
+  1. Continue Finance screen ownership extraction. Do not merge PR #43.
