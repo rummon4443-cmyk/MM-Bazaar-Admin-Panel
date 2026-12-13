@@ -4,14 +4,13 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.mmbazaar.admin.data.model.ChatThread
 import com.mmbazaar.admin.data.model.GlobalSettings
-import com.mmbazaar.admin.data.remote.SupabaseClient
-import com.mmbazaar.admin.data.repository.AdminRepository
-import com.mmbazaar.admin.data.repository.LegacyCustomerRepository
 import com.mmbazaar.admin.domain.customer.CustomerRepository
+import com.mmbazaar.admin.ui.FeatureRepositoryOwner
 
 class CustomerViewModel(app: Application) : AndroidViewModel(app) {
     private val repository: CustomerRepository =
-        LegacyCustomerRepository(AdminRepository(SupabaseClient(app)))
+        (app as? FeatureRepositoryOwner)?.customerRepository
+            ?: error("Application must provide CustomerRepository")
 
     suspend fun toggleBlockUser(id: String, currentlyBlocked: Boolean) =
         repository.toggleBlockUser(id, currentlyBlocked)
