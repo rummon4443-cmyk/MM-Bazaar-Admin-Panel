@@ -3,7 +3,6 @@ package com.mmbazaar.admin.data.repository
 import android.graphics.Bitmap
 import com.mmbazaar.admin.data.model.*
 import com.mmbazaar.admin.data.repository.contracts.*
-import com.mmbazaar.admin.domain.customer.CustomerRepository as CustomerDomainRepository
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -73,22 +72,6 @@ class LegacyInventoryRepository(private val source: AdminRepository) : Inventory
         source.recordOwnProductPurchase(productId, quantity, unitCost, vendorName, invoiceRef, note)
     override suspend fun adjustOwnProductStock(productId: String, quantityDelta: Int, reason: String) =
         source.adjustOwnProductStock(productId, quantityDelta, reason)
-}
-
-class LegacyCustomerRepository(private val source: AdminRepository) : CustomerDomainRepository {
-    override suspend fun fetchCustomerOrders() = source.fetchOrders()
-    override suspend fun fetchCustomerProducts() = source.fetchProducts()
-    override suspend fun fetchCustomerSettings() = source.fetchSettings().first
-    override suspend fun fetchUsers() = source.fetchUsers()
-    override suspend fun toggleBlockUser(id: String, currentlyBlocked: Boolean) = source.toggleBlockUser(id, currentlyBlocked)
-    override suspend fun fetchReviews() = source.fetchReviews()
-    override suspend fun replyReview(id: String, reply: String) = source.replyReview(id, reply)
-    override suspend fun deleteReview(id: String, productId: String) = source.deleteReview(id, productId)
-    override suspend fun fetchChats() = source.fetchChats()
-    override suspend fun fetchChatMessages(chatId: String) = source.fetchChatMessages(chatId)
-    override suspend fun markChatRead(chatId: String) = source.markChatRead(chatId)
-    override suspend fun sendAdminChat(chatId: String, text: String) = source.sendAdminChat(chatId, text)
-    override suspend fun triggerAutoWelcome(chat: ChatThread, settings: GlobalSettings) = source.triggerAutoWelcome(chat, settings)
 }
 
 class LegacyMarketingRepository(private val source: AdminRepository) : MarketingRepository {
