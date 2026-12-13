@@ -530,7 +530,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private fun updateSmartAlerts() {
         val pending = viewModel.orders.value.count { it.status == "pending" }
         val lowStock = viewModel.products.value.count { it.stock < 5 }
-        val supplierDue = viewModel.suppliers.value.sumOf { it.dueAmount }
+        val supplierDue = viewModel.dashboardStats.value.supplierDue
         val blocked = viewModel.users.value.count { it.is_blocked }
 
         binding.tvAlertPending.text = "🛒  Pending orders: $pending"
@@ -555,7 +555,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
                 }
             }
         val topProduct = quantities.maxByOrNull { it.value }?.let { (id, qty) ->
-            productMap[id]?.let { "\${it.title} ($qty টি)" }
+            productMap[id]?.let { "${it.title} ($qty টি)" }
         }
         val lowStockCount = viewModel.products.value.count { it.stock < 5 }
         val pendingCount = viewModel.orders.value.count { it.status == "pending" }
@@ -564,12 +564,12 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         val primaryInsight = when {
             pendingCount >= 10 -> "$pendingCount টি অর্ডার Pending আছে। আগে অর্ডারগুলো প্রসেস করুন।"
             lowStockCount > 0 -> "$lowStockCount টি পণ্যের স্টক ৫-এর নিচে। রিস্টক যাচাই করুন।"
-            due > 0 -> "সাপ্লায়ার বকেয়া ৳\${due.toInt()}। পেমেন্টের হিসাব মিলিয়ে নিন।"
+            due > 0 -> "সাপ্লায়ার বকেয়া ৳${due.toInt()}। পেমেন্টের হিসাব মিলিয়ে নিন।"
             topProduct != null -> "সবচেয়ে বেশি ডেলিভারি হওয়া পণ্য: $topProduct।"
             else -> "নতুন ডেলিভারি ও COD হিসাব এলে এখানে ব্যবসার গুরুত্বপূর্ণ পরামর্শ দেখানো হবে।"
         }
         binding.tvBusinessInsight.text =
-            "$primaryInsight\\nমোট রেকর্ডকৃত অন্যান্য খরচ: ৳\${expenses.toInt()}।"
+            "$primaryInsight\nমোট রেকর্ডকৃত অন্যান্য খরচ: ৳${expenses.toInt()}।"
     }
 
     private fun updateExecutiveOverview() {
@@ -577,9 +577,9 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         val averageOrder = if (stats.deliveredOrders == 0) 0.0
             else stats.totalSales / stats.deliveredOrders
         binding.tvExecOrders.text = stats.todayOrders.toString()
-        binding.tvExecRevenue.text = "৳\${stats.todaySales.toInt()}"
-        binding.tvExecAverage.text = "৳\${averageOrder.toInt()}"
-        binding.tvExecMonth.text = "৳\${stats.monthSales.toInt()}"
+        binding.tvExecRevenue.text = "৳${stats.todaySales.toInt()}"
+        binding.tvExecAverage.text = "৳${averageOrder.toInt()}"
+        binding.tvExecMonth.text = "৳${stats.monthSales.toInt()}"
     }
 
     private fun updateInventoryIntelligence() {
@@ -604,7 +604,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         val customerOrders = orders.groupBy { order ->
             order.user_id.takeIf { it.isNotBlank() && it != "guest" }
                 ?: order.phone.takeIf { it.isNotBlank() }
-                ?: "order-\${order.id}"
+                ?: "order-${order.id}"
         }
         val repeatCustomers = customerOrders.values.count { it.size > 1 }
         val topCustomer = customerOrders.values
@@ -617,8 +617,8 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             .maxByOrNull { it.second }
         val total = maxOf(viewModel.dashboardStats.value.totalCustomers, customerOrders.size)
         binding.tvCustomerSummary.text =
-            "মোট পরিচিত কাস্টমার: $total  •  একাধিক ডেলিভারি ক্রয়: $repeatCustomers\\n" +
-                (topCustomer?.let { "সর্বোচ্চ ক্রয়: \${it.first}  •  ৳\${it.second.toInt()} (\${it.third} অর্ডার)" }
+            "মোট পরিচিত কাস্টমার: $total  •  একাধিক ডেলিভারি ক্রয়: $repeatCustomers\n" +
+                (topCustomer?.let { "সর্বোচ্চ ক্রয়: ${it.first}  •  ৳${it.second.toInt()} (${it.third} অর্ডার)" }
                     ?: "এখনো যাচাইকৃত ডেলিভারি ক্রয়ের তথ্য নেই")
     }
 
@@ -628,12 +628,12 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
             stats.otherExpensesTotal / stats.totalSales * 100.0
         } else 0.0
         binding.tvFinancialSummary.text =
-            "মোট নিশ্চিত বিক্রি: ৳\${stats.totalSales.toInt()}  •  গ্রস লাভ: ৳\${stats.grossProfit.toInt()}\\n" +
-                "নিজস্ব পণ্য: বিক্রি ৳\${stats.ownSales.toInt()} − ক্রয় ৳\${stats.ownCogs.toInt()}\\n" +
-                "সাপ্লায়ার COD: আদায় ৳\${stats.supplierCollected.toInt()} − পণ্য ৳\${stats.supplierProductCost.toInt()} − ডেলিভারি ৳\${stats.supplierDeliveryCost.toInt()} − কর্তন ৳\${stats.supplierOtherDeductions.toInt()}\\n" +
-                "সাপ্লায়ার পাঠিয়েছে: ৳\${stats.supplierRemitted.toInt()}  •  এখনো পাওনা: ৳\${stats.supplierDue.toInt()}\\n" +
-                "অন্যান্য খরচ: ৳\${stats.otherExpensesTotal.toInt()}  •  আনুমানিক নেট লাভ: ৳\${stats.netProfit.toInt()}\\n" +
-                "বিক্রির তুলনায় অন্যান্য খরচ: \${String.format(Locale.US, "%.1f", expenseRate)}%"
+            "মোট নিশ্চিত বিক্রি: ৳${stats.totalSales.toInt()}  •  গ্রস লাভ: ৳${stats.grossProfit.toInt()}\n" +
+                "নিজস্ব পণ্য: বিক্রি ৳${stats.ownSales.toInt()} − ক্রয় ৳${stats.ownCogs.toInt()}\n" +
+                "সাপ্লায়ার COD: আদায় ৳${stats.supplierCollected.toInt()} − পণ্য ৳${stats.supplierProductCost.toInt()} − ডেলিভারি ৳${stats.supplierDeliveryCost.toInt()} − কর্তন ৳${stats.supplierOtherDeductions.toInt()}\n" +
+                "সাপ্লায়ার পাঠিয়েছে: ৳${stats.supplierRemitted.toInt()}  •  এখনো পাওনা: ৳${stats.supplierDue.toInt()}\n" +
+                "অন্যান্য খরচ: ৳${stats.otherExpensesTotal.toInt()}  •  আনুমানিক নেট লাভ: ৳${stats.netProfit.toInt()}\n" +
+                "বিক্রির তুলনায় অন্যান্য খরচ: ${String.format(Locale.US, "%.1f", expenseRate)}%"
     }
 
     private fun updateRecentActivity(logs: List<com.mmbazaar.admin.data.model.ActivityLog>) {
