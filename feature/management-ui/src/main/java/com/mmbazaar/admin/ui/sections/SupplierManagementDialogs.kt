@@ -51,7 +51,7 @@ internal fun ManagementListFragment.showSimpleInput(title: String, onOk: (String
 
 internal fun ManagementListFragment.openResellhatDashboard(supplierId: String) {
         parentFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, com.mmbazaar.admin.ui.sections.SupplierDashboardFragment.newInstance(supplierId))
+            .replace(R.id.fragmentContainer, com.mmbazaar.admin.ui.supplier.SupplierDashboardFragment.newInstance(supplierId))
             .addToBackStack("resellhat-dashboard")
             .commit()
     }
