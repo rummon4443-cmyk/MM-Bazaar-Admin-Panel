@@ -2,18 +2,48 @@ package com.mmbazaar.admin.ui.finance
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.mmbazaar.admin.data.model.Expense
 import com.mmbazaar.admin.domain.finance.FinanceRepository
 import com.mmbazaar.admin.ui.FeatureRepositoryOwner
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
-/** Finance feature commands used by finance-owned presentation surfaces. */
+/** Finance feature state and commands used by finance-owned presentation surfaces. */
 class FinanceViewModel(app: Application) : AndroidViewModel(app) {
     private val repository: FinanceRepository =
         (app as? FeatureRepositoryOwner)?.financeRepository
             ?: error("Application must provide FinanceRepository")
 
-    suspend fun addExpense(title: String, amount: Double) =
-        repository.addExpense(title, amount)
+    private val _expenses = MutableStateFlow<List<Expense>>(emptyList())
+    val expenses: StateFlow<List<Expense>> = _expenses.asStateFlow()
 
-    suspend fun deleteExpense(id: String) =
+    fun refreshExpenses() = viewModelScope.launch {
+        safeFetch { repository.fetchExpenses() }.onSuccess { _expenses.value = it }
+    }
+
+    suspend fun addExpense(title: String, amount: Double) {
+        repository.addExpense(title, amount)
+        refreshExpensesNow()
+    }
+
+    suspend fun deleteExpense(id: String) {
         repository.deleteExpense(id)
+        refreshExpensesNow()
+    }
+
+    private suspend fun refreshExpensesNow() {
+        safeFetch { repository.fetchExpenses() }.onSuccess { _expenses.value = it }
+    }
+
+    private suspend fun <T> safeFetch(block: suspend () -> T): Result<T> = try {
+        Result.success(block())
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        Result.failure(error)
+    }
 }
