@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 
 /** Staff and activity-history state, queries and commands owned by Operations. */
@@ -38,18 +39,20 @@ class OperationsViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
-            RealtimeTableEvents.events.collectLatest { table ->
-                when (table) {
-                    "staff" -> {
-                        delay(200)
-                        runCatching { refreshStaff() }
-                    }
-                    "activity_logs" -> {
-                        delay(200)
-                        runCatching { refreshActivityLogs() }
-                    }
+            RealtimeTableEvents.events
+                .filter { it == "staff" }
+                .collectLatest {
+                    delay(200)
+                    runCatching { refreshStaff() }
                 }
-            }
+        }
+        viewModelScope.launch {
+            RealtimeTableEvents.events
+                .filter { it == "activity_logs" }
+                .collectLatest {
+                    delay(200)
+                    runCatching { refreshActivityLogs() }
+                }
         }
     }
 
