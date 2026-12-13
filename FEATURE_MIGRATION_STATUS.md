@@ -23,7 +23,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Settings | Done: `:feature:settings:settings-domain` `SettingsRepository` | In progress: `SettingsViewModel` owns settings/toggle StateFlows in `:feature:settings:settings-ui`; UI module build not verified | In progress: writes use the feature repository; legacy task/refresh feedback remains | In progress: SettingsViewModel owns the immutable `SettingsControlCenterData` snapshot and assembles it through exported Orders, Catalog, Customer, Finance and Operations domain contracts; settings screens still remain in management-ui | In progress: direct `SupabaseSettingsRepository` added; build not verified | In progress: Settings screens and control-center helper remain in management-ui; no independent screen module move yet |
 | Marketing | Done: `MarketingRepository` | In progress: `MarketingViewModel` | In progress: banner, ad, coupon and bundle operations | Pending: marketing list state | Pending: legacy adapter delegates to `AdminRepository` | In progress: feature package exists; shared section/dialog wiring remains |
 | Customers / Communications | Done: `CustomerRepository` | In progress: `CustomerViewModel` | In progress: customer block, reviews and chat commands | Pending: customer, review and chat list state | Pending: legacy adapter delegates to `AdminRepository` | In progress: feature package exists; shared section/dialog wiring remains |
-| Staff / Operations | Done: `:feature:operations-domain` `OperationsRepository` | In progress: `OperationsViewModel` in `:feature:operations-ui` owns staff/activity StateFlows, lazy queries and task feedback; build not verified | In progress: Staff create/edit/block/unblock now run through the Operations-owned screen and ViewModel | In progress: Staff/Activity UI now lives in `:feature:operations-ui`; legacy AdminViewModel staff/log compatibility state remains pending call-site audit | In progress: `:feature:operations-data` implements staff and activity-log access; build not verified | Done: dedicated OperationsListFragment owns both routes; management-ui no longer owns Staff/Activity screens or depends on operations-ui |
+| Staff / Operations | Done: `:feature:operations-domain` `OperationsRepository` | In progress: `OperationsViewModel` in `:feature:operations-ui` owns staff/activity StateFlows, lazy queries and task feedback; build not verified | In progress: Staff create/edit/block/unblock now run through the Operations-owned screen and ViewModel | In progress: Staff/Activity UI and state now live in `:feature:operations-ui`; legacy AdminViewModel activity-log state remains because Dashboard still reads `logs` | In progress: `:feature:operations-data` implements staff and activity-log access; build not verified | Done: dedicated OperationsListFragment owns both routes; management-ui no longer owns Staff/Activity screens or depends on operations-ui |
 | Authentication | Done: `AuthRepository` contract only | Pending: legacy auth flow remains | Pending: login/session flow migration | Pending: authentication/session ownership | Pending: legacy adapter delegates to `AdminRepository` | Pending: login screen migration |
 
 ## Cross-cutting migration status
@@ -1505,3 +1505,38 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Run repository-wide references for legacy AdminViewModel staff/activity state and refresh APIs, remove only proven-dead compatibility code after checking app composition and realtime callers, then compile/test the affected module graph.
 - Handoff note:
   - Continue from the cleanup source commit and this status update. Keep PR #43 Draft; do not build an APK or merge without explicit approval.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `21973943ccc58749fac039c5e96d950a587aaf54`
+- Ending commit: <pending>
+- Scope: Remove the unused legacy Staff state/query path after the repository-wide screen call-site audit.
+- Changed files:
+  - `core/state/src/main/java/com/mmbazaar/admin/ui/AdminViewModel.kt` — removed the obsolete `staff` StateFlow, removed Staff from the legacy startup refresh list, and removed the legacy `staff` refresh branch. Staff screen reads and refreshes are owned by `:feature:operations-ui` / `OperationsViewModel`.
+  - `FEATURE_MIGRATION_STATUS.md` — clarified that legacy activity-log state remains because Dashboard still consumes it, and recorded this audit and cleanup.
+- Completed:
+  - Audited the current Kotlin UI source tree for legacy Staff/Activity state and refresh references, including app composition, shell navigation, dashboard, management screens, and Operations UI.
+  - Confirmed Dashboard still collects `AdminViewModel.logs`; therefore the legacy activity-log StateFlow, refresh branch, and realtime path were deliberately retained.
+  - Confirmed the new Operations screen loads Staff through `OperationsRepository` and its own ViewModel, so the old AdminViewModel Staff list/query was redundant.
+  - Removed only the legacy Staff state and its startup refresh path. The generic Supabase realtime callback remains intact for other legacy tables; `RealtimeTableEvents` continues to notify OperationsViewModel about Staff and Activity Log changes.
+- In progress:
+  - Dashboard activity-log query/state still needs a feature-owned read path before the legacy `logs` state and `activity_logs` refresh case can be removed.
+- Pending / not changed:
+  - No changes to AdminRepository's backend methods, Supabase table names, realtime subscription, database schema, role checks, serialized models, navigation keys, or Staff create/edit/block behavior.
+  - Gradle compilation/unit tests and the manual module verification workflow: **Not run**.
+  - APK build/device verification: **Not run**.
+- Architecture / dependency decisions:
+  - Operations UI remains the sole owner of Staff screen state; no Dashboard-to-Operations UI dependency was introduced.
+  - Legacy Activity Log state remains temporarily available to Dashboard until a domain-contract-based feature read path is wired.
+- Verification:
+  - Static source inspection confirmed Dashboard still reads `logs`, while the Staff screen uses OperationsViewModel.
+  - Confirmed the branch head before editing was `21973943ccc58749fac039c5e96d950a587aaf54`.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - The full module graph remains uncompiled; this source-only cleanup must be verified by the repository's manual module workflow later.
+- Next action:
+  1. Move Dashboard's recent Activity Log query/state off AdminViewModel through an exported repository/domain contract, then remove the remaining legacy activity-log compatibility path only after all callers are migrated.
+- Handoff note:
+  - Keep PR #43 Draft. Do not build an APK or merge without explicit user authorization. Do not remove `logs` until Dashboard's collector is migrated.
