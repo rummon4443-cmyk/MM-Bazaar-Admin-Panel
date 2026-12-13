@@ -65,7 +65,6 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 
 Do not publish a numeric completion percentage until the feature-level deliverables above have been audited and the verification status is known. Report completed, in-progress, pending and unverified work separately.
 
-
 ## Target feature architecture (accepted requirements)
 
 The final structure is feature-first. ViewModels are source files inside their owning UI module, never loose Kotlin files beside Gradle modules.
@@ -107,7 +106,6 @@ The latest migration retires `:feature:management-ui` and `:data:repository`, re
 Remaining architecture gaps are narrower but still material: Dashboard remains a flat `:feature:dashboard-ui` module without a dedicated dashboard-data module; some cross-feature domain contracts are consumed by Dashboard for aggregate summaries; navigation still uses shared shell contracts; and several feature ViewModels are staged rather than fully audited for all realtime, role-specific and edge-case behavior. The target nested feature directory layout is not yet fully reflected in Gradle project paths.
 
 These are target-state requirements, not claims that the migration is complete. Preserve the existing backend and UI behavior while closing the remaining boundaries.
-
 
 ## Mandatory handoff and continuity protocol (for every contributor / AI agent)
 
@@ -179,7 +177,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 
 **Handoff completion condition:** A work session is not considered handed off until this file contains an accurate entry describing the ending repository state and the exact next action. The next contributor should be able to continue from this document and the repository alone, without relying on the previous chat.
 
-
 ## Work log / Handoff history
 
 ### 2026-12-13 | Contributor: ChatGPT
@@ -213,7 +210,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Inspect current source dependencies and move the existing ViewModels into their owning feature UI module/package without changing behavior; update the status table and this work log with the exact files and evidence.
 - Handoff note:
   - Resume by reading this document, checking the latest PR #43 head/branch state, then continue from the next action above. Do not repeat the documentation work or assume any unverified build status.
-
 
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43
@@ -251,7 +247,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Trace every construction/reference of FinanceViewModel and CustomerViewModel, then define feature-domain action contracts and composition-root wiring before moving either class.
 - Handoff note:
   - This is an audit-only commit. Continue from the exact call-site/dependency trace; do not repeat the initial audit or perform a cosmetic module move.
-
 
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43
@@ -294,7 +289,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - Continue from commit `7462b24a12d1e6695e8d5fbb047d9acb927de1b6` plus this status update. The contract ownership step is implemented, but compilation remains unverified.
 
-
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43
 - Starting commit: `5e32008e745dacbd328c18af35cd63e9eced7f3c`
@@ -323,7 +317,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   2. Add repository provider/factory wiring there, then remove direct SupabaseClient/AdminRepository construction from FinanceViewModel and CustomerViewModel without changing their activity scope.
 - Handoff note:
   - Continue from the verified default-factory/no-DI finding. Do not re-audit MainActivity or invent a shell-to-feature dependency.
-
 
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43
@@ -365,7 +358,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - Continue from the application composition-root implementation at commit `051a090a83133cea8074819bc1ae44cdae70b041`. Compile verification is still pending and must not be claimed.
 
-
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43
 - Starting commit: `1ccc6c94a56cb70e4845f5b9b48402020fcb1454`
@@ -400,7 +392,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Extract customer-owned screens/dialogs out of ManagementListFragment and move the actual customer UI into customer-ui, then remove management-ui -> customer-ui dependency.
 - Handoff note:
   - Continue from the current branch head. Do not claim build success until Gradle verification has actually run.
-
 
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -443,7 +434,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - The live branch head at session start was `3820bbe5bd1d70c332be8fcca2bf372cd307e8eb`. Do not redo the Finance/Customer ViewModel module moves. Continue from customer query/state and resource ownership, not from a cosmetic fragment relocation. Keep PR #43 Draft; do not build APK or merge without explicit authorization.
 
-
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Starting commit: `e2e85b44d255a7272378f308fb61e0ce8723819e`
@@ -481,7 +471,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Create the Customer-owned Fragment and adapter in `:feature:customer-ui`, consume `CustomerViewModel.users/reviews/chats`, and wire it through the shell's existing navigation boundary. First add domain-level query contracts for order summaries and product summaries needed by the existing UI (and preserve chat settings behavior); then route only `users`, `reviews`, and `chats` away from ManagementListFragment and remove `:feature:management-ui -> :feature:customer-ui`.
 - Handoff note:
   - Continue from this commit. Do not repeat the ViewModel move or its state-flow additions. Do not move the mixed staff/customer dialogs file wholesale. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
-
 
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -524,7 +513,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - Customer screen extraction is implemented. Continue from the current branch head; do not restore the management-ui -> customer-ui dependency or customer list ownership in AdminViewModel. Keep PR #43 Draft; no merge or APK generation without explicit authorization.
 
-
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Scope: Harden CustomerViewModel refresh behavior after screen extraction.
@@ -541,7 +529,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   - APK/device verification: **Not run**.
 - Next action:
   1. Continue Finance screen ownership extraction. Do not merge PR #43.
-
 
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -580,7 +567,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - Finance expense screen extraction is implemented. Keep PR #43 Draft and do not merge or build APK without explicit authorization.
 
-
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Scope: Move FinanceRepository implementation out of the monolithic legacy repository and remove feature UI dependencies on core state/data composition.
@@ -616,7 +602,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - Finance data/UI ownership is now split into finance-domain, finance-data and finance-ui. FeatureRepositoryOwner lives in core:feature-contracts. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
 
-
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Scope: Extract CustomerRepository from the monolithic data/repository module into an independent customer-data feature module.
@@ -649,7 +634,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Continue the remaining feature repository/data extraction, beginning with orders/catalog boundaries and reducing AdminViewModel ownership. Keep all legacy operations until each consumer is migrated.
 - Handoff note:
   - Finance and Customer now have dedicated domain/data/UI modules. FeatureRepositoryOwner is in core:feature-contracts. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
-
 
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -685,7 +669,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - Orders domain and feature data boundary are now established, but implementation is transitional. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
 
-
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Scope: Replace the transitional Orders data adapter with a direct feature-owned Supabase implementation.
@@ -718,7 +701,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Extract the OrdersFragment list/query/refresh state into OrdersViewModel and an orders-owned UI state flow. Then continue Catalog and Supplier repository boundaries.
 - Handoff note:
   - Orders now has a direct feature-owned data implementation. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
-
 
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -753,7 +735,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - Supplier now has a domain contract and feature-owned adapter boundary. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
 
-
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Scope: Replace the transitional Supplier data adapter with a direct feature-owned Supabase implementation.
@@ -784,7 +765,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Create supplier-ui and move SupplierViewModel/SupplierDashboardFragment ownership into it, then route supplier sections through the shell while preserving the mixed management screen's other responsibilities.
 - Handoff note:
   - Supplier now has supplier-domain, supplier-data and a repository-injected ViewModel; supplier screen ownership is still pending. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
-
 
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -818,7 +798,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - Supplier data is direct Supabase-backed; SupplierViewModel and Resellhat dashboard now live in supplier-ui. Supplier list extraction is the next pending step. Keep PR #43 Draft; no merge or APK without explicit authorization.
 
-
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Scope: Complete Supplier list/dialog ownership in supplier-ui and remove the interim management-ui -> supplier-ui dependency.
@@ -851,7 +830,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Add supplier-owned state/query flows for suppliers, related product summaries, orders and sync runs/events, then remove Supplier UI's core:state dependency. Continue remaining feature ownership migrations.
 - Handoff note:
   - Supplier screen ownership is now in supplier-ui and management-ui no longer depends on supplier feature UI. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
-
 
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -887,7 +865,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - Supplier UI is now feature-owned and independent of core:state. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
 
-
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Scope: Move Orders screen query/filter/context state into OrdersViewModel and remove Orders UI's core:state dependency.
@@ -920,7 +897,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Establish CatalogRepository domain/data boundaries and remove CatalogViewModel's direct LegacyCatalogRepository/AdminRepository construction. Then migrate Catalog UI state away from AdminViewModel.
 - Handoff note:
   - Orders now has feature-owned domain/data/UI boundaries and no core:state dependency. Keep PR #43 Draft; no merge or APK without explicit authorization.
-
 
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -956,7 +932,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - Catalog now has catalog-domain, catalog-data and repository-injected CatalogViewModel. Keep PR #43 Draft; no merge or APK without explicit authorization.
 
-
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Scope: Move Catalog product/category/supplier context, filtering, refresh and feedback state into CatalogViewModel; remove catalog-ui -> core:state.
@@ -988,7 +963,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Continue the remaining feature-domain/data/UI boundaries, especially Inventory and Settings, then remove remaining legacy shared state/repository coupling in management-ui.
 - Handoff note:
   - Catalog now has domain/data/UI modules and its UI no longer depends on core:state. Keep PR #43 Draft; no merge or APK without explicit authorization.
-
 
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -1027,7 +1001,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Establish Settings domain/data/UI modules and move SettingsViewModel/SettingsFragment ownership out of management-ui. Then continue remaining legacy AdminViewModel/repository cleanup.
 - Handoff note:
   - Inventory now has inventory-domain, inventory-data and inventory-ui modules; own-inventory screen is feature-owned. Keep PR #43 Draft; no merge or APK without explicit authorization.
-
 
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -1073,7 +1046,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Locate and inspect the exact `LegacySettingsRepository` implementation and the `TogglesFragment`/feature-toggle command flow; then define the Settings domain contract from the existing settings read/write behavior without changing RPCs, payloads or serialization.
 - Handoff note:
   - Resume on `refactor/supplier-domain`; the latest verified PR #43 head at the end of this audit was `adeb13dc232ec51062e694449c55b672d21ee02e`. Recheck the PR head before editing because this SHA annotation is a follow-up documentation-only commit. Do not restart the Catalog, Supplier or Inventory work. Do not move SettingsFragment alone: first map and isolate the shared-state inputs used by SettingsControlCenter. Keep PR #43 Draft; do not merge or build an APK without explicit user authorization.
-
 
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -1131,7 +1103,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - Continue on `refactor/supplier-domain` / PR #43 from the live PR head after this documentation-only handoff commit. Settings now has domain/data modules and app composition, but Settings UI ownership is not migrated. Keep the PR Draft, do not alter the accepted architecture/safety rules, and do not repeat Catalog, Supplier or Inventory work.
 
-
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Starting commit: `db4f501eb897f1f279ddf1482990fd923d72b460`
@@ -1175,7 +1146,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Replace SettingsControlCenter's direct AdminViewModel access with a narrow SettingsControlCenterData contract and injected actions, sourcing required data through exported feature-domain contracts; then move SettingsViewModel, SettingsFragment, TogglesFragment, control-center helper and their resources into `:feature:settings:settings-ui`.
 - Handoff note:
   - Continue from the live PR #43 head after this documentation-only commit. Settings now has domain/data modules and feature-owned settings/toggle StateFlows, but UI module ownership and control-center state isolation remain incomplete. Keep the PR Draft and preserve all existing backend and safety contracts.
-
 
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -1222,7 +1192,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Replace SettingsControlCenter's AdminViewModel constructor dependency with a narrow immutable snapshot/action contract; populate it at the composition boundary through exported feature-domain repositories, then move the helper and screens only after all direct legacy references are removed.
 - Handoff note:
   - Continue from the resulting PR head, re-read this status file first, and keep the Settings screens in management-ui until their cross-feature data and task-feedback dependencies are isolated. Keep PR #43 Draft.
-
 
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -1313,7 +1282,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - Continue from the actual branch head after this documentation update. The Operations repository implementation is independent, but shared list state is still transitional. Keep PR #43 Draft and do not claim build/test success.
 
-
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Starting commit: `97a0e2191df92ea29f4c42996a07beb863e4e54c`
@@ -1355,7 +1323,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Inspect section routing, navigation contracts, shared layout/resource ownership and Gradle dependencies, then extract Staff and Activity presentation into a dedicated `:feature:operations-ui` module without changing existing navigation keys or screen behavior.
 - Handoff note:
   - Continue from the actual branch head after this documentation update. Operations list state is feature-owned at the screen boundary, but legacy AdminViewModel copies and the shared management-ui screen package remain transitional. Keep PR #43 Draft and do not claim build/test success.
-
 
 ### 2026-12-13 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -1439,7 +1406,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - Continue from source commit `b531faa0ec7eed9fbaaca498a8396469a73c86cf`. Do not move generic management dialogs or shared list adapters unless they are made Operations-specific; preserve shared functionality for the other management sections. Keep PR #43 Draft and do not claim build/test success.
 
-
 ### 2026-12-14 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Starting commit: `018b30ee0aa9bc77e8196bf3cbd119f9a87d91e4`
@@ -1479,7 +1445,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - Continue from source commit `b994edeadd043a289b06dcd0d02ce4b6e812e406`. Keep PR #43 Draft; do not build an APK or merge without explicit approval.
 
-
 ### 2026-12-14 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Starting commit: `70797e93ef69bad805d411bd26d4aa7f62a7def9`
@@ -1508,7 +1473,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Run repository-wide references for legacy AdminViewModel staff/activity state and refresh APIs, remove only proven-dead compatibility code after checking app composition and realtime callers, then compile/test the affected module graph.
 - Handoff note:
   - Continue from the cleanup source commit and this status update. Keep PR #43 Draft; do not build an APK or merge without explicit approval.
-
 
 ### 2026-12-14 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -1543,7 +1507,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Move Dashboard's recent Activity Log query/state off AdminViewModel through an exported repository/domain contract, then remove the remaining legacy activity-log compatibility path only after all callers are migrated.
 - Handoff note:
   - Keep PR #43 Draft. Do not build an APK or merge without explicit user authorization. Do not remove `logs` until Dashboard's collector is migrated.
-
 
 ### 2026-12-14 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -1582,7 +1545,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - Continue from source commit `9fe35e8b1bcfa9858069757364e5cdef2caa9688`. Keep PR #43 Draft; do not build an APK or merge without explicit owner approval.
 
-
 ### 2026-12-14 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Starting commit: `5950b73066958c064c5d9b56716f1178d990c27c`
@@ -1614,7 +1576,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - PR #43 remains Draft. Do not build an APK or merge without explicit approval.
 
-
 ### 2026-12-14 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Starting commit: `0a8722534bd4ebeaf3da3064460577e308379aac`
@@ -1641,12 +1602,10 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff:
   - PR #43 remains Draft. Do not build an APK or merge without explicit owner approval.
 
-
 ### Status correction | 2026-12-14
 - Corrected the Settings row and cross-cutting Management UI entry to reflect the source move in commit `91af5d488be0481a67cfe67f1403f92d11728c17`.
 - Settings screens no longer reside in `:feature:management-ui`; they now reside in `:feature:settings:settings-ui`.
 - This is a source-location/dependency-boundary completion only. Compilation, tests and device behavior remain unverified.
-
 
 ### 2026-12-14 | Marketing domain/data modules
 - Added `:feature:marketing-domain` with the MarketingRepository contract and `:feature:marketing-data` with direct Supabase table access for banners, ads, coupons and bundles.
@@ -1656,14 +1615,12 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Static source inspection only. Gradle tests/build and device verification have not been run.
 - No APK build or merge performed.
 
-
 ### 2026-12-14 | Marketing repository composition and ViewModel wiring
 - Added MarketingRepository to FeatureRepositoryOwner and composed SupabaseMarketingRepository in MMBazaarAdminApp.
 - Updated MarketingViewModel to consume the app-provided feature repository; removed direct construction of SupabaseClient, AdminRepository and LegacyMarketingRepository from the ViewModel.
 - Added app and management module dependencies for the Marketing domain/data implementation.
 - Marketing screens and list/query state remain in management-ui/AdminViewModel; this is not a complete UI/state migration.
 - Static source/dependency inspection only. Gradle compilation/tests and device verification have not been run.
-
 
 ### 2026-12-14 | Marketing list/query state ownership
 - MarketingViewModel now owns StateFlows for banners, ads, coupons and bundles and loads the four lists concurrently through MarketingRepository.
@@ -1672,11 +1629,9 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Existing ManagementListFragment still provides shared list/form presentation and AdminViewModel remains the current task/toast wrapper for mutations; complete feature UI extraction is still pending.
 - Static source review confirmed the four Marketing list collectors no longer read AdminViewModel. Gradle compilation/tests and device verification have not been run.
 
-
 ### 2026-12-14 | Marketing composition dependency correction
 - Added the Marketing domain project as a direct dependency of `:core:feature-contracts`, which owns the public `FeatureRepositoryOwner.marketingRepository` type.
 - This aligns the contract module's compile classpath with its public interface. Static dependency review only; Gradle compilation remains unrun.
-
 
 ### 2026-12-14 | Remove two feature ViewModel legacy repository constructors
 - Updated CatalogManagementViewModel to consume `FeatureRepositoryOwner.catalogRepository` and ManagementOrdersViewModel to consume `FeatureRepositoryOwner.ordersRepository`.
@@ -1684,13 +1639,11 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - The classes remain in management-ui as temporary dialog command bridges; full screen extraction and Gradle verification remain pending.
 - Static source inspection only; Gradle compilation/tests and device verification have not been run.
 
-
 ### 2026-12-14 | Status inventory audit
 - Re-audited feature ViewModels and screen entry points for Orders, Catalog, Finance, Customer and Inventory against their current source files.
 - Corrected stale status rows: these features already have direct Supabase data implementations and feature-owned screen/state work; the remaining work is scoped to shared management surfaces, incomplete state/realtime coverage and verification rather than starting those features from zero.
 - Dashboard remains the largest shared-state area. Marketing's four list snapshots now belong to MarketingViewModel, while its forms and shared list container remain in management-ui.
 - Status is based on static source inspection. No Gradle or device test result is implied.
-
 
 ### 2026-12-14 | Dashboard operational state extraction
 - Added DashboardViewModel in `:feature:dashboard-ui` using the existing FeatureRepositoryOwner composition: Orders, Catalog, Supplier, Customer and Finance repositories.
@@ -1699,11 +1652,9 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - AdminViewModel remains for authentication/role, section authorization, dashboard search handoff and navigation-related shared filters/toast feedback. This is a staged boundary, not full AdminViewModel removal.
 - Static source review only. Gradle compilation/tests and device verification have not been run.
 
-
 ### 2026-12-14 | Dashboard refresh implementation correction
 - Corrected the Flow `collectLatest` import in DashboardViewModel and made its initial-loaded flag depend on successful completion of all seven dashboard repository reads. A partial/failed initial load can therefore be retried on the next screen entry.
 - Static source inspection only; compilation remains unverified.
-
 
 ### 2026-12-14 | Catalog category screen extraction
 - Added `CategoryManagementFragment` to `:feature:catalog-ui`; it owns category list display, search, refresh, create/edit validation and delete confirmation through CatalogViewModel.
@@ -1712,10 +1663,8 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Removed the category list branch/dialog and temporary CatalogManagementViewModel from management-ui, and removed its now-unneeded Catalog domain dependency.
 - Static source inspection only. Gradle compilation/tests and device verification have not been run.
 
-
 ### 2026-12-14 | Catalog category adapter scope correction
 - Made the CategoryManagementFragment adapter an inner class so its row actions can call the fragment's category edit/delete handlers and density helper. This is a source-level Kotlin scope correction; compile verification remains pending.
-
 
 ### 2026-12-14 | Orders refund screen extraction
 - Added `RefundManagementFragment` to `:feature:orders-ui`, using OrdersViewModel for refund queue state, refresh, approve/reject commands and toast events.
@@ -1723,17 +1672,14 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Removed the refund queue branch and temporary ManagementOrdersViewModel from management-ui, deleted that ViewModel, and removed management-ui's now-unneeded Orders domain dependency.
 - Static source inspection only. Gradle compilation/tests and device verification have not been run.
 
-
 ### 2026-12-14 | Refund adapter scope correction
 - Made RefundAdapter an inner class so row actions can invoke the containing fragment's confirmation handler. Static source correction only; Gradle verification remains pending.
-
 
 ### 2026-12-14 | Marketing UI feature extraction
 - Added `:feature:marketing-ui` with MarketingManagementFragment, MarketingViewModel, marketing form dialogs and form/confirmation helpers.
 - MarketingViewModel owns marketing lists plus product/settings context for bundle and home-offer forms; writes use MarketingRepository and SettingsRepository.
 - Rewiring the existing banners/ads/coupons/bundles navigation keys and removing the old management-ui implementation is the follow-up step.
 - Static source inspection only. Gradle compilation/tests and device verification have not been run.
-
 
 ### 2026-12-14 | Marketing UI navigation and legacy presentation removal
 - MainActivity now routes banners, ads, coupons and bundles directly to MarketingManagementFragment.
@@ -1742,13 +1688,11 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Removed the old management-ui MarketingViewModel, CatalogMarketingDialogs and ManagementDialogSupport files.
 - Static source inspection only. Gradle compilation/tests and device verification have not been run.
 
-
 ### 2026-12-14 | Management UI dependency cleanup
 - Removed the now-unused ManagementListAdapter and its legacy model/repository/Coil/serialization dependencies from management-ui after all supported sections were moved to feature-owned screens.
 - Removed ManagementListFragment's unused AdminViewModel reference. SectionsFragment still owns role-filtered section navigation through the existing AdminViewModel and AdminNavigator contracts.
 - Kept core:state and feature-contracts because SectionsFragment still needs those contracts; retained Android UI dependencies required by the remaining bindings/layouts.
 - Static dependency/source inspection only; Gradle verification remains pending.
-
 
 ### 2026-12-14 | Retire the shared management-ui module
 - Moved SectionsFragment into `:feature:admin-shell-ui` while preserving its package and navigation behavior; implemented the missing SectionAdapter and SectionGridSpacing used by the existing screen.
@@ -1757,7 +1701,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Deleted the now-empty `:feature:management-ui` module source/build/manifest files. All currently exposed section keys are routed to feature-owned screens or the shell's SectionsFragment.
 - Static source/navigation/dependency inspection only. Gradle compilation/tests and device verification have not been run.
 
-
 ### 2026-12-14 | AdminViewModel reduced to shell state and realtime transport
 - Replaced the monolithic AdminViewModel implementation with shell-only admin identity/role, authorization, feedback events and Supabase realtime connection lifecycle. Removed AdminRepository construction, shared feature lists, global refresh orchestration, table query routing and legacy filter state.
 - DashboardFragment now shares OrdersViewModel and CatalogViewModel search/filter state with OrdersFragment and ProductsFragment. OrdersFragment now uses activity-scoped OrdersViewModel so dashboard search handoff is preserved across navigation.
@@ -1765,19 +1708,16 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Feature ViewModels now own data refresh and list state; AdminViewModel.startAllSync only starts the shared realtime transport that publishes RealtimeTableEvents.
 - Static source review only. Gradle compilation/tests and device verification have not been run.
 
-
 ### 2026-12-14 | Authentication feature modules scaffold
 - Added dedicated `:feature:auth-domain`, `:feature:auth-data` and `:feature:auth-ui` modules for the existing admin/staff session verification flow.
 - Added the AuthRepository contract, direct Supabase implementation preserving admin/staff role checks and blocked-staff sign-out behavior, and AuthViewModel composition adapter.
 - Added the modules to settings.gradle.kts and the manual verification workflow. Application composition and LoginActivity migration follow in the next change.
 - Static source inspection only. Gradle compilation/tests and device verification have not been run.
 
-
 ### 2026-12-14 | Authentication app composition
 - Added AuthRepository to FeatureRepositoryOwner and composed SupabaseAuthRepository in MMBazaarAdminApp.
 - Added app dependencies on auth-domain and auth-data. LoginActivity migration and shell dependency changes are the follow-up step.
 - Static source inspection only; Gradle compilation/tests and device verification have not been run.
-
 
 ### 2026-12-14 | LoginActivity and shell auth wiring
 - LoginActivity now uses AuthViewModel for current-session detection, login/session verification and biometric re-verification; direct SupabaseClient and AdminRepository construction removed.
@@ -1786,19 +1726,16 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - admin-shell-ui now depends on auth-ui and no longer directly depends on data:repository.
 - Static source inspection only; Gradle compilation/tests and device verification have not been run.
 
-
 ### 2026-12-14 | Remove legacy repository from app runtime dependency graph
 - Removed direct `:data:repository` dependencies from app and dashboard-ui. AdminViewModel, LoginActivity and admin-shell-ui were already migrated away from AdminRepository.
 - Legacy `data/repository` source remains isolated in the Gradle settings until a repository-wide reference audit is completed; it is no longer part of the app/dashboard compile graph.
 - Static dependency inspection only; Gradle compilation remains unrun.
-
 
 ### 2026-12-14 | Retire monolithic data/repository module
 - Removed `:data:repository` from settings.gradle.kts and deleted its AdminRepository, LegacyFeatureRepositoryAdapters and duplicate repository contracts.
 - Audited all remaining module Gradle files: no other module declares a dependency on `:data:repository`. App, dashboard-ui, admin-shell-ui and core/state had already been detached.
 - Feature data implementations and feature-owned contracts now provide the active app repository graph, including Auth, Catalog, Customer, Finance, Inventory, Marketing, Operations, Orders, Settings and Supplier.
 - This removes the monolithic AdminRepository source from the project. Gradle compilation/tests and device verification remain pending.
-
 
 ### 2026-12-14 | Remove AdminViewModel and isolate shell session state
 - Replaced AdminViewModel with AdminSessionViewModel, a plain ViewModel containing only admin name/role, access policy and feedback events.
@@ -1807,11 +1744,9 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - No feature list, repository, search/filter, backend command or global refresh logic remains in the shell session ViewModel.
 - Static source inspection only. Gradle compilation/tests and device verification have not been run.
 
-
 ### 2026-12-14 | Enable automatic verification for the active refactor branch
 - Added push and pull_request triggers to Verify MM Bazaar Admin Modules while retaining manual workflow_dispatch.
 - The workflow remains compile/unit-test only and contains no APK build or deployment task. The next push will start a verifiable CI run; no Gradle result is claimed before it completes.
-
 
 ### 2026-12-14 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -1839,7 +1774,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - Keep PR #43 Draft. Do not merge or build an APK without explicit approval.
 
-
 ### 2026-12-14 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
 - Starting commit: `e354230cec9b03f12d1b5f18d2f3e457e722a092`
@@ -1863,7 +1797,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Continue source-level dependency and feature-boundary cleanup; update this file with every source change.
 - Handoff note:
   - Keep PR #43 Draft. Do not merge or build an APK without explicit approval.
-
 
 ### 2026-12-14 | Contributor: ChatGPT
 - Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
@@ -1890,7 +1823,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Handoff note:
   - Keep PR #43 Draft. Do not merge or build an APK without explicit approval.
 
-
 ### 2026-12-14 | Dashboard aggregate repository boundary
 - Added `:feature:dashboard-domain` DashboardRepository contract for dashboard read/cache operations.
 - Added `:feature:dashboard-data` FeatureDashboardRepository, composed only from Orders, Catalog, Supplier, Customer and Finance domain interfaces; it does not depend on their data implementations.
@@ -1899,17 +1831,14 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Static source inspection only. Per owner instruction, Gradle tests/build, CI rerun, APK build and device verification were not run.
 - Remaining: Dashboard screen visual/reference verification and whole-project feature-boundary review.
 
-
 ### 2026-12-14 | Dashboard contract dependency wiring
 - Added the explicit `:feature:dashboard-domain` dependency to `:core:feature-contracts`, which now exposes DashboardRepository through FeatureRepositoryOwner.
 - Static dependency declaration inspection only. No Gradle tasks, tests, CI, APK or device checks were run.
-
 
 ### 2026-12-14 | Settings refresh cancellation handling
 - Updated SettingsViewModel.refresh() to rethrow CancellationException instead of treating ViewModel coroutine cancellation as a user-facing settings-load failure.
 - This aligns the settings fetch path with the cancellation handling already used by its task and control-center refresh flows.
 - Static source inspection only. Gradle tests/build, CI, APK and device checks were not run.
-
 
 ### 2026-12-14 | Settings control-center feature boundary
 - Added SettingsControlCenterSnapshot and SettingsControlCenterRepository to settings-domain.
@@ -1921,6 +1850,13 @@ Append a dated entry under **Work log / Handoff history** using this template:
 
 - Dependency correction: dashboard-domain is a settings-data implementation dependency only (for DashboardStatsMapper); settings-domain and settings-ui retain no dashboard-domain dependency.
 
+### 2026-12-14 | Catalog, Inventory, Marketing and Orders UI boundaries
+- CatalogRepository now exposes supplier lookup as Catalog form context; SupabaseCatalogRepository composes SupplierRepository in catalog-data. Catalog UI no longer depends on supplier-domain.
+- InventoryRepository now exposes cached/fetched product selector data; SupabaseInventoryRepository composes CatalogRepository in inventory-data. Inventory UI no longer depends on catalog-domain.
+- MarketingRepository now owns product/settings form context; SupabaseMarketingRepository composes CatalogRepository and SettingsRepository in marketing-data. Marketing UI no longer depends on those cross-feature domain modules.
+- Orders UI no longer declares supplier-domain as a direct dependency; order context and supplier fulfillment calls remain behind OrdersRepository.
+- App composition passes feature contracts into the corresponding data implementations. Existing Supabase operations and RPC/table contracts are unchanged.
+- Static source inspection only; Gradle build/tests, CI, APK and device verification were not run.
 
 ### 2026-12-14 | Catalog, Inventory, Marketing and Orders UI boundaries
 - CatalogRepository now exposes supplier lookup as Catalog form context; SupabaseCatalogRepository composes SupplierRepository in catalog-data. Catalog UI no longer depends on supplier-domain.
@@ -1931,10 +1867,6 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Static source inspection only; Gradle build/tests, CI, APK and device verification were not run.
 
 
-### 2026-12-14 | Catalog, Inventory, Marketing and Orders UI boundaries
-- CatalogRepository now exposes supplier lookup as Catalog form context; SupabaseCatalogRepository composes SupplierRepository in catalog-data. Catalog UI no longer depends on supplier-domain.
-- InventoryRepository now exposes cached/fetched product selector data; SupabaseInventoryRepository composes CatalogRepository in inventory-data. Inventory UI no longer depends on catalog-domain.
-- MarketingRepository now owns product/settings form context; SupabaseMarketingRepository composes CatalogRepository and SettingsRepository in marketing-data. Marketing UI no longer depends on those cross-feature domain modules.
-- Orders UI no longer declares supplier-domain as a direct dependency; order context and supplier fulfillment calls remain behind OrdersRepository.
-- App composition passes feature contracts into the corresponding data implementations. Existing Supabase operations and RPC/table contracts are unchanged.
-- Static source inspection only; Gradle build/tests, CI, APK and device verification were not run.
+### 2026-12-14 | Source cleanup after dependency inversion
+- Removed duplicate import, interface declaration, implementation method and Gradle dependency lines introduced while batching the cross-feature boundary changes. No behavior change intended.
+- Static text/source inspection only; build and runtime verification remain not run.

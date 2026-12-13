@@ -5,10 +5,8 @@ import com.mmbazaar.admin.data.model.Category
 import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.model.ProductCategoryReview
 import com.mmbazaar.admin.data.model.Supplier
-import com.mmbazaar.admin.data.model.Supplier
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.domain.catalog.CatalogRepository
-import com.mmbazaar.admin.domain.supplier.SupplierRepository
 import com.mmbazaar.admin.domain.supplier.SupplierRepository
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString

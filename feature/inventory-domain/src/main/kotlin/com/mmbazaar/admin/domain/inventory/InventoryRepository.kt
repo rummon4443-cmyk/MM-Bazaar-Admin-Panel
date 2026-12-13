@@ -1,7 +1,6 @@
 package com.mmbazaar.admin.domain.inventory
 
 import com.mmbazaar.admin.data.model.Product
-import com.mmbazaar.admin.data.model.Product
 import kotlinx.serialization.json.JsonObject
 
 /** Own-inventory purchase ledger and stock adjustment contract. */
