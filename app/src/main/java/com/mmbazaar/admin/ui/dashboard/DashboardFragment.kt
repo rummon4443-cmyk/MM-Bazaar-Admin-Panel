@@ -584,7 +584,8 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     }
 
     private fun updateInventoryIntelligence() {
-        val inventory = InventorySummaryMapper.map(viewModel.products.value)
+        val products = viewModel.products.value
+        val inventory = InventorySummaryMapper.map(products)
         val outOfStock = inventory.outOfStock
         val lowStock = inventory.lowStock
         val availableUnits = inventory.availableUnits
