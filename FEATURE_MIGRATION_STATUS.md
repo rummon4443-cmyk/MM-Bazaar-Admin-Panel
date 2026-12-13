@@ -35,9 +35,11 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Compatibility adapters | Done | `:data:repository` and its `LegacyFeatureRepositoryAdapters` were removed after feature ViewModels and screen commands moved to their owning repositories. |
 | Feature-owned ViewModels | In progress | All feature ViewModels now resolve repositories through only their own domain provider interface; remaining work is route/state audit, UI verification and compilation. |
 | Management UI organization | Done for all currently exposed sections | Orders/refunds, Catalog/products/categories, Marketing, Settings, Customer, Supplier, Inventory and Operations screens are routed to their owning feature UI modules. SectionsFragment is moved to admin-shell-ui; the generic management-ui module is retired. Dashboard data is feature-owned, with remaining auth/role/navigation state tracked separately. |
-| Navigation boundary | In progress | `AdminNavigator` is the navigation interface; shared management section/dialog code remains. |
+| Navigation boundary | Done at source level; runtime not verified | `AdminNavigator` is the single navigation contract; MainActivity is its only implementation and owns feature-fragment creation, search handoff and section access checks. SectionsFragment and Dashboard search delegate through the contract. Back-stack/device behavior remains unverified. |
 | Removal of legacy `AdminViewModel` | Done | Replaced AdminViewModel with AdminSessionViewModel for shell identity/role, authorization and feedback only. Realtime transport is now started/stopped by MainActivity; feature lists, queries, repositories and refresh orchestration are all feature-owned. |
 | Removal of legacy `AdminRepository` | Done | Removed the `:data:repository` module, monolithic AdminRepository, legacy adapters and duplicate data-layer contracts. App runtime modules now depend on feature-owned repository implementations. |
+| Toast feedback | Done at source level | Shared AdminToast uses Material Snackbar and semantic success/error palette resources; all 11 identified native Toast call sites across Catalog, Customer, Finance, Marketing, Orders, Settings and Supplier now delegate to it. Runtime display is not device-verified. |
+| Grid and form presentation | In progress / visual QA pending | Shared Material3 card, product/order/section tile, form field, dialog and section layouts already use the MM Bazaar palette; no reference-device screenshot review or full interaction QA has been performed. |
 | Automated verification | In progress / not verified | PR head workflow run #44 failed before executing Gradle tasks because the workflow still referenced retired project `:data:repository`; that obsolete task was removed in commit `545abf74e6abe15d0df421333699698ba9609f4c`. A new run for the correction has not yet been confirmed. |
 | APK/device verification | Not run | No APK has been built; do not build one without explicit user authorization. |
 
@@ -2047,3 +2049,11 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Continue the remaining grid/form/navigation review; keep this file current after each coherent change.
 - Handoff note:
   - Keep PR #43 Draft. Do not merge or build an APK without explicit approval.
+
+
+### 2026-12-14 | Navigation and presentation audit
+- Inspected AdminNavigator, MainActivity, SectionsFragment and DashboardFragment source.
+- Confirmed MainActivity is the sole AdminNavigator implementation; it owns feature fragment routing, search query handoff and section authorization. SectionsFragment and Dashboard search delegate through the contract.
+- Confirmed the shared Material3 grid/card/form layouts are already in place and standardized all identified native toast calls through AdminToast.
+- Navigation back-stack, grid/form interaction, toast rendering and dashboard accounting remain runtime/visual-unverified because no build or device checks were run.
+- Latest inspected branch head before this status update: `f16acb55f50ccc18469935d02612e69da4afb070`.
