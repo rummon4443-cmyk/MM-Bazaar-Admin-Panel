@@ -25,6 +25,7 @@ jobs:
         run: >-
           gradle testDebugUnitTest
           :core:model:test
+          :data:repository:testDebugUnitTest
           :feature:catalog-domain:test
           :feature:orders-domain:test
           :feature:dashboard-domain:test

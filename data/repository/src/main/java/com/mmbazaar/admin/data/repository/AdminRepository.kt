@@ -5,7 +5,6 @@ import android.util.Base64
 import com.mmbazaar.admin.data.model.*
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.data.supplier.SupplierBalancePolicy
-import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
@@ -13,6 +12,10 @@ import kotlinx.serialization.json.*
 import java.io.ByteArrayOutputStream
 import kotlin.math.ceil
 import kotlin.math.max
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 class AdminRepository(val client: SupabaseClient) {
     private val j = client.json
@@ -274,7 +277,7 @@ class AdminRepository(val client: SupabaseClient) {
 
     suspend fun paySupplier(s: Supplier, amount: Double, note: String) {
         if (amount <= 0 || amount > SupplierBalancePolicy.dueAmount(s.total_bill, s.total_paid)) throw Exception("বাকির চেয়ে বেশি পেমেন্ট করা যাবে না")
-        val hist = s.payment_history + SupplierPaymentHistory(amount, note, AdminUtils.nowIso())
+        val hist = s.payment_history + SupplierPaymentHistory(amount, note, repositoryNowIso())
         val body = buildJsonObject {
             put("total_paid", s.total_paid + amount); put("payment_history", j.encodeToJsonElement(hist))
         }.toString()
@@ -327,7 +330,7 @@ class AdminRepository(val client: SupabaseClient) {
     }
 
     suspend fun saveCategory(id: String?, name: String, order: Int, active: Boolean) {
-        val body = buildJsonObject { put("name", name); put("icon_url", ""); put("sort_order", order); put("is_active", active); if (id == null) put("created_at", AdminUtils.nowIso()) }.toString()
+        val body = buildJsonObject { put("name", name); put("icon_url", ""); put("sort_order", order); put("is_active", active); if (id == null) put("created_at", repositoryNowIso()) }.toString()
         if (id == null) client.post("categories", body) else client.patch("categories?id=eq.$id", body)
     }
     suspend fun deleteCategory(id: String) = client.delete("categories?id=eq.$id")
@@ -356,7 +359,7 @@ class AdminRepository(val client: SupabaseClient) {
     suspend fun deleteBundle(id: String) = client.delete("bundles?id=eq.$id")
 
     suspend fun addExpense(title: String, amount: Double) {
-        val body = buildJsonObject { put("title", title); put("amount", amount); put("by", client.currentUserEmail ?: "admin"); put("created_at", AdminUtils.nowIso()) }.toString()
+        val body = buildJsonObject { put("title", title); put("amount", amount); put("by", client.currentUserEmail ?: "admin"); put("created_at", repositoryNowIso()) }.toString()
         client.post("expenses", body)
         logActivity("নতুন খরচ: $title ৳${amount.toInt()}")
     }
@@ -371,7 +374,7 @@ class AdminRepository(val client: SupabaseClient) {
     }
 
     suspend fun replyReview(id: String, reply: String) {
-        val body = buildJsonObject { put("reply", reply); put("replied_at", AdminUtils.nowIso()); put("replied_by", client.currentUserEmail ?: "admin") }.toString()
+        val body = buildJsonObject { put("reply", reply); put("replied_at", repositoryNowIso()); put("replied_by", client.currentUserEmail ?: "admin") }.toString()
         client.patch("reviews?id=eq.$id", body)
     }
     suspend fun deleteReview(id: String, productId: String) {
@@ -389,7 +392,7 @@ class AdminRepository(val client: SupabaseClient) {
     }
 
     suspend fun sendAdminChat(chatId: String, text: String) {
-        val now = AdminUtils.nowIso()
+        val now = repositoryNowIso()
         client.patch("chats?id=eq.$chatId", buildJsonObject {
             put("last_message", text); put("updated_at", now); put("unread_for_user", true); put("unread_for_admin", false)
         }.toString())
@@ -401,7 +404,7 @@ class AdminRepository(val client: SupabaseClient) {
     suspend fun triggerAutoWelcome(chat: ChatThread, settings: GlobalSettings) {
         if (!settings.auto_welcome_enabled || !chat.unread_for_admin || chat.welcome_message_sent) return
         val txt = settings.auto_welcome_message.replace("[নাম]", chat.user_name.ifBlank { "কাস্টমার" }).replace("{name}", chat.user_name.ifBlank { "কাস্টমার" })
-        val now = AdminUtils.nowIso()
+        val now = repositoryNowIso()
         val res = client.patch("chats?id=eq.${chat.id}&welcome_message_sent=eq.false", buildJsonObject {
             put("welcome_message_sent", true); put("last_message", txt); put("updated_at", now); put("unread_for_user", true); put("unread_for_admin", false)
         }.toString())
@@ -418,7 +421,7 @@ class AdminRepository(val client: SupabaseClient) {
         }
         val uid = client.signUpSecondary(email, pass, name)
         client.post("staff", buildJsonObject {
-            put("id", uid); put("uid", uid); put("name", name); put("email", email); put("role", role); put("is_active", true); put("created_at", AdminUtils.nowIso())
+            put("id", uid); put("uid", uid); put("name", name); put("email", email); put("role", role); put("is_active", true); put("created_at", repositoryNowIso())
         }.toString(), upsert = true)
     }
     suspend fun toggleBlockStaff(id: String, makeActive: Boolean) {
@@ -469,7 +472,10 @@ class AdminRepository(val client: SupabaseClient) {
 
     suspend fun logActivity(action: String) {
         runCatching {
-            client.post("activity_logs", buildJsonObject { put("action", action); put("at", AdminUtils.nowIso()); put("by", client.currentUserEmail ?: "Admin") }.toString())
+            client.post("activity_logs", buildJsonObject { put("action", action); put("at", repositoryNowIso()); put("by", client.currentUserEmail ?: "Admin") }.toString())
         }
     }
 }
+
+private fun repositoryNowIso(): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
+    .apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date())

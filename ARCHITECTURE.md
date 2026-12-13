@@ -6,7 +6,8 @@ The app is being separated incrementally. Existing Android screens and Supabase 
 
 - `:app`: Android application, navigation, screens, ViewModels and compatibility-facing repository facade.
 - `:core:model`: shared serializable data models, admin roles/access policy and dashboard projection models.
-- `:core:data`: Android-aware Supabase transport, authentication/session storage, cache and realtime client. Keeps its existing public package/API so the app repository and ViewModel remain compatible.
+- `:core:data`: Android-aware Supabase transport, authentication/session storage, cache and realtime client.
+- `:data:repository`: Admin data-access facade, pagination, RPC orchestration, storage uploads and backend operations. Preserves the existing repository package/API for current ViewModel and screen callers.
 - `:feature:catalog-domain`: product filtering, Bengali/English search normalization and catalog search policy. Depends only on `:core:model`.
 - `:feature:orders-domain`: order list filtering policy. Depends only on `:core:model`.
 - `:feature:dashboard-domain`: dashboard statistics projection. Depends only on `:core:model`.
@@ -21,6 +22,7 @@ The app is being separated incrementally. Existing Android screens and Supabase 
 :app
  ├── :core:model
  ├── :core:data
+ ├── :data:repository ──> :core:model, :core:data, :feature:supplier-domain
  ├── :feature:catalog-domain ──> :core:model
  ├── :feature:orders-domain  ──> :core:model
  ├── :feature:dashboard-domain ──> :core:model
@@ -30,6 +32,7 @@ The app is being separated incrementally. Existing Android screens and Supabase 
  └── :feature:inventory-domain ──> :core:model
 
 :core:data ──> Android Context, OkHttp, Coroutines, Kotlin Serialization
+:data:repository ──> :core:model + :core:data + supplier domain policies
 ```
 
 Domain modules must not depend on Android UI, Activities, Fragments, ViewModels, Supabase clients, or another feature module. Shared types belong in `:core:model`; feature-specific rules belong in their feature domain module.
@@ -50,5 +53,5 @@ The former combined management screen implementation has been separated into foc
 2. Keep feature-domain code pure and independently unit-testable.
 3. A feature may depend on `:core:model`, but must not depend on another feature's implementation.
 4. Keep the `:app` repository facade and existing Fragment navigation stable until a feature migration is complete.
-5. Keep repository orchestration and backend contracts in the app facade until data-source interfaces and their call sites can be migrated atomically.
+5. Keep backend table names, RPC signatures and payloads unchanged while repository code is moved behind the data module boundary.
 6. Run `gradle test` and `gradle assembleDebug` before releasing an APK. APK workflow remains manual-only and requires explicit owner approval.
