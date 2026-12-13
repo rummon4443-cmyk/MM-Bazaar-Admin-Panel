@@ -33,8 +33,8 @@ object AdminListFilterPolicy {
         filter: ProductFilter,
         rankedIds: List<String>
     ): List<Product> {
-        val categoryNames = categories.associateBy({ it.id }, { AdminUtils.nfc(it.name) })
-        val tokens = AdminUtils.getSmartSearchTokens(query)
+        val categoryNames = categories.associateBy({ it.id }, { AdminSearchText.nfc(it.name) })
+        val tokens = AdminSearchText.getSmartSearchTokens(query)
         val allowed = products.filter { product ->
             when (filter) {
                 ProductFilter.ALL -> true
