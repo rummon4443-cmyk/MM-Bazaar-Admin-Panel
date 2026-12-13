@@ -243,12 +243,7 @@ class AdminViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun isSectionAllowed(key: String) = when (adminRole.value) {
-        AdminRole.ADMIN -> true
-        AdminRole.MANAGER -> key !in listOf("activity", "settings", "staff")
-        AdminRole.ORDER_MANAGER -> key in listOf("orders", "refunds", "users", "reviews", "chats")
-        AdminRole.PRODUCT_MANAGER -> key in listOf("dropship", "ownproducts", "products", "bundles", "categories", "banners", "ads", "coupons")
-    }
+    fun isSectionAllowed(key: String) = AdminAccessPolicy.isAllowed(adminRole.value, key)
 
     fun showMsg(msg: String, isError: Boolean = false) = viewModelScope.launch { toastEvent.emit(msg to isError) }
 
