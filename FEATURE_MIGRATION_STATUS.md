@@ -578,3 +578,41 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Audit the remaining feature dependency graph and extract independent Finance data implementation without changing the existing repository's backend behavior. Continue with other feature data/domain ownership gaps; do not merge PR #43.
 - Handoff note:
   - Finance expense screen extraction is implemented. Keep PR #43 Draft and do not merge or build APK without explicit authorization.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Scope: Move FinanceRepository implementation out of the monolithic legacy repository and remove feature UI dependencies on core state/data composition.
+- Changed files:
+  - `core/feature-contracts/build.gradle.kts` and `core/feature-contracts/src/main/kotlin/com/mmbazaar/admin/ui/FeatureRepositoryOwner.kt` — introduced a small JVM composition-contract module for Finance/Customer repository ownership.
+  - `core/state/src/main/java/com/mmbazaar/admin/ui/FeatureRepositoryOwner.kt` — removed the former contract location.
+  - `core/state/build.gradle.kts` — removed Finance/Customer domain dependencies that were needed only by the moved composition contract.
+  - `feature/finance-data/build.gradle.kts`, `feature/finance-data/src/main/AndroidManifest.xml`, and `feature/finance-data/src/main/java/com/mmbazaar/admin/data/finance/SupabaseFinanceRepository.kt` — added a dedicated Android finance-data module and Supabase implementation of FinanceRepository.
+  - `feature/finance-ui/build.gradle.kts` and `feature/customer-ui/build.gradle.kts` — replaced core:state dependency with core:feature-contracts; both UI features now depend on their own domain and shared UI/model foundations without pulling core state/repository through that composition contract.
+  - `data/repository/src/main/java/com/mmbazaar/admin/data/repository/LegacyFeatureRepositoryAdapters.kt` — removed LegacyFinanceRepository adapter and its domain import.
+  - `data/repository/build.gradle.kts` — removed finance-domain dependency.
+  - `app/build.gradle.kts` and `app/src/main/java/com/mmbazaar/admin/MMBazaarAdminApp.kt` — registered finance-data and compose SupabaseFinanceRepository for FinanceRepository.
+  - `settings.gradle.kts` — registered core:feature-contracts and feature:finance-data.
+  - `FEATURE_MIGRATION_STATUS.md` — recorded the independent finance data implementation and dependency cleanup.
+- Completed:
+  - FinanceRepository is now implemented by `:feature:finance-data`, not by the monolithic data/repository adapter.
+  - Finance query pagination (500-row Range pages), expenses table path/order, `admin_get_dashboard_financial_summary` RPC, expense insert payload keys, UTC timestamp format and best-effort activity log side effect were carried over from AdminRepository.
+  - Finance UI receives its repository through FeatureRepositoryOwner in core:feature-contracts; Finance UI no longer depends on core:state.
+  - Customer UI also no longer depends on core:state; it receives FeatureRepositoryOwner from core:feature-contracts.
+  - The old LegacyFinanceRepository adapter and its data:repository -> finance-domain edge were removed.
+- Pending / not changed:
+  - CustomerRepository still uses LegacyCustomerRepository backed by AdminRepository; a dedicated customer-data module remains pending.
+  - Other feature repositories/adapters remain in data/repository until their respective data modules are extracted.
+  - Dashboard still uses legacy AdminViewModel for dashboard summary/state; Finance screen owns expense management only.
+  - No Supabase schema, RPC names/signatures, payload keys, cache behavior, authorization checks or accounting formulas were changed.
+- Verification:
+  - Verified module registration, application composition, UI module dependencies, removal of the old FeatureRepositoryOwner file, and removal of LegacyFinanceRepository from the adapter.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - New finance-data and core:feature-contracts modules plus the revised dependency graph have not been compiled. Confirm Kotlin serialization decoding, Android library configuration and module wiring with Gradle.
+  - FinanceDataRepository intentionally duplicates the former small Finance-specific Supabase operations rather than depending on AdminRepository; keep both paths semantically aligned only while the dashboard legacy state still requires the old finance summary calls.
+- Next action:
+  1. Extract CustomerRepository into an independent customer-data module, preserving users/reviews/chats query paths, RPCs, auto-welcome behavior and settings payload semantics. Then continue remaining feature data modules and eliminate monolithic AdminRepository coupling.
+- Handoff note:
+  - Finance data/UI ownership is now split into finance-domain, finance-data and finance-ui. FeatureRepositoryOwner lives in core:feature-contracts. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
