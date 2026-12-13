@@ -135,7 +135,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
 
         ordersViewModel.refreshOrdersContext()
         viewLifecycleOwner.lifecycleScope.launch {
-            ordersViewModel.toastEvent.collect { (message, _) ->
+            ordersViewModel.toastEvent.collect { (message, isError) ->
                 AdminToast.show(binding.root, message, isError)
             }
         }
