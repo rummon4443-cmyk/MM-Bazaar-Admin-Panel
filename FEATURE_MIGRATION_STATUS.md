@@ -2017,3 +2017,5 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Inspect the GitHub Actions run triggered by commit `545abf74e6abe15d0df421333699698ba9609f4c`; if it fails, read the exact job log and fix only the first confirmed blocker, updating this file in the same PR.
 - Handoff note:
   - Resume on `refactor/supplier-domain` / PR #43 from the latest branch head. Do not repeat the retired-module cleanup. Keep the PR Draft; do not build an APK or merge without explicit owner approval.
+
+- Supplier dashboard follow-up: AdminToast is anchored to the existing programmatic content LinearLayout and the toast event error flag is preserved; this screen does not use view binding.

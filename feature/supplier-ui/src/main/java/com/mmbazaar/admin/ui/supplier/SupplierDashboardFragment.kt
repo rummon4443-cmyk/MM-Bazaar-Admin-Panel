@@ -74,8 +74,8 @@ class SupplierDashboardFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         supplierViewModel.refreshSupplierDashboard()
         viewLifecycleOwner.lifecycleScope.launch {
-            supplierViewModel.toastEvent.collect { (message, _) ->
-                AdminToast.show(binding.root, message, isError)
+            supplierViewModel.toastEvent.collect { (message, isError) ->
+                AdminToast.show(content, message, isError)
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
