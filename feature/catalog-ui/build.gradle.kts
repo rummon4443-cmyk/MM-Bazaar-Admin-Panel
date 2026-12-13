@@ -16,7 +16,6 @@ android {
 dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:model"))
-    implementation(project(":core:state"))
     implementation(project(":core:feature-contracts"))
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
@@ -33,6 +32,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("io.coil-kt:coil:2.7.0")
     implementation(project(":feature:catalog-domain"))
+    implementation(project(":feature:supplier-domain"))
     implementation(project(":feature:inventory-domain"))
     testImplementation("junit:junit:4.13.2")
 }
