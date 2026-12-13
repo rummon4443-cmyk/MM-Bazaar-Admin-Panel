@@ -15,7 +15,7 @@ create table if not exists public.supplier_cod_settlements (
 );
 create table if not exists public.supplier_remittances (
   id uuid primary key default gen_random_uuid(),
-  supplier_id uuid not null references public.suppliers(id) on delete restrict,
+  supplier_id text not null references public.suppliers(id) on delete restrict,
   amount numeric(12,2) not null check (amount > 0),
   method text not null check (method in ('bkash','nagad','cash')),
   transaction_ref text not null default '',
@@ -56,7 +56,7 @@ begin
 end; $$;
 
 create or replace function public.admin_record_supplier_cod(
-  p_supplier_id uuid, p_order_id text, p_supplier_order_ref text,
+  p_supplier_id text, p_order_id text, p_supplier_order_ref text,
   p_collected_amount numeric, p_product_cost numeric, p_delivery_cost numeric,
   p_other_deductions numeric default 0, p_note text default ''
 ) returns uuid language plpgsql security definer
@@ -76,7 +76,7 @@ begin
 exception when unique_violation then raise exception 'এই অর্ডারের এই সাপ্লায়ারের COD হিসাব আগে থেকেই আছে'; end; $$;
 
 create or replace function public.admin_record_supplier_remittance(
-  p_supplier_id uuid, p_amount numeric, p_method text, p_transaction_ref text default '', p_note text default ''
+  p_supplier_id text, p_amount numeric, p_method text, p_transaction_ref text default '', p_note text default ''
 ) returns uuid language plpgsql security definer
 set search_path = public, private, pg_temp
 as $$
@@ -99,6 +99,6 @@ end; $$;
 revoke all on function public.admin_get_supplier_settlement(text) from public;
 revoke all on function public.admin_record_supplier_cod(text,text,text,numeric,numeric,numeric,numeric,text) from public;
 revoke all on function public.admin_record_supplier_remittance(text,numeric,text,text,text) from public;
-grant execute on function public.admin_get_supplier_settlement(uuid) to authenticated;
-grant execute on function public.admin_record_supplier_cod(uuid,text,text,numeric,numeric,numeric,numeric,text) to authenticated;
-grant execute on function public.admin_record_supplier_remittance(uuid,numeric,text,text,text) to authenticated;
+grant execute on function public.admin_get_supplier_settlement(text) to authenticated;
+grant execute on function public.admin_record_supplier_cod(text,text,text,numeric,numeric,numeric,numeric,text) to authenticated;
+grant execute on function public.admin_record_supplier_remittance(text,numeric,text,text,text) to authenticated;
