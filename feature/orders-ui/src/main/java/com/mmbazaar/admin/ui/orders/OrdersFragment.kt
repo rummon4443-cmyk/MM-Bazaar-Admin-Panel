@@ -21,6 +21,7 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -61,6 +62,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
     private var _binding: FragmentOrdersBinding? = null
     private val binding get() = _binding!!
     private val viewModel: AdminViewModel by activityViewModels()
+    private val ordersViewModel: OrdersViewModel by viewModels()
     private val selectedOrderIds = linkedSetOf<String>()
     private var currentVisibleOrders: List<Order> = emptyList()
 
@@ -245,9 +247,9 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                             if (status == "cancelled" && reason.isNotBlank()) {
                                 val oldNote = viewModel.orders.value.firstOrNull { it.id == id }?.admin_note.orEmpty()
                                 val newNote = listOf(oldNote, "বাতিলের কারণ: $reason").filter { it.isNotBlank() }.joinToString("\n")
-                                viewModel.repo.saveOrderNote(id, newNote)
+                                ordersViewModel.saveOrderNote(id, newNote)
                             }
-                            viewModel.repo.updateOrderStatus(id, status)
+                            ordersViewModel.updateOrderStatus(id, status)
                             updatedCount++
                         } catch (cancelled: CancellationException) {
                             throw cancelled
@@ -367,7 +369,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             .setView(scroll)
             .setPositiveButton("নোট সেভ") { _, _ ->
                 viewModel.runTask("অ্যাডমিন নোট সেভ হয়েছে", "orders") {
-                    viewModel.repo.saveOrderNote(o.id, etNote.text?.toString().orEmpty().trim())
+                    ordersViewModel.saveOrderNote(o.id, etNote.text?.toString().orEmpty().trim())
                 }
             }
             .setNeutralButton("✓ ডেলিভার্ড") { _, _ ->
@@ -380,7 +382,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                     .setNegativeButton("না, রাখুন", null)
                     .setPositiveButton("হ্যাঁ, ডিলিট করুন") { _, _ ->
                         viewModel.runTask("অর্ডার ডিলিট হয়েছে", "orders", "products", "suppliers") {
-                            viewModel.repo.deleteFullOrder(o)
+                            ordersViewModel.deleteFullOrder(o)
                         }
                     }
                     .show()
@@ -391,7 +393,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
 
     private fun showSupplierFulfillmentDialog(order: Order) {
         viewLifecycleOwner.lifecycleScope.launch {
-            val saved = runCatching { viewModel.repo.fetchSupplierFulfillment(order.id) }
+            val saved = runCatching { ordersViewModel.fetchSupplierFulfillment(order.id) }
                 .getOrElse {
                     viewModel.showMsg("সাপ্লায়ার তথ্য লোড হয়নি: ${it.message}", true)
                     return@launch
@@ -445,7 +447,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                     }
                     dialog.dismiss()
                     viewModel.runTask("সাপ্লায়ার fulfillment তথ্য সেভ হয়েছে", "orders") {
-                        viewModel.repo.saveSupplierFulfillment(
+                        ordersViewModel.saveSupplierFulfillment(
                             order.id, orderId, status,
                             etCourier.text?.toString()?.trim().orEmpty(),
                             etTracking.text?.toString()?.trim().orEmpty(),
@@ -512,7 +514,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                     trackingLayout.error = null
                     dialog.dismiss()
                     viewModel.runTask("কুরিয়ারে বুকিং তথ্য সেভ হয়েছে", "orders") {
-                        viewModel.repo.dispatchCourier(order, spinner.selectedItem.toString(), trackingId)
+                        ordersViewModel.dispatchCourier(order, spinner.selectedItem.toString(), trackingId)
                     }
                 }
             }
@@ -535,7 +537,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             .setNegativeButton("ফিরে যান", null)
             .setPositiveButton("নিশ্চিত করুন") { _, _ ->
                 viewModel.runTask("স্ট্যাটাস আপডেট হয়েছে", "orders", "products", "suppliers") {
-                    viewModel.repo.updateOrderStatus(orderId, status)
+                    ordersViewModel.updateOrderStatus(orderId, status)
                 }
             }
             .show()
@@ -553,8 +555,8 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                 dialog.dismiss()
                 viewModel.runTask("অর্ডার বাতিল হয়েছে", "orders", "products", "suppliers") {
                     val note = listOf(order.admin_note, "বাতিলের কারণ: $reason").filter { it.isNotBlank() }.joinToString("\n")
-                    viewModel.repo.saveOrderNote(order.id, note)
-                    viewModel.repo.updateOrderStatus(order.id, "cancelled")
+                    ordersViewModel.saveOrderNote(order.id, note)
+                    ordersViewModel.updateOrderStatus(order.id, "cancelled")
                 }
             }
         } }

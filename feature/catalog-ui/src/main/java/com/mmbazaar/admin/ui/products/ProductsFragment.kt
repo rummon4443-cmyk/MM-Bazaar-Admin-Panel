@@ -16,6 +16,7 @@ import android.view.View
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -44,6 +45,7 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
     private val binding get() = _binding!!
 
     private val viewModel: AdminViewModel by activityViewModels()
+    private val catalogViewModel: CatalogViewModel by activityViewModels()
     private var categoryAuditJob: Job? = null
 
     companion object {
@@ -84,7 +86,7 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
         val adapter = ProductAdapter(
             onStockChange = { product, delta ->
                 viewModel.runTask("স্টক আপডেট হয়েছে", "products") {
-                    viewModel.repo.adjustSimpleStock(
+                    catalogViewModel.adjustSimpleStock(
                         product.id,
                         product.stock,
                         delta
@@ -109,7 +111,7 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
                             "প্রোডাক্ট ডিলিট হয়েছে",
                             "products"
                         ) {
-                            viewModel.repo.deleteProduct(product.id)
+                            catalogViewModel.deleteProduct(product.id)
                         }
                     }
                     .setNegativeButton("বাতিল", null)
@@ -230,7 +232,7 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
             var remaining = Int.MAX_VALUE
             try {
                 while (remaining > 0) {
-                    val result = viewModel.repo.runCategoryVisionBatch(5)
+                    val result = catalogViewModel.runCategoryVisionBatch(5)
                     val processed = result["processed"]?.jsonPrimitive?.intOrNull ?: 0
                     verified += result["verified"]?.jsonPrimitive?.intOrNull ?: 0
                     review += result["needs_review"]?.jsonPrimitive?.intOrNull ?: 0
@@ -270,7 +272,7 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
 
     private fun showCategoryReviewQueue() {
         viewLifecycleOwner.lifecycleScope.launch {
-            val reviews = runCatching { viewModel.repo.fetchCategoryReviews() }
+            val reviews = runCatching { catalogViewModel.fetchCategoryReviews() }
                 .getOrElse {
                     viewModel.showMsg("ক্যাটাগরি রিভিউ লোড হয়নি: ${it.message}", true)
                     return@launch
@@ -409,7 +411,7 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
                         dialog.getButton(AlertDialog.BUTTON_NEUTRAL).isEnabled = false
                         viewLifecycleOwner.lifecycleScope.launch {
                             runCatching {
-                                viewModel.repo.approveCategoryReview(review.product_id, selected.id)
+                                catalogViewModel.approveCategoryReview(review.product_id, selected.id)
                                 viewModel.refreshTable("products")
                                 dialog.dismiss()
                                 showReview(index + 1)

@@ -36,6 +36,7 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
     private var _binding: DialogProductFormBinding? = null
     private val binding get() = _binding!!
     private val viewModel: AdminViewModel by activityViewModels()
+    private val catalogViewModel: CatalogViewModel by activityViewModels()
     private val variantInputs = mutableMapOf<String, EditText>()
     private var uploadingGallery = false
     private var editingProduct: Product? = null
@@ -64,7 +65,7 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
                     BitmapFactory.decodeStream(it)
                 } ?: throw IllegalStateException("ছবি পড়া যায়নি")
                 try {
-                    viewModel.repo.uploadImageToSupabaseStorage(bitmap).getOrThrow()
+                    catalogViewModel.uploadImageToSupabaseStorage(bitmap).getOrThrow()
                 } finally {
                     if (!bitmap.isRecycled) bitmap.recycle()
                 }
@@ -230,7 +231,7 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
 
             binding.btnSaveProduct.isEnabled = false
             viewModel.runTask("প্রোডাক্ট সেভ হয়েছে", "products") {
-                viewModel.repo.saveProduct(editingProduct?.id, payload)
+                catalogViewModel.saveProduct(editingProduct?.id, payload)
             }
             dismiss()
         }
