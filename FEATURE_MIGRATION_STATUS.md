@@ -15,7 +15,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 
 | Feature | Repository contract | Feature ViewModel | Commands routed through feature VM | Feature-owned state / queries | Independent data implementation | Screen migration |
 |---|---|---|---|---|---|---|
-| Dashboard | Done: `:feature:dashboard-domain` now exposes a read-only DashboardRepository aggregate contract including activity-log read model | In progress: DashboardViewModel owns dashboard snapshots and derived DashboardStats; shell identity/authorization remains in AdminSessionViewModel | In progress: dashboard reads and refreshes route through DashboardRepository; navigation/search commands remain with feature destination ViewModels | In progress: dashboard datasets, metrics and realtime refresh are feature-owned; shell identity and section authorization remain shared | Done at source level: `:feature:dashboard-data` composes Orders, Catalog, Supplier, Customer, Finance and Operations domain contracts; no cross-feature data implementation dependency | In progress: DashboardFragment observes DashboardViewModel; compile, runtime and reference-image verification not run |
+| Dashboard | Done: `:feature:dashboard-domain` exposes a read-only DashboardRepository aggregate contract including activity-log read model | In progress: DashboardViewModel owns dashboard snapshots and derived DashboardStats; shell identity/authorization remains in AdminSessionViewModel | In progress: dashboard reads and refreshes route through DashboardRepository; navigation/search commands remain with feature destination ViewModels | In progress: dashboard datasets, metrics and realtime refresh are feature-owned; shell identity and section authorization remain shared | Done at source level: `:feature:dashboard-data` composes Orders, Catalog, Supplier, Customer, Finance and Operations domain contracts; no cross-feature data implementation dependency | In progress: DashboardFragment observes DashboardViewModel; explicit Customer/Finance/Inventory domain dependencies added; compile, runtime and reference-image verification pending |
 | Finance | Done: `:feature:finance-domain` `FinanceRepository` | In progress: FinanceViewModel owns expense state | In progress: expense add/delete use FinanceRepository | In progress: expense list is feature-owned; dashboard finance summary remains a Dashboard concern | In progress: `SupabaseFinanceRepository` is directly composed in app; Gradle verification pending | Done for expense screen: FinanceFragment/FinanceViewModel live in `:feature:finance-ui`; dashboard finance summary remains shared |
 | Orders | Done: `:feature:orders-domain` `OrdersRepository` | In progress: OrdersViewModel owns order state, filters and context | In progress: order status, notes, refund, delete, supplier fulfillment and courier commands use OrdersRepository | In progress: OrdersFragment and RefundManagementFragment use feature-owned order state; verify all realtime and role-specific edge cases | In progress: `SupabaseOrdersRepository` is directly composed in app; Gradle verification pending | In progress: primary Orders and refund request screens now live in `:feature:orders-ui`; compile/device verification pending |
 | Catalog | Done: `:feature:catalog-domain` `CatalogRepository` | In progress: CatalogViewModel owns product/category state, supplier context and product filters | In progress: product CRUD/stock/image/category-review and category CRUD commands route through CatalogRepository | In progress: product and category list/search state are feature-owned | In progress: `SupabaseCatalogRepository` composes `SupplierRepository` at the app boundary; Catalog UI has no Supplier domain dependency; Gradle verification pending | In progress: ProductsFragment and the new CategoryManagementFragment are in `:feature:catalog-ui`; category route is rewired, pending compile/device verification |
@@ -40,7 +40,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Removal of legacy `AdminRepository` | Done | Removed the `:data:repository` module, monolithic AdminRepository, legacy adapters and duplicate data-layer contracts. App runtime modules now depend on feature-owned repository implementations. |
 | Toast feedback | Done at source level | Shared AdminToast uses Material Snackbar and semantic success/error palette resources; all 11 identified native Toast call sites across Catalog, Customer, Finance, Marketing, Orders, Settings and Supplier now delegate to it. Runtime display is not device-verified. |
 | Grid and form presentation | In progress / visual QA pending | Shared Material3 card, product/order/section tile, form field, dialog and section layouts already use the MM Bazaar palette; no reference-device screenshot review or full interaction QA has been performed. |
-| Automated verification | In progress / not verified | PR head workflow run #44 failed before executing Gradle tasks because the workflow still referenced retired project `:data:repository`; that obsolete task was removed in commit `545abf74e6abe15d0df421333699698ba9609f4c`. A new run for the correction has not yet been confirmed. |
+| Automated verification | In progress / not verified | Run #73 (triggered by Operations toast correction) failed before reaching module compilation because Maven Central returned HTTP 429 while resolving Kotlin artifacts for `:core:data`; this is a dependency-service rate-limit failure, not a confirmed source error. Dashboard changes triggered Run #79, which is still running at this handoff. |
 | APK/device verification | Not run | No APK has been built; do not build one without explicit user authorization. |
 
 ## Required migration sequence
@@ -2194,3 +2194,43 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Verification: Run #68 failed at Operations UI compilation. The corrective source commit has been pushed; its follow-up workflow result is pending. Do not claim successful compilation until the complete workflow passes.
 - Remaining: inspect the workflow triggered by the source fix, repair only the next confirmed blocker, then continue architecture, navigation/realtime, UI visual QA and device verification. No APK build or PR merge.
 - Next action: poll the workflow for commit `fa23c2b7d5eb99e708adfa33dc651f5b3eb5a3af`; keep PR #43 Draft.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `fa23c2b7d5eb99e708adfa33dc651f5b3eb5a3af`
+- Ending source commit: `f019dbd208395f6a7e787991b50fba1b64307b85`; status-document update follows.
+- Scope: Dashboard module dependency and customer-count correctness audit while Operations CI verification continued.
+- Changed files:
+  - `feature/dashboard-ui/build.gradle.kts` — explicitly declared the Customer, Finance and Inventory domain modules consumed by DashboardFragment (`CustomerInsightsMapper`, `FinanceMetricsPolicy`, `InventorySummaryMapper`). Dashboard UI continues to depend on domain contracts only; no feature data/UI dependency was added.
+  - `feature/dashboard-domain/src/main/kotlin/com/mmbazaar/admin/data/model/DashboardStatsMapper.kt` — stopped counting a user row with both blank ID and blank phone as a real customer.
+  - `feature/dashboard-domain/src/test/kotlin/com/mmbazaar/admin/data/model/DashboardStatsMapperTest.kt` — added a regression test for user/order/chat rows without any stable customer identity.
+  - `FEATURE_MIGRATION_STATUS.md` — updated Dashboard and CI status and recorded this handoff.
+- Completed:
+  - Read `AGENTS.md`, `ARCHITECTURE.md`, Dashboard feature module trees, Dashboard ViewModels/Fragment, Dashboard repository contract/provider, aggregate data implementation, application composition root and current migration status.
+  - Confirmed Dashboard uses its own DashboardViewModel and DashboardActivityLogViewModel; DashboardRepository is composed in `MMBazaarAdminApp` from Orders, Catalog, Supplier, Customer, Finance and Operations domain interfaces.
+  - Confirmed Dashboard financial totals are supplied by `FinanceRepository.fetchDashboardFinancialSummary()` and mapped by DashboardStatsMapper; this pass intentionally did not alter supplier settlement, COGS, expense or net-profit formulas.
+  - Added the missing explicit Dashboard UI domain dependencies and a blank-identity customer-count regression test.
+  - Inspected Run #73 (`49164965502`): it failed at `:core:data:compileDebugKotlin` during dependency resolution because Maven Central returned HTTP 429 for Kotlin artifacts. The log did not reach Operations UI compilation, so the Operations toast fix remains unverified.
+- In progress:
+  - Dashboard source changes are committed; verification is pending on Run #79 (`49165165601`).
+- Pending / not changed:
+  - No Dashboard visual redesign, reference-image comparison, runtime interaction test or device screenshot review was performed.
+  - No APK build, device verification, PR merge, Supabase schema/RPC change or accounting formula change.
+  - Dashboard navigation, report export, chart-period comparison, alerts and widget preference behavior still need runtime/visual regression verification.
+- Architecture / dependency decisions:
+  - Dashboard UI may consume Customer, Finance and Inventory domain APIs because these are exported domain/policy surfaces; it must not depend on those features' data or UI modules.
+  - Keep cross-feature Dashboard aggregation in `:feature:dashboard-data`, composed at the application boundary.
+  - Keep financial calculations in FinanceRepository; DashboardStatsMapper remains a projection and must not reimplement accounting formulas.
+- Verification:
+  - Run #73: **Failed** due Maven Central HTTP 429 dependency resolution in `:core:data`; no source compile conclusion for Operations or Dashboard can be drawn from that run.
+  - Dashboard domain unit tests: **Not run locally**; regression test is included in the CI run.
+  - Run #79 for latest Dashboard source commit: **In progress** at handoff.
+  - No APK build or device test.
+- Risks / blockers:
+  - The repository's workflow is currently susceptible to Maven Central rate limiting. Retry verification after the current run completes; distinguish infrastructure failures from Kotlin/compiler failures.
+  - Dashboard's large Fragment and presentation complexity remain; source dependency fix is not proof of visual/functional completion.
+- Next action:
+  1. Poll Run #79; if it fails, inspect the first actual failure and distinguish dependency-service errors from source errors. Then continue Dashboard visual/runtime audit without changing backend accounting contracts.
+- Handoff note:
+  - Keep PR #43 Draft. Do not build an APK or merge. Continue from latest branch head and this document; do not repeat the Dashboard dependency and blank-customer fixes.
