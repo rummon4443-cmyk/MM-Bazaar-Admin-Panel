@@ -45,6 +45,8 @@ dependencies {
     implementation(project(":feature:supplier-domain"))
     implementation(project(":feature:supplier-data"))
     implementation(project(":feature:customer-data"))
+    implementation(project(":feature:settings:settings-domain"))
+    implementation(project(":feature:settings:settings-data"))
     implementation("com.google.android.material:material:1.12.0")
     testImplementation("junit:junit:4.13.2")
 }
