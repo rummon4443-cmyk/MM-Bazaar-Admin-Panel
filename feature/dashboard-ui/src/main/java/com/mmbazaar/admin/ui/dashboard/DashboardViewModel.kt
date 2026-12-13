@@ -13,7 +13,7 @@ import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.model.Supplier
 import com.mmbazaar.admin.data.remote.RealtimeTableEvents
-import com.mmbazaar.admin.ui.FeatureRepositoryOwner
+import com.mmbazaar.admin.domain.dashboard.DashboardRepositoryProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -31,7 +31,7 @@ import kotlinx.coroutines.flow.collectLatest
 
 /** Dashboard owns its operational and financial snapshots independently of AdminViewModel. */
 class DashboardViewModel(app: Application) : AndroidViewModel(app) {
-    private val dashboardRepository = (app as? FeatureRepositoryOwner)?.dashboardRepository
+    private val dashboardRepository = (app as? DashboardRepositoryProvider)?.dashboardRepository
         ?: error("Application must provide DashboardRepository")
 
     private val _orders = MutableStateFlow(dashboardRepository.readCachedOrders())

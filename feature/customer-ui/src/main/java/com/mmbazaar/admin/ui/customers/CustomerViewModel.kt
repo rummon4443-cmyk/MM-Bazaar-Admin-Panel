@@ -12,7 +12,7 @@ import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.model.Review
 import com.mmbazaar.admin.domain.customer.CustomerRepository
-import com.mmbazaar.admin.ui.FeatureRepositoryOwner
+import com.mmbazaar.admin.domain.customer.CustomerRepositoryProvider
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
  */
 class CustomerViewModel(app: Application) : AndroidViewModel(app) {
     private val repository: CustomerRepository =
-        (app as? FeatureRepositoryOwner)?.customerRepository
+        (app as? CustomerRepositoryProvider)?.customerRepository
             ?: error("Application must provide CustomerRepository")
 
     private val _users = MutableStateFlow<List<AppUser>>(emptyList())

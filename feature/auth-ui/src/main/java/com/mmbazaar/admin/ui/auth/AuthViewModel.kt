@@ -4,11 +4,11 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import com.mmbazaar.admin.data.model.AdminRole
 import com.mmbazaar.admin.domain.auth.AuthRepository
-import com.mmbazaar.admin.ui.FeatureRepositoryOwner
+import com.mmbazaar.admin.domain.auth.AuthRepositoryProvider
 
 class AuthViewModel(app: Application) : AndroidViewModel(app) {
     private val repository: AuthRepository =
-        (app as? FeatureRepositoryOwner)?.authRepository
+        (app as? AuthRepositoryProvider)?.authRepository
             ?: error("Application must provide AuthRepository")
 
     val currentUserId: String?

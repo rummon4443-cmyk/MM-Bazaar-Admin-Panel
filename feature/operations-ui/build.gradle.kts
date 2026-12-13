@@ -18,7 +18,6 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:data"))
     implementation(project(":core:ui"))
-    implementation(project(":core:feature-contracts"))
     implementation(project(":feature:operations-domain"))
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.appcompat:appcompat:1.7.0")

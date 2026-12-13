@@ -4,7 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mmbazaar.admin.data.model.*
-import com.mmbazaar.admin.ui.FeatureRepositoryOwner
+import com.mmbazaar.admin.domain.settings.SettingsRepositoryProvider
 import com.mmbazaar.admin.domain.settings.SettingsControlCenterRepository
 import com.mmbazaar.admin.domain.settings.SettingsControlCenterSnapshot
 import kotlinx.coroutines.CancellationException
@@ -30,7 +30,7 @@ data class SettingsControlCenterData(
 data class SettingsUiMessage(val text: String, val isError: Boolean)
 
 class SettingsViewModel(app: Application) : AndroidViewModel(app) {
-    private val repositories = app as FeatureRepositoryOwner
+    private val repositories = app as SettingsRepositoryProvider
     private val repository = repositories.settingsRepository
     private val controlCenterRepository: SettingsControlCenterRepository =
         repositories.settingsControlCenterRepository

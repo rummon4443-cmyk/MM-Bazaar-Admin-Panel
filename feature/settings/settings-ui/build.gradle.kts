@@ -27,7 +27,6 @@ dependencies {
     implementation("io.coil-kt:coil:2.7.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation(project(":core:model"))
-    implementation(project(":core:feature-contracts"))
     implementation(project(":feature:settings:settings-domain"))
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")

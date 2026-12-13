@@ -13,7 +13,6 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
-    implementation(project(":core:feature-contracts"))
     implementation(project(":core:ui"))
     implementation(project(":core:model"))
     implementation(project(":feature:customer-domain"))

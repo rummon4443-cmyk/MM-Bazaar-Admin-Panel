@@ -13,7 +13,6 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
-    implementation(project(":core:feature-contracts"))
     implementation(project(":feature:auth-domain"))
     implementation(project(":core:model"))
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")

@@ -31,7 +31,6 @@ dependencies {
     implementation(project(":feature:auth-domain"))
     implementation(project(":feature:auth-data"))
     implementation(project(":core:state"))
-    implementation(project(":core:feature-contracts"))
     implementation(project(":core:model"))
     implementation(project(":core:data"))
     implementation(project(":feature:dashboard-domain"))

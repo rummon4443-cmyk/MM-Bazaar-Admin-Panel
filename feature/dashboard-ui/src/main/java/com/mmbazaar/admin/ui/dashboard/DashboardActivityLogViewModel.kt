@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.mmbazaar.admin.data.model.ActivityLog
 import com.mmbazaar.admin.data.remote.RealtimeTableEvents
 import com.mmbazaar.admin.domain.dashboard.DashboardRepository
-import com.mmbazaar.admin.ui.FeatureRepositoryOwner
+import com.mmbazaar.admin.domain.dashboard.DashboardRepositoryProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 /** Dashboard-owned presentation state for the recent activity widget. */
 class DashboardActivityLogViewModel(app: Application) : AndroidViewModel(app) {
     private val repository: DashboardRepository =
-        (app as? FeatureRepositoryOwner)?.dashboardRepository
+        (app as? DashboardRepositoryProvider)?.dashboardRepository
             ?: error("Application must provide DashboardRepository")
 
     private val _activityLogs = MutableStateFlow<List<ActivityLog>>(emptyList())

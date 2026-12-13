@@ -11,7 +11,7 @@ import com.mmbazaar.admin.data.model.Supplier
 import com.mmbazaar.admin.data.filter.ProductFilter
 import com.mmbazaar.admin.data.filter.ProductFilterPolicy
 import com.mmbazaar.admin.domain.catalog.CatalogRepository
-import com.mmbazaar.admin.ui.FeatureRepositoryOwner
+import com.mmbazaar.admin.domain.catalog.CatalogRepositoryProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -33,9 +33,9 @@ import java.io.ByteArrayOutputStream
 
 @OptIn(FlowPreview::class)
 class CatalogViewModel(app: Application) : AndroidViewModel(app) {
-    private val owner = app as? FeatureRepositoryOwner
-        ?: error("Application must provide feature repositories")
-    private val repository: CatalogRepository = owner.catalogRepository
+    private val repository: CatalogRepository =
+        (app as? CatalogRepositoryProvider)?.catalogRepository
+            ?: error("Application must provide CatalogRepository")
 
     private val _products = MutableStateFlow(repository.readCachedProducts())
     val products: StateFlow<List<Product>> = _products.asStateFlow()

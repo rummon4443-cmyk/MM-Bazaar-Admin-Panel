@@ -7,8 +7,18 @@ import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.data.dashboard.FeatureDashboardRepository
 import com.mmbazaar.admin.domain.dashboard.DashboardRepository
 import com.mmbazaar.admin.data.auth.SupabaseAuthRepository
-import com.mmbazaar.admin.ui.FeatureRepositoryOwner
 import com.mmbazaar.admin.domain.auth.AuthRepository
+import com.mmbazaar.admin.domain.auth.AuthRepositoryProvider
+import com.mmbazaar.admin.domain.catalog.CatalogRepositoryProvider
+import com.mmbazaar.admin.domain.customer.CustomerRepositoryProvider
+import com.mmbazaar.admin.domain.dashboard.DashboardRepositoryProvider
+import com.mmbazaar.admin.domain.finance.FinanceRepositoryProvider
+import com.mmbazaar.admin.domain.inventory.InventoryRepositoryProvider
+import com.mmbazaar.admin.domain.marketing.MarketingRepositoryProvider
+import com.mmbazaar.admin.domain.operations.OperationsRepositoryProvider
+import com.mmbazaar.admin.domain.orders.OrdersRepositoryProvider
+import com.mmbazaar.admin.domain.settings.SettingsRepositoryProvider
+import com.mmbazaar.admin.domain.supplier.SupplierRepositoryProvider
 import com.mmbazaar.admin.domain.catalog.CatalogRepository
 import com.mmbazaar.admin.domain.customer.CustomerRepository
 import com.mmbazaar.admin.domain.finance.FinanceRepository
@@ -30,7 +40,18 @@ import com.mmbazaar.admin.data.settings.FeatureSettingsControlCenterRepository
 import com.mmbazaar.admin.domain.settings.SettingsControlCenterRepository
 import com.mmbazaar.admin.data.supplier.SupabaseSupplierRepository
 
-class MMBazaarAdminApp : Application(), FeatureRepositoryOwner {
+class MMBazaarAdminApp : Application(),
+    AuthRepositoryProvider,
+    CatalogRepositoryProvider,
+    CustomerRepositoryProvider,
+    DashboardRepositoryProvider,
+    FinanceRepositoryProvider,
+    InventoryRepositoryProvider,
+    MarketingRepositoryProvider,
+    OperationsRepositoryProvider,
+    OrdersRepositoryProvider,
+    SettingsRepositoryProvider,
+    SupplierRepositoryProvider {
     override val dashboardRepository: DashboardRepository by lazy {
         FeatureDashboardRepository(ordersRepository, catalogRepository, supplierRepository, customerRepository, financeRepository, operationsRepository)
     }

@@ -1907,3 +1907,12 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Continue the remaining feature-boundary/navigation audit and update this file after each coherent change.
 - Handoff note:
   - Keep PR #43 Draft. Do not merge or build an APK without explicit approval.
+
+
+### 2026-12-14 | Per-feature repository providers
+- Replaced the global FeatureRepositoryOwner composition interface with one repository-provider interface per feature domain: Auth, Catalog, Customer, Dashboard, Finance, Inventory, Marketing, Operations, Orders, Settings and Supplier.
+- Feature ViewModels now cast to only their own provider contract; Settings consumes its own SettingsRepositoryProvider for settings and control-center contracts.
+- MMBazaarAdminApp implements the provider interfaces as the sole composition root.
+- Removed core:feature-contracts dependencies from app and feature UI modules and removed its Gradle include. The obsolete module files are deleted in this change.
+- This removes the central interface's dependency on every feature domain from all UI modules; each UI module now sees only its own feature repository contract.
+- Static source/dependency inspection only. No Gradle build/tests/CI/APK/device checks were run.

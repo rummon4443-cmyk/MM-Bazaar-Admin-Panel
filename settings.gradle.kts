@@ -11,7 +11,6 @@ include(
     ":core:model",
     ":core:data",
     ":core:state",
-    ":core:feature-contracts",
     ":core:ui",
     ":feature:admin-shell-ui",
     ":feature:dashboard-ui",

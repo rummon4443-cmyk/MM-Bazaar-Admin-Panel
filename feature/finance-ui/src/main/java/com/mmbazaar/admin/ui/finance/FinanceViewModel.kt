@@ -5,7 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mmbazaar.admin.data.model.Expense
 import com.mmbazaar.admin.domain.finance.FinanceRepository
-import com.mmbazaar.admin.ui.FeatureRepositoryOwner
+import com.mmbazaar.admin.domain.finance.FinanceRepositoryProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 /** Finance feature state and commands used by finance-owned presentation surfaces. */
 class FinanceViewModel(app: Application) : AndroidViewModel(app) {
     private val repository: FinanceRepository =
-        (app as? FeatureRepositoryOwner)?.financeRepository
+        (app as? FinanceRepositoryProvider)?.financeRepository
             ?: error("Application must provide FinanceRepository")
 
     private val _expenses = MutableStateFlow<List<Expense>>(emptyList())

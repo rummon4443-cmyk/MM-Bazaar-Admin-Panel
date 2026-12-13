@@ -9,7 +9,7 @@ import com.mmbazaar.admin.data.model.ResellhatSyncEvent
 import com.mmbazaar.admin.data.model.ResellhatSyncRun
 import com.mmbazaar.admin.data.model.Supplier
 import com.mmbazaar.admin.domain.supplier.SupplierRepository
-import com.mmbazaar.admin.ui.FeatureRepositoryOwner
+import com.mmbazaar.admin.domain.supplier.SupplierRepositoryProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 /** Supplier feature state and commands; no shared AdminViewModel dependency. */
 class SupplierViewModel(app: Application) : AndroidViewModel(app) {
     private val repository: SupplierRepository =
-        (app as? FeatureRepositoryOwner)?.supplierRepository
+        (app as? SupplierRepositoryProvider)?.supplierRepository
             ?: error("Application must provide SupplierRepository")
 
     private val _suppliers = MutableStateFlow<List<Supplier>>(emptyList())

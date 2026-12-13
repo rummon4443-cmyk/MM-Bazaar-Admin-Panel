@@ -9,7 +9,7 @@ import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.model.Supplier
 import com.mmbazaar.admin.data.filter.OrderFilterPolicy
 import com.mmbazaar.admin.domain.orders.OrdersRepository
-import com.mmbazaar.admin.ui.FeatureRepositoryOwner
+import com.mmbazaar.admin.domain.orders.OrdersRepositoryProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.async
@@ -28,7 +28,7 @@ import kotlinx.serialization.json.JsonObject
 @OptIn(FlowPreview::class)
 class OrdersViewModel(app: Application) : AndroidViewModel(app) {
     private val repository: OrdersRepository =
-        (app as? FeatureRepositoryOwner)?.ordersRepository
+        (app as? OrdersRepositoryProvider)?.ordersRepository
             ?: error("Application must provide OrdersRepository")
 
     private val _orders = MutableStateFlow(repository.readCachedOrders())

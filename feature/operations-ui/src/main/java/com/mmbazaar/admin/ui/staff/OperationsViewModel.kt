@@ -7,7 +7,7 @@ import com.mmbazaar.admin.data.model.ActivityLog
 import com.mmbazaar.admin.data.model.StaffMember
 import com.mmbazaar.admin.data.remote.RealtimeTableEvents
 import com.mmbazaar.admin.domain.operations.OperationsRepository
-import com.mmbazaar.admin.ui.FeatureRepositoryOwner
+import com.mmbazaar.admin.domain.operations.OperationsRepositoryProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 /** Staff and activity-history state, queries and commands owned by Operations. */
 class OperationsViewModel(app: Application) : AndroidViewModel(app) {
     private val repository: OperationsRepository =
-        (app as? FeatureRepositoryOwner)?.operationsRepository
+        (app as? OperationsRepositoryProvider)?.operationsRepository
             ?: error("Application must provide OperationsRepository")
 
     private val _staff = MutableStateFlow<List<StaffMember>>(emptyList())

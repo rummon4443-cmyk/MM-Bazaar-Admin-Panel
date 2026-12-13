@@ -4,7 +4,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mmbazaar.admin.data.model.*
 import com.mmbazaar.admin.domain.marketing.MarketingRepository
-import com.mmbazaar.admin.ui.FeatureRepositoryOwner
+import com.mmbazaar.admin.domain.marketing.MarketingRepositoryProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -18,8 +18,9 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 
 class MarketingViewModel(app: Application) : AndroidViewModel(app) {
-    private val owner = app as? FeatureRepositoryOwner ?: error("Application must provide feature repositories")
-    private val repository: MarketingRepository = owner.marketingRepository
+    private val repository: MarketingRepository =
+        (app as? MarketingRepositoryProvider)?.marketingRepository
+            ?: error("Application must provide MarketingRepository")
     private val _banners = MutableStateFlow<List<Banner>>(emptyList())
     val banners: StateFlow<List<Banner>> = _banners.asStateFlow()
     private val _ads = MutableStateFlow<List<AdCampaign>>(emptyList())
