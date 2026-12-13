@@ -2145,3 +2145,38 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Verify the workflow for the latest PR head and update this file with its exact result.
 - Handoff:
   - Continue from the latest `refactor/supplier-domain` branch head. Keep PR #43 Draft; do not build an APK or merge without explicit owner approval.
+
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting commit: `5b489442fd31a22f4b6fe8368cb2a42db2550d8b`
+- Source fix commit: `851f4c496e2431ecac421a98a78007fdf960c4f6`
+- Scope: Resolve the next confirmed Catalog Data compilation failure from verification run #67.
+- Changed files:
+  - `feature/catalog-data/build.gradle.kts` — added explicit `kotlinx-coroutines-android:1.8.1` dependency, matching the coroutine version already used by `:core:data`; the Catalog repository uses `withContext(Dispatchers.IO)` for image upload and therefore needs this dependency on its own compile classpath.
+  - `FEATURE_MIGRATION_STATUS.md` — records the exact CI failure, dependency correction and rerun handoff.
+- Completed:
+  - Inspected workflow run #67 (run ID `49164246869`) and job log (job ID `151239971922`).
+  - Confirmed the Marketing UI syntax correction now compiles: `:feature:marketing-ui:compileDebugKotlin` completed successfully.
+  - Confirmed the next blocker was isolated to `:feature:catalog-data:compileDebugKotlin`: unresolved `kotlinx.coroutines`, `withContext` and `Dispatchers` in `SupabaseCatalogRepository.kt`.
+  - Added the explicit coroutines Android dependency without changing repository logic, Supabase contracts, or feature dependency direction.
+- In progress:
+  - Re-run the module verification workflow and inspect the next actual result before declaring success.
+- Pending / not changed:
+  - No APK build, device verification, PR merge, backend contract change or architecture-rule change.
+  - Feature-boundary, navigation/realtime and grid/form visual QA remain pending.
+- Architecture / dependency decisions:
+  - `:feature:catalog-data` declares the coroutine library it directly uses; it does not rely on another module's implementation dependency being transitively visible.
+  - Dependency version matches existing `:core:data` configuration (`1.8.1`).
+- Verification:
+  - Run #67: **Failed** at `:feature:catalog-data:compileDebugKotlin` due to missing coroutine dependency; `:core:ui`, Marketing UI, and several domain compilation/test tasks shown in the log completed.
+  - Run URL: https://github.com/rummon4443-cmyk/MM-Bazaar-Admin-Panel/actions/runs/49164246869
+  - Source dependency fix committed as `851f4c496e2431ecac421a98a78007fdf960c4f6`.
+  - The new source commit's workflow result is **pending**; compilation is not yet verified.
+- Risks / blockers:
+  - CI may expose additional independent compile or test failures after Catalog Data compiles. Do not claim the overall workflow passed until the full job succeeds.
+- Next action:
+  1. Inspect the workflow triggered by `851f4c496e2431ecac421a98a78007fdf960c4f6`; fix only confirmed blockers and keep this handoff file current.
+- Handoff:
+  - Keep PR #43 Draft. Do not build an APK or merge without explicit owner approval.
