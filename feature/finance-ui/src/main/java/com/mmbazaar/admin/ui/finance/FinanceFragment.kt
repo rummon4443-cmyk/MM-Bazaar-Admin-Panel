@@ -18,6 +18,7 @@ import com.google.android.material.button.MaterialButton
 import com.mmbazaar.admin.presentation.R
 import com.mmbazaar.admin.presentation.databinding.FragmentListWithFabBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -39,9 +40,14 @@ class FinanceFragment : Fragment(R.layout.fragment_list_with_fab) {
                 .setNegativeButton("বাতিল", null)
                 .setPositiveButton("ডিলিট") { _, _ ->
                     viewLifecycleOwner.lifecycleScope.launch {
-                        runCatching { viewModel.deleteExpense(expense.id) }
-                            .onSuccess { showMessage("খরচ ডিলিট হয়েছে") }
-                            .onFailure { showMessage("খরচ ডিলিট হয়নি: ${it.message}") }
+                        try {
+                            viewModel.deleteExpense(expense.id)
+                            showMessage("খরচ ডিলিট হয়েছে")
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (error: Exception) {
+                            showMessage("খরচ ডিলিট হয়নি: ${error.message}")
+                        }
                     }
                 }
                 .show()
@@ -91,12 +97,11 @@ class FinanceFragment : Fragment(R.layout.fragment_list_with_fab) {
         refreshInProgress = true
         binding.swipeRefreshList.isRefreshing = true
         binding.btnSecRefresh.isEnabled = false
-        viewModel.refreshExpenses().invokeOnCompletion {
-            viewLifecycleOwner.lifecycleScope.launch {
-                _binding?.swipeRefreshList?.isRefreshing = false
-                _binding?.btnSecRefresh?.isEnabled = true
-                refreshInProgress = false
-            }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.refreshExpenses().join()
+            _binding?.swipeRefreshList?.isRefreshing = false
+            _binding?.btnSecRefresh?.isEnabled = true
+            refreshInProgress = false
         }
     }
 
@@ -133,9 +138,14 @@ class FinanceFragment : Fragment(R.layout.fragment_list_with_fab) {
                 }
                 dialog.dismiss()
                 viewLifecycleOwner.lifecycleScope.launch {
-                    runCatching { viewModel.addExpense(name, value) }
-                        .onSuccess { showMessage("খরচ যোগ হয়েছে") }
-                        .onFailure { showMessage("খরচ যোগ হয়নি: ${it.message}") }
+                    try {
+                        viewModel.addExpense(name, value)
+                        showMessage("খরচ যোগ হয়েছে")
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        showMessage("খরচ যোগ হয়নি: ${error.message}")
+                    }
                 }
             }
         }
