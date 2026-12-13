@@ -1739,3 +1739,10 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Replaced ManagementListFragment with a safe fallback for unknown keys after all known shared management sections were routed to feature-owned screens.
 - Removed the old management-ui MarketingViewModel, CatalogMarketingDialogs and ManagementDialogSupport files.
 - Static source inspection only. Gradle compilation/tests and device verification have not been run.
+
+
+### 2026-12-14 | Management UI dependency cleanup
+- Removed the now-unused ManagementListAdapter and its legacy model/repository/Coil/serialization dependencies from management-ui after all supported sections were moved to feature-owned screens.
+- Removed ManagementListFragment's unused AdminViewModel reference. SectionsFragment still owns role-filtered section navigation through the existing AdminViewModel and AdminNavigator contracts.
+- Kept core:state and feature-contracts because SectionsFragment still needs those contracts; retained Android UI dependencies required by the remaining bindings/layouts.
+- Static dependency/source inspection only; Gradle verification remains pending.
