@@ -2,10 +2,8 @@ package com.mmbazaar.admin.ui.supplier
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import com.mmbazaar.admin.data.remote.SupabaseClient
-import com.mmbazaar.admin.data.repository.AdminRepository
-import com.mmbazaar.admin.data.repository.LegacySupplierRepository
-import com.mmbazaar.admin.data.repository.contracts.SupplierRepository
+import com.mmbazaar.admin.domain.supplier.SupplierRepository
+import com.mmbazaar.admin.ui.FeatureRepositoryOwner
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -13,9 +11,9 @@ import kotlinx.serialization.json.JsonObject
  * for supplier-owned backend operations without calling the global repository.
  */
 class SupplierViewModel(app: Application) : AndroidViewModel(app) {
-    private val repository: SupplierRepository = LegacySupplierRepository(
-        AdminRepository(SupabaseClient(app))
-    )
+    private val repository: SupplierRepository =
+        (app as? FeatureRepositoryOwner)?.supplierRepository
+            ?: error("Application must provide SupplierRepository")
 
     suspend fun triggerSync(): JsonObject = repository.triggerResellhatSync("full")
 
