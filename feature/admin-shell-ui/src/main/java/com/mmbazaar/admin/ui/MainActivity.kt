@@ -19,6 +19,7 @@ import com.mmbazaar.admin.ui.dashboard.DashboardFragment
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
 import com.mmbazaar.admin.ui.sections.ManagementListFragment
+import com.mmbazaar.admin.ui.customers.CustomerListFragment
 import com.mmbazaar.admin.ui.inventory.OwnInventoryFragment
 import com.mmbazaar.admin.ui.sections.SectionsFragment
 import com.mmbazaar.admin.ui.settings.SettingsFragment
@@ -26,6 +27,10 @@ import com.mmbazaar.admin.ui.settings.TogglesFragment
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity(), AdminNavigator {
+
+    private companion object {
+        val CUSTOMER_SECTION_KEYS = setOf("users", "reviews", "chats")
+    }
 
     private lateinit var binding: ActivityMainBinding
     private val viewModel: AdminViewModel by viewModels()
@@ -176,8 +181,13 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
 
     override fun openManagement(key: String, backStackName: String) {
         if (!viewModel.isSectionAllowed(key)) return
+        val destination = if (key in CUSTOMER_SECTION_KEYS) {
+            CustomerListFragment.newInstance(key)
+        } else {
+            ManagementListFragment.newInstance(key)
+        }
         supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, ManagementListFragment.newInstance(key))
+            .replace(R.id.fragmentContainer, destination)
             .addToBackStack(backStackName)
             .commit()
     }
