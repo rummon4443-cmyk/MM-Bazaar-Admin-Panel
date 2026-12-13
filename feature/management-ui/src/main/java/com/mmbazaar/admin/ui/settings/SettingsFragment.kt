@@ -60,6 +60,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                 "policies" -> scrollToSection(binding.sectionStorePolicies)
             }
         }.bind(view)
+        settingsViewModel.refresh()
 
         viewLifecycleOwner.lifecycleScope.launch {
             settingsViewModel.settings.collect { s ->
