@@ -2225,13 +2225,13 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Verification:
   - Run #73: **Failed** due Maven Central HTTP 429 dependency resolution in `:core:data`; no source compile conclusion for Operations or Dashboard can be drawn from that run.
   - Dashboard domain unit tests: **Not run locally**; regression test is included in the CI run.
-  - Run #79 for latest Dashboard source commit: **In progress** at handoff.
+  - Run #79 (`49165165601`): **Failed** overall at Finance UI, Customer UI and Supplier UI compilation. The log confirms `:feature:dashboard-domain:compileKotlin`, `:feature:dashboard-domain:compileTestKotlin` and `:feature:dashboard-domain:test` completed successfully, including the new blank-identity regression test. The log does not show `:feature:dashboard-ui:compileDebugKotlin` completing, so Dashboard UI compilation is not yet verified. The unrelated Finance/Customer/Supplier UI failures were fixed in subsequent commits; see the 2026-12-14 corrective entry.
   - No APK build or device test.
 - Risks / blockers:
   - The repository's workflow is currently susceptible to Maven Central rate limiting. Retry verification after the current run completes; distinguish infrastructure failures from Kotlin/compiler failures.
   - Dashboard's large Fragment and presentation complexity remain; source dependency fix is not proof of visual/functional completion.
 - Next action:
-  1. Poll Run #79; if it fails, inspect the first actual failure and distinguish dependency-service errors from source errors. Then continue Dashboard visual/runtime audit without changing backend accounting contracts.
+  1. Re-run the full verification after the Finance/Customer/Supplier UI corrections and confirm Dashboard UI compilation and all module tests. Then continue Dashboard visual/runtime audit without changing backend accounting contracts.
 - Handoff note:
   - Keep PR #43 Draft. Do not build an APK or merge. Continue from latest branch head and this document; do not repeat the Dashboard dependency and blank-customer fixes.
 
