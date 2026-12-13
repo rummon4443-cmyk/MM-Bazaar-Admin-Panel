@@ -33,6 +33,8 @@ jobs:
           :feature:dashboard-domain:test
           :feature:supplier-domain:test
           :feature:finance-domain:test
+          :feature:marketing-domain:test
+          :feature:marketing-data:testDebugUnitTest
           :feature:customer-domain:test
           :feature:inventory-domain:test
           :feature:operations-domain:test
