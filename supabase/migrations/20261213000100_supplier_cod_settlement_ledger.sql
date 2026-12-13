@@ -117,7 +117,7 @@ create or replace function public.admin_record_supplier_adjustment(
   p_supplier_id text, p_delta_amount numeric, p_order_id text default null, p_reason text default ''
 ) returns uuid language plpgsql security definer
 set search_path = public, private, pg_temp
-as $
+as $$
 declare v_id uuid;
 begin
   if not private.can_manage_orders() then raise exception 'অনুমতি নেই'; end if;
@@ -129,7 +129,7 @@ begin
   values(p_supplier_id,p_order_id,p_delta_amount,left(trim(p_reason),2000),auth.uid())
   returning id into v_id;
   return v_id;
-end; $;
+end; $$;
 
 revoke all on function public.admin_record_supplier_adjustment(text,numeric,text,text) from public;
 grant execute on function public.admin_record_supplier_adjustment(text,numeric,text,text) to authenticated;
