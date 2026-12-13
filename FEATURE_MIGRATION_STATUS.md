@@ -2092,3 +2092,29 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Trigger/inspect the verification workflow for the new branch head and fix the next confirmed blocker only.
 - Handoff note:
   - Continue from the latest PR head, not the starting SHA above. Keep PR #43 Draft; do not build an APK or merge without explicit owner approval.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Starting head: `3bad805fa4ea1449335407fba0c4c735939d50cd`
+- Source fix commit: `d38ff6c481caf6a629f487006b87716df2701a00`
+- Scope: Fix the next confirmed Kotlin compilation blocker from verification run #60.
+- Changed files:
+  - `feature/marketing-domain/src/main/kotlin/com/mmbazaar/admin/domain/marketing/MarketingRepository.kt` — removed the duplicated `fetchSettings()` and `saveSettings(settings)` declarations from the MarketingRepository interface; retained one declaration of each.
+  - `FEATURE_MIGRATION_STATUS.md` — recorded the run result, exact failure and correction.
+- Completed:
+  - Inspected run #60 (`49163361444`) and job log (`151237172467`).
+  - Confirmed `:core:ui:compileDebugKotlin` now succeeds after the shared AdminSearchText correction.
+  - Confirmed run #60 fails at `:feature:marketing-domain:compileKotlin` due to duplicate `fetchSettings(): GlobalSettings` and `saveSettings(settings: GlobalSettings)` declarations in MarketingRepository.kt.
+  - Removed only the second duplicate pair; no API behavior, backend contract or feature dependency was changed.
+- Verification:
+  - Run #60: **Failed** at Marketing domain compilation; earlier core/model, core/ui and several domain test tasks completed successfully.
+  - Source correction committed; verification rerun is pending. Do not claim compile success until the next CI result is available.
+- Remaining:
+  - Inspect the next CI failure, if any; continue until the full verification workflow succeeds.
+  - Full feature-boundary, navigation/realtime and visual QA remain pending.
+  - No APK build, device verification or PR merge.
+- Next action:
+  1. Verify the workflow triggered by the latest source commit and fix the next confirmed blocker.
+- Handoff:
+  - Resume from the latest branch head. Keep PR #43 Draft; preserve architecture and safety requirements.
