@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.ui
 
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -101,9 +102,22 @@ class MainActivity : AppCompatActivity() {
         // Global toast/snackbar
         lifecycleScope.launch {
             viewModel.toastEvent.collect { (msg, isErr) ->
-                val sb = Snackbar.make(binding.root, msg, Snackbar.LENGTH_SHORT)
-                if (isErr) sb.setBackgroundTint(getColor(R.color.status_danger))
-                sb.show()
+                val snackbar = Snackbar.make(
+                    binding.root,
+                    if (isErr) "⚠  $msg" else "✓  $msg",
+                    if (isErr) Snackbar.LENGTH_LONG else Snackbar.LENGTH_SHORT
+                )
+                val surfaceColor = getColor(if (isErr) R.color.status_danger else R.color.palette_navy)
+                snackbar.view.background = GradientDrawable().apply {
+                    setColor(surfaceColor)
+                    cornerRadius = 16f * resources.displayMetrics.density
+                }
+                snackbar.setTextColor(getColor(android.R.color.white))
+                snackbar.setAction("বন্ধ") { snackbar.dismiss() }
+                snackbar.setActionTextColor(getColor(R.color.palette_gold))
+                snackbar.setAnchorView(binding.navSurface)
+                snackbar.animationMode = Snackbar.ANIMATION_MODE_SLIDE
+                snackbar.show()
             }
         }
 
