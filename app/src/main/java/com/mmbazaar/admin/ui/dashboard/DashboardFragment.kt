@@ -28,6 +28,9 @@ import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.google.android.material.button.MaterialButton
 import com.mmbazaar.admin.R
 import com.mmbazaar.admin.data.model.Expense
+import com.mmbazaar.admin.data.customer.CustomerInsightsMapper
+import com.mmbazaar.admin.data.inventory.InventorySummaryMapper
+import com.mmbazaar.admin.data.finance.FinanceMetricsPolicy
 import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.databinding.FragmentDashboardBinding
 import com.mmbazaar.admin.databinding.ItemSimpleRowBinding
@@ -581,13 +584,12 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     }
 
     private fun updateInventoryIntelligence() {
-        val products = viewModel.products.value
-        val outOfStock = products.count { it.stock <= 0 }
-        val lowStock = products.count { it.stock in 1..4 }
-        val availableUnits = products.sumOf { it.stock.coerceAtLeast(0) }
-        val knownCostProducts = products.filter { it.purchase_price > 0.0 }
-        val knownCostValue = knownCostProducts.sumOf { it.purchase_price * it.stock.coerceAtLeast(0) }
-        val missingCost = products.count { it.stock > 0 && it.purchase_price <= 0.0 }
+        val inventory = InventorySummaryMapper.map(viewModel.products.value)
+        val outOfStock = inventory.outOfStock
+        val lowStock = inventory.lowStock
+        val availableUnits = inventory.availableUnits
+        val knownCostValue = inventory.knownCostValue
+        val missingCost = inventory.missingCost
         binding.tvInventorySummary.text =
             "মোট পণ্য: ${products.size}  •  স্টকে ইউনিট: $availableUnits\n" +
                 "স্টক শেষ: $outOfStock  •  কম স্টক (১–৪): $lowStock\n" +
@@ -596,35 +598,23 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     }
 
     private fun updateCustomerIntelligence() {
-        val orders = viewModel.orders.value.filter {
-            it.status in listOf("delivered", "completed") && it.refund_status != "approved"
-        }
-        val customerOrders = orders.groupBy { order ->
-            order.user_id.takeIf { it.isNotBlank() && it != "guest" }
-                ?: order.phone.takeIf { it.isNotBlank() }
-                ?: "order-${order.id}"
-        }
-        val repeatCustomers = customerOrders.values.count { it.size > 1 }
-        val topCustomer = customerOrders.values
-            .map { customerOrdersList ->
-                val spend = customerOrdersList.sumOf { it.total_amount }
-                val first = customerOrdersList.first()
-                Triple(first.customer_name.ifBlank { "কাস্টমার" }, spend, customerOrdersList.size)
-            }
-            .filter { it.second > 0.0 }
-            .maxByOrNull { it.second }
-        val total = maxOf(viewModel.dashboardStats.value.totalCustomers, customerOrders.size)
+        val insights = CustomerInsightsMapper.map(
+            orders = viewModel.orders.value,
+            knownCustomerCount = viewModel.dashboardStats.value.totalCustomers
+        )
         binding.tvCustomerSummary.text =
-            "মোট পরিচিত কাস্টমার: $total  •  একাধিক ডেলিভারি ক্রয়: $repeatCustomers\n" +
-                (topCustomer?.let { "সর্বোচ্চ ক্রয়: ${it.first}  •  ৳${it.second.toInt()} (${it.third} অর্ডার)" }
-                    ?: "এখনো যাচাইকৃত ডেলিভারি ক্রয়ের তথ্য নেই")
+            "মোট পরিচিত কাস্টমার: ${insights.totalCustomers}  •  একাধিক ডেলিভারি ক্রয়: ${insights.repeatCustomers}\n" +
+                (insights.topCustomer?.let {
+                    "সর্বোচ্চ ক্রয়: ${it.name}  •  ৳${it.spend.toInt()} (${it.orderCount} অর্ডার)"
+                } ?: "এখনো যাচাইকৃত ডেলিভারি ক্রয়ের তথ্য নেই")
     }
 
     private fun updateFinancialIntelligence() {
         val stats = viewModel.dashboardStats.value
-        val expenseRate = if (stats.totalSales > 0.0) {
-            stats.otherExpensesTotal / stats.totalSales * 100.0
-        } else 0.0
+        val expenseRate = FinanceMetricsPolicy.expenseRatePercent(
+            otherExpenses = stats.otherExpensesTotal,
+            sales = stats.totalSales
+        )
         binding.tvFinancialSummary.text =
             "মোট নিশ্চিত বিক্রি: ৳${stats.totalSales.toInt()}  •  গ্রস লাভ: ৳${stats.grossProfit.toInt()}\n" +
                 "নিজস্ব পণ্য: বিক্রি ৳${stats.ownSales.toInt()} − ক্রয় ৳${stats.ownCogs.toInt()}\n" +
