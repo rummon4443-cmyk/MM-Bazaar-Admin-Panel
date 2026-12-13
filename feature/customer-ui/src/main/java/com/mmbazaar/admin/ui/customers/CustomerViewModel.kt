@@ -3,6 +3,7 @@ package com.mmbazaar.admin.ui.customers
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import com.mmbazaar.admin.data.model.AppUser
 import com.mmbazaar.admin.data.model.ChatMessage
 import com.mmbazaar.admin.data.model.ChatThread
@@ -46,12 +47,12 @@ class CustomerViewModel(app: Application) : AndroidViewModel(app) {
     val settings: StateFlow<GlobalSettings> = _settings.asStateFlow()
 
     fun refreshCustomerData() = viewModelScope.launch {
-        val usersRequest = async { runCatching { repository.fetchUsers() } }
-        val reviewsRequest = async { runCatching { repository.fetchReviews() } }
-        val chatsRequest = async { runCatching { repository.fetchChats() } }
-        val ordersRequest = async { runCatching { repository.fetchCustomerOrders() } }
-        val productsRequest = async { runCatching { repository.fetchCustomerProducts() } }
-        val settingsRequest = async { runCatching { repository.fetchCustomerSettings() } }
+        val usersRequest = async { safeFetch { repository.fetchUsers() } }
+        val reviewsRequest = async { safeFetch { repository.fetchReviews() } }
+        val chatsRequest = async { safeFetch { repository.fetchChats() } }
+        val ordersRequest = async { safeFetch { repository.fetchCustomerOrders() } }
+        val productsRequest = async { safeFetch { repository.fetchCustomerProducts() } }
+        val settingsRequest = async { safeFetch { repository.fetchCustomerSettings() } }
 
         usersRequest.await().onSuccess { _users.value = it }
         reviewsRequest.await().onSuccess { _reviews.value = it }
@@ -68,22 +69,22 @@ class CustomerViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun refreshUsers() = viewModelScope.launch {
-        val usersRequest = async { runCatching { repository.fetchUsers() } }
-        val ordersRequest = async { runCatching { repository.fetchCustomerOrders() } }
+        val usersRequest = async { safeFetch { repository.fetchUsers() } }
+        val ordersRequest = async { safeFetch { repository.fetchCustomerOrders() } }
         usersRequest.await().onSuccess { _users.value = it }
         ordersRequest.await().onSuccess { _orders.value = it }
     }
 
     fun refreshReviews() = viewModelScope.launch {
-        val reviewsRequest = async { runCatching { repository.fetchReviews() } }
-        val productsRequest = async { runCatching { repository.fetchCustomerProducts() } }
+        val reviewsRequest = async { safeFetch { repository.fetchReviews() } }
+        val productsRequest = async { safeFetch { repository.fetchCustomerProducts() } }
         reviewsRequest.await().onSuccess { _reviews.value = it }
         productsRequest.await().onSuccess { _products.value = it }
     }
 
     fun refreshChats() = viewModelScope.launch {
-        val chatsRequest = async { runCatching { repository.fetchChats() } }
-        val settingsRequest = async { runCatching { repository.fetchCustomerSettings() } }
+        val chatsRequest = async { safeFetch { repository.fetchChats() } }
+        val settingsRequest = async { safeFetch { repository.fetchCustomerSettings() } }
         val chatList = chatsRequest.await().getOrNull()
         val globalSettings = settingsRequest.await().getOrNull()
         if (globalSettings != null) _settings.value = globalSettings
@@ -93,12 +94,20 @@ class CustomerViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private suspend fun <T> safeFetch(block: suspend () -> T): Result<T> = try {
+        Result.success(block())
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        Result.failure(error)
+    }
+
     private suspend fun triggerWelcomeMessages(
         chatList: List<ChatThread>,
         globalSettings: GlobalSettings
     ) {
         chatList.filter { it.unread_for_admin && !it.welcome_message_sent }.forEach { chat ->
-            runCatching { repository.triggerAutoWelcome(chat, globalSettings) }
+            safeFetch { repository.triggerAutoWelcome(chat, globalSettings) }
         }
     }
 
