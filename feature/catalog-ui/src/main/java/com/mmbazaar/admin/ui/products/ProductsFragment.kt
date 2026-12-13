@@ -136,6 +136,13 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
 
         binding.rvProducts.adapter = adapter
 
+        catalogViewModel.refreshCatalogData()
+        viewLifecycleOwner.lifecycleScope.launch {
+            catalogViewModel.toastEvent.collect { (message, _) ->
+                android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+
         binding.swipeRefreshProd.setOnRefreshListener {
             viewLifecycleOwner.lifecycleScope.launch {
                 runCatching { catalogViewModel.refreshCatalogTable("products").join() }
@@ -243,11 +250,6 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
                     )
                 }
                 catalogViewModel.refreshCatalogData()
-        viewLifecycleOwner.lifecycleScope.launch {
-            catalogViewModel.toastEvent.collect { (message, _) ->
-                android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
-            }
-        }
                 progress.dismiss()
                 AlertDialog.Builder(requireContext())
                     .setTitle("ক্যাটাগরি অডিটের বর্তমান ফলাফল")
