@@ -889,3 +889,37 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Continue isolating Orders and Catalog UI state from AdminViewModel and establish their complete domain/data boundaries; then retire the legacy shared repository only after all consumers migrate.
 - Handoff note:
   - Supplier UI is now feature-owned and independent of core:state. Keep PR #43 Draft; do not merge or build APK without explicit authorization.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Scope: Move Orders screen query/filter/context state into OrdersViewModel and remove Orders UI's core:state dependency.
+- Changed files:
+  - `feature/orders-domain/src/main/kotlin/com/mmbazaar/admin/domain/orders/OrdersRepository.kt` — added feature-owned read contracts for product summaries, supplier summaries and invoice settings.
+  - `feature/orders-data/src/main/java/com/mmbazaar/admin/data/orders/SupabaseOrdersRepository.kt` — implemented the contextual reads using the existing products/orders RPCs, suppliers table query and settings RPC; preserved shared cache keys.
+  - `feature/orders-ui/src/main/java/com/mmbazaar/admin/ui/orders/OrdersViewModel.kt` — added orders/products/suppliers/settings StateFlows, search/status filtering, refresh, toast and task orchestration.
+  - `feature/orders-ui/src/main/java/com/mmbazaar/admin/ui/orders/OrdersFragment.kt` — switched list/filter, invoice phone, supplier/product lookups, feedback and refresh/actions to OrdersViewModel.
+  - `feature/orders-ui/build.gradle.kts` — removed core:state dependency.
+  - `FEATURE_MIGRATION_STATUS.md` — documented the Orders UI isolation step.
+- Completed:
+  - OrdersFragment no longer imports or references AdminViewModel.
+  - OrdersViewModel owns cached/remote order list state, search query, status filter and filteredOrders flow.
+  - OrdersViewModel also owns the contextual products, suppliers and GlobalSettings values required by the screen.
+  - Order commands refresh feature-owned order state; bulk updates suppress per-command refresh and perform one consolidated refresh after the batch.
+  - Orders UI no longer depends on core:state, core:data or data:repository; it consumes OrdersRepository through core:feature-contracts.
+  - Existing admin RPCs, 500-row pagination, orders/products cache keys, settings RPC, supplier query, invoice phone source and action payloads remain unchanged.
+- Pending / not changed:
+  - Legacy AdminViewModel still refreshes orders/products/suppliers for dashboard and other generic management consumers; those paths remain until their screens migrate.
+  - Management-ui retains its own legacy order/refund interactions and may use OrdersViewModel command APIs; remove those only after all management consumers are migrated.
+  - No backend schema, order/refund status semantics, supplier fulfillment payloads or courier behavior changed.
+- Verification:
+  - Confirmed OrdersFragment has no AdminViewModel references, orders-ui no longer depends on core:state, and every new OrdersRepository context method has a data implementation.
+  - Gradle compilation/tests: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - Orders UI and contextual Supabase queries have not been compiled or integration-tested.
+  - If settings/products/suppliers reads fail, the ViewModel retains its last successful state; initial settings may remain default until a successful refresh.
+- Next action:
+  1. Establish CatalogRepository domain/data boundaries and remove CatalogViewModel's direct LegacyCatalogRepository/AdminRepository construction. Then migrate Catalog UI state away from AdminViewModel.
+- Handoff note:
+  - Orders now has feature-owned domain/data/UI boundaries and no core:state dependency. Keep PR #43 Draft; no merge or APK without explicit authorization.
