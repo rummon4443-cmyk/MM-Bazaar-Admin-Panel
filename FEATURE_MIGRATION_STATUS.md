@@ -2180,3 +2180,17 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Inspect the workflow triggered by `851f4c496e2431ecac421a98a78007fdf960c4f6`; fix only confirmed blockers and keep this handoff file current.
 - Handoff:
   - Keep PR #43 Draft. Do not build an APK or merge without explicit owner approval.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- CI failure inspected: Run #68 (`49164580490`), job `151241010003`.
+- Confirmed result: Catalog Data now compiles after the coroutine dependency fix; Marketing UI and Core UI compile; several domain unit-test tasks pass. The run then failed at `:feature:operations-ui:compileDebugKotlin`.
+- Exact Kotlin errors: `OperationsViewModel.kt:86` passed two arguments to `MutableSharedFlow<Pair<String, Boolean>>.emit`; the first argument was a String where a Pair was required, and emit received too many arguments.
+- Changed files:
+  - `feature/operations-ui/src/main/java/com/mmbazaar/admin/ui/staff/OperationsViewModel.kt` — changed the error toast emission to `_toastEvent.emit("ব্যর্থ: ${error.message}" to true)`, matching the declared Pair event contract and the success emission pattern.
+  - `FEATURE_MIGRATION_STATUS.md` — records the failure, correction and verification handoff.
+- Source fix commit: `fa23c2b7d5eb99e708adfa33dc651f5b3eb5a3af`.
+- Verification: Run #68 failed at Operations UI compilation. The corrective source commit has been pushed; its follow-up workflow result is pending. Do not claim successful compilation until the complete workflow passes.
+- Remaining: inspect the workflow triggered by the source fix, repair only the next confirmed blocker, then continue architecture, navigation/realtime, UI visual QA and device verification. No APK build or PR merge.
+- Next action: poll the workflow for commit `fa23c2b7d5eb99e708adfa33dc651f5b3eb5a3af`; keep PR #43 Draft.
