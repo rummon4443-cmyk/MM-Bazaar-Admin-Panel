@@ -65,7 +65,7 @@ class SupplierListFragment : Fragment(R.layout.fragment_list_with_fab) {
 
         renderCurrent(adapter)
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.toastEvent.collectLatest { (message, _) ->
+            viewModel.toastEvent.collectLatest { (message, isError) ->
                 AdminToast.show(binding.root, message, isError)
             }
         }
