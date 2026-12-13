@@ -276,9 +276,25 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         scroll.addView(content)
 
         val shortId = o.id.take(8).uppercase()
+        val createdAtLabel = o.created_at.take(16).replace('T', ' ').ifBlank { "সময় পাওয়া যায়নি" }
+        val paymentLabel = when (o.payment_method.lowercase()) {
+            "cod", "cash_on_delivery" -> "ক্যাশ অন ডেলিভারি (COD)"
+            "bkash" -> "বিকাশ"
+            "nagad" -> "নগদ"
+            "rocket" -> "রকেট"
+            "online" -> "অনলাইন পেমেন্ট"
+            else -> o.payment_method.ifBlank { "উল্লেখ নেই" }
+        }
+        val validPurchaseItems = o.items.filter { it.purchasePrice > 0.0 && it.qty > 0 }
+        val missingPurchaseItems = o.items.count { it.purchasePrice <= 0.0 && it.qty > 0 }
+        val purchaseTotal = validPurchaseItems.sumOf { it.purchasePrice * it.qty }
+        val purchaseTotalLabel = if (missingPurchaseItems == 0) "৳" + purchaseTotal.toInt()
+            else "৳" + purchaseTotal.toInt() + " · $missingPurchaseItems টি পণ্যের ক্রয়মূল্য নেই"
         content.addView(dialogSection(
             "অর্ডার #" + shortId,
             "বর্তমান অবস্থা: " + statusLabel(o.status) +
+                "\nঅর্ডারের তারিখ ও সময়: " + createdAtLabel +
+                "\nপেমেন্ট পদ্ধতি: " + paymentLabel +
                 "\nমোট পরিমাণ: " + o.items.sumOf { it.qty } + " পিস\nসর্বমোট: ৳" + o.total_amount.toInt(),
             true
         ))
@@ -291,16 +307,21 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             (index + 1).toString() + ". " + item.title + "\n   " +
                 item.selectedSize.ifBlank { "সাইজ নেই" } + " / " +
                 item.selectedColor.ifBlank { "রং নেই" } + " · " + item.qty +
-                " পিস × ৳" + item.price.toInt() + " = ৳" + (item.price * item.qty).toInt()
+                " পিস\n   বিক্রয়মূল্য: ৳" + item.price.toInt() + " × " + item.qty +
+                " = ৳" + (item.price * item.qty).toInt() +
+                "\n   ক্রয়মূল্য: " + if (item.purchasePrice > 0.0)
+                    "৳" + item.purchasePrice.toInt() + " × " + item.qty + " = ৳" + (item.purchasePrice * item.qty).toInt()
+                else "তথ্য পাওয়া যায়নি"
         }.joinToString("\n\n")
         content.addView(dialogSection("অর্ডারের পণ্য", itemsTxt.ifBlank { "কোনো পণ্য পাওয়া যায়নি" }))
         content.addView(dialogSection(
             "পেমেন্ট ও হিসাব",
-            "পেমেন্ট পদ্ধতি: " + o.payment_method +
+            "পেমেন্ট পদ্ধতি: " + paymentLabel +
                 "\nট্রানজেকশন আইডি: " + (o.trx_id ?: "প্রযোজ্য নয়") +
                 "\nসাবটোটাল: ৳" + o.subtotal.toInt() +
                 "\nডেলিভারি চার্জ: ৳" + o.delivery_charge.toInt() +
-                "\nসর্বমোট: ৳" + o.total_amount.toInt()
+                "\nসর্বমোট: ৳" + o.total_amount.toInt() +
+                "\nসব পণ্যের মোট ক্রয়মূল্য: " + purchaseTotalLabel
         ))
         val createdLine = if (o.created_at.isNotBlank()) "• অর্ডার তৈরি · ${o.created_at.take(16).replace('T', ' ')}" else ""
         val historyLines = o.status_history.map {
@@ -826,7 +847,27 @@ class OrderAdapter(
             tvOrderAddress.text = "📍 ${o.address.ifBlank { "ঠিকানা দেওয়া নেই" }}"
             tvOrderQuantity.text = "মোট ${o.items.sumOf { it.qty }} পিস"
             tvOrderTotal.text = "৳${o.total_amount.toInt()}"
-            tvItemsSummary.text = o.items.joinToString("\n") { "• ${it.title} ×${it.qty} · ৳${it.price.toInt()}" }
+            val paymentLabel = when (o.payment_method.lowercase()) {
+                "cod", "cash_on_delivery" -> "COD"
+                "bkash" -> "বিকাশ"
+                "nagad" -> "নগদ"
+                "rocket" -> "রকেট"
+                "online" -> "অনলাইন"
+                else -> o.payment_method.ifBlank { "উল্লেখ নেই" }
+            }
+            val orderDateLabel = o.created_at.take(16).replace('T', ' ').ifBlank { "সময় নেই" }
+            val missingCostCount = o.items.count { it.purchasePrice <= 0.0 && it.qty > 0 }
+            val purchaseTotal = o.items.filter { it.purchasePrice > 0.0 && it.qty > 0 }.sumOf { it.purchasePrice * it.qty }
+            tvOrderDatePayment.text = "🕒 $orderDateLabel   ·   💳 $paymentLabel"
+            tvOrderCost.text = if (missingCostCount == 0) {
+                "📥 মোট পণ্য ক্রয়মূল্য: ৳${purchaseTotal.toInt()}"
+            } else {
+                "📥 পণ্য ক্রয়মূল্য: ৳${purchaseTotal.toInt()} · $missingCostCount টি পণ্যের তথ্য নেই"
+            }
+            tvItemsSummary.text = o.items.joinToString("\n") {
+                val cost = if (it.purchasePrice > 0.0) " · ক্রয় ৳${it.purchasePrice.toInt()}" else " · ক্রয়মূল্য নেই"
+                "• ${it.title} ×${it.qty} · বিক্রয় ৳${it.price.toInt()}$cost"
+            }
 
             val firstItem = o.items.firstOrNull()
             if (firstItem != null && firstItem.imageUrl.isNotBlank()) {
