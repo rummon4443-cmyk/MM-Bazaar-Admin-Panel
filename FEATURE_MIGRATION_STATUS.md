@@ -37,7 +37,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Management UI organization | Done for all currently exposed sections | Orders/refunds, Catalog/products/categories, Marketing, Settings, Customer, Supplier, Inventory and Operations screens are routed to their owning feature UI modules. SectionsFragment is moved to admin-shell-ui; the generic management-ui module is retired. Dashboard data is feature-owned, with remaining auth/role/navigation state tracked separately. |
 | Navigation boundary | In progress | `AdminNavigator` is the navigation interface; shared management section/dialog code remains. |
 | Removal of legacy `AdminViewModel` | In progress | AdminViewModel now owns only admin identity/role, authorization, feedback events and realtime transport lifecycle. Feature lists, filters, queries, refresh orchestration and feature commands have been removed; authentication composition and role/session ownership are the remaining shell concerns. |
-| Removal of legacy `AdminRepository` | Pending | It still contains the backend operations used by all compatibility adapters and shared state orchestration. |
+| Removal of legacy `AdminRepository` | In progress | AdminViewModel, LoginActivity, admin-shell-ui and dashboard-ui no longer depend on data:repository. The legacy module remains isolated in settings.gradle.kts for a final source-reference audit and safe retirement. |
 | Automated verification | Not verified | No Gradle compilation or module tests have been run for the current PR head. |
 | APK/device verification | Not run | No APK has been built; do not build one without explicit user authorization. |
 
@@ -1783,3 +1783,9 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Renamed AdminViewModel.startAllSync to startRealtime and added stopRealtime; the shell now starts realtime transport only, while feature ViewModels load their own data.
 - admin-shell-ui now depends on auth-ui and no longer directly depends on data:repository.
 - Static source inspection only; Gradle compilation/tests and device verification have not been run.
+
+
+### 2026-12-14 | Remove legacy repository from app runtime dependency graph
+- Removed direct `:data:repository` dependencies from app and dashboard-ui. AdminViewModel, LoginActivity and admin-shell-ui were already migrated away from AdminRepository.
+- Legacy `data/repository` source remains isolated in the Gradle settings until a repository-wide reference audit is completed; it is no longer part of the app/dashboard compile graph.
+- Static dependency inspection only; Gradle compilation remains unrun.
