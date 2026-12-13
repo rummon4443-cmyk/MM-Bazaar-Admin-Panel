@@ -152,7 +152,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                     val allOrders = viewModel.orders.value
                     binding.tvOrdersTotalStat.text = allOrders.size.toString()
                     binding.tvOrdersPendingStat.text = allOrders.count { it.status == "pending" }.toString()
-                    val salesTotal = allOrders.filter { it.status !in listOf("cancelled", "refunded") }.sumOf { it.total_amount }
+                    val salesTotal = allOrders.filter { it.status.equals("delivered", ignoreCase = true) }.sumOf { it.total_amount.coerceAtLeast(0.0) }
                     binding.tvOrdersSalesStat.text = "৳${salesTotal.toInt()}"
                     val todayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
                     binding.tvOrdersTodayStat.text = "আজ: ${allOrders.count { it.created_at.startsWith(todayKey) }} অর্ডার"
