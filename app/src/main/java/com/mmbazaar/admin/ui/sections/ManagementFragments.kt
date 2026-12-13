@@ -198,6 +198,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                         val isResellhat = s.id == "fw2EDBdANABh1eilCTXd" ||
                             s.name.contains("resell", ignoreCase = true)
                         acts.add("📒 COD হিসাব" to { showSupplierLedgerDialog(s) })
+                        acts.add("↕ সমন্বয়" to { showSupplierAdjustmentDialog(s) })
                         acts.add("এডিট" to { showSupplierDialog(s) })
                         if (isResellhat) acts.add("রিসেট" to { showResellhatResetConfirmation(s) })
                         if (isResellhat) {
@@ -532,6 +533,27 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                 }
                 .onFailure { viewModel.showMsg("হিসাব লোড হয়নি: ${it.message}", true) }
         }
+    }
+
+    private fun showSupplierAdjustmentDialog(s: Supplier) {
+        val box = formContainer()
+        val orderId = supplierField(box, "সম্পর্কিত অর্ডার ID (ঐচ্ছিক)", "")
+        val amount = supplierField(box, "সমন্বয় (৳) *  |  পাওনা বাড়াতে +, কমাতে -", "", 8194)
+        val reason = supplierField(box, "কারণ / রিটার্নের বিবরণ *", "", multiline = true)
+        showValidatedForm(AlertDialog.Builder(requireContext()).setTitle("রিটার্ন / হিসাব সমন্বয়").setView(formScroll(box)),
+            validate = {
+                val value = amount.text.toString().toDoubleOrNull()
+                when {
+                    value == null || value == 0.0 -> "শূন্য ছাড়া সমন্বয়ের পরিমাণ দিন।"
+                    reason.text.toString().trim().isBlank() -> "সমন্বয়ের কারণ লিখুন।"
+                    else -> null
+                }
+            },
+            onSave = {
+                viewModel.runTask("হিসাব সমন্বয় সেভ হয়েছে", "suppliers") {
+                    viewModel.repo.recordSupplierAdjustment(s.id, amount.text.toString().toDouble(), orderId.text.toString(), reason.text.toString())
+                }
+            })
     }
 
     private fun showSupplierCodDialog(s: Supplier) {
