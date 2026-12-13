@@ -35,7 +35,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("io.coil-kt:coil:2.7.0")
     implementation(project(":feature:finance-domain"))
-    implementation(project(":feature:marketing-domain"))
     implementation(project(":feature:customer-domain"))
     testImplementation("junit:junit:4.13.2")
 }

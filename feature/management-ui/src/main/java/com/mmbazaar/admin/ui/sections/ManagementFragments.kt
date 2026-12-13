@@ -1,53 +1,17 @@
 package com.mmbazaar.admin.ui.sections
 
-import android.app.AlertDialog
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import android.widget.*
-import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import coil.load
-import com.google.android.material.button.MaterialButton
 import com.mmbazaar.admin.presentation.R
-import com.mmbazaar.admin.data.model.*
 import com.mmbazaar.admin.presentation.databinding.FragmentListWithFabBinding
-import com.mmbazaar.admin.presentation.databinding.FragmentSettingsBinding
-import com.mmbazaar.admin.presentation.databinding.FragmentTogglesBinding
-import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
 import com.mmbazaar.admin.ui.AdminViewModel
-import com.mmbazaar.admin.ui.marketing.MarketingViewModel
-import com.mmbazaar.admin.util.AdminUtils
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.doubleOrNull
 
-
-
+/** Safe fallback for an unrecognized legacy section key. All current sections have feature routes. */
 class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
     private var _binding: FragmentListWithFabBinding? = null
-    private val binding get() = _binding!!
     internal val viewModel: AdminViewModel by activityViewModels()
-
-    internal val marketingViewModel: MarketingViewModel by activityViewModels()
-    internal val settingsViewModel: com.mmbazaar.admin.ui.settings.SettingsViewModel by activityViewModels()
-    private var searchQuery = ""
-    private var refreshJob: Job? = null
-    private var refreshInProgress = false
 
     companion object {
         fun newInstance(key: String) = ManagementListFragment().apply {
@@ -57,150 +21,23 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        _binding = FragmentListWithFabBinding.bind(view)
-        val key = arguments?.getString("KEY") ?: return
-
-        val adapter = SimpleRowAdapter { itemCount ->
-            binding.tvSecCount.text = "$itemCount টি"
-            binding.tvSecEmpty.visibility = if (itemCount == 0) View.VISIBLE else View.GONE
-            binding.rvSecList.visibility = if (itemCount == 0) View.GONE else View.VISIBLE
-            binding.tvSecEmpty.text = if (searchQuery.isNotBlank()) {
-                "আপনার খোঁজার সঙ্গে মেলে এমন কোনো তথ্য পাওয়া যায়নি"
-            } else {
-                when (key) {
-                    "bundles" -> "এখনো কোনো বান্ডেল তৈরি করা হয়নি"
-                    "categories" -> "এখনো কোনো ক্যাটাগরি তৈরি করা হয়নি"
-                    "banners" -> "এখনো কোনো ব্যানার যোগ করা হয়নি"
-                    "ads" -> "এখনো কোনো বিজ্ঞাপন তৈরি করা হয়নি"
-                    "coupons" -> "এখনো কোনো কুপন তৈরি করা হয়নি"
-                    else -> "এই সেকশনে এখনো কোনো তথ্য নেই"
-                }
-            }
-        }
-        binding.rvSecList.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvSecList.setHasFixedSize(true)
-        binding.rvSecList.adapter = adapter
+        val binding = FragmentListWithFabBinding.bind(view)
+        _binding = binding
+        val key = arguments?.getString("KEY").orEmpty()
         binding.btnSecBack.setOnClickListener { parentFragmentManager.popBackStack() }
-
-        binding.tvSecHeader.text = mapOf(
-            "bundles" to "🎁 বান্ডেল ও হোম অফার",
-            "banners" to "🎨 ব্যানার",
-            "ads" to "📣 বিজ্ঞাপন পরিচালনা",
-            "coupons" to "🎟️ কুপন",
-        )[key] ?: key
-        binding.tvSecDescription.text = mapOf(
-            "bundles" to "বান্ডেল তৈরি করুন এবং হোমপেজ অফার আপডেট করুন",
-            "banners" to "হোমপেজের স্লাইডার ব্যানার পরিচালনা করুন",
-            "ads" to "হোম স্ক্রিনের বিজ্ঞাপন, ছবি, CTA, লিংক ও সক্রিয়তা নিয়ন্ত্রণ করুন",
-            "coupons" to "ডিসকাউন্ট কোড, সীমা ও ব্যবহার পর্যবেক্ষণ করুন",
-        )[key] ?: "এই সেকশনের তথ্য ও কার্যক্রম পরিচালনা করুন"
-
-        binding.fabAdd.visibility = if (key in listOf("bundles", "banners", "ads", "coupons")) View.VISIBLE else View.GONE
-        binding.fabAdd.setOnClickListener {
-            when (key) {
-                "banners" -> showBannerDialog(null)
-                "ads" -> showAdDialog(null)
-                "coupons" -> showCouponDialog(null)
-                "bundles" -> showBundleOrOfferDialog()
-            }
-        }
-
-        binding.swipeRefreshList.setOnRefreshListener { refreshSectionData(key) }
-        binding.btnSecRefresh.setOnClickListener { refreshSectionData(key) }
-
-        binding.etSecSearch.doAfterTextChanged {
-            searchQuery = it?.toString()?.trim()?.lowercase().orEmpty()
-            refreshCurrent(key, adapter)
-        }
-        refreshCurrent(key, adapter)
-        if (key in listOf("banners", "ads", "coupons", "bundles")) {
-            marketingViewModel.refresh()
-        }
+        binding.tvSecHeader.text = "সেকশন"
+        binding.tvSecDescription.text = "এই সেকশনটি নতুন feature navigation-এ স্থানান্তরিত হয়েছে।"
+        binding.fabAdd.visibility = View.GONE
+        binding.rvSecList.visibility = View.GONE
+        binding.tvSecEmpty.visibility = View.VISIBLE
+        binding.tvSecEmpty.text = if (key.isBlank()) "সেকশন পাওয়া যায়নি" else "‘$key’ সেকশনটি পাওয়া যায়নি"
+        binding.tvSecCount.text = "০ টি"
+        binding.swipeRefreshList.isEnabled = false
+        binding.btnSecRefresh.visibility = View.GONE
     }
 
-    private fun refreshSectionData(key: String) {
-        if (refreshInProgress) return
-        refreshInProgress = true
-        _binding?.swipeRefreshList?.isRefreshing = true
-        _binding?.btnSecRefresh?.isEnabled = false
-        viewLifecycleOwner.lifecycleScope.launch {
-            val table = if (key == "refunds") "orders" else key
-            runCatching {
-                if (key in listOf("banners", "ads", "coupons", "bundles")) {
-                    marketingViewModel.refresh().join()
-                } else {
-                    viewModel.refreshTable(table)
-                }
-            }
-                .onSuccess { viewModel.showMsg("তালিকা আপডেট হয়েছে", false) }
-                .onFailure { viewModel.showMsg("রিফ্রেশ করা যায়নি: ${it.message}", true) }
-            refreshInProgress = false
-            _binding?.swipeRefreshList?.isRefreshing = false
-            _binding?.btnSecRefresh?.isEnabled = true
-        }
+    override fun onDestroyView() {
+        _binding = null
+        super.onDestroyView()
     }
-
-    private fun refreshCurrent(key: String, adapter: SimpleRowAdapter) {
-        refreshJob?.cancel()
-        refreshJob = viewLifecycleOwner.lifecycleScope.launch {
-            when (key) {
-                "ads" -> marketingViewModel.ads.collectLatest { list ->
-                    adapter.submit(filterRows(list.map { ad ->
-                        RowUi(ad.title.ifBlank { "হোম বিজ্ঞাপন" }, "${ad.subtitle}\n${if (ad.is_active) "সক্রিয়" else "নিষ্ক্রিয়"} • অর্ডার: ${ad.sort_order}", ad.image_url, badge = ad.badge_text, actions = listOf(
-                            "এডিট" to { showAdDialog(ad) },
-                            "ডিলিট" to {
-                                confirmDestructive("বিজ্ঞাপন ডিলিট", "‘${ad.title}’ বিজ্ঞাপনটি মুছে ফেলবেন?") {
-                                    viewModel.runTask("বিজ্ঞাপন ডিলিট হয়েছে", "ads") { marketingViewModel.deleteAd(ad.id) }
-                                }
-                            }
-                        ))
-                    }))
-                }
-                "banners" -> marketingViewModel.banners.collectLatest { list ->
-                    adapter.submit(filterRows(list.map { b ->
-                        RowUi(b.title.ifBlank { "ব্যানার" }, "অর্ডার: ${b.sort_order} • ${if (b.is_active) "সক্রিয়" else "নিষ্ক্রিয়"}", b.image_url.takeUnless { it.startsWith("mmbazaar-banner://") }, badge = if (b.image_url.startsWith("mmbazaar-banner://")) "BRAND" else null, actions = listOf(
-                            "এডিট" to { showBannerDialog(b) },
-                            "ডিলিট" to {
-                                confirmDestructive("ব্যানার ডিলিট", "এই ব্যানারটি মুছে ফেলবেন?") {
-                                    viewModel.runTask("ডিলিট হয়েছে", "banners") { marketingViewModel.deleteBanner(b.id) }
-                                }
-                            }
-                        ))
-                    }))
-                }
-                "coupons" -> marketingViewModel.coupons.collectLatest { list ->
-                    adapter.submit(filterRows(list.map { c ->
-                        RowUi(c.code, "${if (c.type == "percent") "${c.value}%" else "৳${c.value}"} • ব্যবহার: ${c.used_count}/${c.usage_limit ?: "∞"}", actions = listOf(
-                            "এডিট" to { showCouponDialog(c) },
-                            "ডিলিট" to {
-                                confirmDestructive("কুপন ডিলিট", "কুপন ${c.code} মুছে ফেলবেন?") {
-                                    viewModel.runTask("ডিলিট হয়েছে", "coupons") { marketingViewModel.deleteCoupon(c.id) }
-                                }
-                            }
-                        ))
-                    }))
-                }
-                "bundles" -> marketingViewModel.bundles.collectLatest { list ->
-                    adapter.submit(filterRows(list.map { b ->
-                        RowUi(b.name, "৳${b.price.toInt()} • ${b.products.size} টি প্রোডাক্ট", actions = listOf(
-                            "এডিট" to { showBundleDialog(b) },
-                            "ডিলিট" to {
-                                confirmDestructive("বান্ডেল ডিলিট", "${b.name} বান্ডেলটি মুছে ফেলবেন?") {
-                                    viewModel.runTask("ডিলিট হয়েছে", "bundles") { marketingViewModel.deleteBundle(b.id) }
-                                }
-                            }
-                        ))
-                    }))
-                }
-            }
-        }
-    }
-
-    private fun filterRows(rows: List<RowUi>) = if (searchQuery.isEmpty()) rows else rows.filter {
-        it.title.contains(searchQuery, ignoreCase = true) ||
-            it.subtitle.contains(searchQuery, ignoreCase = true) ||
-            it.badge?.contains(searchQuery, ignoreCase = true) == true
-    }
-
-    override fun onDestroyView() { refreshJob?.cancel(); super.onDestroyView(); _binding = null }
 }
