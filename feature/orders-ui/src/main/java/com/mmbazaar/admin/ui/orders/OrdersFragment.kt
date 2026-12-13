@@ -20,7 +20,6 @@ import android.widget.TextView
 import androidx.core.widget.doAfterTextChanged
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -34,7 +33,6 @@ import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.data.model.OrderItem
 import com.mmbazaar.admin.presentation.databinding.FragmentOrdersBinding
 import com.mmbazaar.admin.presentation.databinding.ItemOrderBinding
-import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.ui.products.ProductImageViewer
 import com.mmbazaar.admin.util.AdminUtils
 import coil.load
@@ -61,7 +59,6 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
 
     private var _binding: FragmentOrdersBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: AdminViewModel by activityViewModels()
     private val ordersViewModel: OrdersViewModel by viewModels()
     private val selectedOrderIds = linkedSetOf<String>()
     private var currentVisibleOrders: List<Order> = emptyList()
@@ -74,7 +71,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             isFraudPhone = { phone -> ordersViewModel.orders.value.count { it.phone == phone && it.status == "cancelled" } >= 2 },
             onDetails = { showOrderDetailDialog(it) },
             onStatusChange = { id, status -> confirmStatusChange(id, status) },
-            onBillClick = { AdminUtils.shareInvoiceImage(requireContext(), it, viewModel.settings.value.phone) },
+            onBillClick = { AdminUtils.shareInvoiceImage(requireContext(), it, ordersViewModel.settings.value.phone) },
             onCourierClick = { showCourierDialog(it) },
             onSupplierWaClick = { sendToSuppliers(it) },
             onImageClick = { imageUrl ->
@@ -97,7 +94,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         val refreshOrders: () -> Unit = {
             lifecycleScope.launch {
                 runCatching { ordersViewModel.refreshOrders().join() }
-                    .onFailure { viewModel.showMsg("অর্ডার রিফ্রেশ ব্যর্থ: ${it.message}", true) }
+                    .onFailure { ordersViewModel.showMsg("অর্ডার রিফ্রেশ ব্যর্থ: ${it.message}", true) }
                 _binding?.swipeRefreshOrd?.isRefreshing = false
             }
         }
@@ -135,7 +132,12 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         }
         binding.btnBulkOrderAction.setOnClickListener { showBulkStatusDialog() }
 
-        ordersViewModel.refreshOrders()
+        ordersViewModel.refreshOrdersContext()
+        viewLifecycleOwner.lifecycleScope.launch {
+            ordersViewModel.toastEvent.collect { (message, _) ->
+                android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
 
         binding.chipGroupOrderFilter.setOnCheckedStateChangeListener { _, ids ->
             ordersViewModel.orderStatusFilter.value = when (ids.firstOrNull()) {
@@ -261,12 +263,12 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                     }
                     ordersViewModel.refreshOrders().join()
                     listOf("products", "suppliers").forEach { table ->
-                        runCatching { viewModel.refreshTable(table) }
+                        runCatching { ordersViewModel.refreshContextTable(table).join() }
                     }
                     if (failedIds.isEmpty()) {
-                        viewModel.showMsg("$updatedCount টি অর্ডার সফলভাবে আপডেট হয়েছে")
+                        ordersViewModel.showMsg("$updatedCount টি অর্ডার সফলভাবে আপডেট হয়েছে")
                     } else {
-                        viewModel.showMsg("$updatedCount টি আপডেট হয়েছে, ${failedIds.size} টি ব্যর্থ (#${failedIds.joinToString(", #")})", true)
+                        ordersViewModel.showMsg("$updatedCount টি আপডেট হয়েছে, ${failedIds.size} টি ব্যর্থ (#${failedIds.joinToString(", #")})", true)
                     }
                 }
             }.show()
@@ -371,7 +373,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             .setTitle("অর্ডার ব্যবস্থাপনা")
             .setView(scroll)
             .setPositiveButton("নোট সেভ") { _, _ ->
-                viewModel.runTask("অ্যাডমিন নোট সেভ হয়েছে", "orders") {
+                ordersViewModel.runTask("অ্যাডমিন নোট সেভ হয়েছে", "orders") {
                     ordersViewModel.saveOrderNote(o.id, etNote.text?.toString().orEmpty().trim())
                 }
             }
@@ -384,7 +386,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                     .setMessage("অর্ডার #" + shortId + " এবং এর সংশ্লিষ্ট তথ্য মুছে যাবে। এই কাজটি ফিরিয়ে আনা যাবে না।")
                     .setNegativeButton("না, রাখুন", null)
                     .setPositiveButton("হ্যাঁ, ডিলিট করুন") { _, _ ->
-                        viewModel.runTask("অর্ডার ডিলিট হয়েছে", "orders", "products", "suppliers") {
+                        ordersViewModel.runTask("অর্ডার ডিলিট হয়েছে", "orders", "products", "suppliers") {
                             ordersViewModel.deleteFullOrder(o)
                         }
                     }
@@ -398,7 +400,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         viewLifecycleOwner.lifecycleScope.launch {
             val saved = runCatching { ordersViewModel.fetchSupplierFulfillment(order.id) }
                 .getOrElse {
-                    viewModel.showMsg("সাপ্লায়ার তথ্য লোড হয়নি: ${it.message}", true)
+                    ordersViewModel.showMsg("সাপ্লায়ার তথ্য লোড হয়নি: ${it.message}", true)
                     return@launch
                 }
             val content = LinearLayout(requireContext()).apply {
@@ -449,7 +451,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                         return@setOnClickListener
                     }
                     dialog.dismiss()
-                    viewModel.runTask("সাপ্লায়ার fulfillment তথ্য সেভ হয়েছে", "orders") {
+                    ordersViewModel.runTask("সাপ্লায়ার fulfillment তথ্য সেভ হয়েছে", "orders") {
                         ordersViewModel.saveSupplierFulfillment(
                             order.id, orderId, status,
                             etCourier.text?.toString()?.trim().orEmpty(),
@@ -516,7 +518,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                 } else {
                     trackingLayout.error = null
                     dialog.dismiss()
-                    viewModel.runTask("কুরিয়ারে বুকিং তথ্য সেভ হয়েছে", "orders") {
+                    ordersViewModel.runTask("কুরিয়ারে বুকিং তথ্য সেভ হয়েছে", "orders") {
                         ordersViewModel.dispatchCourier(order, spinner.selectedItem.toString(), trackingId)
                     }
                 }
@@ -539,7 +541,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             .setMessage(message)
             .setNegativeButton("ফিরে যান", null)
             .setPositiveButton("নিশ্চিত করুন") { _, _ ->
-                viewModel.runTask("স্ট্যাটাস আপডেট হয়েছে", "orders", "products", "suppliers") {
+                ordersViewModel.runTask("স্ট্যাটাস আপডেট হয়েছে", "orders", "products", "suppliers") {
                     ordersViewModel.updateOrderStatus(orderId, status)
                 }
             }
@@ -556,7 +558,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             val reason = input.text?.toString()?.trim().orEmpty()
             if (reason.isBlank()) wrap.error = "বাতিলের কারণ লিখুন" else {
                 dialog.dismiss()
-                viewModel.runTask("অর্ডার বাতিল হয়েছে", "orders", "products", "suppliers") {
+                ordersViewModel.runTask("অর্ডার বাতিল হয়েছে", "orders", "products", "suppliers") {
                     val note = listOf(order.admin_note, "বাতিলের কারণ: $reason").filter { it.isNotBlank() }.joinToString("\n")
                     ordersViewModel.saveOrderNote(order.id, note)
                     ordersViewModel.updateOrderStatus(order.id, "cancelled")
@@ -620,8 +622,8 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
     }
 
     private fun sendToSuppliers(order: Order) {
-        val suppliers = viewModel.suppliers.value.associateBy { it.id }
-        val products = viewModel.products.value.associateBy { it.id }
+        val suppliers = ordersViewModel.suppliers.value.associateBy { it.id }
+        val products = ordersViewModel.products.value.associateBy { it.id }
         val grouped = order.items.groupBy { item ->
             item.supplierId?.takeIf { it.isNotBlank() }
                 ?: products[item.id]?.supplier_id?.takeIf { !it.isNullOrBlank() && it != "own" }
@@ -631,12 +633,12 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             if (supplier != null && supplier.whatsapp.isNotBlank()) Triple(supplier, items, products) else null
         }
         if (ready.isEmpty()) {
-            viewModel.showMsg("এই অর্ডারের পণ্যের জন্য বৈধ সাপ্লায়ার বা WhatsApp নম্বর পাওয়া যায়নি", true)
+            ordersViewModel.showMsg("এই অর্ডারের পণ্যের জন্য বৈধ সাপ্লায়ার বা WhatsApp নম্বর পাওয়া যায়নি", true)
             return
         }
         val unmatchedCount = grouped.filterKeys { it == null || suppliers[it]?.whatsapp.isNullOrBlank() }.values.sumOf { it.size }
         if (unmatchedCount > 0) {
-            viewModel.showMsg("$unmatchedCount টি পণ্যের সাপ্লায়ার/WhatsApp নম্বর পাওয়া যায়নি; শুধু শনাক্ত হওয়া পণ্য পাঠানো হবে", true)
+            ordersViewModel.showMsg("$unmatchedCount টি পণ্যের সাপ্লায়ার/WhatsApp নম্বর পাওয়া যায়নি; শুধু শনাক্ত হওয়া পণ্য পাঠানো হবে", true)
         }
         if (ready.size == 1) {
             val (supplier, items, productMap) = ready.first()
@@ -710,7 +712,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             if (!isAdded) return@launch
             if (imageFiles.isEmpty()) {
                 AdminUtils.openWhatsApp(requireContext(), supplier.whatsapp, message)
-                viewModel.showMsg("পণ্যের ছবি ডাউনলোড করা যায়নি; অর্ডারের তথ্য WhatsApp-এ খোলা হয়েছে", true)
+                ordersViewModel.showMsg("পণ্যের ছবি ডাউনলোড করা যায়নি; অর্ডারের তথ্য WhatsApp-এ খোলা হয়েছে", true)
                 return@launch
             }
             runCatching {
@@ -734,9 +736,9 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                 uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
                 shareIntent.clipData = clip
                 startActivity(Intent.createChooser(shareIntent, "WhatsApp-এ সাপ্লায়ার অর্ডার ও ছবি শেয়ার করুন"))
-                viewModel.showMsg("${imageFiles.size} টি পণ্যের ছবি সংযুক্ত হয়েছে। শেয়ার তালিকা থেকে WhatsApp বেছে সাপ্লায়ারের চ্যাটে পাঠান।")
+                ordersViewModel.showMsg("${imageFiles.size} টি পণ্যের ছবি সংযুক্ত হয়েছে। শেয়ার তালিকা থেকে WhatsApp বেছে সাপ্লায়ারের চ্যাটে পাঠান।")
             }.onFailure {
-                viewModel.showMsg("ছবি শেয়ার করা যায়নি: ${it.message}", true)
+                ordersViewModel.showMsg("ছবি শেয়ার করা যায়নি: ${it.message}", true)
             }
         }
     }
