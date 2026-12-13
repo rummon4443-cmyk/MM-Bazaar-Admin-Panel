@@ -1001,65 +1001,6 @@
                                 android:textStyle="bold" />
                         </LinearLayout>
 
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:padding="8dp">
-
-                            <com.google.android.material.textfield.TextInputLayout
-                                style="@style/MMBazaarTextInput"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1.1"
-                                android:layout_marginEnd="6dp"
-                                android:hint="Expense title">
-
-                                <com.google.android.material.textfield.TextInputEditText
-                                    android:id="@+id/etExpTitle"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:inputType="textCapSentences"
-                                    android:paddingStart="8dp"
-                                    android:paddingEnd="8dp"
-                                    android:textSize="12sp" />
-                            </com.google.android.material.textfield.TextInputLayout>
-
-                            <com.google.android.material.textfield.TextInputLayout
-                                style="@style/MMBazaarTextInput"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:layout_marginEnd="6dp"
-                                android:hint="Amount (৳)">
-
-                                <com.google.android.material.textfield.TextInputEditText
-                                    android:id="@+id/etExpAmount"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:inputType="numberDecimal"
-                                    android:paddingStart="8dp"
-                                    android:paddingEnd="8dp"
-                                    android:textSize="12sp" />
-                            </com.google.android.material.textfield.TextInputLayout>
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnAddExpense"
-                                android:layout_width="0dp"
-                                android:layout_height="48dp"
-                                android:layout_weight="1.05"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp"
-                                android:minHeight="0dp"
-                                android:text="＋ ADD"
-                                android:textAllCaps="true"
-                                android:textSize="10sp"
-                                android:textStyle="bold"
-                                app:backgroundTint="@color/palette_emerald"
-                                app:cornerRadius="10dp"
-                                app:iconTint="#FFE0B4" />
-                        </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
