@@ -35,6 +35,8 @@ jobs:
           :feature:finance-domain:test
           :feature:customer-domain:test
           :feature:inventory-domain:test
+          :feature:operations-domain:test
+          :feature:operations-data:testDebugUnitTest
           :feature:settings:settings-domain:test
           :feature:settings:settings-data:testDebugUnitTest
           :feature:settings:settings-ui:testDebugUnitTest

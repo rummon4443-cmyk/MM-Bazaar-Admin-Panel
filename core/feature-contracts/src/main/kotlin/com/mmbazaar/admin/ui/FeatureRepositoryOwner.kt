@@ -4,6 +4,7 @@ import com.mmbazaar.admin.domain.catalog.CatalogRepository
 import com.mmbazaar.admin.domain.customer.CustomerRepository
 import com.mmbazaar.admin.domain.finance.FinanceRepository
 import com.mmbazaar.admin.domain.inventory.InventoryRepository
+import com.mmbazaar.admin.domain.operations.OperationsRepository
 import com.mmbazaar.admin.domain.orders.OrdersRepository
 import com.mmbazaar.admin.domain.settings.SettingsRepository
 import com.mmbazaar.admin.domain.supplier.SupplierRepository
@@ -17,4 +18,5 @@ interface FeatureRepositoryOwner {
     val financeRepository: FinanceRepository
     val customerRepository: CustomerRepository
     val settingsRepository: SettingsRepository
+    val operationsRepository: OperationsRepository
 }

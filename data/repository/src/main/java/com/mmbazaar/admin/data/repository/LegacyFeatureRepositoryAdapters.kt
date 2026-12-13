@@ -94,11 +94,3 @@ class LegacySettingsRepository(private val source: AdminRepository) : SettingsRe
     override suspend fun saveSettings(settings: GlobalSettings) = source.saveSettings(settings)
     override suspend fun saveToggles(toggles: FeatureToggles) = source.saveToggles(toggles)
 }
-
-class LegacyOperationsRepository(private val source: AdminRepository) : OperationsRepository {
-    override suspend fun fetchStaff() = source.fetchStaff()
-    override suspend fun saveStaff(id: String?, name: String, email: String, pass: String, role: String) = source.saveStaff(id, name, email, pass, role)
-    override suspend fun toggleBlockStaff(id: String, makeActive: Boolean) = source.toggleBlockStaff(id, makeActive)
-    override suspend fun fetchLogs() = source.fetchLogs()
-    override suspend fun logActivity(action: String) = source.logActivity(action)
-}

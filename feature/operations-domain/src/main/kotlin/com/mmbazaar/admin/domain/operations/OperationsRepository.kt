@@ -1,9 +1,9 @@
-package com.mmbazaar.admin.data.repository.contracts
+package com.mmbazaar.admin.domain.operations
 
-import android.graphics.Bitmap
-import com.mmbazaar.admin.data.model.*
-import kotlinx.serialization.json.JsonObject
+import com.mmbazaar.admin.data.model.ActivityLog
+import com.mmbazaar.admin.data.model.StaffMember
 
+/** Operations-owned contract for staff administration and activity history. */
 interface OperationsRepository {
     suspend fun fetchStaff(): List<StaffMember>
     suspend fun saveStaff(id: String?, name: String, email: String, pass: String, role: String)
