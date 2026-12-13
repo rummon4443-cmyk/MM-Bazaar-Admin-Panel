@@ -21,6 +21,11 @@ import com.mmbazaar.admin.presentation.databinding.FragmentSettingsBinding
 import com.mmbazaar.admin.presentation.databinding.FragmentTogglesBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
 import com.mmbazaar.admin.ui.AdminViewModel
+import com.mmbazaar.admin.ui.catalog.CatalogManagementViewModel
+import com.mmbazaar.admin.ui.customers.CustomerViewModel
+import com.mmbazaar.admin.ui.marketing.MarketingViewModel
+import com.mmbazaar.admin.ui.orders.ManagementOrdersViewModel
+import com.mmbazaar.admin.ui.staff.OperationsViewModel
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
