@@ -121,6 +121,7 @@ class TogglesFragment : Fragment(R.layout.fragment_toggles) {
             }
         }
         updateToggleStatus()
+        settingsViewModel.refresh()
     }
 
     private fun updateToggleStatus() {
