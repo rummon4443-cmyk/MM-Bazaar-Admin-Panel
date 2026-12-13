@@ -634,6 +634,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
         items: List<OrderItem>,
         products: Map<String, com.mmbazaar.admin.data.model.Product>
     ) {
+        val appContext = requireContext()
         viewLifecycleOwner.lifecycleScope.launch {
             val resolvedItems = items.map { item ->
                 val product = products[item.id]
@@ -658,7 +659,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                             try {
                                 connection.connect()
                                 if (connection.responseCode !in 200..299) throw IllegalStateException("Image HTTP ${connection.responseCode}")
-                                val file = File(requireContext().cacheDir, "supplier_${order.id.take(8)}_${index + 1}.img")
+                                val file = File(appContext.cacheDir, "supplier_${order.id.take(8)}_${index + 1}.img")
                                 connection.inputStream.use { input ->
                                     file.outputStream().use { output ->
                                         val buffer = ByteArray(8 * 1024)
@@ -688,7 +689,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
             }
             runCatching {
                 val uris = ArrayList(imageFiles.map {
-                    FileProvider.getUriForFile(requireContext(), "${requireContext().packageName}.fileprovider", it)
+                    FileProvider.getUriForFile(appContext, "${appContext.packageName}.fileprovider", it)
                 })
                 val shareIntent = if (uris.size == 1) {
                     Intent(Intent.ACTION_SEND).apply {
@@ -703,7 +704,7 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
                 }
                 shareIntent.putExtra(Intent.EXTRA_TEXT, message)
                 shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                val clip = ClipData.newUri(requireContext().contentResolver, "Supplier order images", uris.first())
+                val clip = ClipData.newUri(appContext.contentResolver, "Supplier order images", uris.first())
                 uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
                 shareIntent.clipData = clip
                 startActivity(Intent.createChooser(shareIntent, "WhatsApp-এ সাপ্লায়ার অর্ডার ও ছবি শেয়ার করুন"))
