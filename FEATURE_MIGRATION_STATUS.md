@@ -248,3 +248,45 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Trace every construction/reference of FinanceViewModel and CustomerViewModel, then define feature-domain action contracts and composition-root wiring before moving either class.
 - Handoff note:
   - This is an audit-only commit. Continue from the exact call-site/dependency trace; do not repeat the initial audit or perform a cosmetic module move.
+
+
+### 2026-12-13 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43
+- Starting commit: `648fb3c9c45e269ad1597a4610cb8fb6f976615f`
+- Ending commit: <recorded by the final status-document commit>
+- Scope: Establish Finance and Customer feature-owned domain repository contracts and bind compatibility adapters to them.
+- Changed files:
+  - `feature/finance-domain/src/main/kotlin/com/mmbazaar/admin/domain/finance/FinanceRepository.kt` — added feature-owned finance contract.
+  - `feature/customer-domain/src/main/kotlin/com/mmbazaar/admin/domain/customer/CustomerRepository.kt` — added feature-owned customer/reviews/chat contract.
+  - `data/repository/src/main/java/com/mmbazaar/admin/data/repository/LegacyFeatureRepositoryAdapters.kt` — legacy Finance and Customer adapters now implement the feature-owned contracts.
+  - `data/repository/build.gradle.kts` — added dependencies on finance-domain and customer-domain.
+  - `feature/dashboard-ui/src/main/java/com/mmbazaar/admin/ui/dashboard/FinanceViewModel.kt` — consumes the finance-domain contract type.
+  - `feature/management-ui/src/main/java/com/mmbazaar/admin/ui/customers/CustomerViewModel.kt` — consumes the customer-domain contract type.
+  - `FEATURE_MIGRATION_STATUS.md` — this work log.
+- Completed:
+  - FinanceRepository contract now has an owning package/module in finance-domain.
+  - CustomerRepository contract now has an owning package/module in customer-domain.
+  - Legacy adapters implement those domain-owned contracts; backend calls still delegate to the existing AdminRepository, preserving the current backend implementation.
+  - FinanceViewModel and CustomerViewModel now type against feature-domain interfaces rather than data/repository contract interfaces.
+  - Added the required Gradle project edges from data/repository to the two domain modules.
+- In progress:
+  - Remove direct AdminRepository construction from feature ViewModels by moving adapter construction into a composition root/factory.
+  - Create dedicated Finance and Customer UI modules and relocate their screens/ViewModels only after wiring is ready.
+  - Extract independent feature data implementations from the legacy AdminRepository.
+- Pending / not changed:
+  - The old compatibility interfaces under `data/repository/contracts` remain in place temporarily for source compatibility and other call sites; they are no longer the declared types of these two ViewModels or the legacy adapters.
+  - FinanceViewModel remains in dashboard-ui and CustomerViewModel remains in management-ui pending screen ownership and lifecycle migration.
+  - No Supabase query, table/RPC name, payload, serialization, cache, accounting, role-check, navigation or visible UI behavior was intentionally changed.
+- Verification:
+  - GitHub writes succeeded for all six source/build changes.
+  - The resulting source and Gradle files were not compiled in this session.
+  - Gradle tests/build: **Not run**.
+  - APK/device verification: **Not run**.
+- Risks / blockers:
+  - ViewModels still instantiate Legacy*Repository and AdminRepository directly; composition-root injection remains necessary before the data implementation can be independently replaced.
+  - Finance/customer domain contracts currently reference data model classes from `:core:model`; this is consistent with the existing domain modules' current core:model dependency but the model package naming is legacy and can be cleaned only as a separate safe migration.
+- Next action:
+  1. Trace the app's ViewModel construction/factory and dependency wiring, then inject feature repositories from the composition root so feature ViewModels no longer construct AdminRepository/SupabaseClient.
+  2. Keep Finance and Customer UI modules as a separate follow-on step; do not create cross-feature UI dependencies to shortcut the move.
+- Handoff note:
+  - Continue from commit `7462b24a12d1e6695e8d5fbb047d9acb927de1b6` plus this status update. The contract ownership step is implemented, but compilation remains unverified.
