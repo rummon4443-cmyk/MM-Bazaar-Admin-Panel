@@ -65,6 +65,8 @@ class SettingsControlCenter(
         bindClick(root, R.id.featureNotificationInbox) { activityHistory() }
     }
 
+    private fun dp(value: Int): Int = (value * context.resources.displayMetrics.density).toInt()
+
     private fun bindClick(root: View, id: Int, action: () -> Unit) {
         root.findViewById<View>(id)?.setOnClickListener { action() }
     }
@@ -79,6 +81,7 @@ class SettingsControlCenter(
             setText(prefs.getString("store_hours", "প্রতিদিন: সকাল ৯টা – রাত ১০টা") ?: "")
             hint = "যেমন: প্রতিদিন সকাল ৯টা – রাত ১০টা"
             minLines = 2
+            AdminUtils.styleFormField(this)
         }
         AlertDialog.Builder(context).setTitle("স্টোর সময়সূচি")
             .setMessage("এটি এই অ্যাডমিন ডিভাইসে সংরক্ষিত থাকবে; ওয়েবসাইটে প্রকাশ হবে না।")
@@ -94,6 +97,7 @@ class SettingsControlCenter(
         val amount = EditText(context).apply {
             hint = "অর্ডারের পণ্যমূল্য (৳)"
             inputType = android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+            AdminUtils.styleFormField(this)
         }
         val zone = android.widget.RadioGroup(context).apply {
             orientation = android.widget.RadioGroup.VERTICAL
@@ -102,7 +106,7 @@ class SettingsControlCenter(
         }
         val container = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(36, 12, 36, 0)
+            setPadding(dp(18), dp(8), dp(18), 0)
             addView(amount)
             addView(zone)
         }
@@ -139,7 +143,7 @@ class SettingsControlCenter(
         }
         val box = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(28, 8, 28, 0)
+            setPadding(dp(18), dp(8), dp(18), 0)
             checks.forEach { addView(it) }
         }
         AlertDialog.Builder(context).setTitle("লোকাল নোটিফিকেশন পছন্দ")
@@ -195,7 +199,10 @@ class SettingsControlCenter(
     }
 
     private fun globalSearch() {
-        val input = EditText(context).apply { hint = "অর্ডার, পণ্য বা কাস্টমারের নাম/ফোন" }
+        val input = EditText(context).apply {
+            hint = "অর্ডার, পণ্য বা কাস্টমারের নাম/ফোন"
+            AdminUtils.styleFormField(this)
+        }
         AlertDialog.Builder(context).setTitle("Global Search").setView(input)
             .setNegativeButton("বন্ধ", null)
             .setPositiveButton("খুঁজুন") { _, _ ->
@@ -279,6 +286,7 @@ class SettingsControlCenter(
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             setText(prefs.getInt("low_stock_threshold", 5).toString())
             hint = "কম স্টকের সীমা"
+            AdminUtils.styleFormField(this)
         }
         AlertDialog.Builder(context).setTitle("Inventory Rules")
             .setMessage("যে পরিমাণ বা তার নিচে স্টক থাকলে Low Stock Alert-এ দেখাবে।")
@@ -292,11 +300,20 @@ class SettingsControlCenter(
 
     private fun seoSettings() {
         val settings = viewModel.settings.value
-        val title = EditText(context).apply { setText(settings.seo_title); hint = "Meta title" }
-        val desc = EditText(context).apply { setText(settings.seo_desc); hint = "Meta description"; minLines = 3 }
+        val title = EditText(context).apply {
+            setText(settings.seo_title)
+            hint = "Meta title"
+            AdminUtils.styleFormField(this)
+        }
+        val desc = EditText(context).apply {
+            setText(settings.seo_desc)
+            hint = "Meta description"
+            minLines = 3
+            AdminUtils.styleFormField(this)
+        }
         val box = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(32, 8, 32, 0)
+            setPadding(dp(18), dp(8), dp(18), 0)
             addView(title)
             addView(desc)
         }
