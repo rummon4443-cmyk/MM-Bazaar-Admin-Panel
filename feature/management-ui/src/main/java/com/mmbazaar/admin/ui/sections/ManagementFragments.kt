@@ -22,7 +22,6 @@ import com.mmbazaar.admin.presentation.databinding.FragmentTogglesBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
 import com.mmbazaar.admin.ui.AdminViewModel
 import com.mmbazaar.admin.ui.catalog.CatalogManagementViewModel
-import com.mmbazaar.admin.ui.customers.CustomerViewModel
 import com.mmbazaar.admin.ui.marketing.MarketingViewModel
 import com.mmbazaar.admin.ui.orders.ManagementOrdersViewModel
 import com.mmbazaar.admin.ui.staff.OperationsViewModel
@@ -49,7 +48,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
 
     internal val catalogManagementViewModel: CatalogManagementViewModel by activityViewModels()
     internal val marketingViewModel: MarketingViewModel by activityViewModels()
-    internal val customerViewModel: CustomerViewModel by activityViewModels()
     internal val operationsViewModel: OperationsViewModel by activityViewModels()
     internal val ordersFeatureViewModel: ManagementOrdersViewModel by activityViewModels()
     internal val supplierViewModel: com.mmbazaar.admin.ui.supplier.SupplierViewModel by activityViewModels()
@@ -84,9 +82,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                     "banners" -> "এখনো কোনো ব্যানার যোগ করা হয়নি"
                     "ads" -> "এখনো কোনো বিজ্ঞাপন তৈরি করা হয়নি"
                     "coupons" -> "এখনো কোনো কুপন তৈরি করা হয়নি"
-                    "users" -> "এখনো কোনো কাস্টমার পাওয়া যায়নি"
-                    "reviews" -> "এখনো কোনো রিভিউ পাওয়া যায়নি"
-                    "chats" -> "এখনো কোনো কাস্টমার চ্যাট নেই"
                     "activity" -> "এখনো কোনো অ্যাক্টিভিটি লগ নেই"
                     "staff" -> "এখনো কোনো স্টাফ যোগ করা হয়নি"
                     else -> "এই সেকশনে এখনো কোনো তথ্য নেই"
@@ -106,9 +101,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             "banners" to "🎨 ব্যানার",
             "ads" to "📣 বিজ্ঞাপন পরিচালনা",
             "coupons" to "🎟️ কুপন",
-            "users" to "👥 কাস্টমার (রেজিস্টার্ড + গেস্ট)",
-            "reviews" to "⭐ রিভিউ",
-            "chats" to "💬 লাইভ চ্যাট ইনবক্স",
             "activity" to "📝 অ্যাক্টিভিটি লগ",
             "staff" to "👔 স্টাফ তালিকা"
         )[key] ?: key
@@ -120,9 +112,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             "banners" to "হোমপেজের স্লাইডার ব্যানার পরিচালনা করুন",
             "ads" to "হোম স্ক্রিনের বিজ্ঞাপন, ছবি, CTA, লিংক ও সক্রিয়তা নিয়ন্ত্রণ করুন",
             "coupons" to "ডিসকাউন্ট কোড, সীমা ও ব্যবহার পর্যবেক্ষণ করুন",
-            "users" to "কাস্টমার, গেস্ট অর্ডার ও অ্যাকাউন্ট স্ট্যাটাস দেখুন",
-            "reviews" to "রিভিউয়ের উত্তর দিন এবং অনুপযুক্ত রিভিউ সরান",
-            "chats" to "কাস্টমারের সঙ্গে সরাসরি কথোপকথন পরিচালনা করুন",
             "activity" to "অ্যাডমিন প্যানেলের সাম্প্রতিক কার্যক্রম দেখুন",
             "staff" to "স্টাফ অ্যাকাউন্ট ও অনুমতি পরিচালনা করুন"
         )[key] ?: "এই সেকশনের তথ্য ও কার্যক্রম পরিচালনা করুন"
@@ -283,46 +272,6 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
                                 }
                             }
                         ))
-                    }))
-                }
-                "users" -> viewModel.users.collectLatest { regUsers ->
-                    val merged = regUsers.toMutableList()
-                    viewModel.orders.value.forEach { o ->
-                        if (merged.none { it.id == o.user_id || (o.phone.isNotBlank() && it.phone == o.phone) }) {
-                            merged.add(AppUser(id = o.user_id.ifBlank { o.phone }, name = o.customer_name.ifBlank { "গেস্ট" }, phone = o.phone, isGuest = true))
-                        }
-                    }
-                    adapter.submit(filterRows(merged.map { u ->
-                        val acts = mutableListOf("📋 অর্ডার" to { showCustomerOrders(u) })
-                        if (!u.isGuest) {
-                            acts.add((if (u.is_blocked) "আনব্লক" else "ব্লক") to {
-                                val action = if (u.is_blocked) "আনব্লক" else "ব্লক"
-                                confirmDestructive("কাস্টমার $action", "${u.name}-কে $action করবেন?") {
-                                    viewModel.runTask("কাস্টমার স্ট্যাটাস আপডেট হয়েছে", "users") {
-                                        customerViewModel.toggleBlockUser(u.id, u.is_blocked)
-                                    }
-                                }
-                            })
-                        }
-                        RowUi("${u.name}${if (u.is_blocked) " (ব্লকড)" else ""}", "📞 ${u.phone} • ⭐${u.loyalty_points}", badge = if (u.isGuest) "গেস্ট" else null, actions = acts)
-                    }))
-                }
-                "reviews" -> viewModel.reviews.collectLatest { list ->
-                    val prods = viewModel.products.value.associateBy { it.id }
-                    adapter.submit(filterRows(list.map { r ->
-                        RowUi("${r.user_name} (${"⭐".repeat(r.rating.toInt().coerceIn(0, 5))})", "পণ্য: ${prods[r.product_id]?.title ?: "অজানা"}\n${r.text}${if (!r.reply.isNullOrBlank()) "\n💬 উত্তর: ${r.reply}" else ""}", actions = listOf(
-                            "💬 উত্তর" to { showSimpleInput("রিভিউয়ের উত্তর") { rep -> viewModel.runTask("উত্তর সেভ", "reviews") { customerViewModel.replyReview(r.id, rep) } } },
-                            "ডিলিট" to {
-                                confirmDestructive("রিভিউ ডিলিট", "এই রিভিউটি স্থায়ীভাবে মুছে ফেলবেন?") {
-                                    viewModel.runTask("ডিলিট হয়েছে", "reviews", "products") { customerViewModel.deleteReview(r.id, r.product_id) }
-                                }
-                            }
-                        ))
-                    }))
-                }
-                "chats" -> viewModel.chats.collectLatest { list ->
-                    adapter.submit(filterRows(list.map { c ->
-                        RowUi(c.user_name.ifBlank { "Customer" }, c.last_message.ifBlank { "মেসেজ নেই" }, badge = if (c.unread_for_admin) "New" else null, onRowClick = { openChatDialog(c) })
                     }))
                 }
                 "activity" -> viewModel.logs.collectLatest { list ->
