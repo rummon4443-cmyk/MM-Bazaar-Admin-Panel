@@ -2118,3 +2118,30 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Verify the workflow triggered by the latest source commit and fix the next confirmed blocker.
 - Handoff:
   - Resume from the latest branch head. Keep PR #43 Draft; preserve architecture and safety requirements.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `refactor/supplier-domain` / #43 (open, Draft)
+- Source fix commit: `35fdd2e429c916cc09b27454c76dd3ff49d59007`
+- Scope: Fix the confirmed Marketing UI Kotlin parser errors reported by verification run #64.
+- Changed files:
+  - `feature/marketing-ui/src/main/java/com/mmbazaar/admin/ui/marketing/MarketingManagementFragment.kt` — rewrote the four compact collection/render branches as explicit multiline Kotlin expressions with named row variables and balanced constructor/lambda delimiters. Preserved the existing banner, ad, coupon and bundle list fields, edit/delete actions, search filtering, refresh behavior and shared AdminToast event collection.
+  - `FEATURE_MIGRATION_STATUS.md` — records this failure, source correction and verification handoff.
+- Completed:
+  - Inspected workflow run #64 (run ID `49163828833`) and job log (job ID `151238643191`).
+  - Confirmed Marketing domain compilation now passes after the duplicate repository declarations were removed.
+  - Confirmed core UI compilation and the domain unit-test tasks shown in the log pass.
+  - Identified the next blocker precisely: `MarketingManagementFragment.kt` lines 53-56 each reported `Syntax error: Expecting ')'` during `:feature:marketing-ui:compileDebugKotlin`.
+  - Rewrote the affected render branches using explicit `banner`, `ad`, `coupon` and `bundle` lambda variables to make nested edit/delete callbacks unambiguous.
+- Verification:
+  - Run #64: **Failed** at `:feature:marketing-ui:compileDebugKotlin` due to the four syntax errors above.
+  - Corrective source commit: `35fdd2e429c916cc09b27454c76dd3ff49d59007`.
+  - The correction has not yet been verified by a new CI run. Do not claim successful compilation or APK readiness until the workflow completes.
+- Remaining:
+  - Inspect the CI run triggered by this source commit; fix only the next confirmed blocker, if any.
+  - Continue feature-boundary, navigation/realtime and visual QA.
+  - No APK build, device verification or PR merge.
+- Next action:
+  1. Verify the workflow for the latest PR head and update this file with its exact result.
+- Handoff:
+  - Continue from the latest `refactor/supplier-domain` branch head. Keep PR #43 Draft; do not build an APK or merge without explicit owner approval.
