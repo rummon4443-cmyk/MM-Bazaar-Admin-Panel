@@ -83,7 +83,7 @@ class OperationsViewModel(app: Application) : AndroidViewModel(app) {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                _toastEvent.emit("ব্যর্থ: ${error.message}", true)
+                _toastEvent.emit("ব্যর্থ: ${error.message}" to true)
             }
         }
 
