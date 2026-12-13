@@ -5,7 +5,6 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import android.util.Log
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -17,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.data.repository.AdminRepository
 import com.mmbazaar.admin.databinding.ActivityLoginBinding
+import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
@@ -51,7 +51,7 @@ class LoginActivity : AppCompatActivity() {
             val email = binding.etEmail.text?.toString()?.trim().orEmpty()
             val pass = binding.etPassword.text?.toString().orEmpty()
             if (email.isEmpty() || pass.isEmpty()) {
-                Toast.makeText(this, "ইমেইল ও পাসওয়ার্ড দিন", Toast.LENGTH_SHORT).show()
+                AdminUtils.showFeedback(binding.root, "ইমেইল ও পাসওয়ার্ড দিন", true)
                 return@setOnClickListener
             }
             binding.btnLogin.isEnabled = false
@@ -68,13 +68,13 @@ class LoginActivity : AppCompatActivity() {
                             Log.e("MMAdminStartup", "Login or account verification failed", error)
                             binding.btnLogin.isEnabled = true
                             binding.btnLogin.text = "লগইন করুন"
-                            Toast.makeText(this@LoginActivity, error.message ?: "লগইন ব্যর্থ", Toast.LENGTH_LONG).show()
+                            AdminUtils.showFeedback(binding.root, error.message ?: "লগইন ব্যর্থ", true)
                         }
                 } catch (error: Exception) {
                     Log.e("MMAdminStartup", "Unexpected login navigation failure", error)
                     binding.btnLogin.isEnabled = true
                     binding.btnLogin.text = "লগইন করুন"
-                    Toast.makeText(this@LoginActivity, "লগইন সম্পন্ন হলেও অ্যাপ খুলতে সমস্যা: ${error.localizedMessage ?: "unknown error"}", Toast.LENGTH_LONG).show()
+                    AdminUtils.showFeedback(binding.root, "লগইন সম্পন্ন হলেও অ্যাপ খুলতে সমস্যা: ${error.localizedMessage ?: "unknown error"}", true)
                 }
             }
         }
@@ -90,7 +90,7 @@ class LoginActivity : AppCompatActivity() {
                 val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
                 clipboard.setPrimaryClip(ClipData.newPlainText("MM Bazaar crash report", report))
                 prefs.edit().remove("last_crash_report").apply()
-                Toast.makeText(this, "ক্র্যাশ রিপোর্ট কপি হয়েছে", Toast.LENGTH_LONG).show()
+                AdminUtils.showFeedback(binding.root, "ক্র্যাশ রিপোর্ট কপি হয়েছে")
             }
             .setNegativeButton("বন্ধ করুন", null)
             .show()

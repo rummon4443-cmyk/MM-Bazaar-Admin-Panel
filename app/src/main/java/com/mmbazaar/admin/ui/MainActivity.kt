@@ -1,11 +1,9 @@
 package com.mmbazaar.admin.ui
 
 import android.content.Intent
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import android.util.Log
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
@@ -16,6 +14,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.mmbazaar.admin.R
 import com.mmbazaar.admin.data.model.AdminRole
 import com.mmbazaar.admin.databinding.ActivityMainBinding
+import com.mmbazaar.admin.util.AdminUtils
 import com.mmbazaar.admin.ui.dashboard.DashboardFragment
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
@@ -43,7 +42,7 @@ class MainActivity : AppCompatActivity() {
             viewModel.adminRole.value = role
         } catch (error: Exception) {
             Log.e("MMAdminStartup", "MainActivity view initialization failed", error)
-            Toast.makeText(this, "অ্যাপ শুরু করা যায়নি: ${error.localizedMessage ?: "unknown error"}", Toast.LENGTH_LONG).show()
+            AdminUtils.showFeedback(binding.root, "অ্যাপ শুরু করা যায়নি: " + (error.localizedMessage ?: "unknown error"), true)
             finish()
             return
         }
@@ -68,11 +67,7 @@ class MainActivity : AppCompatActivity() {
                 Log.i("MMAdminStartup", "Fragment opened: ${frag::class.java.simpleName}")
             } catch (error: Exception) {
                 Log.e("MMAdminStartup", "Fragment open failed: ${frag::class.java.simpleName}", error)
-                Toast.makeText(
-                    this,
-                    "পেজ খুলতে সমস্যা হয়েছে: ${error.localizedMessage ?: "unknown error"}",
-                    Toast.LENGTH_LONG
-                ).show()
+                AdminUtils.showFeedback(binding.root, "পেজ খুলতে সমস্যা হয়েছে: " + (error.localizedMessage ?: "unknown error"), true)
                 return@setOnItemSelectedListener false
             }
             true
@@ -102,22 +97,7 @@ class MainActivity : AppCompatActivity() {
         // Global toast/snackbar
         lifecycleScope.launch {
             viewModel.toastEvent.collect { (msg, isErr) ->
-                val snackbar = Snackbar.make(
-                    binding.root,
-                    if (isErr) "⚠  $msg" else "✓  $msg",
-                    if (isErr) Snackbar.LENGTH_LONG else Snackbar.LENGTH_SHORT
-                )
-                val surfaceColor = getColor(if (isErr) R.color.status_danger else R.color.palette_navy)
-                snackbar.view.background = GradientDrawable().apply {
-                    setColor(surfaceColor)
-                    cornerRadius = 16f * resources.displayMetrics.density
-                }
-                snackbar.setTextColor(getColor(android.R.color.white))
-                snackbar.setAction("বন্ধ") { snackbar.dismiss() }
-                snackbar.setActionTextColor(getColor(R.color.palette_gold))
-                snackbar.setAnchorView(binding.navSurface)
-                snackbar.animationMode = Snackbar.ANIMATION_MODE_SLIDE
-                snackbar.show()
+                AdminUtils.showFeedback(binding.root, msg, isErr)
             }
         }
 
@@ -133,11 +113,7 @@ class MainActivity : AppCompatActivity() {
                     if (now - lastBackTime < 2000) finish()
                     else {
                         lastBackTime = now
-                        Toast.makeText(
-                            this@MainActivity,
-                            "বের হতে আবার ব্যাক চাপুন",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        AdminUtils.showFeedback(binding.root, "বের হতে আবার ব্যাক চাপুন")
                     }
                 }
             }

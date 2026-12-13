@@ -900,7 +900,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
     private fun showBundleDialog(b: BundleOffer?) {
         val products = viewModel.products.value
         if (products.isEmpty()) {
-            Toast.makeText(requireContext(), "বান্ডেল তৈরির আগে পণ্য যোগ করুন।", Toast.LENGTH_LONG).show()
+            viewModel.showMsg("বান্ডেল তৈরির আগে পণ্য যোগ করুন।", true)
             return
         }
         val selected = BooleanArray(products.size) { b?.products?.contains(products[it].id) == true }
@@ -913,7 +913,7 @@ class ManagementListFragment : Fragment(R.layout.fragment_list_with_fab) {
             .setPositiveButton("পরবর্তী") { _, _ ->
                 val chosenIds = products.filterIndexed { index, _ -> selected[index] }.map { it.id }
                 if (chosenIds.isEmpty()) {
-                    Toast.makeText(requireContext(), "কমপক্ষে একটি পণ্য বাছাই করুন।", Toast.LENGTH_LONG).show()
+                    viewModel.showMsg("কমপক্ষে একটি পণ্য বাছাই করুন।", true)
                     return@setPositiveButton
                 }
                 val box = formContainer()
@@ -1352,7 +1352,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             if (errors.isNotEmpty()) {
                 binding.tvSettingsHealth.text = "⚠ " + errors.first()
                 binding.tvSettingsHealth.setTextColor(android.graphics.Color.rgb(180, 65, 55))
-                Toast.makeText(requireContext(), errors.first(), Toast.LENGTH_LONG).show()
+                viewModel.showMsg(errors.first(), true)
                 return@setOnClickListener
             }
             val updated = viewModel.settings.value.copy(
