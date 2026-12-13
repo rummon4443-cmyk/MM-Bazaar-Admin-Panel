@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.util.Base64
 import com.mmbazaar.admin.data.model.*
 import com.mmbazaar.admin.data.remote.SupabaseClient
+import com.mmbazaar.admin.data.supplier.SupplierBalancePolicy
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -272,7 +273,7 @@ class AdminRepository(val client: SupabaseClient) {
     }
 
     suspend fun paySupplier(s: Supplier, amount: Double, note: String) {
-        if (amount <= 0 || amount > s.dueAmount) throw Exception("বাকির চেয়ে বেশি পেমেন্ট করা যাবে না")
+        if (amount <= 0 || amount > SupplierBalancePolicy.dueAmount(s.total_bill, s.total_paid)) throw Exception("বাকির চেয়ে বেশি পেমেন্ট করা যাবে না")
         val hist = s.payment_history + SupplierPaymentHistory(amount, note, AdminUtils.nowIso())
         val body = buildJsonObject {
             put("total_paid", s.total_paid + amount); put("payment_history", j.encodeToJsonElement(hist))
