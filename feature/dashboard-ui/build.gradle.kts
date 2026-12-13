@@ -37,7 +37,6 @@ dependencies {
     implementation(project(":feature:dashboard-domain"))
     implementation(project(":feature:supplier-domain"))
     implementation(project(":feature:finance-domain"))
-    implementation(project(":feature:finance-ui"))
     implementation(project(":feature:customer-domain"))
     implementation(project(":feature:inventory-domain"))
     implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
