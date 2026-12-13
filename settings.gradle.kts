@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral(); maven { url = uri("https://jitpack.io") } }
 }
 rootProject.name = "MMBazaarAdmin"
-include(":app")
+include(":app", ":core:model")
