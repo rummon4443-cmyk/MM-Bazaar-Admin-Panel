@@ -79,6 +79,7 @@ class AdminRepository(val client: SupabaseClient) {
     }
     suspend fun fetchSuppliers(): List<Supplier> = fetchAllRows("suppliers?select=*&order=created_at.desc")
     suspend fun fetchBanners(): List<Banner> = fetchAllRows("banners?select=*&order=sort_order.asc")
+    suspend fun fetchAds(): List<AdCampaign> = fetchAllRows("ads?select=*&order=sort_order.asc,created_at.desc")
     suspend fun fetchCoupons(): List<Coupon> = fetchAllRows("coupons?select=*&order=created_at.desc")
     suspend fun fetchBundles(): List<BundleOffer> = fetchAllRows("bundles?select=*&order=created_at.desc")
     suspend fun fetchUsers(): List<AppUser> = fetchAllRows("users?select=*&role=eq.customer&order=created_at.desc")
@@ -257,6 +258,10 @@ class AdminRepository(val client: SupabaseClient) {
         if (id == null) client.post("banners", payload.toString()) else client.patch("banners?id=eq.$id", payload.toString())
     }
     suspend fun deleteBanner(id: String) = client.delete("banners?id=eq.$id")
+    suspend fun saveAd(id: String?, payload: JsonObject) {
+        if (id == null) client.post("ads", payload.toString()) else client.patch("ads?id=eq.$id", payload.toString())
+    }
+    suspend fun deleteAd(id: String) = client.delete("ads?id=eq.$id")
 
     suspend fun saveCoupon(id: String?, code: String, payload: JsonObject) {
         if (id == null) {
