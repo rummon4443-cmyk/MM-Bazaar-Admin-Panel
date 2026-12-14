@@ -26,10 +26,11 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
-import com.mmbazaar.admin.presentation.R
+import com.mmbazaar.admin.feature.catalog.R as CatalogR
+import com.mmbazaar.admin.presentation.R as CoreR
 import com.mmbazaar.admin.data.model.Product
-import com.mmbazaar.admin.presentation.databinding.FragmentProductsBinding
-import com.mmbazaar.admin.presentation.databinding.ItemProductBinding
+import com.mmbazaar.admin.feature.catalog.databinding.FragmentProductsBinding
+import com.mmbazaar.admin.feature.catalog.databinding.ItemProductBinding
 import com.mmbazaar.admin.data.filter.ProductFilter
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.Job
@@ -39,7 +40,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
-class ProductsFragment : Fragment(R.layout.fragment_products) {
+class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
 
     private var _binding: FragmentProductsBinding? = null
     private val binding get() = _binding!!
@@ -192,8 +193,8 @@ class ProductsFragment : Fragment(R.layout.fragment_products) {
                 _, ids ->
 
             catalogViewModel.productFilter.value = when (ids.firstOrNull()) {
-                R.id.chipOut -> ProductFilter.OUT_OF_STOCK
-                R.id.chipOwn -> ProductFilter.OWN
+                CatalogR.id.chipOut -> ProductFilter.OUT_OF_STOCK
+                CatalogR.id.chipOwn -> ProductFilter.OWN
                 else -> ProductFilter.ALL
             }
         }
@@ -478,8 +479,8 @@ class ProductAdapter(
 
             ivProduct.load(item.image_url.takeIf { it.isNotBlank() }) {
                 crossfade(true)
-                placeholder(R.drawable.ic_logo_placeholder)
-                error(R.drawable.ic_logo_placeholder)
+                placeholder(CoreR.drawable.ic_logo_placeholder)
+                error(CoreR.drawable.ic_logo_placeholder)
             }
             ivProduct.contentDescription = "${item.title} পণ্যের ছবি, বড় করে দেখতে চাপ দিন"
 
