@@ -23,7 +23,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="⚠  ATTENTION REQUIRED"
-                            android:textColor="#1B304B"
+                            android:textColor="#FF3B1D9E"
                             android:textSize="12sp"
                             android:textStyle="bold"
                             android:letterSpacing="0.06" />
@@ -42,7 +42,7 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:background="#34465F" />
+                            android:background="#FFEAE5F5" />
                         <TextView
                             android:id="@+id/tvAlertLowStock"
                             android:layout_width="match_parent"
@@ -58,7 +58,7 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:background="#34465F" />
+                            android:background="#FFEAE5F5" />
                         <TextView
                             android:id="@+id/tvAlertSupplierDue"
                             android:layout_width="match_parent"
@@ -74,7 +74,7 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:background="#34465F" />
+                            android:background="#FFEAE5F5" />
                         <TextView
                             android:id="@+id/tvAlertBlocked"
                             android:layout_width="match_parent"
