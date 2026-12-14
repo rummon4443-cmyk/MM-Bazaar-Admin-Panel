@@ -8,7 +8,7 @@
         android:clipChildren="false"
         android:clipToPadding="false">
 
-        <FrameLayout
+        <eightbitlab.com.blurview.BlurView
             android:id="@+id/navSurface"
             android:layout_width="match_parent"
             android:layout_height="64dp"
@@ -58,7 +58,7 @@
                             android:textStyle="bold"
                             android:maxLines="1" />
                     </LinearLayout>
-                </FrameLayout>
+                </eightbitlab.com.blurview.BlurView>
 
                 <FrameLayout
                     android:id="@+id/navOrdersButton"
