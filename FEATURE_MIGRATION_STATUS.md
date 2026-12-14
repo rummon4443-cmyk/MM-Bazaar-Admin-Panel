@@ -2398,8 +2398,8 @@ Append a dated entry under **Work log / Handoff history** using this template:
   - The shared local-section navigation helper now repeats the role check as a defensive boundary.
 - Updated `core/model/src/test/kotlin/com/mmbazaar/admin/data/model/AdminAccessPolicyTest.kt` with role-policy assertions for Finance and own-inventory access.
 - Existing role policy remains authoritative; no role permissions or backend/RLS rules were broadened.
-- Verification: source-level change only. A Gradle run has not been started in this step, and APK packaging was not triggered.
-- Remaining: verify this change with the repository's module verification workflow; continue realtime/navigation edge-case and reference-image UI audit. Device/backend verification remains outstanding.
+- Verification: later confirmed by successful Run #49206138110, including the new access-control unit tests, app compile and APK packaging.
+- Remaining: continue realtime/navigation edge-case and reference-image UI audit. Device/backend verification remains outstanding.
 
 ## Owner-requested final verification and APK handoff
 
