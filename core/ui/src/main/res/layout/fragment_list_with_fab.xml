@@ -21,7 +21,7 @@
             app:cardBackgroundColor="@color/palette_navy"
             app:cardCornerRadius="22dp"
             app:cardElevation="2dp"
-            app:strokeColor="#66D4AF63"
+            app:strokeColor="@color/header_border_gold"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -68,7 +68,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:textColor="#D6DFEA"
+                        android:textColor="@color/text_soft_white"
                         android:textSize="12sp" />
                 </LinearLayout>
 
