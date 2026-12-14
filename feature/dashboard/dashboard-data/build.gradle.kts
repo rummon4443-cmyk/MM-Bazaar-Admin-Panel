@@ -14,5 +14,5 @@ dependencies {
     implementation(project(":feature:supplier:supplier-domain"))
     implementation(project(":feature:customer:customer-domain"))
     implementation(project(":feature:finance:finance-domain"))
-    implementation(project(":feature:operations-domain"))
+    implementation(project(":feature:operations:operations-domain"))
 }

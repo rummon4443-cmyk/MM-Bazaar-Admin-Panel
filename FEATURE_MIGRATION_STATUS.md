@@ -2472,3 +2472,44 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Inspect the push-triggered `Verify MM Bazaar Admin Modules` workflow run for this commit, fix any path/dependency failures, and update this log with the exact result.
 - Handoff note:
   - Do not trigger the APK workflow without separate explicit owner approval. The next contributor should start from the ending commit SHA and the verification run for this migration.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `main` / direct owner-requested maintenance step
+- Starting commit: `51f1c7ddf16ad8d78a2120e0f22deb5124449e6d`
+- Ending commit: to be recorded by this dependency-repair commit
+- Scope: Repair Gradle project references left behind by the Auth, Marketing and Operations nested directory move.
+- Changed files:
+  - `feature/auth/auth-data/build.gradle.kts` — corrected Auth domain project path.
+  - `feature/auth/auth-ui/build.gradle.kts` — corrected Auth domain project path.
+  - `feature/dashboard/dashboard-data/build.gradle.kts` — corrected Operations domain project path.
+  - `feature/marketing/marketing-data/build.gradle.kts` — corrected Marketing, Catalog domain project paths.
+  - `feature/marketing/marketing-ui/build.gradle.kts` — corrected Marketing domain project path.
+  - `feature/operations/operations-data/build.gradle.kts` — corrected Operations domain project path.
+  - `feature/operations/operations-ui/build.gradle.kts` — corrected Operations domain project path.
+  - `feature/settings/settings-data/build.gradle.kts` — corrected Orders, Catalog, Customer, Operations, Finance and Dashboard domain project paths.
+  - `FEATURE_MIGRATION_STATUS.md` — recorded the verification failure evidence, corrections and next phase boundary.
+- Completed:
+  - Identified the exact CI failure in Run #49208150870: Gradle could not resolve the old `:feature:auth-domain` project path from `:feature:auth:auth-data`.
+  - Audited feature Gradle scripts and replaced stale flat project paths with the corresponding nested paths.
+  - No Kotlin behavior, resource files, backend contracts or runtime logic changed.
+- In progress:
+  - Re-run module verification to validate the complete nested project graph.
+  - Plan the next bounded UI ownership step: extract the splash entry flow, keep Login UI/auth behavior inside Auth, keep MainActivity/navigation in the shell, and separate genuinely reusable buttons/fields/dialog/toast/theme primitives from feature-specific controls.
+- Pending / not changed:
+  - No APK was built or packaged.
+  - No Activity, layout, drawable, button implementation or UI resource was moved in this maintenance step.
+  - No database/Supabase behavior changed.
+- Architecture / dependency decisions:
+  - A button is a reusable design-system component, not a separate Gradle feature/module per instance. Each feature owns its button placement, click action, state and validation; only common visual primitives are shared.
+  - Splash is an app-entry feature; Auth owns login state and login presentation; admin-shell owns main app navigation/composition. These boundaries avoid cyclic dependencies.
+- Verification:
+  - Inspected GitHub Actions Run #49208150870 and its job log. It failed at Gradle configuration because of stale project references, before tests or Kotlin compilation ran.
+  - Verification after this repair: queued by the push; exact run result to be added after completion.
+  - APK build: Not run.
+- Risks / blockers:
+  - The shared `:core:ui` module still contains both shared design primitives and feature-specific layouts/resources. Moving those resources requires a resource-reference audit to avoid breaking IDs, themes and generated bindings.
+- Next action:
+  1. Confirm the nested module dependency graph with the push-triggered verification workflow; then start the isolated Splash/Auth/Shell UI ownership migration using the resource and manifest dependency audit.
+- Handoff note:
+  - The user requested a complete independent feature structure from Splash and Login through all app sections, including button-level behavior. Continue incrementally under `AGENTS.md`: reusable design primitives belong in a shared design-system module, feature-specific controls/state stay with their feature, and do not create a Gradle module for every individual button.
