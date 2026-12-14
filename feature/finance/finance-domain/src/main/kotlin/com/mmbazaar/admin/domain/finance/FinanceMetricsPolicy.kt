@@ -87,8 +87,8 @@ object FinanceMetricsPolicy {
     private fun normalizeSource(source: String?, orderSource: String?): OrderSource {
         val value = sequenceOf(source, orderSource)
             .filterNotNull()
-            .map(String::trim)
-            .firstOrNull(String::isNotEmpty)
+            .map { it.trim() }
+            .firstOrNull { it.isNotEmpty() }
             ?.lowercase()
             ?: return OrderSource.APP
 
