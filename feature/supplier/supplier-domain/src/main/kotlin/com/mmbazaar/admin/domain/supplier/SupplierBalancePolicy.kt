@@ -1,4 +1,4 @@
-package com.mmbazaar.admin.data.supplier
+package com.mmbazaar.admin.domain.supplier
 
 /** Pure supplier balance calculations, independent from Android and Supabase. */
 object SupplierBalancePolicy {

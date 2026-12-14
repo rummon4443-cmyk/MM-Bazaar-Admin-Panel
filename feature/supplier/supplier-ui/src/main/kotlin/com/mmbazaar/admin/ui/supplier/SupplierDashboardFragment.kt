@@ -26,7 +26,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.mmbazaar.admin.data.model.ResellhatSyncRun
 import com.mmbazaar.admin.data.model.Supplier
-import com.mmbazaar.admin.data.supplier.SupplierBalancePolicy
+import com.mmbazaar.admin.domain.supplier.SupplierBalancePolicy
 import kotlinx.serialization.json.*
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat

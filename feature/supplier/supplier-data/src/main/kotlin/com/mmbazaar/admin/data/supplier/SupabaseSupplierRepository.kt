@@ -8,7 +8,7 @@ import com.mmbazaar.admin.data.model.Supplier
 import com.mmbazaar.admin.data.model.SupplierPaymentHistory
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.domain.supplier.SupplierRepository
-import com.mmbazaar.admin.data.supplier.SupplierBalancePolicy
+import com.mmbazaar.admin.domain.supplier.SupplierBalancePolicy
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonNull
