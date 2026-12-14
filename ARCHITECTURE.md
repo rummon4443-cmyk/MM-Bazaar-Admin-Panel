@@ -64,11 +64,11 @@ Dashboard aggregation is composed in `:feature:dashboard-data` from the Orders, 
 
 ## Verification and remaining work
 
-The latest successful module verification is Run #105 (`49166061129`): module unit-test tasks and app Kotlin compilation completed successfully. This does not replace runtime/backend verification or visual comparison.
+The latest successful main-branch build is Run #49167308379 on commit `a1fa62ec9f145298355efd0928196da05808862d`: all configured module test tasks and `:app:compileDebugKotlin` passed, Debug APK assembly succeeded, and the `MM-ADMIN` artifact was uploaded. This does not replace runtime/backend verification or visual comparison.
 
 Still tracked in `FEATURE_MIGRATION_STATUS.md`:
 - Complete the audit of each feature's remaining realtime, role-specific and edge-case behavior.
 - Verify navigation/back-stack behavior and backend-dependent flows on a device.
 - Compare all feature screens, grids, forms, dialogs and toast presentation against `docs/design/primary-ui-reference.png`.
 - Finish the accepted nested feature module layout only through incremental, build-verified moves.
-- Keep PR #43 Draft until source migration, automated checks and regression review are complete.
+- PR #43 was merged into `main` on 2026-12-13 (merge commit `d3e38c82abbccfeed5b0ebb9f3bb4ac9ebf2cb11`). Any follow-up code changes must use a new branch and PR.
