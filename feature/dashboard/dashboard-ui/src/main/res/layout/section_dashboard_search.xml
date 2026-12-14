@@ -36,5 +36,5 @@
                         android:contentDescription="Filter"
                         android:padding="11dp"
                         android:src="@android:drawable/ic_menu_sort_by_size"
-                        app:tint="#FFF4EE" />
+                        app:tint="#E51D2B44" />
                 </LinearLayout>
