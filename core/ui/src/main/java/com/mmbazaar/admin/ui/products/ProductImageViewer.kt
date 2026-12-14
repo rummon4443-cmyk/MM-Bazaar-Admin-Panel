@@ -28,7 +28,8 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.Executors
 import com.mmbazaar.admin.util.AdminUtils
-import com.mmbazaar.admin.feature.catalog.databinding.DialogProductImageBinding
+import com.mmbazaar.admin.presentation.R
+import com.mmbazaar.admin.presentation.databinding.DialogProductImageBinding
 import kotlin.math.max
 import kotlin.math.min
 

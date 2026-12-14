@@ -36,12 +36,11 @@
 
 ## 2026-12-14 — Catalog image viewer ownership (stage 5)
 
-- Moved `ProductImageViewer.kt` and `dialog_product_image.xml` from `:core:ui` into `:feature:catalog:catalog-ui`, preserving the Kotlin package, class name, dialog view IDs, image zoom/pan gestures, image download behavior, permission request code and user-facing feedback.
-- Updated the generated ViewBinding import to the Catalog UI namespace and declared OkHttp directly in Catalog UI because the image viewer owns its HTTP download implementation.
-- Existing shared palette colors and `AdminUtils` remain in Core UI; Catalog UI continues to depend on Core UI for those genuinely shared resources/utilities.
-- `ProductsFragment` continues to call `ProductImageViewer(requireContext()).show(...)`; the same package is retained, so no call-site or navigation change is needed.
-- Updated `ARCHITECTURE.md` to record Catalog ownership and this status file as the migration source of truth.
-- Verification pending for this exact commit. No Supabase/backend contract, product CRUD behavior, image URL handling or business logic was intentionally changed. Device/runtime image download QA remains pending.
+- Audited `ProductImageViewer.kt` and `dialog_product_image.xml` as potential Catalog-owned resources, then attempted the move in commit `7a1717059dadffb924efb2a83684f4b2e6d7df25`.
+- GitHub Actions Run #49215901026 (Run #159) exposed a real cross-feature dependency: `OrdersFragment` also instantiates `ProductImageViewer`, so moving it into Catalog UI breaks Orders UI compilation (`Unresolved reference ProductImageViewer`).
+- Reverted that move in the current main commit and restored the viewer/layout to `:core:ui` as a shared UI component used by both Orders and Catalog. Removed the unnecessary Catalog-only OkHttp dependency.
+- This is an intentional shared-component exception, not an incomplete feature extraction. Do not move the viewer into a single feature unless a stable shared image-viewer contract/module is introduced and both call sites are migrated.
+- Verification of the corrective commit is pending. Image download/zoom device QA remains pending.
 
 ## 2026-12-14 — Nested application-shell migration
 
