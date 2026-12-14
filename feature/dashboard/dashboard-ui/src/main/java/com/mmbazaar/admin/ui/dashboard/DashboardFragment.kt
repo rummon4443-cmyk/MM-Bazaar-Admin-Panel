@@ -519,10 +519,10 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             Triple(sections.statOrders, "#092F67", "#20A5FF"),
             Triple(sections.statProfit, "#07543F", "#20E69A"),
             Triple(sections.statPending, "#50340B", "#FFC928"),
-            Triple(sections.statExpense, "#30205F", "#A78BFA"),
+            Triple(sections.statExpense, "#123B63", "#60A5FA"),
             Triple(sections.statSupplierDue, "#064C59", "#19D5E8"),
             Triple(sections.statUsers, "#103C72", "#38BDF8"),
-            Triple(sections.statBlocked, "#57152F", "#FF4D83")
+            Triple(sections.statBlocked, "#4A1D2B", "#F87171")
         )
         themedCards.forEach { (cardBinding, background, accent) ->
             val card = cardBinding.root as? MaterialCardView ?: return@forEach
@@ -1014,7 +1014,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 when {
                     previousRevenue > 0.0 && currentRevenue >= previousRevenue -> Color.rgb(36, 126, 82)
                     previousRevenue > 0.0 -> Color.rgb(176, 62, 67)
-                    else -> Color.rgb(139, 113, 104)
+                    else -> Color.rgb(148, 163, 184)
                 }
             )
         } else {
