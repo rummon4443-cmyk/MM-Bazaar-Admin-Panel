@@ -13,9 +13,9 @@
         android:layout_marginTop="10dp"
         android:layout_marginEnd="12dp"
         app:cardBackgroundColor="@color/palette_navy"
-        app:cardCornerRadius="22dp"
+        app:cardCornerRadius="16dp"
         app:cardElevation="2dp"
-        app:strokeColor="#66D4AF63"
+        app:strokeColor="#66FFFFFF"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -79,7 +79,7 @@
                     android:textColor="@color/palette_ivory"
                     android:textSize="11sp"
                     app:cornerRadius="11dp"
-                    app:strokeColor="#66D4AF63" />
+                    app:strokeColor="#66FFFFFF" />
             </LinearLayout>
 
             <com.google.android.material.textfield.TextInputLayout
