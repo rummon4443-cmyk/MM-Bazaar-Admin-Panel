@@ -18,6 +18,16 @@
 
 # Feature Migration Status
 
+## 2026-12-14 — Dashboard premium dark/glass visual pass (stage 18; verification pending)
+
+- Applied a deep-navy gradient background and dark card surfaces across Dashboard section layouts; adjusted card headings, secondary text, borders and analytics chart labels for contrast. Existing section IDs, values, actions and ViewModel bindings are retained.
+- Dashboard section rendering continues to use the existing 15 section XML layouts with one DashboardSectionAdapter instance per section inside ConcatAdapter. Dashboard remains three Gradle modules (dashboard-ui, dashboard-domain, dashboard-data); these are not 15 separate Gradle feature modules.
+- Existing Dashboard ViewModel runs orders, products, suppliers, users, chats, expenses and finance fetches as separate child jobs, catches each fetch failure independently, and exposes per-source loading/error state. Recent Activity is loaded by its own ActivityLogViewModel.
+- Recent Activity and Recent Expenses remain RecyclerView-backed and retain their existing client-side incremental page controls (10 activity rows and 5 expense rows per page). Backend cursor/page pagination has not been introduced because no cursor-based repository/API contract was verified.
+- Extracted Shell's existing bottom navigation surface into view_bottom_navigation.xml; MainActivity now binds the included component. Preserved existing destination IDs, permission checks, fragment transactions, back-stack handling and click listeners. Restyled the surface to dark glass, selected tint to cyan, and center Dashboard action to a circular cyan/blue floating control. The center control still opens Dashboard; it was not changed into a new sales action.
+- No Supabase/API, authentication, repository, business, financial or navigation behavior changes were intended. No APK was built. GitHub Actions verification and visual/device QA are pending for this set of commits.
+
+
 ## 2026-12-14 — Dashboard feature independence (CI fix submitted; verification pending)
 
 - Removed Dashboard UI's direct dependency on `:core:state`; Dashboard no longer obtains shell identity, role, access checks or global feedback through `AdminSessionViewModel`. The shell exposes those operations through `AdminNavigator` and remains the authorization/navigation owner.
