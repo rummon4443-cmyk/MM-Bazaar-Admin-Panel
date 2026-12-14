@@ -30,6 +30,36 @@ import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.google.android.material.button.MaterialButton
 import com.mmbazaar.admin.feature.dashboard.R as DashboardR
+import com.mmbazaar.admin.feature.dashboard.sections.search.R as SearchR
+import com.mmbazaar.admin.feature.dashboard.sections.businessheader.R as BusinessHeaderR
+import com.mmbazaar.admin.feature.dashboard.sections.metrics.R as MetricsR
+import com.mmbazaar.admin.feature.dashboard.sections.executive.R as ExecutiveR
+import com.mmbazaar.admin.feature.dashboard.sections.analytics.R as AnalyticsR
+import com.mmbazaar.admin.feature.dashboard.sections.alerts.R as AlertsR
+import com.mmbazaar.admin.feature.dashboard.sections.inventory.R as InventoryR
+import com.mmbazaar.admin.feature.dashboard.sections.customers.R as CustomersR
+import com.mmbazaar.admin.feature.dashboard.sections.finance.R as FinanceR
+import com.mmbazaar.admin.feature.dashboard.sections.livereport.R as LiveReportR
+import com.mmbazaar.admin.feature.dashboard.sections.insights.R as InsightsR
+import com.mmbazaar.admin.feature.dashboard.sections.activity.R as ActivityR
+import com.mmbazaar.admin.feature.dashboard.sections.reportcenter.R as ReportCenterR
+import com.mmbazaar.admin.feature.dashboard.sections.expensesummary.R as ExpenseSummaryR
+import com.mmbazaar.admin.feature.dashboard.sections.recentexpenses.R as RecentExpensesR
+import com.mmbazaar.admin.feature.dashboard.sections.search.SearchSectionAdapter
+import com.mmbazaar.admin.feature.dashboard.sections.businessheader.BusinessHeaderSectionAdapter
+import com.mmbazaar.admin.feature.dashboard.sections.metrics.MetricsSectionAdapter
+import com.mmbazaar.admin.feature.dashboard.sections.executive.ExecutiveSectionAdapter
+import com.mmbazaar.admin.feature.dashboard.sections.analytics.AnalyticsSectionAdapter
+import com.mmbazaar.admin.feature.dashboard.sections.alerts.AlertsSectionAdapter
+import com.mmbazaar.admin.feature.dashboard.sections.inventory.InventorySectionAdapter
+import com.mmbazaar.admin.feature.dashboard.sections.customers.CustomersSectionAdapter
+import com.mmbazaar.admin.feature.dashboard.sections.finance.FinanceSectionAdapter
+import com.mmbazaar.admin.feature.dashboard.sections.livereport.LiveReportSectionAdapter
+import com.mmbazaar.admin.feature.dashboard.sections.insights.InsightsSectionAdapter
+import com.mmbazaar.admin.feature.dashboard.sections.activity.ActivitySectionAdapter
+import com.mmbazaar.admin.feature.dashboard.sections.reportcenter.ReportCenterSectionAdapter
+import com.mmbazaar.admin.feature.dashboard.sections.expensesummary.ExpenseSummarySectionAdapter
+import com.mmbazaar.admin.feature.dashboard.sections.recentexpenses.RecentExpensesSectionAdapter
 import com.mmbazaar.admin.data.model.Expense
 import com.mmbazaar.admin.data.model.DashboardCustomerInsightsMapper
 import com.mmbazaar.admin.data.model.DashboardFinanceMetricsPolicy
@@ -78,26 +108,29 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentDashboardBinding.bind(view)
  val sectionLayouts = listOf(
- DashboardR.layout.section_dashboard_search,
- DashboardR.layout.section_dashboard_business_header,
- DashboardR.layout.section_dashboard_metrics,
- DashboardR.layout.section_dashboard_executive,
- DashboardR.layout.section_dashboard_analytics,
- DashboardR.layout.section_dashboard_alerts,
- DashboardR.layout.section_dashboard_inventory,
- DashboardR.layout.section_dashboard_customers,
- DashboardR.layout.section_dashboard_finance,
- DashboardR.layout.section_dashboard_live_report,
- DashboardR.layout.section_dashboard_insights,
- DashboardR.layout.section_dashboard_activity,
- DashboardR.layout.section_dashboard_report_center,
- DashboardR.layout.section_dashboard_expense_summary,
- DashboardR.layout.section_dashboard_recent_expenses
+ SearchR.layout.section_search, BusinessHeaderR.layout.section_business_header,
+ MetricsR.layout.section_metrics, ExecutiveR.layout.section_executive,
+ AnalyticsR.layout.section_analytics, AlertsR.layout.section_alerts,
+ InventoryR.layout.section_inventory, CustomersR.layout.section_customers,
+ FinanceR.layout.section_finance, LiveReportR.layout.section_live_report,
+ InsightsR.layout.section_insights, ActivityR.layout.section_activity,
+ ReportCenterR.layout.section_report_center, ExpenseSummaryR.layout.section_expense_summary,
+ RecentExpensesR.layout.section_recent_expenses
  )
  val inflater = LayoutInflater.from(requireContext())
  val sectionRoots = sectionLayouts.map { inflater.inflate(it, binding.rvDashboardSections, false) }
  _sections = DashboardSectionViews(sectionRoots)
- binding.rvDashboardSections.apply { layoutManager = LinearLayoutManager(requireContext()); adapter = ConcatAdapter(sectionRoots.map(::DashboardSectionAdapter)); setHasFixedSize(false) }
+ val sectionAdapters: List<RecyclerView.Adapter<out RecyclerView.ViewHolder>> = listOf(
+ SearchSectionAdapter(sectionRoots[0]), BusinessHeaderSectionAdapter(sectionRoots[1]),
+ MetricsSectionAdapter(sectionRoots[2]), ExecutiveSectionAdapter(sectionRoots[3]),
+ AnalyticsSectionAdapter(sectionRoots[4]), AlertsSectionAdapter(sectionRoots[5]),
+ InventorySectionAdapter(sectionRoots[6]), CustomersSectionAdapter(sectionRoots[7]),
+ FinanceSectionAdapter(sectionRoots[8]), LiveReportSectionAdapter(sectionRoots[9]),
+ InsightsSectionAdapter(sectionRoots[10]), ActivitySectionAdapter(sectionRoots[11]),
+ ReportCenterSectionAdapter(sectionRoots[12]), ExpenseSummarySectionAdapter(sectionRoots[13]),
+ RecentExpensesSectionAdapter(sectionRoots[14])
+ )
+ binding.rvDashboardSections.apply { layoutManager = LinearLayoutManager(requireContext()); adapter = ConcatAdapter(sectionAdapters); setHasFixedSize(false) }
         runDashboardSafely("header setup") {
             binding.dashboardHeader.headerCard.setBackgroundResource(DashboardR.drawable.bg_dashboard_header)
             binding.dashboardHeader.tvAdminBadge.text = "♛  ${navigator?.adminRoleLabel ?: "Admin"}"
@@ -700,18 +733,18 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
 
     private fun setupDashboardCustomization() {
         val widgets = listOf(
-            Triple("executive", DashboardR.id.cardExecutive, "Executive overview"),
-            Triple("analytics", DashboardR.id.cardAnalytics, "Sales analytics"),
-            Triple("alerts", DashboardR.id.cardSmartAlerts, "Smart alerts"),
-            Triple("inventory", DashboardR.id.cardInventory, "Inventory intelligence"),
-            Triple("customers", DashboardR.id.cardCustomers, "Customer intelligence"),
-            Triple("finance", DashboardR.id.cardFinance, "Financial intelligence"),
-            Triple("live", DashboardR.id.cardLiveReport, "Live report"),
-            Triple("insight", DashboardR.id.cardBusinessInsight, "Business insight"),
-            Triple("activity", DashboardR.id.cardActivity, "Recent activity"),
-            Triple("report", DashboardR.id.cardReportCenter, "Report center"),
-            Triple("expense", DashboardR.id.cardExpenseSummary, "Expense entry"),
-            Triple("recent_expense", DashboardR.id.cardRecentExpenses, "Recent expenses")
+            Triple("executive", ExecutiveR.id.cardExecutive, "Executive overview"),
+            Triple("analytics", AnalyticsR.id.cardAnalytics, "Sales analytics"),
+            Triple("alerts", AlertsR.id.cardSmartAlerts, "Smart alerts"),
+            Triple("inventory", InventoryR.id.cardInventory, "Inventory intelligence"),
+            Triple("customers", CustomersR.id.cardCustomers, "Customer intelligence"),
+            Triple("finance", FinanceR.id.cardFinance, "Financial intelligence"),
+            Triple("live", LiveReportR.id.cardLiveReport, "Live report"),
+            Triple("insight", InsightsR.id.cardBusinessInsight, "Business insight"),
+            Triple("activity", ActivityR.id.cardActivity, "Recent activity"),
+            Triple("report", ReportCenterR.id.cardReportCenter, "Report center"),
+            Triple("expense", ExpenseSummaryR.id.cardExpenseSummary, "Expense entry"),
+            Triple("recent_expense", RecentExpensesR.id.cardRecentExpenses, "Recent expenses")
         )
         val prefs = requireContext().getSharedPreferences("dashboard_widgets", 0)
         sections.btnDashboardCustomize.setOnClickListener { anchor ->
@@ -739,18 +772,18 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     private fun applyDashboardWidgetPreferences() {
         val prefs = requireContext().getSharedPreferences("dashboard_widgets", 0)
         listOf(
-            "executive" to DashboardR.id.cardExecutive,
-            "analytics" to DashboardR.id.cardAnalytics,
-            "alerts" to DashboardR.id.cardSmartAlerts,
-            "inventory" to DashboardR.id.cardInventory,
-            "customers" to DashboardR.id.cardCustomers,
-            "finance" to DashboardR.id.cardFinance,
-            "live" to DashboardR.id.cardLiveReport,
-            "insight" to DashboardR.id.cardBusinessInsight,
-            "activity" to DashboardR.id.cardActivity,
-            "report" to DashboardR.id.cardReportCenter,
-            "expense" to DashboardR.id.cardExpenseSummary,
-            "recent_expense" to DashboardR.id.cardRecentExpenses
+            "executive" to ExecutiveR.id.cardExecutive,
+            "analytics" to AnalyticsR.id.cardAnalytics,
+            "alerts" to AlertsR.id.cardSmartAlerts,
+            "inventory" to InventoryR.id.cardInventory,
+            "customers" to CustomersR.id.cardCustomers,
+            "finance" to FinanceR.id.cardFinance,
+            "live" to LiveReportR.id.cardLiveReport,
+            "insight" to InsightsR.id.cardBusinessInsight,
+            "activity" to ActivityR.id.cardActivity,
+            "report" to ReportCenterR.id.cardReportCenter,
+            "expense" to ExpenseSummaryR.id.cardExpenseSummary,
+            "recent_expense" to RecentExpensesR.id.cardRecentExpenses
         ).forEach { (key, id) ->
             sections.findView<View>(id)?.visibility =
                 if (prefs.getBoolean(key, true)) View.VISIBLE else View.GONE

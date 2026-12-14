@@ -13,6 +13,9 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
+    implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
+    implementation("com.google.android.material:material:1.12.0")
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation(project(":core:model"))
     implementation(project(":feature:dashboard:dashboard-domain"))
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
