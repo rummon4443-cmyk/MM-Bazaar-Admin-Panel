@@ -7,7 +7,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="13dp"
                     app:cardBackgroundColor="#FFFFFFFF"
-                    app:cardCornerRadius="17dp"
+                    app:cardCornerRadius="16dp"
                     app:cardElevation="3dp"
                     app:strokeColor="#FFE7E1F5"
                     app:strokeWidth="1dp">
