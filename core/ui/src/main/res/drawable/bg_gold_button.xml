@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#55FFFFFF">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:type="linear" android:angle="0" android:startColor="@color/palette_gold" android:centerColor="@color/palette_gold" android:endColor="@color/palette_emerald" />
+            <corners android:radius="20dp" />
+            <stroke android:width="1dp" android:color="@color/palette_mint" />
+        </shape>
+    </item>
+</ripple>

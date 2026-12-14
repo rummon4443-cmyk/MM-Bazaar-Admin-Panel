@@ -1,0 +1,296 @@
+package com.mmbazaar.admin.ui
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import android.view.ViewGroup
+import android.util.Log
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.FragmentManager
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.snackbar.Snackbar
+import com.mmbazaar.admin.presentation.R
+import com.mmbazaar.admin.data.model.AdminRole
+import com.mmbazaar.admin.presentation.databinding.ActivityMainBinding
+import com.mmbazaar.admin.util.AdminUtils
+import com.mmbazaar.admin.ui.dashboard.DashboardFragment
+import com.mmbazaar.admin.data.remote.SupabaseClient
+import com.mmbazaar.admin.ui.auth.AuthViewModel
+import com.mmbazaar.admin.ui.orders.OrdersViewModel
+import com.mmbazaar.admin.ui.products.CatalogViewModel
+import com.mmbazaar.admin.ui.orders.OrdersFragment
+import com.mmbazaar.admin.ui.products.ProductsFragment
+import com.mmbazaar.admin.ui.products.CategoryManagementFragment
+import com.mmbazaar.admin.ui.orders.RefundManagementFragment
+import com.mmbazaar.admin.ui.marketing.MarketingManagementFragment
+import com.mmbazaar.admin.ui.staff.OperationsListFragment
+import com.mmbazaar.admin.ui.customers.CustomerListFragment
+import com.mmbazaar.admin.ui.finance.FinanceFragment
+import com.mmbazaar.admin.ui.supplier.SupplierListFragment
+import com.mmbazaar.admin.ui.inventory.OwnInventoryFragment
+import com.mmbazaar.admin.ui.sections.SectionsFragment
+import com.mmbazaar.admin.ui.settings.SettingsFragment
+import com.mmbazaar.admin.ui.settings.TogglesFragment
+import kotlinx.coroutines.launch
+
+class MainActivity : AppCompatActivity(), AdminNavigator {
+
+    private companion object {
+        val CUSTOMER_SECTION_KEYS = setOf("users", "reviews", "chats")
+    }
+
+    private lateinit var binding: ActivityMainBinding
+    private val viewModel: AdminSessionViewModel by viewModels()
+    private val authViewModel: AuthViewModel by viewModels()
+    private val ordersViewModel: OrdersViewModel by viewModels()
+    private val catalogViewModel: CatalogViewModel by viewModels()
+    private lateinit var realtimeClient: SupabaseClient
+    private var lastBackTime = 0L
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        realtimeClient = SupabaseClient(applicationContext)
+
+        Log.i("MMAdminStartup", "MainActivity onCreate: begin")
+        try {
+            setupBottomNavCurvedShape()
+            viewModel.adminName.value = intent.getStringExtra("ADMIN_NAME") ?: "Super Admin"
+            val role = AdminRole.from(intent.getStringExtra("ADMIN_ROLE") ?: "admin")
+            viewModel.adminRole.value = role
+        } catch (error: Exception) {
+            Log.e("MMAdminStartup", "MainActivity view initialization failed", error)
+            AdminUtils.showFeedback(binding.root, "অ্যাপ শুরু করা যায়নি: " + (error.localizedMessage ?: "unknown error"), true)
+            finish()
+            return
+        }
+
+        // Bottom navigation. The center floating capsule selects the Dashboard item.
+        binding.bottomNav.setOnItemSelectedListener { item ->
+            val requiredFeature = when (item.itemId) {
+                R.id.nav_orders -> "orders"
+                R.id.nav_products -> "products"
+                R.id.nav_settings -> "settings"
+                else -> null
+            }
+            if (requiredFeature != null && !viewModel.isSectionAllowed(requiredFeature)) {
+                AdminUtils.showFeedback(binding.root, "এই সেকশন ব্যবহারের অনুমতি আপনার নেই", true)
+                return@setOnItemSelectedListener false
+            }
+            updateCustomNavSelection(item.itemId)
+            supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+            val frag = when (item.itemId) {
+                R.id.nav_dash -> DashboardFragment()
+                R.id.nav_orders -> OrdersFragment()
+                R.id.nav_products -> ProductsFragment.newInstance(false)
+                R.id.nav_sections -> SectionsFragment()
+                R.id.nav_settings -> SettingsFragment()
+                else -> return@setOnItemSelectedListener false
+            }
+            try {
+                Log.i("MMAdminStartup", "Opening fragment: ${frag::class.java.simpleName}")
+                supportFragmentManager.beginTransaction()
+                    .replace(R.id.fragmentContainer, frag)
+                    .commitNow()
+                Log.i("MMAdminStartup", "Fragment opened: ${frag::class.java.simpleName}")
+            } catch (error: Exception) {
+                Log.e("MMAdminStartup", "Fragment open failed: ${frag::class.java.simpleName}", error)
+                AdminUtils.showFeedback(binding.root, "পেজ খুলতে সমস্যা হয়েছে: " + (error.localizedMessage ?: "unknown error"), true)
+                return@setOnItemSelectedListener false
+            }
+            true
+        }
+        binding.navDashboardButton.setOnClickListener {
+            binding.bottomNav.selectedItemId = R.id.nav_dash
+        }
+        binding.navProductsButton.setOnClickListener {
+            binding.bottomNav.selectedItemId = R.id.nav_products
+        }
+        binding.navOrdersButton.setOnClickListener {
+            binding.bottomNav.selectedItemId = R.id.nav_orders
+        }
+        binding.navSectionsButton.setOnClickListener {
+            binding.bottomNav.selectedItemId = R.id.nav_sections
+        }
+        binding.navSettingsButton.setOnClickListener {
+            binding.bottomNav.selectedItemId = R.id.nav_settings
+        }
+        // Always open on Dashboard when the activity is created.
+        updateCustomNavSelection(R.id.nav_dash)
+        binding.bottomNav.selectedItemId = R.id.nav_dash
+        Log.i("MMAdminStartup", "Initial Dashboard transaction requested")
+        realtimeClient.connectRealtime(lifecycleScope) { }
+        Log.i("MMAdminStartup", "Realtime transport started")
+
+        // Global toast/snackbar
+        lifecycleScope.launch {
+            viewModel.toastEvent.collect { (msg, isErr) ->
+                AdminUtils.showFeedback(binding.root, msg, isErr)
+            }
+        }
+
+        // Back press
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (supportFragmentManager.backStackEntryCount > 0) {
+                    supportFragmentManager.popBackStack()
+                } else if (binding.bottomNav.selectedItemId != R.id.nav_dash) {
+                    binding.bottomNav.selectedItemId = R.id.nav_dash
+                } else {
+                    val now = System.currentTimeMillis()
+                    if (now - lastBackTime < 2000) finish()
+                    else {
+                        lastBackTime = now
+                        AdminUtils.showFeedback(binding.root, "বের হতে আবার ব্যাক চাপুন")
+                    }
+                }
+            }
+        })
+    }
+
+    private fun updateCustomNavSelection(selectedId: Int) {
+        val gold = getColor(R.color.palette_gold)
+        val white = android.graphics.Color.WHITE
+        binding.navProductsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == R.id.nav_products) gold else white)
+        binding.navProductsLabel.setTextColor(if (selectedId == R.id.nav_products) gold else white)
+        binding.navOrdersIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == R.id.nav_orders) gold else white)
+        binding.navOrdersLabel.setTextColor(if (selectedId == R.id.nav_orders) gold else white)
+        binding.navSectionsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == R.id.nav_sections) gold else white)
+        binding.navSectionsLabel.setTextColor(if (selectedId == R.id.nav_sections) gold else white)
+        binding.navSettingsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == R.id.nav_settings) gold else white)
+        binding.navSettingsLabel.setTextColor(if (selectedId == R.id.nav_settings) gold else white)
+    }
+
+    private fun setupBottomNavCurvedShape() {
+        binding.bottomNav.setItemActiveIndicatorEnabled(false)
+        val density = resources.displayMetrics.density
+        val cornerRadiusPx = 26f * density
+        val centerBumpHeightPx = 30f * density
+        val centerBumpHalfWidthPx = 58f * density
+
+        val navDrawable = CurvedBottomNavDrawable(
+            fillColor = getColor(R.color.palette_navy),
+            cornerRadiusPx = cornerRadiusPx,
+            centerBumpHeightPx = centerBumpHeightPx,
+            centerBumpHalfWidthPx = centerBumpHalfWidthPx,
+            borderColor = getColor(R.color.palette_gold),
+            borderWidthPx = 1.2f * density
+        )
+        binding.navSurface.background = navDrawable
+
+        binding.navSurface.post {
+            binding.navSurface.clipChildren = false
+            binding.navSurface.clipToPadding = false
+        }
+    }
+
+    override fun openOrders(backStackName: String) {
+        if (!viewModel.isSectionAllowed("orders")) return
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, OrdersFragment())
+            .addToBackStack(backStackName)
+            .commit()
+    }
+
+    override fun openOrdersWithFilter(status: String, backStackName: String) {
+        if (!viewModel.isSectionAllowed("orders")) return
+        ordersViewModel.orderStatusFilter.value = status
+        ordersViewModel.orderSearchQuery.value = ""
+        openOrders(backStackName)
+    }
+
+    override fun openOrdersSearch(query: String, backStackName: String) {
+        if (!viewModel.isSectionAllowed("orders")) return
+        ordersViewModel.orderSearchQuery.value = query
+        openOrders(backStackName)
+    }
+
+    override fun openProductsSearch(query: String, backStackName: String) {
+        if (!viewModel.isSectionAllowed("products")) return
+        catalogViewModel.productSearchQuery.value = query
+        openProducts(backStackName)
+    }
+
+    override fun openProducts(backStackName: String) {
+        if (!viewModel.isSectionAllowed("products")) return
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, ProductsFragment.newInstance(false))
+            .addToBackStack(backStackName)
+            .commit()
+    }
+
+    override fun openOwnProducts(backStackName: String) {
+        if (!viewModel.isSectionAllowed("ownproducts")) return
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, ProductsFragment.newInstance(true))
+            .addToBackStack(backStackName)
+            .commit()
+    }
+
+    override fun openFinance(backStackName: String) {
+        if (!viewModel.isSectionAllowed("finance")) return
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, FinanceFragment())
+            .addToBackStack(backStackName)
+            .commit()
+    }
+
+    override fun openManagement(key: String, backStackName: String) {
+        if (!viewModel.isSectionAllowed(key)) return
+        val destination = when {
+            key in CUSTOMER_SECTION_KEYS -> CustomerListFragment.newInstance(key)
+            key == "dropship" -> SupplierListFragment()
+            key == "staff" || key == "activity" -> OperationsListFragment.newInstance(key)
+            else -> return
+        }
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, destination)
+            .addToBackStack(backStackName)
+            .commit()
+    }
+
+    override fun openSection(key: String) {
+        if (!viewModel.isSectionAllowed(key)) return
+        when (key) {
+            "orders" -> openOrders("section-orders")
+            "products" -> openProducts("section-products")
+            "categories" -> openLocalSection(CategoryManagementFragment(), key)
+            "refunds" -> openLocalSection(RefundManagementFragment(), key)
+            "banners", "ads", "coupons", "bundles" -> openLocalSection(MarketingManagementFragment.newInstance(key), key)
+            "ownproducts" -> openLocalSection(OwnInventoryFragment(), key)
+            "settings" -> openLocalSection(SettingsFragment(), key)
+            "toggles" -> openLocalSection(TogglesFragment(), key)
+            else -> openManagement(key, "section-$key")
+        }
+    }
+
+    private fun openLocalSection(fragment: androidx.fragment.app.Fragment, key: String) {
+        if (!viewModel.isSectionAllowed(key)) return
+        supportFragmentManager.beginTransaction()
+            .setReorderingAllowed(true)
+            .replace(R.id.fragmentContainer, fragment)
+            .addToBackStack("section-$key")
+            .commit()
+    }
+
+    override fun openMessages() {
+        openManagement("chats", "messages")
+    }
+
+    override fun onDestroy() {
+        if (::realtimeClient.isInitialized) realtimeClient.disconnectRealtime()
+        super.onDestroy()
+    }
+
+    override fun doLogout() {
+        lifecycleScope.launch {
+            realtimeClient.disconnectRealtime()
+            authViewModel.signOut()
+            startActivity(Intent().setClassName(packageName, "com.mmbazaar.admin.ui.LoginActivity"))
+            finish()
+        }
+    }
+}

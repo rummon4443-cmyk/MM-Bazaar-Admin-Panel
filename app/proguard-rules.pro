@@ -1,0 +1,4 @@
+-keepattributes *Annotation*,InnerClasses
+-dontnote kotlinx.serialization.AnnotationsKt
+-keep,includedescriptorclasses class com.mmbazaar.admin.data.model.**$$serializer { *; }
+-keepclassmembers class com.mmbazaar.admin.data.model.** { *** Companion; }

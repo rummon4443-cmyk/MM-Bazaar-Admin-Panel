@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="150dp"
+    android:viewportWidth="360"
+    android:viewportHeight="150">
+
+    <!-- Deep emerald base -->
+    <path
+        android:fillColor="#083D32"
+        android:pathData="M0,0 H360 V150 H0 Z" />
+
+    <!-- Main emerald wave -->
+    <path
+        android:fillColor="#126447"
+        android:pathData="M0,0 H360 V94
+            C310,112 270,82 220,96
+            C165,112 130,132 78,112
+            C45,100 22,105 0,116 Z" />
+
+    <!-- Upper soft green layer -->
+    <path
+        android:fillColor="#176B50"
+        android:pathData="M0,0 H360 V48
+            C310,65 275,45 230,57
+            C170,75 135,82 85,62
+            C50,49 24,60 0,72 Z" />
+
+    <!-- Lower dark wave depth -->
+    <path
+        android:fillColor="#073F32"
+        android:pathData="M0,116
+            C45,100 75,126 125,126
+            C190,126 220,96 275,103
+            C315,108 338,112 360,94
+            V150 H0 Z" />
+
+    <!-- Fine golden wave outline -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#E5C987"
+        android:strokeWidth="1.5"
+        android:pathData="M0,116
+            C45,100 75,126 125,126
+            C190,126 220,96 275,103
+            C315,108 338,112 360,94" />
+
+    <!-- Subtle secondary gold accent -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#66E5C987"
+        android:strokeWidth="0.8"
+        android:pathData="M0,72
+            C50,49 85,70 130,73
+            C195,78 235,48 290,57
+            C320,62 340,55 360,48" />
+
+</vector>

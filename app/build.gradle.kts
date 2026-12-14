@@ -1,0 +1,59 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "com.mmbazaar.admin"
+    compileSdk = 35
+    defaultConfig {
+        applicationId = "com.mmbazaar.admin"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = 1
+        versionName = "2.0"
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+}
+
+dependencies {
+    implementation(project(":feature:admin-shell-ui"))
+    implementation(project(":feature:splash:splash-ui"))
+    implementation(project(":feature:auth:auth-domain"))
+    implementation(project(":feature:auth:auth-data"))
+    implementation(project(":core:state"))
+    implementation(project(":core:model"))
+    implementation(project(":core:data"))
+    implementation(project(":feature:dashboard:dashboard-domain"))
+    implementation(project(":feature:dashboard:dashboard-data"))
+    implementation(project(":feature:finance:finance-domain"))
+    implementation(project(":feature:marketing:marketing-domain"))
+    implementation(project(":feature:marketing:marketing-data"))
+    implementation(project(":feature:finance:finance-data"))
+    implementation(project(":feature:orders:orders-data"))
+    implementation(project(":feature:customer:customer-domain"))
+    implementation(project(":feature:catalog:catalog-domain"))
+    implementation(project(":feature:catalog:catalog-data"))
+    implementation(project(":feature:inventory:inventory-domain"))
+    implementation(project(":feature:inventory:inventory-data"))
+    implementation(project(":feature:orders:orders-domain"))
+    implementation(project(":feature:supplier:supplier-domain"))
+    implementation(project(":feature:supplier:supplier-data"))
+    implementation(project(":feature:customer:customer-data"))
+    implementation(project(":feature:operations:operations-domain"))
+    implementation(project(":feature:operations:operations-data"))
+    implementation(project(":feature:settings:settings-domain"))
+    implementation(project(":feature:settings:settings-data"))
+    implementation("com.google.android.material:material:1.12.0")
+    testImplementation("junit:junit:4.13.2")
+}

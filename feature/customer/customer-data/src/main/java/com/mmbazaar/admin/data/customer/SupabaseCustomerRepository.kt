@@ -1,0 +1,171 @@
+package com.mmbazaar.admin.data.customer
+
+import com.mmbazaar.admin.data.model.*
+import com.mmbazaar.admin.data.remote.SupabaseClient
+import com.mmbazaar.admin.domain.customer.CustomerRepository
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.*
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+
+/**
+ * Customer-owned Supabase implementation. The REST paths, RPC signatures,
+ * payload keys, cache writes and chat side effects preserve AdminRepository behavior.
+ */
+class SupabaseCustomerRepository(
+    private val client: SupabaseClient
+) : CustomerRepository {
+    private val json = client.json
+
+    private suspend inline fun <reified T> fetchAllRows(path: String): List<T> {
+        val pageSize = 500
+        val all = mutableListOf<T>()
+        var offset = 0
+        while (true) {
+            val raw = client.get(path, "$offset-${offset + pageSize - 1}")
+            val page = json.decodeFromString<List<T>>(raw)
+            all.addAll(page)
+            if (page.size < pageSize) break
+            offset += pageSize
+        }
+        return all
+    }
+
+    override suspend fun fetchCustomerOrders(): List<Order> {
+        val all = fetchAllRows<Order>("rpc/admin_get_orders?select=*")
+        client.saveCache("orders", json.encodeToString(all))
+        return all
+    }
+
+    override suspend fun fetchCustomerProducts(): List<Product> {
+        val all = fetchAllRows<Product>("rpc/admin_get_products")
+        client.saveCache("products", json.encodeToString(all))
+        return all
+    }
+
+    override suspend fun fetchCustomerSettings(): GlobalSettings {
+        val rows = json.decodeFromString<List<SettingRow>>(
+            client.rpc("admin_get_settings", "{}")
+        )
+        var globalSettings = GlobalSettings()
+        rows.forEach { row ->
+            if (row.id == "global_config") {
+                runCatching { globalSettings = json.decodeFromJsonElement(row.data) }
+            }
+        }
+        return globalSettings
+    }
+
+    override suspend fun fetchUsers(): List<AppUser> =
+        fetchAllRows("users?select=*&role=eq.customer&order=created_at.desc")
+
+    override suspend fun toggleBlockUser(id: String, currentlyBlocked: Boolean) {
+        val params = buildJsonObject {
+            put("p_user_id", id)
+            put("p_is_blocked", !currentlyBlocked)
+        }.toString()
+        client.rpc("admin_set_user_blocked", params)
+    }
+
+    override suspend fun fetchReviews(): List<Review> =
+        fetchAllRows("reviews?select=*&order=created_at.desc")
+
+    override suspend fun replyReview(id: String, reply: String) {
+        val body = buildJsonObject {
+            put("reply", reply)
+            put("replied_at", customerNowIso())
+            put("replied_by", client.currentUserEmail ?: "admin")
+        }.toString()
+        client.patch("reviews?id=eq.$id", body)
+    }
+
+    override suspend fun deleteReview(id: String, productId: String) {
+        client.delete("reviews?id=eq.$id")
+        val remaining = json.decodeFromString<List<Review>>(
+            client.get("reviews?select=rating&product_id=eq.$productId")
+        )
+        val average = if (remaining.isEmpty()) 0.0 else remaining.sumOf { it.rating } / remaining.size
+        client.patch(
+            "products?id=eq.$productId",
+            buildJsonObject {
+                put("avg_rating", average)
+                put("review_count", remaining.size)
+            }.toString(),
+            returnRepresentation = false
+        )
+    }
+
+    override suspend fun fetchChats(): List<ChatThread> =
+        fetchAllRows("chats?select=*&order=updated_at.desc")
+
+    override suspend fun fetchChatMessages(chatId: String): List<ChatMessage> =
+        json.decodeFromString(
+            client.get("chat_messages?select=*&chat_id=eq.$chatId&order=timestamp.asc")
+        )
+
+    override suspend fun markChatRead(chatId: String) {
+        client.patch("chats?id=eq.$chatId", """{"unread_for_admin":false}""")
+    }
+
+    override suspend fun sendAdminChat(chatId: String, text: String) {
+        val now = customerNowIso()
+        client.patch(
+            "chats?id=eq.$chatId",
+            buildJsonObject {
+                put("last_message", text)
+                put("updated_at", now)
+                put("unread_for_user", true)
+                put("unread_for_admin", false)
+            }.toString()
+        )
+        client.post(
+            "chat_messages",
+            buildJsonObject {
+                put("chat_id", chatId)
+                put("sender_id", "admin")
+                put("text", text)
+                put("timestamp", now)
+            }.toString()
+        )
+    }
+
+    override suspend fun triggerAutoWelcome(chat: ChatThread, settings: GlobalSettings) {
+        if (!settings.auto_welcome_enabled || !chat.unread_for_admin || chat.welcome_message_sent) return
+        val text = settings.auto_welcome_message
+            .replace("[নাম]", chat.user_name.ifBlank { "কাস্টমার" })
+            .replace("{name}", chat.user_name.ifBlank { "কাস্টমার" })
+        val now = customerNowIso()
+        val response = client.patch(
+            "chats?id=eq.${chat.id}&welcome_message_sent=eq.false",
+            buildJsonObject {
+                put("welcome_message_sent", true)
+                put("last_message", text)
+                put("updated_at", now)
+                put("unread_for_user", true)
+                put("unread_for_admin", false)
+            }.toString()
+        )
+        val updated = runCatching {
+            json.decodeFromString<List<ChatThread>>(response)
+        }.getOrDefault(emptyList())
+        if (updated.isNotEmpty()) {
+            client.post(
+                "chat_messages",
+                buildJsonObject {
+                    put("chat_id", chat.id)
+                    put("sender_id", "admin")
+                    put("text", text)
+                    put("timestamp", now)
+                }.toString()
+            )
+        }
+    }
+}
+
+private fun customerNowIso(): String =
+    SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
+        .apply { timeZone = TimeZone.getTimeZone("UTC") }
+        .format(Date())
