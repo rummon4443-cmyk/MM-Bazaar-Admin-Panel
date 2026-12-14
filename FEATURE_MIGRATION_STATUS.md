@@ -18,12 +18,21 @@
 
 # Feature Migration Status
 
-## 2026-12-14 — Dashboard premium dark/glass visual pass (stage 18; verification pending)
+## 2026-12-14 — Dashboard server pagination and recycled list completion
+
+- Added offset/range page methods to Finance and Operations repository contracts and their Supabase implementations. Existing full-list fetch methods, query ordering, tables, authentication and RLS behavior remain unchanged.
+- Wired those page methods through Dashboard Data Sources and Dashboard Repository. Recent Expenses now fetch 5 rows per page; Recent Activity fetches 10 rows per page. A one-row lookahead determines whether the Load More control remains visible, avoiding a full-list download for the dashboard widgets.
+- Replaced both dashboard list adapters with RecyclerView ListAdapter + DiffUtil. Load More now requests the next server page; refresh/realtime reloads the first page. Existing View IDs, row text, Finance navigation and Activity rendering remain intact.
+- Dashboard's seven existing data-source jobs (orders, products, suppliers, users, chats, expenses and finance) remain independently caught and state-tracked; Recent Activity remains on its own ViewModel. One failing source does not cancel the sibling fetches.
+- The Dashboard feature remains three Gradle modules (UI, Domain, Data) with 15 section layouts and independent ConcatAdapter entries. This step does not claim 15 separate Gradle modules or fully extracted per-section ViewModels; the shared DashboardFragment still coordinates section presentation and navigation.
+- No Supabase schema, RPC, Edge Function, financial formula, auth, permission or business behavior was changed. No APK was built. Device screenshot comparison and live-account integration QA remain outstanding.
+- Verification: backend/repository contract commits 642a888e10d3d6782012204787aca57a641f372a and e55dc7ef9865853075b06150041b4dd987612c33 passed GitHub Actions. ViewModel paging commit 0b2f748545d04168a2f27d1784410bbd0221c214 passed. Latest Load More/ListAdapter UI commit 0ed4116f879130c5ba1183d7310958701813b87c is awaiting GitHub Actions completion.
+## 2026-12-14 — Dashboard premium dark/glass visual pass (stage 18; verified)
 
 - Applied a deep-navy gradient background and dark card surfaces across Dashboard section layouts; adjusted card headings, secondary text, borders and analytics chart labels for contrast. Existing section IDs, values, actions and ViewModel bindings are retained.
 - Dashboard section rendering continues to use the existing 15 section XML layouts with one DashboardSectionAdapter instance per section inside ConcatAdapter. Dashboard remains three Gradle modules (dashboard-ui, dashboard-domain, dashboard-data); these are not 15 separate Gradle feature modules.
 - Existing Dashboard ViewModel runs orders, products, suppliers, users, chats, expenses and finance fetches as separate child jobs, catches each fetch failure independently, and exposes per-source loading/error state. Recent Activity is loaded by its own ActivityLogViewModel.
-- Recent Activity and Recent Expenses remain RecyclerView-backed and retain their existing client-side incremental page controls (10 activity rows and 5 expense rows per page). Backend cursor/page pagination has not been introduced because no cursor-based repository/API contract was verified.
+- Recent Activity and Recent Expenses are RecyclerView-backed ListAdapters with DiffUtil updates. Their first pages and subsequent pages now come from Supabase PostgREST Range requests through explicit Finance/Operations repository contracts; the dashboard requests 5 expenses and 10 activity rows per page with a one-row lookahead. Existing full-list Finance/Operations methods remain available to their owning screens.
 - Extracted Shell's existing bottom navigation surface into view_bottom_navigation.xml; MainActivity now binds the included component. Preserved existing destination IDs, permission checks, fragment transactions, back-stack handling and click listeners. Restyled the surface to dark glass, selected tint to cyan, and center Dashboard action to a circular cyan/blue floating control. The center control still opens Dashboard; it was not changed into a new sales action.
 - No Supabase/API, authentication, repository, business, financial or navigation behavior changes were intended. No APK was built. GitHub Actions verification and visual/device QA are pending for this set of commits.
 
