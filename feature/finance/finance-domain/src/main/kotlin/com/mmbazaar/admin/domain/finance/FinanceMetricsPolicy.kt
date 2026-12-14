@@ -14,6 +14,17 @@ data class FinanceSourceMetrics(
     val webSales: Double = 0.0
 )
 
+data class OwnProductLedgerMetrics(
+    val sales: Double = 0.0,
+    val cogs: Double = 0.0
+)
+
+data class ExpenseLedgerMetrics(
+    val otherExpenses: Double = 0.0,
+    val totalExpenses: Double = 0.0,
+    val expenseRatePercent: Double = 0.0
+)
+
 data class SupplierLedgerMetrics(
     val collected: Double = 0.0,
     val productCost: Double = 0.0,
@@ -30,6 +41,20 @@ object FinanceMetricsPolicy {
         if (!sales.isFinite() || sales <= 0.0 || !otherExpenses.isFinite()) return 0.0
         return (otherExpenses.coerceAtLeast(0.0) / sales) * 100.0
     }
+
+    fun ownProductLedger(summary: DashboardFinancialSummary) = OwnProductLedgerMetrics(
+        sales = summary.own_sales.finiteOrZero(),
+        cogs = summary.own_cogs.finiteOrZero()
+    )
+
+    fun expenseLedger(summary: DashboardFinancialSummary) = ExpenseLedgerMetrics(
+        otherExpenses = summary.other_expenses_total.finiteOrZero(),
+        totalExpenses = summary.total_expenses.finiteOrZero(),
+        expenseRatePercent = expenseRatePercent(
+            otherExpenses = summary.other_expenses_total,
+            sales = summary.total_sales
+        )
+    )
 
     fun supplierLedger(summary: DashboardFinancialSummary) = SupplierLedgerMetrics(
         collected = summary.supplier_collected.finiteOrZero(),
