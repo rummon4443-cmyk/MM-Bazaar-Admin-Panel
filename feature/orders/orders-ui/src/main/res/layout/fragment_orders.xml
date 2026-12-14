@@ -202,8 +202,8 @@
             android:layout_marginEnd="4dp"
             app:cardCornerRadius="12dp"
             app:cardElevation="0dp"
-            app:cardBackgroundColor="#F0F4F2"
-            app:strokeColor="#DCE7E1"
+            app:cardBackgroundColor="#E8F4F0"
+            app:strokeColor="#C9E6DC"
             app:strokeWidth="1dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
                 <TextView android:id="@+id/tvOrdersTotalStat" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="০" android:textColor="@color/palette_navy" android:textSize="17sp" android:textStyle="bold"/>
@@ -218,11 +218,11 @@
             android:layout_marginHorizontal="3dp"
             app:cardCornerRadius="12dp"
             app:cardElevation="0dp"
-            app:cardBackgroundColor="#FFF6E8"
-            app:strokeColor="#F0E0C6"
+            app:cardBackgroundColor="#FFF4DB"
+            app:strokeColor="#F0DDAA"
             app:strokeWidth="1dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
-                <TextView android:id="@+id/tvOrdersPendingStat" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="০" android:textColor="#8A4B08" android:textSize="17sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/tvOrdersPendingStat" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="০" android:textColor="#87520A" android:textSize="17sp" android:textStyle="bold"/>
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="পেন্ডিং" android:textColor="@color/text_muted" android:textSize="9sp"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -234,8 +234,8 @@
             android:layout_marginStart="4dp"
             app:cardCornerRadius="12dp"
             app:cardElevation="0dp"
-            app:cardBackgroundColor="#EEF2F8"
-            app:strokeColor="#DCE3EF"
+            app:cardBackgroundColor="#EAF0F6"
+            app:strokeColor="#D5E0EA"
             app:strokeWidth="1dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
                 <TextView android:id="@+id/tvOrdersSalesStat" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="৳০" android:textColor="@color/palette_navy" android:textSize="15sp" android:textStyle="bold"/>
