@@ -2428,3 +2428,5 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Updated Gradle project includes to the nested paths `:feature:<name>:<name>-<layer>` and updated the module-verification workflow task paths. Verification workflow now runs on pushes to `main`; the APK workflow remains manual-only and was not triggered.
 - Existing source files, module build scripts, namespaces, dependencies, repository code, Supabase contracts and feature logic were moved without content changes.
 - Verification status: repository tree/settings/workflow consistency updated. A fresh GitHub Actions verification run is required after this commit; no APK build was requested or performed, and no device/backend runtime test is claimed.
+
+- Follow-up consistency correction: all Gradle project dependencies in app and feature build scripts now reference the nested project paths; the manual APK workflow task list was updated to those same paths. The APK workflow remains manual-only and was not dispatched.

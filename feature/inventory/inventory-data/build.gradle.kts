@@ -17,7 +17,7 @@ android {
 dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:model"))
-    implementation(project(":feature:inventory-domain"))
-    implementation(project(":feature:catalog-domain"))
+    implementation(project(":feature:inventory:inventory-domain"))
+    implementation(project(":feature:catalog:catalog-domain"))
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 }
