@@ -6,15 +6,15 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="13dp"
-                    app:cardBackgroundColor="#FFFFFFFF"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="3dp"
-                    app:strokeColor="@color/border_subtle"
+                    app:cardBackgroundColor="#FF102A49"
+                    app:cardCornerRadius="22dp"
+                    app:cardElevation="7dp"
+                    app:strokeColor="#6655C9D2"
                     app:strokeWidth="1dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:padding="14dp">
                         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="▤  REPORT CENTER" android:textColor="#D9F3EC" android:textSize="12sp" android:textStyle="bold" />
-                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Orders, expenses ও inventory-এর spreadsheet-ready CSV রিপোর্ট" android:textColor="#8BD3C7" android:textSize="11sp" />
+                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="▤  REPORT CENTER" android:textColor="#FF62E4D0" android:textSize="12sp" android:textStyle="bold" />
+                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Orders, expenses ও inventory-এর spreadsheet-ready CSV রিপোর্ট" android:textColor="#FF9CB7CC" android:textSize="11sp" />
                         </LinearLayout>
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnReportExport"
