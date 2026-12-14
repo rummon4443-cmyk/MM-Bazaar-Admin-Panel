@@ -28,13 +28,9 @@ import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.google.android.material.button.MaterialButton
 import com.mmbazaar.admin.feature.dashboard.R as DashboardR
 import com.mmbazaar.admin.data.model.Expense
-import com.mmbazaar.admin.data.customer.CustomerInsightsMapper
-import com.mmbazaar.admin.data.inventory.InventorySummaryMapper
-import com.mmbazaar.admin.data.finance.FinanceMetricsPolicy
 import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.feature.dashboard.databinding.FragmentDashboardBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
-import com.mmbazaar.admin.ui.AdminSessionViewModel
 import com.mmbazaar.admin.ui.AdminNavigator
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
@@ -45,7 +41,7 @@ import java.util.Locale
 class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: AdminSessionViewModel by activityViewModels()
+    private val navigator: AdminNavigator? get() = activity as? AdminNavigator
     private val dashboardViewModel: DashboardViewModel by activityViewModels()
     private val activityLogViewModel: DashboardActivityLogViewModel by activityViewModels()
     private val headerAnimators = mutableListOf<Animator>()
@@ -61,9 +57,9 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                     ?: error("ফাইল খোলা যায়নি")
                 output.bufferedWriter(Charsets.UTF_8).use { it.write(buildDashboardCsv()) }
             }.onSuccess {
-                viewModel.showMsg("ড্যাশবোর্ড রিপোর্ট এক্সপোর্ট হয়েছে")
+                navigator?.showMessage("ড্যাশবোর্ড রিপোর্ট এক্সপোর্ট হয়েছে")
             }.onFailure {
-                viewModel.showMsg("রিপোর্ট এক্সপোর্ট ব্যর্থ: ${it.message}", true)
+                navigator?.showMessage("রিপোর্ট এক্সপোর্ট ব্যর্থ: ${it.message}", true)
             }
         }
     }
@@ -73,7 +69,8 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         _binding = FragmentDashboardBinding.bind(view)
         runDashboardSafely("header setup") {
             binding.headerCard.setBackgroundResource(DashboardR.drawable.bg_dashboard_header)
-            binding.tvAdminBadge.text = "♛  ${viewModel.adminRole.value.label}"
+            binding.tvAdminBadge.text = "♛  ${navigator?.adminRoleLabel ?: "Admin"}"
+            binding.tvWelcomeAdmin.text = "Welcome back, ${navigator?.adminDisplayName ?: "Admin"}"
             startHeaderAnimations()
         }
         runDashboardSafely("stat cards") { setupStatCards() }
@@ -96,10 +93,10 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         }
 
         binding.btnHeaderMessages.setOnClickListener {
-            (activity as? AdminNavigator)?.openMessages()
+            navigator?.openMessages()
         }
         binding.btnHeaderLogout.setOnClickListener {
-            (activity as? AdminNavigator)?.doLogout()
+            navigator?.doLogout()
         }
 
         binding.btnDashFilter.setOnClickListener { anchor ->
@@ -135,14 +132,14 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                             it.customer_name.lowercase().contains(lower)
                     }
                     val searchOrders = dashboardSearchTarget == "orders" ||
-                        (dashboardSearchTarget == "auto" && matchedOrder && viewModel.isSectionAllowed("orders"))
+                        (dashboardSearchTarget == "auto" && matchedOrder && navigator?.isSectionAllowed("orders") == true)
                     val navigator = activity as? AdminNavigator
-                    if (searchOrders && viewModel.isSectionAllowed("orders")) {
+                    if (searchOrders && navigator?.isSectionAllowed("orders") == true) {
                         navigator?.openOrdersSearch(q, "dashboard-search-orders")
-                    } else if (!searchOrders && viewModel.isSectionAllowed("products")) {
+                    } else if (!searchOrders && navigator?.isSectionAllowed("products") == true) {
                         navigator?.openProductsSearch(q, "dashboard-search-products")
                     } else {
-                        viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
+                        navigator?.showMessage("এই অংশে প্রবেশের অনুমতি নেই", true)
                     }
                 }
                 true
@@ -159,11 +156,6 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 launch {
                     dashboardViewModel.isRefreshing.collect {
                         binding.swipeRefreshDash.isRefreshing = it
-                    }
-                }
-                launch {
-                    viewModel.adminName.collect {
-                        binding.tvWelcomeAdmin.text = "Welcome back, $it"
                     }
                 }
                 launch {
@@ -264,7 +256,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         } catch (error: Exception) {
             Log.e("DashboardFragment", "Dashboard section failed: $section", error)
             if (_binding != null) {
-                viewModel.showMsg("ড্যাশবোর্ডের একটি অংশ লোড করা যায়নি", true)
+                navigator?.showMessage("ড্যাশবোর্ডের একটি অংশ লোড করা যায়নি", true)
             }
         }
     }
@@ -409,19 +401,19 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
 
     private fun setupStatNavigation() {
         fun openOrders(status: String = "all") {
-            if (!viewModel.isSectionAllowed("orders")) {
-                viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
+            if (navigator?.isSectionAllowed("orders") != true) {
+                navigator?.showMessage("এই অংশে প্রবেশের অনুমতি নেই", true)
                 return
             }
-            (activity as? AdminNavigator)?.openOrdersWithFilter(status, "dashboard-orders")
+            navigator?.openOrdersWithFilter(status, "dashboard-orders")
         }
 
         fun openManagement(key: String) {
-            if (!viewModel.isSectionAllowed(key)) {
-                viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
+            if (navigator?.isSectionAllowed(key) != true) {
+                navigator?.showMessage("এই অংশে প্রবেশের অনুমতি নেই", true)
                 return
             }
-            (activity as? AdminNavigator)?.openManagement(key, "dashboard-$key")
+            navigator?.openManagement(key, "dashboard-$key")
         }
 
         listOf(binding.statSales.root, binding.statOrders.root, binding.statProfit.root).forEach { card ->
@@ -458,27 +450,27 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
 
     private fun setupSmartAlertNavigation() {
         fun openOrders() {
-            if (!viewModel.isSectionAllowed("orders")) {
-                viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
+            if (navigator?.isSectionAllowed("orders") != true) {
+                navigator?.showMessage("এই অংশে প্রবেশের অনুমতি নেই", true)
                 return
             }
-            (activity as? AdminNavigator)?.openOrdersWithFilter("pending", "dashboard-alert-pending")
+            navigator?.openOrdersWithFilter("pending", "dashboard-alert-pending")
         }
 
         fun openManagement(key: String) {
-            if (!viewModel.isSectionAllowed(key)) {
-                viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
+            if (navigator?.isSectionAllowed(key) != true) {
+                navigator?.showMessage("এই অংশে প্রবেশের অনুমতি নেই", true)
                 return
             }
-            (activity as? AdminNavigator)?.openManagement(key, "dashboard-alert-$key")
+            navigator?.openManagement(key, "dashboard-alert-$key")
         }
 
         binding.tvAlertPending.setOnClickListener { openOrders() }
         binding.tvAlertLowStock.setOnClickListener {
-            if (viewModel.isSectionAllowed("products")) {
-                (activity as? AdminNavigator)?.openProducts("dashboard-alert-low-stock")
+            if (navigator?.isSectionAllowed("products") == true) {
+                navigator?.openProducts("dashboard-alert-low-stock")
             } else {
-                viewModel.showMsg("এই অংশে প্রবেশের অনুমতি নেই", true)
+                navigator?.showMessage("এই অংশে প্রবেশের অনুমতি নেই", true)
             }
         }
         binding.tvAlertSupplierDue.setOnClickListener { openManagement("dropship") }
@@ -542,7 +534,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
 
     private fun updateInventoryIntelligence() {
         val products = dashboardViewModel.products.value
-        val inventory = InventorySummaryMapper.map(products)
+        val inventory = DashboardInventorySummaryMapper.map(products)
         val outOfStock = inventory.outOfStock
         val lowStock = inventory.lowStock
         val availableUnits = inventory.availableUnits
@@ -556,7 +548,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     }
 
     private fun updateCustomerIntelligence() {
-        val insights = CustomerInsightsMapper.map(
+        val insights = DashboardCustomerInsightsMapper.map(
             orders = dashboardViewModel.orders.value,
             knownCustomerCount = dashboardViewModel.dashboardStats.value.totalCustomers
         )
@@ -569,7 +561,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
 
     private fun updateFinancialIntelligence() {
         val stats = dashboardViewModel.dashboardStats.value
-        val expenseRate = FinanceMetricsPolicy.expenseRatePercent(
+        val expenseRate = DashboardFinanceMetricsPolicy.expenseRatePercent(
             otherExpenses = stats.otherExpensesTotal,
             sales = stats.totalSales
         )
@@ -728,7 +720,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     }
 
     private fun showAllExpenses() {
-        (activity as? AdminNavigator)?.openFinance("dashboard-expenses")
+        navigator?.openFinance("dashboard-expenses")
     }
 
     private fun setupChartStyle() {

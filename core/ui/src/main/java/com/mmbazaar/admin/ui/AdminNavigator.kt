@@ -6,6 +6,10 @@ package com.mmbazaar.admin.ui
  * or constructing another feature's Fragment.
  */
 interface AdminNavigator {
+    val adminDisplayName: String
+    val adminRoleLabel: String
+    fun isSectionAllowed(key: String): Boolean
+    fun showMessage(message: String, isError: Boolean = false)
     fun openOrders(backStackName: String)
     fun openOrdersWithFilter(status: String, backStackName: String)
     fun openOrdersSearch(query: String, backStackName: String)

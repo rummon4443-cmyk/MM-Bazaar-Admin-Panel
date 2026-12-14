@@ -38,6 +38,12 @@ import com.mmbazaar.admin.ui.settings.TogglesFragment
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity(), AdminNavigator {
+    override val adminDisplayName: String get() = viewModel.adminName.value
+    override val adminRoleLabel: String get() = viewModel.adminRole.value.label
+    override fun isSectionAllowed(key: String): Boolean = viewModel.isSectionAllowed(key)
+    override fun showMessage(message: String, isError: Boolean) {
+        if (::binding.isInitialized) AdminUtils.showFeedback(binding.root, message, isError)
+    }
 
     private companion object {
         val CUSTOMER_SECTION_KEYS = setOf("users", "reviews", "chats")

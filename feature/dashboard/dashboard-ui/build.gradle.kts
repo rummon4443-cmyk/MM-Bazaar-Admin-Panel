@@ -17,7 +17,6 @@ android {
 dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:model"))
-    implementation(project(":core:state"))
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
@@ -32,9 +31,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("io.coil-kt:coil:2.7.0")
     implementation(project(":feature:dashboard:dashboard-domain"))
-    implementation(project(":feature:customer:customer-domain"))
-    implementation(project(":feature:finance:finance-domain"))
-    implementation(project(":feature:inventory:inventory-domain"))
     implementation("com.github.PhilJay:MPAndroidChart:v3.1.0")
     testImplementation("junit:junit:4.13.2")
 }

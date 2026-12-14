@@ -1,0 +1,24 @@
+package com.mmbazaar.admin.data.dashboard
+
+import com.mmbazaar.admin.data.model.Order
+
+object DashboardCustomerInsightsMapper {
+    data class TopCustomer(val name: String, val spend: Double, val orderCount: Int)
+    data class Insights(val totalCustomers: Int, val repeatCustomers: Int, val topCustomer: TopCustomer?)
+
+    fun map(orders: List<Order>, knownCustomerCount: Int): Insights {
+        val customerOrders = orders.filter {
+            it.status in listOf("delivered", "completed") && it.refund_status != "approved"
+        }.groupBy { order ->
+            order.user_id.takeIf { it.isNotBlank() && it != "guest" }
+                ?: order.phone.takeIf { it.isNotBlank() }
+                ?: "order-${order.id}"
+        }
+        val repeatCustomers = customerOrders.values.count { it.size > 1 }
+        val topCustomer = customerOrders.values.map { customerOrderList ->
+            val first = customerOrderList.first()
+            TopCustomer(first.customer_name.ifBlank { "কাস্টমার" }, customerOrderList.sumOf { it.total_amount }, customerOrderList.size)
+        }.filter { it.spend > 0.0 }.maxByOrNull { it.spend }
+        return Insights(maxOf(knownCustomerCount, customerOrders.size), repeatCustomers, topCustomer)
+    }
+}

@@ -7,6 +7,7 @@ import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.data.remote.RealtimeTableEvents
 import com.mmbazaar.admin.data.dashboard.FeatureDashboardRepository
 import com.mmbazaar.admin.domain.dashboard.DashboardRepository
+import com.mmbazaar.admin.domain.dashboard.DashboardDataSources
 import com.mmbazaar.admin.data.auth.SupabaseAuthRepository
 import com.mmbazaar.admin.domain.auth.AuthRepository
 import com.mmbazaar.admin.domain.auth.AuthRepositoryProvider
@@ -71,8 +72,23 @@ class MMBazaarAdminApp : Application(),
         }
     }
 
+    private val dashboardDataSources: DashboardDataSources by lazy {
+        object : DashboardDataSources {
+            override fun readCachedOrders() = ordersRepository.readCachedOrders()
+            override fun readCachedProducts() = catalogRepository.readCachedProducts()
+            override suspend fun fetchOrders() = ordersRepository.fetchOrders()
+            override suspend fun fetchProducts() = catalogRepository.fetchProducts()
+            override suspend fun fetchSuppliers() = supplierRepository.fetchSuppliers()
+            override suspend fun fetchUsers() = customerRepository.fetchUsers()
+            override suspend fun fetchChats() = customerRepository.fetchChats()
+            override suspend fun fetchExpenses() = financeRepository.fetchExpenses()
+            override suspend fun fetchActivityLogs() = operationsRepository.fetchLogs()
+            override suspend fun fetchFinancialSummary() = financeRepository.fetchDashboardFinancialSummary()
+        }
+    }
+
     override val dashboardRepository: DashboardRepository by lazy {
-        FeatureDashboardRepository(ordersRepository, catalogRepository, supplierRepository, customerRepository, financeRepository, operationsRepository)
+        FeatureDashboardRepository(dashboardDataSources)
     }
 
     override val authRepository: AuthRepository by lazy {

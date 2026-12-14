@@ -12,7 +12,7 @@ This document describes the current feature-first implementation. The detailed m
 - `:feature:shell:shell-ui`: nested application-shell UI module owning MainActivity and its manifest declaration, navigation implementation, section browser, app shell layout and navigation menus.
 - `:feature:splash:splash-ui`: independent launcher SplashActivity and splash layout/animation; launches Login through the in-app action contract.
 - `:feature:auth:auth-domain`, `:feature:auth:auth-data`, `:feature:auth:auth-ui`: authentication contract, Supabase implementation and LoginActivity/login-session UI.
-- `:feature:dashboard:dashboard-domain`, `:feature:dashboard:dashboard-data`, `:feature:dashboard:dashboard-ui`: dashboard read models, cross-feature aggregate composition and dashboard presentation; Dashboard screen/stat-card layouts are owned by Dashboard UI.
+- `:feature:dashboard:dashboard-domain`, `:feature:dashboard:dashboard-data`, `:feature:dashboard:dashboard-ui`: Dashboard-owned read models, data-source/repository contracts, display projections and presentation. Dashboard UI and Dashboard Data depend only on Dashboard Domain plus shared Core APIs/models; screen/stat-card layouts and Dashboard-only projections are feature-owned.
 - `:feature:orders:orders-domain`, `:feature:orders:orders-data`, `:feature:orders:orders-ui`: order workflow contract, data implementation and order/refund screens; Orders UI owns the primary Orders list, order-card layouts and its order-count/status pill drawables.
 - `:feature:catalog:catalog-domain`, `:feature:catalog:catalog-data`, `:feature:catalog:catalog-ui`: product/category policies, data implementation and catalog screens; Catalog UI owns product list, product card and product form layouts. The full-screen product image viewer remains a shared Core UI component because both Orders and Catalog instantiate it.
 - `:feature:supplier:supplier-domain`, `:feature:supplier:supplier-data`, `:feature:supplier:supplier-ui`: supplier ledger/sync contracts, data implementation and supplier screens.
@@ -43,7 +43,7 @@ feature:<name>-domain ──> platform-independent core model/policies
 
 Cross-feature collaboration must use exported domain contracts or stable shared contracts. A feature UI must not depend on another feature UI or data implementation. A feature data module must not depend on another feature's data implementation. The application composition root wires feature data implementations to repository provider contracts.
 
-Dashboard aggregation is composed in `:feature:dashboard:dashboard-data` from the Orders, Catalog, Supplier, Customer, Finance and Operations domain APIs. Dashboard is a read-only projection: financial formulas and ledger rules remain owned by Finance/Supplier/Inventory domain/data implementations.
+Dashboard Data depends only on its own `DashboardDataSources` contract. `MMBazaarAdminApp` adapts Orders, Catalog, Supplier, Customer, Finance and Operations repository contracts to that source boundary at the application composition root. Dashboard remains a read-only projection; authoritative financial formulas and ledger rules remain owned by Finance/Supplier/Inventory. Dashboard UI does not depend on `:core:state` or any other feature domain; shell identity, authorization, feedback and navigation are exposed through `AdminNavigator`.
 
 ## Ownership boundaries
 
