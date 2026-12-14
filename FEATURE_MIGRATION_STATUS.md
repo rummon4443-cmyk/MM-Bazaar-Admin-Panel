@@ -2630,5 +2630,13 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Removed the direct `:core:data` dependency from Dashboard UI and added the coroutine Flow API dependency to Dashboard Domain. The existing event names, debounce behavior, refresh table set, refresh ownership, and repository calls are unchanged.
 - Updated architecture/status documentation to record the dependency inversion and correct the nested Gradle paths / main-only implementation instructions.
 - No Supabase schema, RPC, payload, RLS, serialization, cache, accounting, order-status, or navigation behavior was changed.
-- Verification for this commit: pending GitHub Actions module verification. Device/backend and visual QA remain pending. No APK packaging was requested or run.
+- Verification for this commit: GitHub Actions Run #49214185840 (Run #155) completed successfully on `main`; the `verify` job passed all configured module unit-test tasks and app compilation. This confirms source-level compilation for this commit, not device/runtime, backend integration or visual QA. No APK packaging was requested or run.
 - Next audit: inspect every remaining UI/data and data-to-other-feature-data Gradle edge, then finish per-feature realtime, role-specific and edge-case checks before declaring the architecture complete.
+
+
+## 2026-12-14 — Verification result and handoff refresh
+
+- Confirmed `main` points to `0bffdce002ca740abb30281a4285b18410023db4`.
+- GitHub Actions Run #49214185840 (Run #155), workflow `Verify MM Bazaar Admin Modules`, completed with conclusion `success`; its `verify` job and the combined module unit-test/app compile step both passed.
+- Corrected the architecture document's literal newline typo and replaced its stale pre-migration verification note with the exact verified main commit/run.
+- Remaining work is unchanged: complete the full feature Gradle dependency audit; verify per-feature realtime, role-specific and edge-case behavior; run device/backend/navigation and visual QA. The successful workflow does not prove those runtime properties. No APK was built.
