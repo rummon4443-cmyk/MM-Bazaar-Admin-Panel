@@ -6,10 +6,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="14dp"
-                    app:cardBackgroundColor="#FFFFFFFF"
-                    app:cardCornerRadius="15dp"
-                    app:cardElevation="3dp"
-                    app:strokeColor="@color/border_subtle"
+                    app:cardBackgroundColor="#FF102A49"
+                    app:cardCornerRadius="22dp"
+                    app:cardElevation="7dp"
+                    app:strokeColor="#6655C9D2"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -20,7 +20,7 @@
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="42dp"
-                            android:background="@color/palette_navy"
+                            android:background="#FF0A1D34"
                             android:gravity="center_vertical"
                             android:paddingStart="13dp"
                             android:paddingEnd="13dp">
@@ -54,7 +54,7 @@
                             android:gravity="center"
                             android:padding="18dp"
                             android:text="এখনো কোনো খরচ যোগ করা হয়নি"
-                            android:textColor="@color/text_muted"
+                            android:textColor="#FFA8BED2"
                             android:textSize="12sp"
                             android:visibility="gone" />
 
@@ -75,7 +75,7 @@
                             android:gravity="center"
                             android:padding="10dp"
                             android:text="আরও খরচ দেখুন"
-                            android:textColor="@color/palette_navy"
+                            android:textColor="#FF8BD3C7"
                             android:textSize="11sp"
                             android:textStyle="bold"
                             android:visibility="gone" />
