@@ -64,7 +64,7 @@ Dashboard aggregation is composed in `:feature:dashboard-data` from the Orders, 
 
 ## Verification and remaining work
 
-The latest successful main-branch build is Run #49167308379 on commit `a1fa62ec9f145298355efd0928196da05808862d`: all configured module test tasks and `:app:compileDebugKotlin` passed, Debug APK assembly succeeded, and the `MM-ADMIN` artifact was uploaded. This does not replace runtime/backend verification or visual comparison.
+The latest owner-requested main-branch verification/build is Run #49206138110 on commit `2da4474028992dcc654490ee8d24a1bf713ebea5`: all configured module test tasks, `:app:compileDebugKotlin`, Debug APK assembly, rename and artifact upload passed. Artifact `MM-ADMIN` ID `16714528756` contains `MM-ADMIN.apk` (14,631,051 bytes). The temporary one-time trigger was removed after success; the regular APK workflow remains manual-only. This does not replace runtime/backend verification or visual comparison.
 
 Still tracked in `FEATURE_MIGRATION_STATUS.md`:
 - Complete the audit of each feature's remaining realtime, role-specific and edge-case behavior.
