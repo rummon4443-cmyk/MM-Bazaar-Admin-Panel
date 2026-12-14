@@ -32,7 +32,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="REVENUE OVERVIEW"
-                                    android:textColor="#FFFFC76A"
+                                    android:textColor="@color/palette_emerald"
                                     android:textSize="9sp"
                                     android:letterSpacing="0.15"
                                     android:textStyle="bold" />
