@@ -768,7 +768,7 @@
         android:layout_marginBottom="10dp"
         app:cardBackgroundColor="@color/bg_card"
         app:cardCornerRadius="18dp"
-        app:cardElevation="5dp"
+        app:cardElevation="3dp"
         app:strokeColor="#FFE7E1F5"
         app:strokeWidth="1dp">
 
