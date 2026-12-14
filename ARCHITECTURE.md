@@ -10,7 +10,7 @@ This document describes the current feature-first implementation. The detailed m
 - `:core:state`: shell-only `AdminSessionViewModel` for admin identity, role/access policy and global feedback. Feature lists, queries and commands must not be added here.
 - `:core:ui`: shared Android resources, reusable UI utilities, AdminToast and the `AdminNavigator` navigation contract.
 - `:feature:admin-shell-ui`: Login/MainActivity shell, navigation implementation and feature screen composition.
-- `:feature:auth-domain`, `:feature:auth-data`, `:feature:auth-ui`: authentication contract, Supabase implementation and login/session UI.
+- `:feature:auth:auth-domain`, `:feature:auth:auth-data`, `:feature:auth:auth-ui`: authentication contract, Supabase implementation and login/session UI.
 - `:feature:dashboard-domain`, `:feature:dashboard-data`, `:feature:dashboard-ui`: dashboard read models, cross-feature aggregate composition and dashboard presentation.
 - `:feature:orders-domain`, `:feature:orders-data`, `:feature:orders-ui`: order workflow contract, data implementation and order/refund screens.
 - `:feature:catalog-domain`, `:feature:catalog-data`, `:feature:catalog-ui`: product/category policies, data implementation and catalog screens.
@@ -18,11 +18,11 @@ This document describes the current feature-first implementation. The detailed m
 - `:feature:finance-domain`, `:feature:finance-data`, `:feature:finance-ui`: expense and dashboard-finance contracts, data implementation and finance screen.
 - `:feature:customer-domain`, `:feature:customer-data`, `:feature:customer-ui`: customer/review/chat contracts, data implementation and customer screens.
 - `:feature:inventory-domain`, `:feature:inventory-data`, `:feature:inventory-ui`: own-inventory contracts, data implementation and inventory screen.
-- `:feature:operations-domain`, `:feature:operations-data`, `:feature:operations-ui`: staff/activity contracts, data implementation and operations screens.
-- `:feature:marketing-domain`, `:feature:marketing-data`, `:feature:marketing-ui`: banners/ads/coupons/bundles contracts, data implementation and marketing screens.
+- `:feature:operations:operations-domain`, `:feature:operations:operations-data`, `:feature:operations:operations-ui`: staff/activity contracts, data implementation and operations screens.
+- `:feature:marketing:marketing-domain`, `:feature:marketing:marketing-data`, `:feature:marketing:marketing-ui`: banners/ads/coupons/bundles contracts, data implementation and marketing screens.
 - `:feature:settings:settings-domain`, `:feature:settings:settings-data`, `:feature:settings:settings-ui`: settings/control-center contracts, data implementation and settings screens.
 
-The legacy `:data:repository` and generic `:feature:management-ui` modules have been retired. Feature ViewModels live in their owning UI module source sets. Dashboard, Orders, Catalog, Finance, Customer, Supplier and Inventory modules now live physically under `feature/<name>/<name>-<layer>`. Their Gradle project paths are nested as `:feature:<name>:<name>-<layer>`. Settings already uses the same nested convention.
+The legacy `:data:repository` and generic `:feature:management-ui` modules have been retired. Feature ViewModels live in their owning UI module source sets. All feature groups (Dashboard, Orders, Catalog, Finance, Customer, Supplier, Inventory, Settings, Auth, Marketing and Operations) now live physically under `feature/<name>/<name>-<layer>`, with nested Gradle project paths `:feature:<name>:<name>-<layer>`. The standalone `admin-shell-ui` remains at the feature root as the application shell.
 
 ## Dependency direction
 
@@ -70,5 +70,5 @@ Still tracked in `FEATURE_MIGRATION_STATUS.md`:
 - Complete the audit of each feature's remaining realtime, role-specific and edge-case behavior.
 - Verify navigation/back-stack behavior and backend-dependent flows on a device.
 - Compare all feature screens, grids, forms, dialogs and toast presentation against `docs/design/primary-ui-reference.png`.
-- Finish the accepted nested feature module layout only through incremental, build-verified moves.
+- Complete device/runtime, backend and visual QA after the nested module move; no source behavior or Supabase contracts were changed by the directory-only migration.
 - PR #43 was merged into `main` on 2026-12-13 (merge commit `d3e38c82abbccfeed5b0ebb9f3bb4ac9ebf2cb11`). Any follow-up code changes must use a new branch and PR.

@@ -81,6 +81,9 @@ feature/
   finance/{finance-ui,finance-domain,finance-data}/
   customers/{customer-ui,customer-domain,customer-data}/
   settings/{settings-ui,settings-domain,settings-data}/
+  auth/{auth-ui,auth-domain,auth-data}/
+  marketing/{marketing-ui,marketing-domain,marketing-data}/
+  operations/{operations-ui,operations-domain,operations-data}/
 ```
 
 ViewModel source locations:
@@ -103,9 +106,9 @@ ViewModel source locations:
 7. Do not create a duplicate feature implementation during migration. Retire `:feature:management-ui` only after its remaining screens are assigned to their owning feature UI modules and navigation is rewired.
 
 ### Current gap against target
-The latest migration retires `:feature:management-ui` and `:data:repository`, removes the monolithic `AdminRepository` and `AdminViewModel`, and adds feature-owned Marketing and Authentication modules. Feature UI modules now own the currently exposed section screens, and the shell session ViewModel is limited to identity, role/access policy and feedback.
+The latest migration retires `:feature:management-ui` and `:data:repository`, removes the monolithic `AdminRepository` and `AdminViewModel`, and adds feature-owned Marketing and Authentication modules. All eleven feature groups now use nested feature directories and nested Gradle project paths. Feature UI modules own the currently exposed section screens, and the shell session ViewModel is limited to identity, role/access policy and feedback.
 
-Remaining architecture gaps are narrower but still material: Dashboard remains a flat `:feature:dashboard-ui` module without a dedicated dashboard-data module; some cross-feature domain contracts are consumed by Dashboard for aggregate summaries; navigation still uses shared shell contracts; and several feature ViewModels are staged rather than fully audited for all realtime, role-specific and edge-case behavior. The target nested feature directory layout is not yet fully reflected in Gradle project paths.
+Remaining architecture gaps are narrower but still material: Dashboard remains a flat `:feature:dashboard-ui` module without a dedicated dashboard-data module; some cross-feature domain contracts are consumed by Dashboard for aggregate summaries; navigation still uses shared shell contracts; and several feature ViewModels are staged rather than fully audited for all realtime, role-specific and edge-case behavior. The nested feature directory layout is now reflected in Gradle project paths for all eleven feature groups. The standalone admin-shell-ui remains intentionally separate.
 
 These are target-state requirements, not claims that the migration is complete. Preserve the existing backend and UI behavior while closing the remaining boundaries.
 
@@ -2430,3 +2433,42 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Verification status: repository tree/settings/workflow consistency updated. A fresh GitHub Actions verification run is required after this commit; no APK build was requested or performed, and no device/backend runtime test is claimed.
 
 - Follow-up consistency correction: all Gradle project dependencies in app and feature build scripts now reference the nested project paths; the manual APK workflow task list was updated to those same paths. The APK workflow remains manual-only and was not dispatched.
+
+
+### 2026-12-14 | Contributor: ChatGPT
+- Branch / PR: `main` / direct owner-requested update
+- Starting commit: `c56e59cfb6778990dc1c81fe5bee913835c9cd4a`
+- Ending commit: to be recorded by this migration commit
+- Scope: Complete the remaining Auth, Marketing and Operations nested feature module directory migration.
+- Changed files:
+  - `feature/auth/{auth-ui,auth-domain,auth-data}/` — moved the three existing Auth modules under the Auth feature directory without changing source contents.
+  - `feature/marketing/{marketing-ui,marketing-domain,marketing-data}/` — moved the three existing Marketing modules under the Marketing feature directory without changing source contents.
+  - `feature/operations/{operations-ui,operations-domain,operations-data}/` — moved the three existing Operations modules under the Operations feature directory without changing source contents.
+  - `settings.gradle.kts` — updated all nine Gradle project includes.
+  - `app/build.gradle.kts` — updated Auth, Marketing and Operations domain/data project dependencies.
+  - `feature/admin-shell-ui/build.gradle.kts` — updated Auth, Marketing and Operations UI project dependencies.
+  - `.github/workflows/verify-modules.yml` and `.github/workflows/build_apk.yml` — updated affected Gradle task paths; APK workflow remains manual-only and was not triggered.
+  - `ARCHITECTURE.md` — documented the complete nested layout and standalone shell boundary.
+  - `FEATURE_MIGRATION_STATUS.md` — updated target/current structure and recorded this handoff.
+- Completed:
+  - All eleven feature groups (Dashboard, Orders, Catalog, Finance, Customer, Supplier, Inventory, Settings, Auth, Marketing and Operations) now follow the nested feature module directory convention.
+  - The standalone `admin-shell-ui` remains separate as the app shell.
+  - Existing module tree contents were reused unchanged; no Kotlin source, database contract or Supabase behavior was edited.
+- In progress:
+  - Gradle dependency resolution, unit tests and app compilation for the new nested project paths.
+- Pending / not changed:
+  - No APK build was started.
+  - Device/runtime, backend integration and reference-image visual QA remain pending.
+- Architecture / dependency decisions:
+  - Auth, Marketing and Operations now use `:feature:<feature>:<feature>-<layer>` project paths, consistent with the other eight feature groups.
+  - Existing dependency direction and module contents were preserved.
+- Verification:
+  - Source tree and current Gradle references inspected on `main` before the move.
+  - Gradle tests/compile: Not run in this session; the push-triggered verification workflow will provide the authoritative result.
+  - APK build: Not run (not authorized in this task).
+- Risks / blockers:
+  - Build correctness remains unverified until the GitHub Actions verification run completes.
+- Next action:
+  1. Inspect the push-triggered `Verify MM Bazaar Admin Modules` workflow run for this commit, fix any path/dependency failures, and update this log with the exact result.
+- Handoff note:
+  - Do not trigger the APK workflow without separate explicit owner approval. The next contributor should start from the ending commit SHA and the verification run for this migration.

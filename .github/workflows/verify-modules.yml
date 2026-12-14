@@ -34,21 +34,21 @@ jobs:
           :core:state:testDebugUnitTest
           :core:ui:testDebugUnitTest
           :feature:catalog:catalog-domain:test
-          :feature:auth-domain:test
-          :feature:auth-data:testDebugUnitTest
-          :feature:auth-ui:testDebugUnitTest
+          :feature:auth:auth-domain:test
+          :feature:auth:auth-data:testDebugUnitTest
+          :feature:auth:auth-ui:testDebugUnitTest
           :feature:orders:orders-domain:test
           :feature:dashboard:dashboard-domain:test
           :feature:supplier:supplier-domain:test
           :feature:finance:finance-domain:test
-          :feature:marketing-domain:test
-          :feature:marketing-data:testDebugUnitTest
-          :feature:marketing-ui:testDebugUnitTest
+          :feature:marketing:marketing-domain:test
+          :feature:marketing:marketing-data:testDebugUnitTest
+          :feature:marketing:marketing-ui:testDebugUnitTest
           :feature:customer:customer-domain:test
           :feature:inventory:inventory-domain:test
-          :feature:operations-domain:test
-          :feature:operations-data:testDebugUnitTest
-          :feature:operations-ui:testDebugUnitTest
+          :feature:operations:operations-domain:test
+          :feature:operations:operations-data:testDebugUnitTest
+          :feature:operations:operations-ui:testDebugUnitTest
           :feature:catalog:catalog-data:testDebugUnitTest
           :feature:orders:orders-data:testDebugUnitTest
           :feature:supplier:supplier-data:testDebugUnitTest
