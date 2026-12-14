@@ -4,6 +4,7 @@ import com.mmbazaar.admin.data.model.*
 import com.mmbazaar.admin.domain.catalog.CatalogRepository
 import com.mmbazaar.admin.domain.customer.CustomerRepository
 import com.mmbazaar.admin.domain.finance.FinanceRepository
+import com.mmbazaar.admin.domain.dashboard.DashboardStatsMapper
 import com.mmbazaar.admin.domain.operations.OperationsRepository
 import com.mmbazaar.admin.domain.orders.OrdersRepository
 import com.mmbazaar.admin.domain.settings.SettingsControlCenterRepository
