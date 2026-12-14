@@ -99,9 +99,12 @@ class FinanceFragment : Fragment(FinanceR.layout.fragment_finance) {
     }
 
     private fun renderMetrics(state: FinanceMetricsUiState): String = buildString {
+        val own = state.ownProductLedger
         val supplier = state.supplierLedger
+        val expenses = state.expenseLedger
         val source = state.source
-        append("সাপ্লায়ার দেনা: ৳${money(supplier.due)}")
+        append("নিজস্ব পণ্য: বিক্রি ৳${money(own.sales)} • ক্রয়মূল্য ৳${money(own.cogs)}")
+        append("\\nসাপ্লায়ার দেনা: ৳${money(supplier.due)}")
         append("  •  আদায়: ৳${money(supplier.collected)}")
         append("  •  পাঠানো: ৳${money(supplier.remitted)}")
         append("\nCOD খরচ: পণ্য ৳${money(supplier.productCost)} • ডেলিভারি ৳${money(supplier.deliveryCost)} • অন্যান্য কর্তন ৳${money(supplier.otherDeductions)} • সমন্বয় ৳${money(supplier.adjustments)}")
