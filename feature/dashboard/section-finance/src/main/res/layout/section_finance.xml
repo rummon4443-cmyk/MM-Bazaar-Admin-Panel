@@ -6,7 +6,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="13dp"
-                    app:cardBackgroundColor="#E51D2B44"
+                    app:cardBackgroundColor="#FFFFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="3dp"
                     app:strokeColor="#E8B39C"
