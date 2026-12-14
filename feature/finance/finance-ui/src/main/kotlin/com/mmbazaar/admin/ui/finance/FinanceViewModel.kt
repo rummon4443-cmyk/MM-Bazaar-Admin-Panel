@@ -10,6 +10,8 @@ import com.mmbazaar.admin.domain.finance.FinanceMetricsPolicy
 import com.mmbazaar.admin.domain.finance.FinanceRepository
 import com.mmbazaar.admin.domain.finance.FinanceRepositoryProvider
 import com.mmbazaar.admin.domain.finance.FinanceSourceMetrics
+import com.mmbazaar.admin.domain.finance.OwnProductLedgerMetrics
+import com.mmbazaar.admin.domain.finance.ExpenseLedgerMetrics
 import com.mmbazaar.admin.domain.finance.SupplierLedgerMetrics
 import com.mmbazaar.admin.domain.supplier.SupplierRepositoryProvider
 import com.mmbazaar.admin.domain.orders.OrdersRepositoryProvider
@@ -22,12 +24,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 data class FinanceMetricsUiState(
+    val ownProductLedger: OwnProductLedgerMetrics = OwnProductLedgerMetrics(),
     val supplierLedger: SupplierLedgerMetrics = SupplierLedgerMetrics(),
+    val expenseLedger: ExpenseLedgerMetrics = ExpenseLedgerMetrics(),
     val source: FinanceSourceMetrics = FinanceSourceMetrics(),
-    val otherExpenses: Double = 0.0,
     val totalSales: Double = 0.0,
+    val grossProfit: Double = 0.0,
     val netProfit: Double = 0.0,
-    val expenseRatePercent: Double = 0.0,
     val supplierSyncStatus: String = "লোড হয়নি",
     val supplierSyncMessage: String = "",
     val supplierSyncAt: String = "",
@@ -125,14 +128,12 @@ class FinanceViewModel(app: Application) : AndroidViewModel(app) {
     private fun FinanceMetricsUiState.withLedgerSummary(
         summary: DashboardFinancialSummary
     ) = copy(
+        ownProductLedger = FinanceMetricsPolicy.ownProductLedger(summary),
         supplierLedger = FinanceMetricsPolicy.supplierLedger(summary),
-        otherExpenses = summary.other_expenses_total,
+        expenseLedger = FinanceMetricsPolicy.expenseLedger(summary),
         totalSales = summary.total_sales,
-        netProfit = summary.net_profit,
-        expenseRatePercent = FinanceMetricsPolicy.expenseRatePercent(
-            otherExpenses = summary.other_expenses_total,
-            sales = summary.total_sales
-        )
+        grossProfit = summary.gross_profit,
+        netProfit = summary.net_profit
     )
 
     private fun FinanceMetricsUiState.withSyncRun(run: ResellhatSyncRun?) = copy(
