@@ -178,7 +178,7 @@
                 android:layout_gravity="bottom|center_horizontal"
                 android:layout_marginBottom="2dp"
                 android:text="ড্যাশবোর্ড"
-                android:textColor="@color/palette_gold"
+                android:textColor="#55E2CC"
                 android:textSize="9sp"
                 android:textStyle="bold" />
         </FrameLayout>
