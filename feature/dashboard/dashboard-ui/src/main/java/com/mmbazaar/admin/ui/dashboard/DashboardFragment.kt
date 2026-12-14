@@ -155,8 +155,8 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
  val sectionAdapters: List<RecyclerView.Adapter<out RecyclerView.ViewHolder>> = listOf(
  BusinessHeaderSectionAdapter(sectionRoots[1]),
  SearchSectionAdapter(sectionRoots[0]),
- MetricsSectionAdapter(sectionRoots[2]),
  AnalyticsSectionAdapter(sectionRoots[4]),
+ MetricsSectionAdapter(sectionRoots[2]),
  ExecutiveSectionAdapter(sectionRoots[3]),
  AlertsSectionAdapter(sectionRoots[5]),
  DashboardSingleViewAdapter(sectionRoots[15]),
