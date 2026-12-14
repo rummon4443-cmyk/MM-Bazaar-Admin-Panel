@@ -7,7 +7,7 @@ import com.mmbazaar.admin.data.model.GlobalSettings
 import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.model.Supplier
-import com.mmbazaar.admin.data.filter.OrderFilterPolicy
+import com.mmbazaar.admin.domain.orders.filter.OrderFilterPolicy
 import com.mmbazaar.admin.domain.orders.OrdersRepository
 import com.mmbazaar.admin.domain.orders.OrdersRepositoryProvider
 import kotlinx.coroutines.CancellationException
@@ -24,6 +24,18 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+
+data class SupplierFulfillmentUiState(
+    val status: String = "not_ordered",
+    val supplierOrderId: String = "",
+    val courier: String = "",
+    val trackingId: String = "",
+    val updatedAt: String = "",
+    val isLoading: Boolean = false,
+    val error: String? = null
+)
 
 @OptIn(FlowPreview::class)
 class OrdersViewModel(app: Application) : AndroidViewModel(app) {
@@ -39,6 +51,11 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _suppliers = MutableStateFlow<List<Supplier>>(emptyList())
     val suppliers: StateFlow<List<Supplier>> = _suppliers.asStateFlow()
+
+    private val _supplierFulfillment = MutableStateFlow<Map<String, SupplierFulfillmentUiState>>(emptyMap())
+    val supplierFulfillment: StateFlow<Map<String, SupplierFulfillmentUiState>> =
+        _supplierFulfillment.asStateFlow()
+    private val supplierFulfillmentRequests = mutableSetOf<String>()
 
     private val _settings = MutableStateFlow(GlobalSettings())
     val settings: StateFlow<GlobalSettings> = _settings.asStateFlow()
@@ -62,17 +79,22 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
         val productsRequest = async { safeFetch { repository.fetchOrderProducts() } }
         val suppliersRequest = async { safeFetch { repository.fetchOrderSuppliers() } }
         val settingsRequest = async { safeFetch { repository.fetchOrderSettings() } }
-        ordersRequest.await().onSuccess { _orders.value = it }
+        val ordersResult = ordersRequest.await()
+        ordersResult.onSuccess { _orders.value = it }
         productsRequest.await().onSuccess { _products.value = it }
         suppliersRequest.await().onSuccess { _suppliers.value = it }
         settingsRequest.await().onSuccess { _settings.value = it }
+        ordersResult.onSuccess { refreshSupplierFulfillmentFor(it, forceRefresh = true) }
     }
 
     fun refreshOrders() = refreshContextTable("orders")
 
     fun refreshContextTable(table: String) = viewModelScope.launch {
         when (table) {
-            "orders" -> safeFetch { repository.fetchOrders() }.onSuccess { _orders.value = it }
+            "orders" -> safeFetch { repository.fetchOrders() }.onSuccess {
+                _orders.value = it
+                refreshSupplierFulfillmentFor(it, forceRefresh = true)
+            }
             "products" -> safeFetch { repository.fetchOrderProducts() }.onSuccess { _products.value = it }
             "suppliers" -> safeFetch { repository.fetchOrderSuppliers() }.onSuccess { _suppliers.value = it }
             "settings" -> safeFetch { repository.fetchOrderSettings() }.onSuccess { _settings.value = it }
@@ -123,6 +145,89 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
 
     suspend fun fetchSupplierFulfillment(orderId: String): JsonObject =
         repository.fetchSupplierFulfillment(orderId)
+
+    fun refreshSupplierFulfillment(orderIds: List<String>, forceRefresh: Boolean = false) =
+        viewModelScope.launch {
+            val requestedIds = orderIds.toSet()
+            val selectedOrders = _orders.value.filter { it.id in requestedIds }
+            refreshSupplierFulfillmentFor(selectedOrders, forceRefresh)
+        }
+
+    private suspend fun refreshSupplierFulfillmentFor(
+        orderList: List<Order>,
+        forceRefresh: Boolean
+    ) {
+        orderList.forEach { order ->
+            if (!hasSupplierItems(order)) {
+                _supplierFulfillment.value = _supplierFulfillment.value +
+                    (order.id to SupplierFulfillmentUiState(status = "not_applicable"))
+                return@forEach
+            }
+            if (!forceRefresh && _supplierFulfillment.value.containsKey(order.id)) return@forEach
+            if (!supplierFulfillmentRequests.add(order.id)) return@forEach
+
+            _supplierFulfillment.value = _supplierFulfillment.value +
+                (order.id to SupplierFulfillmentUiState(isLoading = true))
+            try {
+                safeFetch { repository.fetchSupplierFulfillment(order.id) }
+                    .onSuccess { payload ->
+                        _supplierFulfillment.value = _supplierFulfillment.value + (
+                            order.id to SupplierFulfillmentUiState(
+                                status = payload["supplier_order_status"]?.jsonPrimitive?.contentOrNull
+                                    ?: "not_ordered",
+                                supplierOrderId = payload["supplier_order_id"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                                courier = payload["supplier_courier"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                                trackingId = payload["supplier_tracking_id"]?.jsonPrimitive?.contentOrNull.orEmpty(),
+                                updatedAt = payload["supplier_order_updated_at"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                            )
+                        )
+                    }
+                    .onFailure { error ->
+                        _supplierFulfillment.value = _supplierFulfillment.value + (
+                            order.id to SupplierFulfillmentUiState(
+                                error = error.message ?: "সাপ্লায়ার তথ্য লোড হয়নি"
+                            )
+                        )
+                    }
+            } finally {
+                supplierFulfillmentRequests.remove(order.id)
+            }
+        }
+    }
+
+    private fun hasSupplierItems(order: Order): Boolean {
+        val productsById = _products.value.associateBy { it.id }
+        return order.items.any { item ->
+            val supplierId = item.supplierId ?: productsById[item.id]?.supplier_id
+            !supplierId.isNullOrBlank() && supplierId != "own"
+        }
+    }
+
+    fun orderSourceLabel(order: Order): String {
+        val source = sequenceOf(order.source, order.order_source)
+            .filterNotNull()
+            .firstOrNull { it.isNotBlank() }
+            ?.trim()
+            ?.lowercase()
+        return when (source) {
+            "web", "website", "browser", "storefront" -> "Web"
+            "app", "android", "ios", "mobile" -> "App"
+            null, "" -> "App"
+            else -> if (source.contains("web")) "Web" else "App"
+        }
+    }
+
+    fun supplierStatusLabel(status: String): String = when (status.lowercase()) {
+        "not_ordered" -> "অর্ডার হয়নি"
+        "ordered" -> "অর্ডার হয়েছে"
+        "processing" -> "প্রসেসিং"
+        "shipped" -> "শিপড"
+        "delivered" -> "ডেলিভার্ড"
+        "cancelled" -> "বাতিল"
+        "returned" -> "রিটার্ন"
+        "not_applicable" -> "প্রযোজ্য নয়"
+        else -> status.ifBlank { "অজানা" }
+    }
 
     suspend fun saveSupplierFulfillment(
         orderId: String,
