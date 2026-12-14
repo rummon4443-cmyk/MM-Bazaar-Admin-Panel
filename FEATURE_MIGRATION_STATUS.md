@@ -18,6 +18,16 @@
 
 # Feature Migration Status
 
+## 2026-12-14 — Nested application-shell migration
+
+- Moved the application shell module from the feature root into `feature/shell/shell-ui`.
+- Gradle project identity is now `:feature:shell:shell-ui`; the Android namespace and Kotlin packages remain unchanged to preserve generated resource/package references and component identities.
+- Updated the app composition dependency, `settings.gradle.kts`, `ARCHITECTURE.md`, and this status document.
+- This completes the nested directory convention for the application shell as well as the eleven business feature groups. `:app` remains the Android application/composition entry point; `:core:*` remains shared infrastructure, not a business feature.
+- No runtime logic, Supabase contract, database schema, resource content, or navigation behavior was intentionally changed by this move.
+- Verification is pending for this commit until the main-branch module verification workflow completes. Device/backend behavior remains separately unverified.
+
+
 This file is the source of truth for the staged migration from the application-wide `AdminViewModel` and `AdminRepository` to feature-owned boundaries.
 
 Status is recorded by verifiable deliverables, not guessed percentages. A feature is not considered migrated merely because it has a contract or a ViewModel: its state/query ownership, data implementation, screen wiring, and verification must also be complete.
@@ -52,7 +62,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 | Feature repository contracts | Done at source level | Each feature domain exposes its own `*RepositoryProvider`; the global `FeatureRepositoryOwner` and `:core:feature-contracts` module are retired. `MMBazaarAdminApp` is the only composition root. `core:ui` no longer depends on Catalog domain. |
 | Compatibility adapters | Done | `:data:repository` and its `LegacyFeatureRepositoryAdapters` were removed after feature ViewModels and screen commands moved to their owning repositories. |
 | Feature-owned ViewModels | In progress | All feature ViewModels now resolve repositories through only their own domain provider interface; remaining work is route/state audit and UI verification. |
-| Management UI organization | Done for all currently exposed sections | Orders/refunds, Catalog/products/categories, Marketing, Settings, Customer, Supplier, Inventory and Operations screens are routed to their owning feature UI modules. SectionsFragment is moved to admin-shell-ui; the generic management-ui module is retired. Dashboard data is feature-owned, with remaining auth/role/navigation state tracked separately. |
+| Management UI organization | Done for all currently exposed sections | Orders/refunds, Catalog/products/categories, Marketing, Settings, Customer, Supplier, Inventory and Operations screens are routed to their owning feature UI modules. SectionsFragment is moved to `:feature:shell:shell-ui`; the generic management-ui module is retired. Dashboard data is feature-owned, with remaining auth/role/navigation state tracked separately. |
 | Navigation boundary | Done at source level; runtime not verified | `AdminNavigator` is the single navigation contract; MainActivity is its only implementation and owns feature-fragment creation, search handoff and section access checks. SectionsFragment and Dashboard search delegate through the contract. Back-stack/device behavior remains unverified. |
 | Removal of legacy `AdminViewModel` | Done | Replaced AdminViewModel with AdminSessionViewModel for shell identity/role, authorization and feedback only. Realtime transport is now started/stopped by MainActivity; feature lists, queries, repositories and refresh orchestration are all feature-owned. |
 | Removal of legacy `AdminRepository` | Done | Removed the `:data:repository` module, monolithic AdminRepository, legacy adapters and duplicate data-layer contracts. App runtime modules now depend on feature-owned repository implementations. |
@@ -126,7 +136,7 @@ ViewModel source locations:
 ### Current gap against target
 The latest migration retires `:feature:management-ui` and `:data:repository`, removes the monolithic `AdminRepository` and `AdminViewModel`, and adds feature-owned Marketing and Authentication modules. All eleven feature groups now use nested feature directories and nested Gradle project paths. Feature UI modules own the currently exposed section screens, and the shell session ViewModel is limited to identity, role/access policy and feedback.
 
-Remaining architecture gaps are narrower but still material: Dashboard remains a flat `:feature:dashboard-ui` module without a dedicated dashboard-data module; some cross-feature domain contracts are consumed by Dashboard for aggregate summaries; navigation still uses shared shell contracts; and several feature ViewModels are staged rather than fully audited for all realtime, role-specific and edge-case behavior. The nested feature directory layout is now reflected in Gradle project paths for all eleven feature groups. The standalone admin-shell-ui remains intentionally separate.
+Remaining architecture gaps are narrower but still material: Dashboard remains a flat `:feature:dashboard-ui` module without a dedicated dashboard-data module; some cross-feature domain contracts are consumed by Dashboard for aggregate summaries; navigation still uses shared shell contracts; and several feature ViewModels are staged rather than fully audited for all realtime, role-specific and edge-case behavior. The nested feature directory layout is now reflected in Gradle project paths for all eleven feature groups. The shell is now nested at `:feature:shell:shell-ui`; UI-only is intentional because it coordinates navigation rather than owning a business domain.
 
 These are target-state requirements, not claims that the migration is complete. Preserve the existing backend and UI behavior while closing the remaining boundaries.
 

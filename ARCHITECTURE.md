@@ -9,7 +9,7 @@ This document describes the current feature-first implementation. The detailed m
 - `:core:data`: Supabase transport, authentication/session storage, cache and realtime client.
 - `:core:state`: shell-only `AdminSessionViewModel` for admin identity, role/access policy and global feedback. Feature lists, queries and commands must not be added here.
 - `:core:ui`: shared Android resources, reusable UI utilities, AdminToast and the `AdminNavigator` navigation contract. Dashboard-exclusive header, analytics-period and stat-icon drawables now live in Dashboard UI; the dashboard filter drawable remains shared because section tiles also use it.
-- `:feature:admin-shell-ui`: MainActivity shell, navigation implementation and feature screen composition.
+- `:feature:shell:shell-ui`: nested application-shell UI module owning MainActivity, navigation implementation and feature screen composition.
 - `:feature:splash:splash-ui`: independent launcher SplashActivity and splash layout/animation; launches Login through the in-app action contract.
 - `:feature:auth:auth-domain`, `:feature:auth:auth-data`, `:feature:auth:auth-ui`: authentication contract, Supabase implementation and LoginActivity/login-session UI.
 - `:feature:dashboard:dashboard-domain`, `:feature:dashboard:dashboard-data`, `:feature:dashboard:dashboard-ui`: dashboard read models, cross-feature aggregate composition and dashboard presentation; Dashboard screen/stat-card layouts are owned by Dashboard UI.
@@ -23,13 +23,13 @@ This document describes the current feature-first implementation. The detailed m
 - `:feature:marketing:marketing-domain`, `:feature:marketing:marketing-data`, `:feature:marketing:marketing-ui`: banners/ads/coupons/bundles contracts, data implementation and marketing screens.
 - `:feature:settings:settings-domain`, `:feature:settings:settings-data`, `:feature:settings:settings-ui`: settings/control-center contracts, data implementation and settings screens.
 
-The legacy `:data:repository` and generic `:feature:management-ui` modules have been retired. Feature ViewModels live in their owning UI module source sets. All feature groups (Dashboard, Orders, Catalog, Finance, Customer, Supplier, Inventory, Settings, Auth, Marketing and Operations) now live physically under `feature/<name>/<name>-<layer>`, with nested Gradle project paths `:feature:<name>:<name>-<layer>`. The standalone `admin-shell-ui` remains at the feature root as the application shell.
+The legacy `:data:repository` and generic `:feature:management-ui` modules have been retired. Feature ViewModels live in their owning UI module source sets. All feature groups (Dashboard, Orders, Catalog, Finance, Customer, Supplier, Inventory, Settings, Auth, Marketing and Operations) now live physically under `feature/<name>/<name>-<layer>`, with nested Gradle project paths `:feature:<name>:<name>-<layer>`. The application shell is nested at `feature/shell/shell-ui` with Gradle path `:feature:shell:shell-ui`.
 
 ## Dependency direction
 
 ```text
 :app
- └── :feature:admin-shell-ui
+ └── :feature:shell:shell-ui
       ├── feature UI modules
       ├── :core:state
       ├── :core:data
@@ -79,5 +79,5 @@ Still tracked in `FEATURE_MIGRATION_STATUS.md`:
 
 - `:feature:splash:splash-ui` owns the launcher SplashActivity and splash layout. It hands off to Login through the `com.mmbazaar.admin.action.LOGIN` activity contract.
 - `:feature:auth:auth-ui` owns LoginActivity, its screen layout and AuthViewModel. It uses an explicit component-name handoff to the shell MainActivity to avoid an Auth -> Shell Gradle dependency.
-- `:feature:admin-shell-ui` owns MainActivity, shell navigation, section composition and logout orchestration. Logout hands off to the Auth Login Activity by explicit component name.
+- `:feature:shell:shell-ui` owns MainActivity, shell navigation, section composition and logout orchestration. Logout hands off to the Auth Login Activity by explicit component name.
 - Shared palette, theme, drawable and feedback resources remain in `:core:ui` pending a dedicated design-system extraction.
