@@ -18,6 +18,13 @@
 
 # Feature Migration Status
 
+## 2026-12-14 — Shell-owned navigation and message assets (stage 12)
+
+- Moved the shell-only watermark, dashboard navigation capsule, unread badge and navigation/message/logout vector icons from Core UI into Shell UI.
+- Their direct layout/menu call sites are Shell-owned `activity_main.xml`, `bottom_nav_menu.xml`, `top_admin_menu.xml` and `action_messages.xml`; shared palette/color resources remain in Core UI.
+- Drawable/vector XML and raster image bytes were moved unchanged. Menu item IDs, icon assets, bottom navigation selection, unread badge and logout behavior are unchanged.
+- Verification pending for the current main commit.
+
 ## 2026-12-14 — Shell navigation drawable ownership (stage 11)
 
 - Repository-wide Kotlin source scan found `CurvedBottomNavDrawable` is referenced only by Shell MainActivity.
