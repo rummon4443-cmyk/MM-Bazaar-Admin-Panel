@@ -654,8 +654,18 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         sections.tvAlertLowStock.visibility = if (state.lowStock > 0) View.VISIBLE else View.GONE
         sections.tvAlertSupplierDue.visibility = if (state.supplierDue > 0) View.VISIBLE else View.GONE
         sections.tvAlertBlocked.visibility = if (state.blockedUsers > 0) View.VISIBLE else View.GONE
+        val pendingActive = state.pendingOrders > 0
+        val stockActive = state.lowStock > 0
+        val supplierActive = state.supplierDue > 0
+        val blockedActive = state.blockedUsers > 0
+        sections.findView<View>(AlertsR.id.dividerAlertPending)?.visibility =
+            if (pendingActive && (stockActive || supplierActive || blockedActive)) View.VISIBLE else View.GONE
+        sections.findView<View>(AlertsR.id.dividerAlertLowStock)?.visibility =
+            if (stockActive && (supplierActive || blockedActive)) View.VISIBLE else View.GONE
+        sections.findView<View>(AlertsR.id.dividerAlertSupplierDue)?.visibility =
+            if (supplierActive && blockedActive) View.VISIBLE else View.GONE
         sections.cardSmartAlerts.visibility = if (
-            state.pendingOrders > 0 || state.lowStock > 0 || state.supplierDue > 0 || state.blockedUsers > 0
+            pendingActive || stockActive || supplierActive || blockedActive
         ) View.VISIBLE else View.GONE
     }
 
@@ -709,7 +719,6 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         financeSectionViewModel.bind(dashboardViewModel.dashboardStats.value)
         sections.tvFinancialSummary.text = financeSectionViewModel.uiState.value.summary
         sections.tvIntelFinance.text = financeSectionViewModel.uiState.value.summary
-        sections.tvIntelOtherCosts.text = "Other costs: ৳${dashboardViewModel.dashboardStats.value.otherExpensesTotal.toInt()}"
     }
 
         private fun updateRecentActivity(logs: List<ActivityLog>) {
