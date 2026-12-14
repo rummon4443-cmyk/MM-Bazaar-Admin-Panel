@@ -51,7 +51,7 @@ Dashboard aggregation is composed in `:feature:dashboard:dashboard-data` from th
 - Each feature ViewModel owns its feature state, filters, refresh/query orchestration and commands.
 - `AdminNavigator` is the feature-to-shell navigation contract. MainActivity implements it, owns destination creation, applies access checks and performs cross-feature navigation handoffs.
 - `AdminToast` is the shared Snackbar-based feedback component. Feature ViewModels emit message/error pairs; screens must forward both values.
-- Realtime transport lifecycle and table-event publication are owned by `:core:data` and MainActivity. Features consume stable event contracts exposed through their own domain API; feature UI modules do not import the core data implementation.
+- Realtime transport lifecycle and table-event publication are owned by `:core:data` and MainActivity. Features consume stable event contracts exposed through their own domain API; Dashboard and Operations now both use feature-owned realtime contracts, and feature UI modules do not import the core data implementation.
 
 ## Compatibility and safety rules
 

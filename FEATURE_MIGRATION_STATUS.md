@@ -18,6 +18,14 @@
 
 # Feature Migration Status
 
+## 2026-12-14 — Operations realtime dependency inversion (stage 10)
+
+- Dependency-graph audit found the only remaining feature UI -> Core Data implementation edge: Operations UI imported the process-wide `RealtimeTableEvents` object directly.
+- Added the Operations-owned domain contracts `OperationsRealtimeEvents` and `OperationsRealtimeEventsProvider`; the application composition root adapts the existing Core Data table-event stream to that contract.
+- OperationsViewModel now consumes the Operations domain event provider, and `:feature:operations:operations-ui` no longer depends on `:core:data`.
+- Existing table identifiers (`staff`, `activity_logs`), 200 ms debounce, refresh methods and OperationsRepository calls are unchanged. No backend contract or staff/activity behavior changed.
+- Verification pending for the current main commit.
+
 ## 2026-12-14 — Supplier-to-shell navigation boundary repair (stage 9)
 
 - CI after the Settings/Shell layout ownership changes exposed that SupplierManagementDialogs imported unused Settings ViewBinding classes and directly referenced the old Core UI `fragmentContainer` ID.

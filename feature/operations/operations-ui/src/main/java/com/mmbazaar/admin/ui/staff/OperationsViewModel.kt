@@ -5,7 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mmbazaar.admin.data.model.ActivityLog
 import com.mmbazaar.admin.data.model.StaffMember
-import com.mmbazaar.admin.data.remote.RealtimeTableEvents
+import com.mmbazaar.admin.domain.operations.OperationsRealtimeEventsProvider
 import com.mmbazaar.admin.domain.operations.OperationsRepository
 import com.mmbazaar.admin.domain.operations.OperationsRepositoryProvider
 import kotlinx.coroutines.CancellationException
@@ -21,6 +21,9 @@ import kotlinx.coroutines.launch
 
 /** Staff and activity-history state, queries and commands owned by Operations. */
 class OperationsViewModel(app: Application) : AndroidViewModel(app) {
+    private val realtimeEvents = (app as? OperationsRealtimeEventsProvider)?.operationsRealtimeEvents
+        ?: error("Application must provide OperationsRealtimeEvents")
+
     private val repository: OperationsRepository =
         (app as? OperationsRepositoryProvider)?.operationsRepository
             ?: error("Application must provide OperationsRepository")
@@ -39,7 +42,7 @@ class OperationsViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
-            RealtimeTableEvents.events
+            realtimeEvents.events
                 .filter { it == "staff" }
                 .collectLatest {
                     delay(200)
@@ -47,7 +50,7 @@ class OperationsViewModel(app: Application) : AndroidViewModel(app) {
                 }
         }
         viewModelScope.launch {
-            RealtimeTableEvents.events
+            realtimeEvents.events
                 .filter { it == "activity_logs" }
                 .collectLatest {
                     delay(200)

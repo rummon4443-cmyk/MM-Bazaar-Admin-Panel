@@ -19,6 +19,8 @@ import com.mmbazaar.admin.domain.finance.FinanceRepositoryProvider
 import com.mmbazaar.admin.domain.inventory.InventoryRepositoryProvider
 import com.mmbazaar.admin.domain.marketing.MarketingRepositoryProvider
 import com.mmbazaar.admin.domain.operations.OperationsRepositoryProvider
+import com.mmbazaar.admin.domain.operations.OperationsRealtimeEvents
+import com.mmbazaar.admin.domain.operations.OperationsRealtimeEventsProvider
 import com.mmbazaar.admin.domain.orders.OrdersRepositoryProvider
 import com.mmbazaar.admin.domain.settings.SettingsRepositoryProvider
 import com.mmbazaar.admin.domain.supplier.SupplierRepositoryProvider
@@ -53,9 +55,16 @@ class MMBazaarAdminApp : Application(),
     InventoryRepositoryProvider,
     MarketingRepositoryProvider,
     OperationsRepositoryProvider,
+    OperationsRealtimeEventsProvider,
     OrdersRepositoryProvider,
     SettingsRepositoryProvider,
     SupplierRepositoryProvider {
+    override val operationsRealtimeEvents: OperationsRealtimeEvents by lazy {
+        object : OperationsRealtimeEvents {
+            override val events = RealtimeTableEvents.events
+        }
+    }
+
     override val dashboardRealtimeEvents: DashboardRealtimeEvents by lazy {
         object : DashboardRealtimeEvents {
             override val events = RealtimeTableEvents.events
