@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class DashboardCustomersUiState(
-    summary: String = "", total: Int = 0, blocked: Int = 0, isLoading: Boolean = false, error: String? = null
+    val summary: String = "", val total: Int = 0, val blocked: Int = 0, val isLoading: Boolean = false, val error: String? = null
 )
 
 /** Isolated presentation state owner for the customers dashboard section. */

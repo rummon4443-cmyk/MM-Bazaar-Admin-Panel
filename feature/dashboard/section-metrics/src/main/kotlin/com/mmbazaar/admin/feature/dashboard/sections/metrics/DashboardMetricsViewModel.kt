@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class DashboardMetricsUiState(
-    sales: Double = 0.0, orders: Int = 0, profit: Double = 0.0, pending: Int = 0, expenses: Double = 0.0, supplierDue: Double = 0.0, customers: Int = 0, blockedUsers: Int = 0
+    val sales: Double = 0.0, val orders: Int = 0, val profit: Double = 0.0, val pending: Int = 0, val expenses: Double = 0.0, val supplierDue: Double = 0.0, val customers: Int = 0, val blockedUsers: Int = 0
 )
 
 /** Isolated presentation state owner for the metrics dashboard section. */

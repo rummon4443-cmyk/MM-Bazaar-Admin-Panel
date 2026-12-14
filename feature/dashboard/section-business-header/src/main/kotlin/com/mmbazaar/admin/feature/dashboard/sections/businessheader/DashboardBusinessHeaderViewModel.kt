@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class DashboardBusinessHeaderUiState(
-    title: String = "", subtitle: String = "", status: String = ""
+    val title: String = "", val subtitle: String = "", val status: String = ""
 )
 
 /** Isolated presentation state owner for the business-header dashboard section. */

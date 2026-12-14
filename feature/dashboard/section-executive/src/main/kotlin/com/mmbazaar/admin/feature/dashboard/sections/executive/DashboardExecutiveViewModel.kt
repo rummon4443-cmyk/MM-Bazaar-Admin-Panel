@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class DashboardExecutiveUiState(
-    orders: Int = 0, revenue: Double = 0.0, averageOrderValue: Double = 0.0, monthLabel: String = ""
+    val orders: Int = 0, val revenue: Double = 0.0, val averageOrderValue: Double = 0.0, val monthLabel: String = ""
 )
 
 /** Isolated presentation state owner for the executive dashboard section. */

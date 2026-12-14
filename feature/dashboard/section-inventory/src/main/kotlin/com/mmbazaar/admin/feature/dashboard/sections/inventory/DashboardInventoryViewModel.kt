@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class DashboardInventoryUiState(
-    summary: String = "", lowStockCount: Int = 0, isLoading: Boolean = false, error: String? = null
+    val summary: String = "", val lowStockCount: Int = 0, val isLoading: Boolean = false, val error: String? = null
 )
 
 /** Isolated presentation state owner for the inventory dashboard section. */

@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class DashboardSearchUiState(
-    query: String = "", target: String = "auto", isLoading: Boolean = false, error: String? = null
+    val query: String = "", val target: String = "auto", val isLoading: Boolean = false, val error: String? = null
 )
 
 /** Isolated presentation state owner for the search dashboard section. */
