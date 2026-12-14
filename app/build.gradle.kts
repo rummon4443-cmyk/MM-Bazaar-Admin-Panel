@@ -28,6 +28,7 @@ android {
 
 dependencies {
     implementation(project(":feature:admin-shell-ui"))
+    implementation(project(":feature:splash:splash-ui"))
     implementation(project(":feature:auth:auth-domain"))
     implementation(project(":feature:auth:auth-data"))
     implementation(project(":core:state"))

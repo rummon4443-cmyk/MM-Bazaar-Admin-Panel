@@ -13,6 +13,7 @@ include(
     ":core:state",
     ":core:ui",
     ":feature:admin-shell-ui",
+    ":feature:splash:splash-ui",
     ":feature:dashboard:dashboard-ui",
     ":feature:orders:orders-ui",
     ":feature:catalog:catalog-ui",

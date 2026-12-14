@@ -14,26 +14,16 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/Theme.MMBazaarAdmin">
-
-        <!-- Splash Screen -->
-        <activity
-            android:name=".ui.SplashActivity"
-            android:exported="true"
-            android:theme="@style/Theme.MMBazaarAdmin">
-
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-
-        </activity>
-
-        <!-- Login Screen -->
+        android:theme="@style/Theme.MMBazaarAdmin"><!-- Login Screen -->
         <activity
             android:name=".ui.LoginActivity"
             android:exported="true"
-            android:theme="@style/Theme.MMBazaarAdmin" />
+            android:theme="@style/Theme.MMBazaarAdmin">
+            <intent-filter>
+                <action android:name="com.mmbazaar.admin.action.LOGIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
 
         <!-- Main Activity -->
         <activity

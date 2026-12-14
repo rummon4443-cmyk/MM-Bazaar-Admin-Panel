@@ -2513,3 +2513,16 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Confirm the nested module dependency graph with the push-triggered verification workflow; then start the isolated Splash/Auth/Shell UI ownership migration using the resource and manifest dependency audit.
 - Handoff note:
   - The user requested a complete independent feature structure from Splash and Login through all app sections, including button-level behavior. Continue incrementally under `AGENTS.md`: reusable design primitives belong in a shared design-system module, feature-specific controls/state stay with their feature, and do not create a Gradle module for every individual button.
+
+
+## 2026-12-14 — Splash feature extraction (stage 1)
+
+- Verification prerequisite passed: main-branch run #49208509780 for commit `ccd12c132952514097637b7c1fc145c523780c77` completed the configured module unit tests and app compilation successfully.
+- Added the independent Gradle module `:feature:splash:splash-ui`.
+- Moved `SplashActivity.kt` and `activity_splash.xml` out of the application shell/shared UI resource module into the Splash feature module. Existing splash animation, timing, view IDs, visual resources and status/navigation bar behavior are preserved.
+- Splash now launches Login through the explicit in-app action contract `com.mmbazaar.admin.action.LOGIN`; it no longer has a compile-time dependency on the shell's LoginActivity.
+- The Splash feature declares its own launcher Activity in its module manifest. The app depends on the module; the Login Activity receives the declared action in the app manifest.
+- Shared visual assets/colors remain in `:core:ui` for this bounded step because login and splash currently share resources. They are not duplicated or removed.
+- Supabase, authentication, login flow, existing session/biometric behavior, business rules and backend contracts were not changed.
+- Verification for this extraction: pending CI after commit. No APK was built or packaged.
+- Next bounded stage: audit and extract Login UI into the Auth UI module while retaining its AuthViewModel, biometric flow, session verification and shell navigation handoff.

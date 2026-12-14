@@ -15,7 +15,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.mmbazaar.admin.presentation.R
-import com.mmbazaar.admin.presentation.databinding.ActivitySplashBinding
+import com.mmbazaar.admin.feature.splash.ui.databinding.ActivitySplashBinding
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
 
@@ -55,7 +55,7 @@ class SplashActivity : AppCompatActivity() {
 
         // ২.৫ সেকেন্ড পর LoginActivity-তে যাওয়া
         handler.postDelayed({
-            startActivity(Intent(this, LoginActivity::class.java))
+            startActivity(Intent("com.mmbazaar.admin.action.LOGIN"))
             finish()
         }, 2500)
     }
