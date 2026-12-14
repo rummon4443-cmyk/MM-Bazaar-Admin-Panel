@@ -1,4 +1,4 @@
-package com.mmbazaar.admin.ui.staff
+package com.mmbazaar.admin.ui.operations
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
