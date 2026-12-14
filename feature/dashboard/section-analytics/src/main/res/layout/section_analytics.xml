@@ -9,7 +9,7 @@
                     app:cardBackgroundColor="#FFFFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="4dp"
-                    app:strokeColor="#FFE7E1F5"
+                    app:strokeColor="@color/border_subtle"
                     app:strokeWidth="1dp">
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -32,7 +32,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="REVENUE OVERVIEW"
-                                    android:textColor="#FFE7DFFF"
+                                    android:textColor="#EAF0F6"
                                     android:textSize="9sp"
                                     android:letterSpacing="0.15"
                                     android:textStyle="bold" />
@@ -79,7 +79,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="TOTAL REVENUE"
-                                    android:textColor="#FF77758B"
+                                    android:textColor="@color/text_muted"
                                     android:textSize="10sp"
                                     android:letterSpacing="0.10"
                                     android:textStyle="bold" />
@@ -89,7 +89,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="3dp"
                                     android:text="৳0"
-                                    android:textColor="#FF201A35"
+                                    android:textColor="@color/text_main"
                                     android:textSize="25sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
@@ -102,7 +102,7 @@
                                 android:paddingEnd="10dp"
                                 android:paddingBottom="6dp"
                                 android:text="●  SALES TREND"
-                                android:textColor="#FF201A35"
+                                android:textColor="@color/text_main"
                                 android:textSize="9sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -115,7 +115,7 @@
                             android:layout_marginEnd="16dp"
                             android:paddingBottom="3dp"
                             android:text="Compared with previous period"
-                            android:textColor="#FF77758B"
+                            android:textColor="@color/text_muted"
                             android:textSize="11sp" />
 
                         <com.github.mikephil.charting.charts.LineChart
