@@ -6,15 +6,15 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="13dp"
-                    app:cardBackgroundColor="#FCEEF3"
+                    app:cardBackgroundColor="#E51D2B44"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="3dp"
-                    app:strokeColor="#E3A5BB"
+                    app:strokeColor="#526B86"
                     app:strokeWidth="1dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:padding="14dp">
                         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="▤  REPORT CENTER" android:textColor="#842A4D" android:textSize="12sp" android:textStyle="bold" />
-                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Orders, expenses ও inventory-এর spreadsheet-ready CSV রিপোর্ট" android:textColor="#76505F" android:textSize="11sp" />
+                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="▤  REPORT CENTER" android:textColor="#FFC4D8" android:textSize="12sp" android:textStyle="bold" />
+                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Orders, expenses ও inventory-এর spreadsheet-ready CSV রিপোর্ট" android:textColor="#D9B7C5" android:textSize="11sp" />
                         </LinearLayout>
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnReportExport"
