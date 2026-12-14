@@ -2592,3 +2592,14 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Dashboard drawable ownership stage passed GitHub Actions Run #49210804935 on commit `375bf23f198e1c763dcdad52952fc2037bb4138a`; all configured module unit-test tasks and app compilation succeeded. PR #44 remains open and unmerged pending owner authorization.
 - Orders layout migration verification: pending CI for this branch. Runtime/device/backend and visual screenshot QA remain pending. No APK was built.
 - Next: verify this Orders UI layout migration, then continue the Orders-specific drawable audit and subsequent Catalog resource migration in separate bounded stages.
+
+
+## 2026-12-14 — Catalog product screen layout ownership (stage 6)
+
+- Moved `fragment_products.xml`, `item_product.xml` and `dialog_product_form.xml` from `:core:ui` into `:feature:catalog:catalog-ui` without changing their XML contents, IDs, labels, dimensions or styling.
+- Enabled ViewBinding in Catalog UI. Updated `ProductsFragment` to use Catalog feature bindings and resource IDs; shared logo placeholder remains referenced from Core UI. Updated `ProductFormBottomSheet` to use the feature-generated form binding while retaining its shared `bg_login_field` drawable reference.
+- Kept `dialog_product_image.xml` and `ProductImageViewer.kt` in Core UI because the image viewer is a shared utility used by multiple feature screens. Category management continues using generic shared list layouts.
+- No product create/update/delete, image upload, category, own-product filter, stock, pricing, Supabase query, serialization, authorization or navigation behavior changed.
+- Orders layout ownership stage (PR #45) passed GitHub Actions Run #49211118437: all configured module unit tests and app compilation succeeded. PR #45 remains open and unmerged pending owner authorization.
+- Catalog layout migration verification: pending CI for this branch. Runtime/device/backend and visual screenshot QA remain pending. No APK was built.
+- Next: verify Catalog resource migration, audit product-specific drawable ownership, then continue remaining feature layouts in separate bounded stages.
