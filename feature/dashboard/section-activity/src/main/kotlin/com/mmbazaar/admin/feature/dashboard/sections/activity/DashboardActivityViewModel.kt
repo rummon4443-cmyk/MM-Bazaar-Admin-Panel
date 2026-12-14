@@ -18,4 +18,6 @@ class DashboardActivityViewModel : ViewModel() {
     fun updateState(transform: (DashboardActivityUiState) -> DashboardActivityUiState) {
         _uiState.update(transform)
     }
+
+    fun bindProgress(isLoading: Boolean, error: String?, hasMore: Boolean, isLoadingMore: Boolean) = updateState { it.copy(isLoading = isLoading, error = error, hasMore = hasMore, isLoadingMore = isLoadingMore) }
 }

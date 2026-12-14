@@ -18,4 +18,6 @@ class DashboardExpenseSummaryViewModel : ViewModel() {
     fun updateState(transform: (DashboardExpenseSummaryUiState) -> DashboardExpenseSummaryUiState) {
         _uiState.update(transform)
     }
+
+    fun bindSummary(total: Double, count: Int) = updateState { it.copy(total = total, count = count) }
 }

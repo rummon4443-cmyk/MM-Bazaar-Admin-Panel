@@ -18,4 +18,6 @@ class DashboardRecentExpensesViewModel : ViewModel() {
     fun updateState(transform: (DashboardRecentExpensesUiState) -> DashboardRecentExpensesUiState) {
         _uiState.update(transform)
     }
+
+    fun bindPaging(isLoading: Boolean, error: String?, hasMore: Boolean, isLoadingMore: Boolean) = updateState { it.copy(isLoading = isLoading, error = error, hasMore = hasMore, isLoadingMore = isLoadingMore) }
 }

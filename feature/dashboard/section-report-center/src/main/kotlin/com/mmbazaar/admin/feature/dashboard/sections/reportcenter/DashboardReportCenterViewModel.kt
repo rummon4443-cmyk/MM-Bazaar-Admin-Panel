@@ -18,4 +18,7 @@ class DashboardReportCenterViewModel : ViewModel() {
     fun updateState(transform: (DashboardReportCenterUiState) -> DashboardReportCenterUiState) {
         _uiState.update(transform)
     }
+
+    fun beginExport() = updateState { it.copy(isExporting = true, error = null) }
+    fun finishExport(message: String? = null, error: String? = null) = updateState { it.copy(isExporting = false, lastExportMessage = message, error = error) }
 }

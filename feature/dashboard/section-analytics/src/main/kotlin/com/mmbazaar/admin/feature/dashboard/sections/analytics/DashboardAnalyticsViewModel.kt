@@ -18,4 +18,7 @@ class DashboardAnalyticsViewModel : ViewModel() {
     fun updateState(transform: (DashboardAnalyticsUiState) -> DashboardAnalyticsUiState) {
         _uiState.update(transform)
     }
+
+    fun setRange(days: Int, label: String) = updateState { it.copy(periodDays = days, comparison = label) }
+    fun bindTotal(total: Double) = updateState { it.copy(total = total, isLoading = false, error = null) }
 }

@@ -18,4 +18,7 @@ class DashboardSearchViewModel : ViewModel() {
     fun updateState(transform: (DashboardSearchUiState) -> DashboardSearchUiState) {
         _uiState.update(transform)
     }
+
+    fun setQuery(query: String) = updateState { it.copy(query = query) }
+    fun setTarget(target: String) = updateState { it.copy(target = target) }
 }

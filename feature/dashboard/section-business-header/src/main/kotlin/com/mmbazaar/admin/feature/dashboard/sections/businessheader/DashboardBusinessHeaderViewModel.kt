@@ -18,4 +18,6 @@ class DashboardBusinessHeaderViewModel : ViewModel() {
     fun updateState(transform: (DashboardBusinessHeaderUiState) -> DashboardBusinessHeaderUiState) {
         _uiState.update(transform)
     }
+
+    fun bindHeader(title: String, subtitle: String, status: String) = updateState { it.copy(title = title, subtitle = subtitle, status = status) }
 }
