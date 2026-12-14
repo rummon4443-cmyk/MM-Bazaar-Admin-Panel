@@ -4,6 +4,8 @@ import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 import androidx.annotation.ColorInt
@@ -75,6 +77,18 @@ class CurvedBottomNavDrawable(
         path.quadTo(left, top, left + radius, top)
         path.close()
 
+        // Translucent navy glass with a subtle teal highlight along the upper edge.
+        fillPaint.shader = LinearGradient(
+            0f, top, 0f, bottom,
+            intArrayOf(
+                android.graphics.Color.parseColor("#D91B4965"),
+                android.graphics.Color.parseColor("#C9112F4C"),
+                android.graphics.Color.parseColor("#E6071A2D")
+            ),
+            floatArrayOf(0f, 0.48f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        borderPaint.color = android.graphics.Color.parseColor("#668BD3C7")
         canvas.drawPath(path, fillPaint)
         canvas.drawPath(path, borderPaint)
     }
