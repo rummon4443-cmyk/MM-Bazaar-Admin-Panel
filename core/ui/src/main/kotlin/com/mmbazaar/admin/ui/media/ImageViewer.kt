@@ -1,4 +1,4 @@
-package com.mmbazaar.admin.ui.products
+package com.mmbazaar.admin.ui.media
 
 import android.Manifest
 import android.app.Activity
@@ -29,11 +29,11 @@ import java.io.FileOutputStream
 import java.util.concurrent.Executors
 import com.mmbazaar.admin.util.AdminUtils
 import com.mmbazaar.admin.presentation.R
-import com.mmbazaar.admin.presentation.databinding.DialogProductImageBinding
+import com.mmbazaar.admin.presentation.databinding.DialogImageViewerBinding
 import kotlin.math.max
 import kotlin.math.min
 
-class ProductImageViewer(private val context: Context) {
+class ImageViewer(private val context: Context) {
 
     private val downloadExecutor = Executors.newSingleThreadExecutor()
     private val httpClient = OkHttpClient()
@@ -129,7 +129,7 @@ class ProductImageViewer(private val context: Context) {
                     saved = true
                 }
             } catch (error: Exception) {
-                android.util.Log.e("ProductImageViewer", "Image download failed", error)
+                android.util.Log.e("ImageViewer", "Image download failed", error)
             }
 
             (context as? Activity)?.runOnUiThread {
@@ -148,7 +148,7 @@ class ProductImageViewer(private val context: Context) {
             android.R.style.Theme_Black_NoTitleBar_Fullscreen
         )
 
-        val binding = DialogProductImageBinding.inflate(
+        val binding = DialogImageViewerBinding.inflate(
             dialog.layoutInflater
         )
 
@@ -163,7 +163,7 @@ class ProductImageViewer(private val context: Context) {
             addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         }
 
-        val imageView = binding.ivFullProductImage
+        val imageView = binding.ivFullImage
         val matrix = Matrix()
 
         var baseScale = 1f

@@ -6,11 +6,11 @@
     android:background="@color/palette_charcoal">
 
     <ImageView
-        android:id="@+id/ivFullProductImage"
+        android:id="@+id/ivFullImage"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:adjustViewBounds="true"
-        android:contentDescription="প্রোডাক্টের বড় ছবি"
+        android:contentDescription="বড় ছবি"
         android:scaleType="fitCenter" />
 
     <TextView

@@ -38,6 +38,19 @@
         </com.google.android.material.card.MaterialCardView>
 
         <TextView
+            android:id="@+id/tvProductSource"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:background="#14216B50"
+            android:paddingHorizontal="9dp"
+            android:paddingVertical="4dp"
+            android:text="নিজস্ব স্টক"
+            android:textColor="@color/emerald_primary"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/tvProdTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
