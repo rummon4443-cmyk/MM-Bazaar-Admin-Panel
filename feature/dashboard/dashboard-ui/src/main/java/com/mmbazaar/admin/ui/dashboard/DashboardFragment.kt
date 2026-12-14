@@ -646,14 +646,18 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             users = dashboardViewModel.users.value
         )
         val state = alertsSectionViewModel.uiState.value
-        sections.tvAlertPending.text = "🛒  Pending orders: ${state.pendingOrders}"
-        sections.tvAlertLowStock.text = "📦  Low-stock products: ${state.lowStock}"
-        sections.tvAlertSupplierDue.text = "🤝  Supplier due: ৳${state.supplierDue.toInt()}"
-        sections.tvAlertBlocked.text = "⛔  Blocked customers: ${state.blockedUsers}"
-        sections.tvAlertPending.visibility = if (state.pendingOrders > 0) View.VISIBLE else View.GONE
-        sections.tvAlertLowStock.visibility = if (state.lowStock > 0) View.VISIBLE else View.GONE
-        sections.tvAlertSupplierDue.visibility = if (state.supplierDue > 0) View.VISIBLE else View.GONE
-        sections.tvAlertBlocked.visibility = if (state.blockedUsers > 0) View.VISIBLE else View.GONE
+        sections.tvAlertPending.text = "Pending orders"
+        sections.tvAlertLowStock.text = "Low-stock products"
+        sections.tvAlertSupplierDue.text = "Supplier due"
+        sections.tvAlertBlocked.text = "Blocked customers"
+        sections.findView<android.widget.TextView>(AlertsR.id.tvAlertPendingCount)?.text = state.pendingOrders.toString()
+        sections.findView<android.widget.TextView>(AlertsR.id.tvAlertLowStockCount)?.text = state.lowStock.toString()
+        sections.findView<android.widget.TextView>(AlertsR.id.tvAlertSupplierDueCount)?.text = "৳${state.supplierDue.toInt()}"
+        sections.findView<android.widget.TextView>(AlertsR.id.tvAlertBlockedCount)?.text = state.blockedUsers.toString()
+        sections.findView<View>(AlertsR.id.rowAlertPending)?.visibility = if (state.pendingOrders > 0) View.VISIBLE else View.GONE
+        sections.findView<View>(AlertsR.id.rowAlertLowStock)?.visibility = if (state.lowStock > 0) View.VISIBLE else View.GONE
+        sections.findView<View>(AlertsR.id.rowAlertSupplierDue)?.visibility = if (state.supplierDue > 0) View.VISIBLE else View.GONE
+        sections.findView<View>(AlertsR.id.rowAlertBlocked)?.visibility = if (state.blockedUsers > 0) View.VISIBLE else View.GONE
         val pendingActive = state.pendingOrders > 0
         val stockActive = state.lowStock > 0
         val supplierActive = state.supplierDue > 0
@@ -1090,17 +1094,21 @@ private class DashboardSingleViewAdapter(private val itemView: View) :
 
 
 private class ExpenseAdapter : ListAdapter<Expense, ExpenseAdapter.VH>(DIFF) {
-    class VH(val binding: ItemSimpleRowBinding) : RecyclerView.ViewHolder(binding.root)
+    class VH(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val title = itemView.findViewById<android.widget.TextView>(DashboardR.id.tvExpenseTitle)
+        val date = itemView.findViewById<android.widget.TextView>(DashboardR.id.tvExpenseDate)
+        val amount = itemView.findViewById<android.widget.TextView>(DashboardR.id.tvExpenseAmount)
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = VH(
-        ItemSimpleRowBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        LayoutInflater.from(parent.context).inflate(DashboardR.layout.item_dashboard_expense, parent, false)
     )
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val expense = getItem(position)
-        holder.binding.tvRowTitle.text = expense.title
-        holder.binding.tvRowSubtitle.text = "৳${expense.amount.toInt()} • ${expense.created_at.take(10)}"
-        holder.binding.llRowActions.removeAllViews()
+        holder.title.text = expense.title.ifBlank { "Expense" }
+        holder.date.text = expense.created_at.replace("T", " ").take(16)
+        holder.amount.text = "৳${expense.amount.toInt()}"
     }
 
     companion object {
@@ -1113,17 +1121,31 @@ private class ExpenseAdapter : ListAdapter<Expense, ExpenseAdapter.VH>(DIFF) {
 }
 
 private class ActivityLogAdapter : ListAdapter<ActivityLog, ActivityLogAdapter.VH>(DIFF) {
-    class VH(val binding: ItemSimpleRowBinding) : RecyclerView.ViewHolder(binding.root)
+    class VH(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val title = itemView.findViewById<android.widget.TextView>(DashboardR.id.tvActivityTitle)
+        val meta = itemView.findViewById<android.widget.TextView>(DashboardR.id.tvActivityMeta)
+        val marker = itemView.findViewById<android.widget.TextView>(DashboardR.id.tvActivityMarker)
+        val timeline = itemView.findViewById<View>(DashboardR.id.viewActivityTimeline)
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = VH(
-        ItemSimpleRowBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        LayoutInflater.from(parent.context).inflate(DashboardR.layout.item_dashboard_activity, parent, false)
     )
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val log = getItem(position)
-        holder.binding.tvRowTitle.text = log.action.ifBlank { "Activity" }
-        holder.binding.tvRowSubtitle.text = "${log.by.ifBlank { "System" }} • ${log.at.take(16)}"
-        holder.binding.llRowActions.removeAllViews()
+        val action = log.action.ifBlank { "Activity" }
+        val normalized = action.lowercase()
+        holder.title.text = action
+        holder.meta.text = "${log.by.ifBlank { "System" }} • ${log.at.replace("T", " ").take(16)}"
+        holder.marker.text = when {
+            "order" in normalized -> "O"
+            "product" in normalized || "stock" in normalized -> "P"
+            "user" in normalized || "customer" in normalized -> "U"
+            "expense" in normalized || "payment" in normalized -> "৳"
+            else -> "•"
+        }
+        holder.timeline.visibility = if (position == itemCount - 1) View.INVISIBLE else View.VISIBLE
     }
 
     companion object {
