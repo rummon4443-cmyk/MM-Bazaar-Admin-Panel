@@ -82,6 +82,16 @@
             android:paddingBottom="5dp">
 
             <TextView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_alert_count_amber"
+                android:gravity="center"
+                android:text="!"
+                android:textColor="#FF986000"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
                 android:id="@+id/tvAlertPending"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
@@ -126,6 +136,16 @@
             android:orientation="horizontal"
             android:paddingTop="5dp"
             android:paddingBottom="5dp">
+
+            <TextView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_alert_count_teal"
+                android:gravity="center"
+                android:text="▦"
+                android:textColor="#FF087F6E"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvAlertLowStock"
@@ -174,6 +194,16 @@
             android:paddingBottom="5dp">
 
             <TextView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_alert_count_blue"
+                android:gravity="center"
+                android:text="৳"
+                android:textColor="#FF2563A6"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
                 android:id="@+id/tvAlertSupplierDue"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
@@ -216,6 +246,16 @@
             android:orientation="horizontal"
             android:paddingTop="5dp"
             android:paddingBottom="5dp">
+
+            <TextView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_alert_count_red"
+                android:gravity="center"
+                android:text="×"
+                android:textColor="#FFB4233A"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvAlertBlocked"
