@@ -2354,7 +2354,7 @@ Append a dated entry under **Work log / Handoff history** using this template:
 ### 2026-12-14 | Contributor: ChatGPT
 - Branch / PR: `main` / follow-up work after merged PR #43
 - Starting commit: `a1fa62ec9f145298355efd0928196da05808862d`
-- Ending commit: <recorded by this status-document update>
+- Ending commit: `146c4bef83bfd88b4c70ee54991433a390747653` (status reconciliation commit)
 - Scope: Reconcile the migration handoff with the actual main-branch state and audit dashboard accounting ownership.
 - Changed files:
   - `FEATURE_MIGRATION_STATUS.md` — corrected current verification, APK, merge and module compile status; added this handoff entry.
