@@ -29,11 +29,12 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.mmbazaar.admin.presentation.R
+import com.mmbazaar.admin.feature.orders.R as OrdersR
+import com.mmbazaar.admin.presentation.R as CoreR
 import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.data.model.OrderItem
-import com.mmbazaar.admin.presentation.databinding.FragmentOrdersBinding
-import com.mmbazaar.admin.presentation.databinding.ItemOrderBinding
+import com.mmbazaar.admin.feature.orders.databinding.FragmentOrdersBinding
+import com.mmbazaar.admin.feature.orders.databinding.ItemOrderBinding
 import com.mmbazaar.admin.ui.products.ProductImageViewer
 import com.mmbazaar.admin.util.AdminUtils
 import coil.load
@@ -56,7 +57,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.text.DecimalFormat
 
-class OrdersFragment : Fragment(R.layout.fragment_orders) {
+class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
 
     private var _binding: FragmentOrdersBinding? = null
     private val binding get() = _binding!!
@@ -142,26 +143,26 @@ class OrdersFragment : Fragment(R.layout.fragment_orders) {
 
         binding.chipGroupOrderFilter.setOnCheckedStateChangeListener { _, ids ->
             ordersViewModel.orderStatusFilter.value = when (ids.firstOrNull()) {
-                R.id.chipOrdPending -> "pending"
-                R.id.chipOrdConfirmed -> "confirmed"
-                R.id.chipOrdProcessing -> "processing"
-                R.id.chipOrdSupOrdered -> "supplier_ordered"
-                R.id.chipOrdShipped -> "shipped"
-                R.id.chipOrdDelivered -> "delivered"
-                R.id.chipOrdCancelled -> "cancelled"
+                OrdersR.id.chipOrdPending -> "pending"
+                OrdersR.id.chipOrdConfirmed -> "confirmed"
+                OrdersR.id.chipOrdProcessing -> "processing"
+                OrdersR.id.chipOrdSupOrdered -> "supplier_ordered"
+                OrdersR.id.chipOrdShipped -> "shipped"
+                OrdersR.id.chipOrdDelivered -> "delivered"
+                OrdersR.id.chipOrdCancelled -> "cancelled"
                 else -> "all"
             }
         }
 
         val selectedStatusChip = when (ordersViewModel.orderStatusFilter.value) {
-            "pending" -> R.id.chipOrdPending
-            "confirmed" -> R.id.chipOrdConfirmed
-            "processing" -> R.id.chipOrdProcessing
-            "supplier_ordered" -> R.id.chipOrdSupOrdered
-            "shipped" -> R.id.chipOrdShipped
-            "delivered" -> R.id.chipOrdDelivered
-            "cancelled" -> R.id.chipOrdCancelled
-            else -> R.id.chipOrdAll
+            "pending" -> OrdersR.id.chipOrdPending
+            "confirmed" -> OrdersR.id.chipOrdConfirmed
+            "processing" -> OrdersR.id.chipOrdProcessing
+            "supplier_ordered" -> OrdersR.id.chipOrdSupOrdered
+            "shipped" -> OrdersR.id.chipOrdShipped
+            "delivered" -> OrdersR.id.chipOrdDelivered
+            "cancelled" -> OrdersR.id.chipOrdCancelled
+            else -> OrdersR.id.chipOrdAll
         }
         binding.chipGroupOrderFilter.check(selectedStatusChip)
 
@@ -894,8 +895,8 @@ class OrderAdapter(
                 ivOrderThumb.visibility = View.VISIBLE
                 ivOrderThumb.load(firstItem.imageUrl) {
                     crossfade(true)
-                    placeholder(R.drawable.ic_logo_placeholder)
-                    error(R.drawable.ic_logo_placeholder)
+                    placeholder(CoreR.drawable.ic_logo_placeholder)
+                    error(CoreR.drawable.ic_logo_placeholder)
                 }
                 ivOrderThumb.setOnClickListener {
                     onImageClick(firstItem.imageUrl)
@@ -903,7 +904,7 @@ class OrderAdapter(
                 ivOrderThumb.isClickable = true
                 ivOrderThumb.isFocusable = true
             } else {
-                ivOrderThumb.setImageResource(R.drawable.ic_logo_placeholder)
+                ivOrderThumb.setImageResource(CoreR.drawable.ic_logo_placeholder)
                 ivOrderThumb.visibility = View.VISIBLE
                 ivOrderThumb.setOnClickListener(null)
                 ivOrderThumb.isClickable = false
