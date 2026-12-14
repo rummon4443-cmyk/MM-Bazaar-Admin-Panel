@@ -2757,3 +2757,14 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Preserved the existing header artwork, IDs, 118dp height, message badge, logout action, and animation behavior; DashboardFragment now accesses header elements through the component boundary.
 - This is the first bounded step of the requested Dashboard modularization. Root ConcatAdapter migration, independent section loading/state, and paginated activity/expense lists remain pending.
 - No APK was built. CI verification is pending for this commit.
+
+
+## 2026-12-14 — Dashboard modular sections, independent loading and paged lists
+
+- Replaced the nested scroll container with a root RecyclerView using ConcatAdapter. Search/filter, business heading, metrics, executive overview, analytics, alerts, inventory, customers, finance, live report, business insights, activity, report center, expense summary and recent expenses are 15 independent section layouts/adapters.
+- Kept DashboardHeaderView outside the scrolling list. Preserved original section order, XML styling, margins, IDs and click behavior while extracting each original section tree.
+- Added DashboardSectionViews so section UI references are resolved only within independently owned section roots.
+- DashboardViewModel exposes independent loading/error StateFlows for orders, products, suppliers, customers, chats, expenses and finance. API requests run concurrently and publish successful results as soon as each endpoint completes. Activity logs keep their own ViewModel and now expose loading/error state.
+- Recent Activity and Recent Expenses use recycled RecyclerView row holders and incremental client-side pages (10 activity rows / 5 expense rows). Existing backend contracts remain unchanged: Finance keeps its existing paged expense fetch and Operations keeps its latest-60 activity query.
+- No Supabase schema/RPC/RLS, authentication, business rules, financial calculations, navigation or backend payload contracts changed. No APK was built or packaged.
+- Verification: pending main-branch GitHub Actions workflow. Device/runtime/backend and visual-reference screenshot QA remain pending.

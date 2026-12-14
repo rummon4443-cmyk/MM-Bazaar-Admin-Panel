@@ -26,6 +26,10 @@ class DashboardActivityLogViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _activityLogs = MutableStateFlow<List<ActivityLog>>(emptyList())
     val activityLogs: StateFlow<List<ActivityLog>> = _activityLogs.asStateFlow()
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error.asStateFlow()
 
     private var loaded = false
 
@@ -45,13 +49,11 @@ class DashboardActivityLogViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     suspend fun refreshActivityLogs() {
-        try {
-            _activityLogs.value = repository.fetchActivityLogs()
-            loaded = true
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            // Keep the last successful snapshot, matching the dashboard's prior best-effort refresh.
-        }
+        _isLoading.value = true
+        _error.value = null
+        try { _activityLogs.value = repository.fetchActivityLogs(); loaded = true }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (error: Exception) { _error.value = error.message ?: "Activity log load failed" }
+        finally { _isLoading.value = false }
     }
 }

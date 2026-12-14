@@ -21,6 +21,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.ConcatAdapter
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
@@ -32,6 +33,7 @@ import com.mmbazaar.admin.data.model.DashboardCustomerInsightsMapper
 import com.mmbazaar.admin.data.model.DashboardFinanceMetricsPolicy
 import com.mmbazaar.admin.data.model.DashboardInventorySummaryMapper
 import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.data.model.ActivityLog
 import com.mmbazaar.admin.feature.dashboard.databinding.FragmentDashboardBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
 import com.mmbazaar.admin.ui.AdminNavigator
@@ -44,6 +46,9 @@ import java.util.Locale
 class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
+ private var _sections: DashboardSectionViews? = null
+ private val sections get() = _sections ?: error("Dashboard sections are not initialized")
+ private var activityAdapter: ActivityLogAdapter? = null
     private val navigator: AdminNavigator? get() = activity as? AdminNavigator
     private val dashboardViewModel: DashboardViewModel by activityViewModels()
     private val activityLogViewModel: DashboardActivityLogViewModel by activityViewModels()
@@ -70,6 +75,27 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentDashboardBinding.bind(view)
+ val sectionLayouts = listOf(
+ DashboardR.layout.section_dashboard_search,
+ DashboardR.layout.section_dashboard_business_header,
+ DashboardR.layout.section_dashboard_metrics,
+ DashboardR.layout.section_dashboard_executive,
+ DashboardR.layout.section_dashboard_analytics,
+ DashboardR.layout.section_dashboard_alerts,
+ DashboardR.layout.section_dashboard_inventory,
+ DashboardR.layout.section_dashboard_customers,
+ DashboardR.layout.section_dashboard_finance,
+ DashboardR.layout.section_dashboard_live_report,
+ DashboardR.layout.section_dashboard_insights,
+ DashboardR.layout.section_dashboard_activity,
+ DashboardR.layout.section_dashboard_report_center,
+ DashboardR.layout.section_dashboard_expense_summary,
+ DashboardR.layout.section_dashboard_recent_expenses
+ )
+ val inflater = LayoutInflater.from(requireContext())
+ val sectionRoots = sectionLayouts.map { inflater.inflate(it, binding.rvDashboardSections, false) }
+ _sections = DashboardSectionViews(sectionRoots)
+ binding.rvDashboardSections.apply { layoutManager = LinearLayoutManager(requireContext()); adapter = ConcatAdapter(sectionRoots.map(::DashboardSectionAdapter)); setHasFixedSize(false) }
         runDashboardSafely("header setup") {
             binding.dashboardHeader.headerCard.setBackgroundResource(DashboardR.drawable.bg_dashboard_header)
             binding.dashboardHeader.tvAdminBadge.text = "♛  ${navigator?.adminRoleLabel ?: "Admin"}"
@@ -102,7 +128,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             navigator?.doLogout()
         }
 
-        binding.btnDashFilter.setOnClickListener { anchor ->
+        sections.btnDashFilter.setOnClickListener { anchor ->
             PopupMenu(requireContext(), anchor).apply {
                 menu.add(0, 0, 0, "Auto detect")
                 menu.add(0, 1, 1, "Search orders")
@@ -124,7 +150,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             }
         }
 
-        binding.etDashSearch.setOnEditorActionListener { v, actionId, _ ->
+        sections.etDashSearch.setOnEditorActionListener { v, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 val q = v.text.toString().trim()
                 if (q.isNotEmpty()) {
@@ -150,9 +176,17 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         }
 
         val expAdapter = ExpenseAdapter()
-        binding.rvExpenses.layoutManager = LinearLayoutManager(requireContext())
-        binding.rvExpenses.adapter = expAdapter
-        binding.tvExpenseViewAll.setOnClickListener { showAllExpenses() }
+        sections.rvExpenses.layoutManager = LinearLayoutManager(requireContext())
+        sections.rvExpenses.isNestedScrollingEnabled = false
+        sections.rvExpenses.adapter = expAdapter
+        sections.tvExpenseViewAll.setOnClickListener { showAllExpenses() }
+        sections.tvExpenseLoadMore.setOnClickListener { expAdapter.loadNextPage(); sections.tvExpenseLoadMore.visibility = if (expAdapter.hasMore) View.VISIBLE else View.GONE }
+        val activityRows = ActivityLogAdapter()
+        activityAdapter = activityRows
+        sections.rvRecentActivity.layoutManager = LinearLayoutManager(requireContext())
+        sections.rvRecentActivity.isNestedScrollingEnabled = false
+        sections.rvRecentActivity.adapter = activityRows
+        sections.tvActivityLoadMore.setOnClickListener { activityRows.loadNextPage(); sections.tvActivityLoadMore.visibility = if (activityRows.hasMore) View.VISIBLE else View.GONE }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -163,16 +197,16 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 }
                 launch {
                     dashboardViewModel.dashboardStats.collect { s ->
-                        binding.statSales.tvStatValue.text = "৳${s.totalSales.toInt()}"
-                        binding.statOrders.tvStatValue.text = s.totalOrders.toString()
-                        binding.statProfit.tvStatValue.text = "৳${s.netProfit.toInt()}"
-                        binding.statPending.tvStatValue.text = s.pendingOrders.toString()
-                        binding.statExpense.tvStatValue.text = "৳${s.totalExpenses.toInt()}"
-                        binding.statSupplierDue.tvStatValue.text = "৳${s.supplierDue.toInt()}"
-                        binding.statUsers.tvStatValue.text = s.totalCustomers.toString()
-                        binding.statBlocked.tvStatValue.text = s.blockedCustomers.toString()
+                        sections.statSales.tvStatValue.text = "৳${s.totalSales.toInt()}"
+                        sections.statOrders.tvStatValue.text = s.totalOrders.toString()
+                        sections.statProfit.tvStatValue.text = "৳${s.netProfit.toInt()}"
+                        sections.statPending.tvStatValue.text = s.pendingOrders.toString()
+                        sections.statExpense.tvStatValue.text = "৳${s.totalExpenses.toInt()}"
+                        sections.statSupplierDue.tvStatValue.text = "৳${s.supplierDue.toInt()}"
+                        sections.statUsers.tvStatValue.text = s.totalCustomers.toString()
+                        sections.statBlocked.tvStatValue.text = s.blockedCustomers.toString()
 
-                        binding.tvOtherCostTotal.text = "৳${s.otherExpensesTotal.toInt()}"
+                        sections.tvOtherCostTotal.text = "৳${s.otherExpensesTotal.toInt()}"
                         val todayOrders = dashboardViewModel.orders.value.filter {
                             it.created_at.startsWith(AdminUtils.todayLocalDate())
                         }
@@ -180,9 +214,9 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                         val processing = todayOrders.count {
                             it.status !in listOf("delivered", "completed", "cancelled", "refunded")
                         }
-                        binding.tvTodayOrders.text = s.todayOrders.toString()
-                        binding.tvTodayDelivered.text = delivered.toString()
-                        binding.tvTodayProcessing.text = processing.toString()
+                        sections.tvTodayOrders.text = s.todayOrders.toString()
+                        sections.tvTodayDelivered.text = delivered.toString()
+                        sections.tvTodayProcessing.text = processing.toString()
                         updateLiveReport(s.todayOrders, s.todaySales)
                         updateSmartAlerts()
                         updateBusinessInsight()
@@ -194,12 +228,12 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 }
                 launch {
                     dashboardViewModel.expenses.collect { expenses ->
-                        val recent = expenses.sortedByDescending { it.created_at }.take(5)
-                        expAdapter.submit(recent)
-                        binding.tvExpensesEmpty.visibility = if (expenses.isEmpty()) View.VISIBLE else View.GONE
-                        binding.rvExpenses.visibility = if (expenses.isEmpty()) View.GONE else View.VISIBLE
-                        binding.tvExpenseViewAll.isEnabled = expenses.isNotEmpty()
-                        binding.tvExpenseViewAll.alpha = if (expenses.isNotEmpty()) 1f else 0.55f
+                        expAdapter.submit(expenses.sortedByDescending { it.created_at })
+                        sections.tvExpensesEmpty.visibility = if (expenses.isEmpty()) View.VISIBLE else View.GONE
+                        sections.rvExpenses.visibility = if (expenses.isEmpty()) View.GONE else View.VISIBLE
+                        sections.tvExpenseLoadMore.visibility = if (expAdapter.hasMore) View.VISIBLE else View.GONE
+                        sections.tvExpenseViewAll.isEnabled = expenses.isNotEmpty()
+                        sections.tvExpenseViewAll.alpha = if (expenses.isNotEmpty()) 1f else 0.55f
                         updateFinancialIntelligence()
                         updateBusinessInsight()
                     }
@@ -352,41 +386,41 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     }
 
     private fun setupStatCards() {
-        binding.statSales.tvStatLabel.text = "Confirmed Sales"
-        binding.statSales.tvStatIcon.text = "▥"
-        binding.statOrders.tvStatLabel.text = "Total Orders"
-        binding.statOrders.tvStatIcon.text = "🛒"
-        binding.statProfit.tvStatLabel.text = "Net Profit"
-        binding.statProfit.tvStatIcon.text = "＄"
-        binding.statPending.tvStatLabel.text = "Pending"
-        binding.statPending.tvStatIcon.text = "⌛"
-        binding.statExpense.tvStatLabel.text = "Total Expense"
-        binding.statExpense.tvStatIcon.text = "▣"
-        binding.statSupplierDue.tvStatLabel.text = "Supplier Due"
-        binding.statSupplierDue.tvStatIcon.text = "🤝"
-        binding.statUsers.tvStatLabel.text = "Customers"
-        binding.statUsers.tvStatIcon.text = "♟"
-        binding.statBlocked.tvStatLabel.text = "Blocked"
-        binding.statBlocked.tvStatIcon.text = "⊘"
+        sections.statSales.tvStatLabel.text = "Confirmed Sales"
+        sections.statSales.tvStatIcon.text = "▥"
+        sections.statOrders.tvStatLabel.text = "Total Orders"
+        sections.statOrders.tvStatIcon.text = "🛒"
+        sections.statProfit.tvStatLabel.text = "Net Profit"
+        sections.statProfit.tvStatIcon.text = "＄"
+        sections.statPending.tvStatLabel.text = "Pending"
+        sections.statPending.tvStatIcon.text = "⌛"
+        sections.statExpense.tvStatLabel.text = "Total Expense"
+        sections.statExpense.tvStatIcon.text = "▣"
+        sections.statSupplierDue.tvStatLabel.text = "Supplier Due"
+        sections.statSupplierDue.tvStatIcon.text = "🤝"
+        sections.statUsers.tvStatLabel.text = "Customers"
+        sections.statUsers.tvStatIcon.text = "♟"
+        sections.statBlocked.tvStatLabel.text = "Blocked"
+        sections.statBlocked.tvStatIcon.text = "⊘"
 
-        binding.statSales.root.contentDescription = "Confirmed sales from delivered own products and supplier COD settlements."
-        binding.statOrders.root.contentDescription = "Total orders. Tap to view orders."
-        binding.statProfit.root.contentDescription = "Net profit. Tap to view orders."
-        binding.statPending.root.contentDescription = "Pending orders. Tap to view pending orders."
-        binding.statExpense.root.contentDescription = "Total expenses. Tap to view expenses."
-        binding.statSupplierDue.root.contentDescription = "Supplier due. Tap to view suppliers."
-        binding.statUsers.root.contentDescription = "Customers. Tap to view customers."
-        binding.statBlocked.root.contentDescription = "Blocked customers. Tap to view customer list."
+        sections.statSales.root.contentDescription = "Confirmed sales from delivered own products and supplier COD settlements."
+        sections.statOrders.root.contentDescription = "Total orders. Tap to view orders."
+        sections.statProfit.root.contentDescription = "Net profit. Tap to view orders."
+        sections.statPending.root.contentDescription = "Pending orders. Tap to view pending orders."
+        sections.statExpense.root.contentDescription = "Total expenses. Tap to view expenses."
+        sections.statSupplierDue.root.contentDescription = "Supplier due. Tap to view suppliers."
+        sections.statUsers.root.contentDescription = "Customers. Tap to view customers."
+        sections.statBlocked.root.contentDescription = "Blocked customers. Tap to view customer list."
 
         val themedCards = listOf(
-            Triple(binding.statSales, "#174B3A", "#45A889"),
-            Triple(binding.statOrders, "#173C62", "#5C9BD4"),
-            Triple(binding.statProfit, "#43285E", "#B38AD9"),
-            Triple(binding.statPending, "#5A3D12", "#E6B85C"),
-            Triple(binding.statExpense, "#642E32", "#D77D83"),
-            Triple(binding.statSupplierDue, "#124F5A", "#55B8C5"),
-            Triple(binding.statUsers, "#2F3E70", "#8194EA"),
-            Triple(binding.statBlocked, "#3C414C", "#A7ADB8")
+            Triple(sections.statSales, "#174B3A", "#45A889"),
+            Triple(sections.statOrders, "#173C62", "#5C9BD4"),
+            Triple(sections.statProfit, "#43285E", "#B38AD9"),
+            Triple(sections.statPending, "#5A3D12", "#E6B85C"),
+            Triple(sections.statExpense, "#642E32", "#D77D83"),
+            Triple(sections.statSupplierDue, "#124F5A", "#55B8C5"),
+            Triple(sections.statUsers, "#2F3E70", "#8194EA"),
+            Triple(sections.statBlocked, "#3C414C", "#A7ADB8")
         )
         themedCards.forEach { (cardBinding, background, accent) ->
             val card = cardBinding.root as? MaterialCardView ?: return@forEach
@@ -419,32 +453,32 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             navigator?.openManagement(key, "dashboard-$key")
         }
 
-        listOf(binding.statSales.root, binding.statOrders.root, binding.statProfit.root).forEach { card ->
+        listOf(sections.statSales.root, sections.statOrders.root, sections.statProfit.root).forEach { card ->
             card.isClickable = true
             card.isFocusable = true
             card.setOnClickListener { openOrders() }
         }
-        binding.statPending.root.apply {
+        sections.statPending.root.apply {
             isClickable = true
             isFocusable = true
             setOnClickListener { openOrders("pending") }
         }
-        binding.statExpense.root.apply {
+        sections.statExpense.root.apply {
             isClickable = true
             isFocusable = true
             setOnClickListener { showAllExpenses() }
         }
-        binding.statSupplierDue.root.apply {
+        sections.statSupplierDue.root.apply {
             isClickable = true
             isFocusable = true
             setOnClickListener { openManagement("dropship") }
         }
-        binding.statUsers.root.apply {
+        sections.statUsers.root.apply {
             isClickable = true
             isFocusable = true
             setOnClickListener { openManagement("users") }
         }
-        binding.statBlocked.root.apply {
+        sections.statBlocked.root.apply {
             isClickable = true
             isFocusable = true
             setOnClickListener { openManagement("users") }
@@ -468,16 +502,16 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             navigator?.openManagement(key, "dashboard-alert-$key")
         }
 
-        binding.tvAlertPending.setOnClickListener { openOrders() }
-        binding.tvAlertLowStock.setOnClickListener {
+        sections.tvAlertPending.setOnClickListener { openOrders() }
+        sections.tvAlertLowStock.setOnClickListener {
             if (navigator?.isSectionAllowed("products") == true) {
                 navigator?.openProducts("dashboard-alert-low-stock")
             } else {
                 navigator?.showMessage("এই অংশে প্রবেশের অনুমতি নেই", true)
             }
         }
-        binding.tvAlertSupplierDue.setOnClickListener { openManagement("dropship") }
-        binding.tvAlertBlocked.setOnClickListener { openManagement("users") }
+        sections.tvAlertSupplierDue.setOnClickListener { openManagement("dropship") }
+        sections.tvAlertBlocked.setOnClickListener { openManagement("users") }
     }
 
     private fun updateSmartAlerts() {
@@ -486,15 +520,15 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         val supplierDue = dashboardViewModel.dashboardStats.value.supplierDue
         val blocked = dashboardViewModel.users.value.count { it.is_blocked }
 
-        binding.tvAlertPending.text = "🛒  Pending orders: $pending"
-        binding.tvAlertLowStock.text = "📦  Low-stock products: $lowStock"
-        binding.tvAlertSupplierDue.text = "🤝  Supplier due: ৳${supplierDue.toInt()}"
-        binding.tvAlertBlocked.text = "⛔  Blocked customers: $blocked"
+        sections.tvAlertPending.text = "🛒  Pending orders: $pending"
+        sections.tvAlertLowStock.text = "📦  Low-stock products: $lowStock"
+        sections.tvAlertSupplierDue.text = "🤝  Supplier due: ৳${supplierDue.toInt()}"
+        sections.tvAlertBlocked.text = "⛔  Blocked customers: $blocked"
 
-        binding.tvAlertPending.alpha = if (pending > 0) 1f else 0.68f
-        binding.tvAlertLowStock.alpha = if (lowStock > 0) 1f else 0.68f
-        binding.tvAlertSupplierDue.alpha = if (supplierDue > 0) 1f else 0.68f
-        binding.tvAlertBlocked.alpha = if (blocked > 0) 1f else 0.68f
+        sections.tvAlertPending.alpha = if (pending > 0) 1f else 0.68f
+        sections.tvAlertLowStock.alpha = if (lowStock > 0) 1f else 0.68f
+        sections.tvAlertSupplierDue.alpha = if (supplierDue > 0) 1f else 0.68f
+        sections.tvAlertBlocked.alpha = if (blocked > 0) 1f else 0.68f
     }
 
     private fun updateBusinessInsight() {
@@ -521,7 +555,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             topProduct != null -> "সবচেয়ে বেশি ডেলিভারি হওয়া পণ্য: $topProduct।"
             else -> "নতুন ডেলিভারি ও COD হিসাব এলে এখানে ব্যবসার গুরুত্বপূর্ণ পরামর্শ দেখানো হবে।"
         }
-        binding.tvBusinessInsight.text =
+        sections.tvBusinessInsight.text =
             "$primaryInsight\nমোট রেকর্ডকৃত অন্যান্য খরচ: ৳${expenses.toInt()}।"
     }
 
@@ -529,10 +563,10 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         val stats = dashboardViewModel.dashboardStats.value
         val averageOrder = if (stats.deliveredOrders == 0) 0.0
             else stats.totalSales / stats.deliveredOrders
-        binding.tvExecOrders.text = stats.todayOrders.toString()
-        binding.tvExecRevenue.text = "৳${stats.todaySales.toInt()}"
-        binding.tvExecAverage.text = "৳${averageOrder.toInt()}"
-        binding.tvExecMonth.text = "৳${stats.monthSales.toInt()}"
+        sections.tvExecOrders.text = stats.todayOrders.toString()
+        sections.tvExecRevenue.text = "৳${stats.todaySales.toInt()}"
+        sections.tvExecAverage.text = "৳${averageOrder.toInt()}"
+        sections.tvExecMonth.text = "৳${stats.monthSales.toInt()}"
     }
 
     private fun updateInventoryIntelligence() {
@@ -543,7 +577,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         val availableUnits = inventory.availableUnits
         val knownCostValue = inventory.knownCostValue
         val missingCost = inventory.missingCost
-        binding.tvInventorySummary.text =
+        sections.tvInventorySummary.text =
             "মোট পণ্য: ${products.size}  •  স্টকে ইউনিট: $availableUnits\n" +
                 "স্টক শেষ: $outOfStock  •  কম স্টক (১–৪): $lowStock\n" +
                 "জানা ক্রয়মূল্যে স্টক ভ্যালু: ৳${knownCostValue.toInt()}\n" +
@@ -555,7 +589,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             orders = dashboardViewModel.orders.value,
             knownCustomerCount = dashboardViewModel.dashboardStats.value.totalCustomers
         )
-        binding.tvCustomerSummary.text =
+        sections.tvCustomerSummary.text =
             "মোট পরিচিত কাস্টমার: ${insights.totalCustomers}  •  একাধিক ডেলিভারি ক্রয়: ${insights.repeatCustomers}\n" +
                 (insights.topCustomer?.let {
                     "সর্বোচ্চ ক্রয়: ${it.name}  •  ৳${it.spend.toInt()} (${it.orderCount} অর্ডার)"
@@ -568,7 +602,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             otherExpenses = stats.otherExpensesTotal,
             sales = stats.totalSales
         )
-        binding.tvFinancialSummary.text =
+        sections.tvFinancialSummary.text =
             "মোট নিশ্চিত বিক্রি: ৳${stats.totalSales.toInt()}  •  গ্রস লাভ: ৳${stats.grossProfit.toInt()}\n" +
                 "নিজস্ব পণ্য: বিক্রি ৳${stats.ownSales.toInt()} − ক্রয় ৳${stats.ownCogs.toInt()}\n" +
                 "সাপ্লায়ার COD: আদায় ৳${stats.supplierCollected.toInt()} − পণ্য ৳${stats.supplierProductCost.toInt()} − ডেলিভারি ৳${stats.supplierDeliveryCost.toInt()} − কর্তন ৳${stats.supplierOtherDeductions.toInt()}\n" +
@@ -577,15 +611,17 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 "বিক্রির তুলনায় অন্যান্য খরচ: ${String.format(Locale.US, "%.1f", expenseRate)}%"
     }
 
-    private fun updateRecentActivity(logs: List<com.mmbazaar.admin.data.model.ActivityLog>) {
-        val recent = logs.sortedByDescending { it.at }.take(7)
-        binding.tvRecentActivity.text = recent.joinToString("\n") { log ->
-            "• ${log.action.ifBlank { "Activity" }}  |  ${log.by.ifBlank { "System" }}  |  ${log.at.take(16)}"
-        }.ifEmpty { "এখনো কোনো activity log পাওয়া যায়নি।" }
+    private fun updateRecentActivity(logs: List<ActivityLog>) {
+        val adapter = activityAdapter ?: return
+        val sorted = logs.sortedByDescending { it.at }
+        adapter.submit(sorted)
+        sections.tvActivityEmpty.visibility = if (sorted.isEmpty()) View.VISIBLE else View.GONE
+        sections.rvRecentActivity.visibility = if (sorted.isEmpty()) View.GONE else View.VISIBLE
+        sections.tvActivityLoadMore.visibility = if (adapter.hasMore) View.VISIBLE else View.GONE
     }
 
     private fun setupReportCenter() {
-        binding.btnReportExport.setOnClickListener {
+        sections.btnReportExport.setOnClickListener {
             reportExportLauncher.launch("MM-Bazaar-Dashboard-${AdminUtils.todayLocalDate()}.csv")
         }
     }
@@ -655,7 +691,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             Triple("recent_expense", DashboardR.id.cardRecentExpenses, "Recent expenses")
         )
         val prefs = requireContext().getSharedPreferences("dashboard_widgets", 0)
-        binding.btnDashboardCustomize.setOnClickListener { anchor ->
+        sections.btnDashboardCustomize.setOnClickListener { anchor ->
             PopupMenu(requireContext(), anchor).apply {
                 widgets.forEachIndexed { index, widget ->
                     val visible = prefs.getBoolean(widget.first, true)
@@ -668,7 +704,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                     val widget = widgets.getOrNull(item.itemId) ?: return@setOnMenuItemClickListener false
                     val show = !prefs.getBoolean(widget.first, true)
                     prefs.edit().putBoolean(widget.first, show).apply()
-                    binding.root.findViewById<View>(widget.second)?.visibility =
+                    sections.findView<View>(widget.second)?.visibility =
                         if (show) View.VISIBLE else View.GONE
                     true
                 }
@@ -693,13 +729,13 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             "expense" to DashboardR.id.cardExpenseSummary,
             "recent_expense" to DashboardR.id.cardRecentExpenses
         ).forEach { (key, id) ->
-            binding.root.findViewById<View>(id)?.visibility =
+            sections.findView<View>(id)?.visibility =
                 if (prefs.getBoolean(key, true)) View.VISIBLE else View.GONE
         }
     }
 
     private fun setupAnalyticsPeriod() {
-        binding.tvAnalyticsPeriod.setOnClickListener { anchor ->
+        sections.tvAnalyticsPeriod.setOnClickListener { anchor ->
             PopupMenu(requireContext(), anchor).apply {
                 menu.add(0, 7, 0, "Last 7 days")
                 menu.add(0, 30, 1, "Last 30 days")
@@ -713,7 +749,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                         90 -> "Last 90 days"
                         else -> "All time"
                     }
-                    binding.tvAnalyticsPeriod.text = "$chartRangeLabel  ▾"
+                    sections.tvAnalyticsPeriod.text = "$chartRangeLabel  ▾"
                     updateChart(dashboardViewModel.orders.value)
                     true
                 }
@@ -727,7 +763,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     }
 
     private fun setupChartStyle() {
-        binding.salesChart.apply {
+        sections.salesChart.apply {
             description.isEnabled = false
             legend.isEnabled = false
             setTouchEnabled(true)
@@ -792,7 +828,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             .ifEmpty { "সব প্রোডাক্টের স্টক ঠিক আছে" }
 
         // Kept for compatibility with the existing live-report data pipeline.
-        binding.tvLiveReport.text =
+        sections.tvLiveReport.text =
             "আজকের অর্ডার: $todayOrders টি | আজকের বিক্রয়: ৳${todaySales.toInt()}\n\n" +
                 "🔥 টপ সেলিং:\n$topProds\n\n👑 VIP কাস্টমার:\n$vipUsers\n\n⚠️ লো স্টক:\n$lowStock"
     }
@@ -868,7 +904,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             }
         }
 
-        binding.tvAnalyticsTotal.text =
+        sections.tvAnalyticsTotal.text =
             "৳${visibleOrders.sumOf { it.total_amount }.toInt()}"
 
         if (days != null && todayDate != null) {
@@ -892,7 +928,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 }
                 .sumOf { it.total_amount }
             val currentRevenue = visibleOrders.sumOf { it.total_amount }
-            binding.tvAnalyticsComparison.text = when {
+            sections.tvAnalyticsComparison.text = when {
                 previousRevenue > 0.0 -> {
                     val change = ((currentRevenue - previousRevenue) / previousRevenue) * 100.0
                     val arrow = if (change >= 0) "↑" else "↓"
@@ -901,9 +937,9 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 currentRevenue > 0.0 -> "New sales in this $periodLabel period"
                 else -> "No sales in either $periodLabel period"
             }
-            binding.tvAnalyticsComparison.contentDescription =
+            sections.tvAnalyticsComparison.contentDescription =
                 "Current period revenue compared with previous $periodLabel"
-            binding.tvAnalyticsComparison.setTextColor(
+            sections.tvAnalyticsComparison.setTextColor(
                 when {
                     previousRevenue > 0.0 && currentRevenue >= previousRevenue -> Color.rgb(36, 126, 82)
                     previousRevenue > 0.0 -> Color.rgb(176, 62, 67)
@@ -911,7 +947,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 }
             )
         } else {
-            binding.tvAnalyticsComparison.text =
+            sections.tvAnalyticsComparison.text =
                 "All-time view • monthly trend (latest 12 months)"
         }
 
@@ -928,7 +964,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             mode = LineDataSet.Mode.CUBIC_BEZIER
             setDrawCircles(entries.size <= 14)
         }
-        binding.salesChart.apply {
+        sections.salesChart.apply {
             data = if (visibleOrders.isEmpty() || entries.isEmpty()) null else LineData(dataSet)
             xAxis.valueFormatter = IndexAxisValueFormatter(labels)
             xAxis.setLabelCount(labels.size.coerceAtMost(7).coerceAtLeast(1), false)
@@ -946,30 +982,33 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         headerAnimators.forEach { animator -> runCatching { animator.cancel() } }
         headerAnimators.clear()
         oldBinding?.dashboardHeader?.headerCard?.animate()?.cancel()
+        oldBinding?.rvDashboardSections?.adapter = null
+        activityAdapter = null
+        _sections = null
         _binding = null
         super.onDestroyView()
     }
 }
 
 private class ExpenseAdapter : RecyclerView.Adapter<ExpenseAdapter.VH>() {
-    private var list = emptyList<Expense>()
-
-    fun submit(items: List<Expense>) {
-        list = items
-        notifyDataSetChanged()
-    }
-
-    inner class VH(val b: ItemSimpleRowBinding) : RecyclerView.ViewHolder(b.root)
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
-        VH(ItemSimpleRowBinding.inflate(LayoutInflater.from(parent.context), parent, false))
-
-    override fun getItemCount() = list.size
-
-    override fun onBindViewHolder(holder: VH, position: Int) {
-        val expense = list[position]
-        holder.b.tvRowTitle.text = expense.title
-        holder.b.tvRowSubtitle.text = "৳${expense.amount.toInt()} • ${expense.created_at.take(10)}"
-        holder.b.llRowActions.removeAllViews()
-    }
+ private var items = emptyList<Expense>(); private var visibleCount = PAGE_SIZE
+ val hasMore get() = visibleCount < items.size
+ fun submit(value: List<Expense>) { items=value; visibleCount=minOf(PAGE_SIZE,items.size); notifyDataSetChanged() }
+ fun loadNextPage() { if(!hasMore)return; val old=visibleCount; visibleCount=minOf(items.size,visibleCount+PAGE_SIZE); notifyItemRangeInserted(old,visibleCount-old) }
+ inner class VH(val b: ItemSimpleRowBinding):RecyclerView.ViewHolder(b.root)
+ override fun onCreateViewHolder(parent:ViewGroup,viewType:Int)=VH(ItemSimpleRowBinding.inflate(LayoutInflater.from(parent.context),parent,false))
+ override fun getItemCount()=minOf(visibleCount,items.size)
+ override fun onBindViewHolder(holder:VH,position:Int){val e=items[position];holder.b.tvRowTitle.text=e.title;holder.b.tvRowSubtitle.text="৳${e.amount.toInt()} • ${e.created_at.take(10)}";holder.b.llRowActions.removeAllViews()}
+ companion object{private const val PAGE_SIZE=5}
+}
+private class ActivityLogAdapter:RecyclerView.Adapter<ActivityLogAdapter.VH>() {
+ private var items=emptyList<ActivityLog>();private var visibleCount=PAGE_SIZE
+ val hasMore get()=visibleCount<items.size
+ fun submit(value:List<ActivityLog>){items=value;visibleCount=minOf(PAGE_SIZE,items.size);notifyDataSetChanged()}
+ fun loadNextPage(){if(!hasMore)return;val old=visibleCount;visibleCount=minOf(items.size,visibleCount+PAGE_SIZE);notifyItemRangeInserted(old,visibleCount-old)}
+ inner class VH(val b:ItemSimpleRowBinding):RecyclerView.ViewHolder(b.root)
+ override fun onCreateViewHolder(parent:ViewGroup,viewType:Int)=VH(ItemSimpleRowBinding.inflate(LayoutInflater.from(parent.context),parent,false))
+ override fun getItemCount()=minOf(visibleCount,items.size)
+ override fun onBindViewHolder(holder:VH,position:Int){val log=items[position];holder.b.tvRowTitle.text=log.action.ifBlank{"Activity"};holder.b.tvRowSubtitle.text="${log.by.ifBlank{"System"}} • ${log.at.take(16)}";holder.b.llRowActions.removeAllViews()}
+ companion object{private const val PAGE_SIZE=10}
 }
