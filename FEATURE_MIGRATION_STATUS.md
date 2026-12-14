@@ -18,6 +18,15 @@
 
 # Feature Migration Status
 
+## 2026-12-14 — Catalog image viewer ownership (stage 5)
+
+- Moved `ProductImageViewer.kt` and `dialog_product_image.xml` from `:core:ui` into `:feature:catalog:catalog-ui`, preserving the Kotlin package, class name, dialog view IDs, image zoom/pan gestures, image download behavior, permission request code and user-facing feedback.
+- Updated the generated ViewBinding import to the Catalog UI namespace and declared OkHttp directly in Catalog UI because the image viewer owns its HTTP download implementation.
+- Existing shared palette colors and `AdminUtils` remain in Core UI; Catalog UI continues to depend on Core UI for those genuinely shared resources/utilities.
+- `ProductsFragment` continues to call `ProductImageViewer(requireContext()).show(...)`; the same package is retained, so no call-site or navigation change is needed.
+- Updated `ARCHITECTURE.md` to record Catalog ownership and this status file as the migration source of truth.
+- Verification pending for this exact commit. No Supabase/backend contract, product CRUD behavior, image URL handling or business logic was intentionally changed. Device/runtime image download QA remains pending.
+
 ## 2026-12-14 — Nested application-shell migration
 
 - Moved the application shell module from the feature root into `feature/shell/shell-ui`.
@@ -25,7 +34,7 @@
 - Updated the app composition dependency, `settings.gradle.kts`, `ARCHITECTURE.md`, and this status document.
 - This completes the nested directory convention for the application shell as well as the eleven business feature groups. `:app` remains the Android application/composition entry point; `:core:*` remains shared infrastructure, not a business feature.
 - No runtime logic, Supabase contract, database schema, resource content, or navigation behavior was intentionally changed by this move.
-- Verification is pending for this commit until the main-branch module verification workflow completes. Device/backend behavior remains separately unverified.
+- Verification: GitHub Actions Run #49215612962 (Run #158) completed successfully on main commit `324e19923f15dd7e595be44bbbf1707693b47253`; configured module tests and app compilation passed. The earlier Run #49215578335 failed because its workflow still invoked the old `:feature:admin-shell-ui` task; the workflow task path was corrected in the next commit and Run #158 passed. Device/backend behavior remains separately unverified.
 
 
 This file is the source of truth for the staged migration from the application-wide `AdminViewModel` and `AdminRepository` to feature-owned boundaries.
