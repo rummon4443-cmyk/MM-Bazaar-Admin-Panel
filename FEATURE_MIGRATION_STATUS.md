@@ -2386,3 +2386,17 @@ Append a dated entry under **Work log / Handoff history** using this template:
   1. Continue the screen-by-screen ViewModel, realtime, permission and navigation audit; add targeted tests for any confirmed logic defect before changing behavior.
 - Handoff note:
   - Start from current `main`, not the merged PR branch. Read this file and `ARCHITECTURE.md` first. The latest APK artifact is already available from Run #49167308379; do not rebuild unless a new source commit needs validation.
+
+## Latest access-control audit
+
+- Date: 2026-12-14
+- Scope: Admin shell navigation authorization.
+- Updated `feature/admin-shell-ui/src/main/java/com/mmbazaar/admin/ui/MainActivity.kt`:
+  - Bottom navigation now checks the existing role policy before opening Orders, Products, or Settings.
+  - Direct Finance navigation now checks the `finance` feature key.
+  - Direct own-inventory navigation now checks the `ownproducts` feature key.
+  - The shared local-section navigation helper now repeats the role check as a defensive boundary.
+- Updated `core/model/src/test/kotlin/com/mmbazaar/admin/data/model/AdminAccessPolicyTest.kt` with role-policy assertions for Finance and own-inventory access.
+- Existing role policy remains authoritative; no role permissions or backend/RLS rules were broadened.
+- Verification: source-level change only. A Gradle run has not been started in this step, and APK packaging was not triggered.
+- Remaining: verify this change with the repository's module verification workflow; continue realtime/navigation edge-case and reference-image UI audit. Device/backend verification remains outstanding.
