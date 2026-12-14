@@ -9,7 +9,7 @@
                     app:cardBackgroundColor="#FFFFFFFF"
                     app:cardCornerRadius="17dp"
                     app:cardElevation="3dp"
-                    app:strokeColor="#FFE7E1F5"
+                    app:strokeColor="@color/border_subtle"
                     app:strokeWidth="1dp">
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -23,7 +23,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="⚠  ATTENTION REQUIRED"
-                            android:textColor="#FF3B1D9E"
+                            android:textColor="@color/palette_navy"
                             android:textSize="12sp"
                             android:textStyle="bold"
                             android:letterSpacing="0.06" />
@@ -37,12 +37,12 @@
                             android:paddingTop="11dp"
                             android:paddingBottom="9dp"
                             android:text="🛒  Pending orders: 0"
-                            android:textColor="#A65C12"
+                            android:textColor="#986000"
                             android:textSize="13sp" />
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:background="#FFEAE5F5" />
+                            android:background="#FFD9E6F0" />
                         <TextView
                             android:id="@+id/tvAlertLowStock"
                             android:layout_width="match_parent"
@@ -53,12 +53,12 @@
                             android:paddingTop="11dp"
                             android:paddingBottom="9dp"
                             android:text="📦  Low-stock products: 0"
-                            android:textColor="#176044"
+                            android:textColor="#087F6E"
                             android:textSize="13sp" />
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:background="#FFEAE5F5" />
+                            android:background="#FFD9E6F0" />
                         <TextView
                             android:id="@+id/tvAlertSupplierDue"
                             android:layout_width="match_parent"
@@ -69,12 +69,12 @@
                             android:paddingTop="11dp"
                             android:paddingBottom="9dp"
                             android:text="🤝  Supplier due: ৳0"
-                            android:textColor="#176A82"
+                            android:textColor="#2563A6"
                             android:textSize="13sp" />
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:background="#FFEAE5F5" />
+                            android:background="#FFD9E6F0" />
                         <TextView
                             android:id="@+id/tvAlertBlocked"
                             android:layout_width="match_parent"
@@ -85,7 +85,7 @@
                             android:paddingTop="11dp"
                             android:paddingBottom="9dp"
                             android:text="⛔  Blocked customers: 0"
-                            android:textColor="#A8324A"
+                            android:textColor="#B4233A"
                             android:textSize="13sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
