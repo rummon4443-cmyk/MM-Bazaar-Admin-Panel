@@ -72,6 +72,7 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/rowAlertPending"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
@@ -118,6 +119,7 @@
             android:background="#FFEAF0F5" />
 
         <LinearLayout
+            android:id="@+id/rowAlertLowStock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
@@ -163,6 +165,7 @@
             android:background="#FFEAF0F5" />
 
         <LinearLayout
+            android:id="@+id/rowAlertSupplierDue"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
@@ -206,6 +209,7 @@
             android:background="#FFEAF0F5" />
 
         <LinearLayout
+            android:id="@+id/rowAlertBlocked"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
