@@ -32,7 +32,7 @@
 - Removed stale cross-feature Settings binding imports and replaced the direct FragmentTransaction/container dependency with a new `AdminNavigator.openSupplierDashboard(supplierId, backStackName)` contract.
 - MainActivity implements the contract, applies the existing Dropship/Supplier role-access check, and opens the same SupplierDashboardFragment with the same back-stack name.
 - Supplier UI no longer depends on a shell-owned view ID or constructs a shell transaction. Existing supplier dashboard behavior and fragment identity are retained.
-- Verification pending for this exact main commit.
+- The first follow-up verification (Run #49216673637 / Run #166) then identified two remaining references to shared Core UI drawables in the same file. Those references now use the explicit `CoreR` alias; the corrected main commit is being re-verified.
 
 ## 2026-12-14 — Shell message action layout ownership (stage 8)
 

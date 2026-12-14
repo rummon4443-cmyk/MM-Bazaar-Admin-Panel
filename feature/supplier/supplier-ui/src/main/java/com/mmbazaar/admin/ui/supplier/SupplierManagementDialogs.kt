@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.google.android.material.button.MaterialButton
 import com.mmbazaar.admin.data.model.*
+import com.mmbazaar.admin.presentation.R as CoreR
 import com.mmbazaar.admin.util.AdminUtils
 import com.mmbazaar.admin.ui.AdminNavigator
 import kotlinx.coroutines.Job
@@ -84,7 +85,7 @@ internal fun SupplierListFragment.showSupplierDialog(s: Supplier?) {
                 textSize = 12f
                 setTextColor(android.graphics.Color.rgb(23, 107, 80))
                 setPadding(dp(14), dp(12), dp(14), dp(12))
-                background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_glass_card)
+                background = androidx.core.content.ContextCompat.getDrawable(requireContext(), CoreR.drawable.bg_glass_card)
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         }
         val delivery = if (isResellhat) null else supplierField(
@@ -266,7 +267,7 @@ internal fun SupplierListFragment.supplierField(
             setHintTextColor(android.graphics.Color.rgb(125, 139, 157))
             setPadding(dp(16), dp(14), dp(16), dp(14))
             minHeight = (56 * resources.displayMetrics.density).toInt()
-            background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_login_field)
+            background = androidx.core.content.ContextCompat.getDrawable(requireContext(), CoreR.drawable.bg_login_field)
             if (multiline) {
                 minLines = 2
                 maxLines = 4
