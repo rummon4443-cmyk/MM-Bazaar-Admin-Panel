@@ -160,7 +160,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     }
 
     private fun updateCustomNavSelection(selectedId: Int) {
-        val gold = android.graphics.Color.parseColor("#55E2CC")
+        val gold = android.graphics.Color.parseColor("#FFD8C8FF")
         val white = android.graphics.Color.WHITE
         binding.bottomNavHost.navProductsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == ShellR.id.nav_products) gold else white)
         binding.bottomNavHost.navProductsLabel.setTextColor(if (selectedId == ShellR.id.nav_products) gold else white)
@@ -180,11 +180,11 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
         val centerBumpHalfWidthPx = 58f * density
 
         val navDrawable = CurvedBottomNavDrawable(
-            fillColor = android.graphics.Color.parseColor("#E51A2942"),
+            fillColor = android.graphics.Color.parseColor("#FF3B1D9E"),
             cornerRadiusPx = cornerRadiusPx,
             centerBumpHeightPx = centerBumpHeightPx,
             centerBumpHalfWidthPx = centerBumpHalfWidthPx,
-            borderColor = android.graphics.Color.parseColor("#7899B8D3"),
+            borderColor = android.graphics.Color.parseColor("#66FFFFFF"),
             borderWidthPx = 1.2f * density
         )
         binding.bottomNavHost.navSurface.background = navDrawable
