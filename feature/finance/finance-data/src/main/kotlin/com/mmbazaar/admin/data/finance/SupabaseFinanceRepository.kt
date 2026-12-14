@@ -69,7 +69,7 @@ class SupabaseFinanceRepository(
         var offset = 0
         while (true) {
             val raw = client.get(
-                "orders?select=source,order_source,payable_amount,total_amount,status,refund_status&status=in.(delivered,completed)&order=created_at.desc",
+                "rpc/admin_get_orders?select=source,order_source,payable_amount,total_amount,status,refund_status&status=in.(delivered,completed)",
                 "$offset-${offset + pageSize - 1}"
             )
             val page = json.parseToJsonElement(raw).jsonArray.map { element ->
