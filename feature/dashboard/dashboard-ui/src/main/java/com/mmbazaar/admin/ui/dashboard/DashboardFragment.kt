@@ -118,16 +118,18 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     private val reportExportLauncher = registerForActivityResult(
         ActivityResultContracts.CreateDocument("text/csv")
     ) { uri ->
-        if (uri != null) {
+        if (uri == null) {
+            reportCenterSectionViewModel.finishExport()
+        } else {
             runCatching {
                 val output = requireContext().contentResolver.openOutputStream(uri)
                     ?: error("ফাইল খোলা যায়নি")
                 output.bufferedWriter(Charsets.UTF_8).use { it.write(buildDashboardCsv()) }
             }.onSuccess {
-                reportCenterSectionViewModel.updateState { it.copy(isExporting = false, lastExportMessage = "Dashboard report exported", error = null) }
+                reportCenterSectionViewModel.finishExport(message = "Dashboard report exported")
                 navigator?.showMessage("ড্যাশবোর্ড রিপোর্ট এক্সপোর্ট হয়েছে")
             }.onFailure {
-                reportCenterSectionViewModel.updateState { state -> state.copy(isExporting = false, error = it.message ?: "Report export failed") }
+                reportCenterSectionViewModel.finishExport(error = it.message ?: "Report export failed")
                 navigator?.showMessage("রিপোর্ট এক্সপোর্ট ব্যর্থ: ${it.message}", true)
             }
         }
@@ -164,7 +166,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             binding.dashboardHeader.headerCard.setBackgroundResource(DashboardR.drawable.bg_dashboard_header)
             binding.dashboardHeader.tvAdminBadge.text = "♛  ${navigator?.adminRoleLabel ?: "Admin"}"
             binding.dashboardHeader.tvWelcomeAdmin.text = "Welcome back, ${navigator?.adminDisplayName ?: "Admin"}"
-            businessHeaderSectionViewModel.updateState { it.copy(title = "MM BAZAAR", subtitle = binding.dashboardHeader.tvWelcomeAdmin.text.toString(), status = navigator?.adminRoleLabel ?: "Admin") }
+            businessHeaderSectionViewModel.bindHeader("MM BAZAAR", binding.dashboardHeader.tvWelcomeAdmin.text.toString(), navigator?.adminRoleLabel ?: "Admin")
             startHeaderAnimations()
         }
         runDashboardSafely("stat cards") { setupStatCards() }
@@ -204,7 +206,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                         2 -> "products"
                         else -> "auto"
                     }
-                    searchSectionViewModel.updateState { it.copy(target = dashboardSearchTarget) }
+                    searchSectionViewModel.setTarget(dashboardSearchTarget)
                     anchor.contentDescription = when (dashboardSearchTarget) {
                         "orders" -> "Search orders"
                         "products" -> "Search products"
@@ -220,7 +222,8 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 val q = v.text.toString().trim()
                 if (q.isNotEmpty()) {
-                    searchSectionViewModel.updateState { it.copy(query = q, target = dashboardSearchTarget) }
+                    searchSectionViewModel.setQuery(q)
+                    searchSectionViewModel.setTarget(dashboardSearchTarget)
                     val lower = q.lowercase()
                     val matchedOrder = dashboardViewModel.orders.value.any {
                         it.id.lowercase().contains(lower) ||
@@ -275,13 +278,13 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 }
                 launch {
                     activityLogViewModel.hasMore.collect {
-                        activitySectionViewModel.updateState { state -> state.copy(hasMore = it, isLoading = activityLogViewModel.isLoading.value, isLoadingMore = activityLogViewModel.isLoadingMore.value, error = activityLogViewModel.error.value) }
+                        activitySectionViewModel.bindProgress(activityLogViewModel.isLoading.value, activityLogViewModel.error.value, it, activityLogViewModel.isLoadingMore.value)
                         sections.tvActivityLoadMore.visibility = if (it) View.VISIBLE else View.GONE
                     }
                 }
                 launch {
                     activityLogViewModel.isLoadingMore.collect {
-                        activitySectionViewModel.updateState { state -> state.copy(isLoadingMore = it, hasMore = activityLogViewModel.hasMore.value, isLoading = activityLogViewModel.isLoading.value, error = activityLogViewModel.error.value) }
+                        activitySectionViewModel.bindProgress(activityLogViewModel.isLoading.value, activityLogViewModel.error.value, activityLogViewModel.hasMore.value, it)
                         sections.tvActivityLoadMore.isEnabled = !it
                         sections.tvActivityLoadMore.alpha = if (it) 0.6f else 1f
                     }
@@ -299,7 +302,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                         sections.statBlocked.tvStatValue.text = s.blockedCustomers.toString()
 
                         sections.tvOtherCostTotal.text = "৳${s.otherExpensesTotal.toInt()}"
-                        expenseSummarySectionViewModel.updateState { it.copy(total = s.otherExpensesTotal, count = dashboardViewModel.expenses.value.size) }
+                        expenseSummarySectionViewModel.bindSummary(s.otherExpensesTotal, dashboardViewModel.expenses.value.size)
                         val todayOrders = dashboardViewModel.orders.value.filter {
                             it.created_at.startsWith(AdminUtils.todayLocalDate())
                         }
@@ -321,8 +324,8 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 }
                 launch {
                     dashboardViewModel.expenses.collect { expenses ->
-                        recentExpensesSectionViewModel.updateState { it.copy(isLoading = dashboardViewModel.expensesState.value.isLoading, error = dashboardViewModel.expensesState.value.error, hasMore = dashboardViewModel.expensesHasMore.value, isLoadingMore = dashboardViewModel.isLoadingMoreExpenses.value) }
-                        expenseSummarySectionViewModel.updateState { it.copy(total = expenses.sumOf { expense -> expense.amount }, count = expenses.size) }
+                        recentExpensesSectionViewModel.bindPaging(dashboardViewModel.expensesState.value.isLoading, dashboardViewModel.expensesState.value.error, dashboardViewModel.expensesHasMore.value, dashboardViewModel.isLoadingMoreExpenses.value)
+                        expenseSummarySectionViewModel.bindSummary(expenses.sumOf { expense -> expense.amount }, expenses.size)
                         expAdapter.submitList(expenses.sortedByDescending { it.created_at })
                         sections.tvExpensesEmpty.visibility = if (expenses.isEmpty()) View.VISIBLE else View.GONE
                         sections.rvExpenses.visibility = if (expenses.isEmpty()) View.GONE else View.VISIBLE
@@ -671,7 +674,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         private fun updateRecentActivity(logs: List<ActivityLog>) {
         val adapter = activityAdapter ?: return
         val sorted = logs.sortedByDescending { it.at }
-        activitySectionViewModel.updateState { it.copy(isLoading = false, error = null, hasMore = activityLogViewModel.hasMore.value, isLoadingMore = activityLogViewModel.isLoadingMore.value) }
+        activitySectionViewModel.bindProgress(false, null, activityLogViewModel.hasMore.value, activityLogViewModel.isLoadingMore.value)
         adapter.submitList(sorted)
         sections.tvActivityEmpty.visibility = if (sorted.isEmpty()) View.VISIBLE else View.GONE
         sections.rvRecentActivity.visibility = if (sorted.isEmpty()) View.GONE else View.VISIBLE
@@ -679,7 +682,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
 
     private fun setupReportCenter() {
         sections.btnReportExport.setOnClickListener {
-            reportCenterSectionViewModel.updateState { it.copy(isExporting = true, error = null) }
+            reportCenterSectionViewModel.beginExport()
             reportExportLauncher.launch("MM-Bazaar-Dashboard-${AdminUtils.todayLocalDate()}.csv")
         }
     }
@@ -808,7 +811,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                         else -> "All time"
                     }
                     sections.tvAnalyticsPeriod.text = "$chartRangeLabel  ▾"
-                    analyticsSectionViewModel.updateState { it.copy(periodDays = chartRangeDays ?: 0, comparison = chartRangeLabel) }
+                    analyticsSectionViewModel.setRange(chartRangeDays ?: 0, chartRangeLabel)
                     updateChart(dashboardViewModel.orders.value)
                     true
                 }
@@ -888,7 +891,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 it.created_at.substring(0, 10) <= today
         }
 
-        analyticsSectionViewModel.updateState { it.copy(total = validOrders.sumOf { order -> order.total_amount }, periodDays = chartRangeDays ?: 0, comparison = chartRangeLabel, isLoading = false, error = null) }
+        analyticsSectionViewModel.bindTotal(validOrders.sumOf { order -> order.total_amount })
         val days = chartRangeDays
         val startDate = if (days != null && todayDate != null) {
             Calendar.getInstance().apply {
