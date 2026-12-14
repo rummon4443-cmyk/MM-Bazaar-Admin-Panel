@@ -84,17 +84,13 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
         productsRequest.await().onSuccess { _products.value = it }
         suppliersRequest.await().onSuccess { _suppliers.value = it }
         settingsRequest.await().onSuccess { _settings.value = it }
-        ordersResult.onSuccess { refreshSupplierFulfillmentFor(it, forceRefresh = true) }
     }
 
     fun refreshOrders() = refreshContextTable("orders")
 
     fun refreshContextTable(table: String) = viewModelScope.launch {
         when (table) {
-            "orders" -> safeFetch { repository.fetchOrders() }.onSuccess {
-                _orders.value = it
-                refreshSupplierFulfillmentFor(it, forceRefresh = true)
-            }
+            "orders" -> safeFetch { repository.fetchOrders() }.onSuccess { _orders.value = it }
             "products" -> safeFetch { repository.fetchOrderProducts() }.onSuccess { _products.value = it }
             "suppliers" -> safeFetch { repository.fetchOrderSuppliers() }.onSuccess { _suppliers.value = it }
             "settings" -> safeFetch { repository.fetchOrderSettings() }.onSuccess { _settings.value = it }
@@ -241,7 +237,10 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
         repository.saveSupplierFulfillment(
             orderId, supplierOrderId, status, courier, trackingId, note
         )
-        if (refresh) refreshOrders().join()
+        if (refresh) {
+            refreshOrders().join()
+            refreshSupplierFulfillment(listOf(orderId), forceRefresh = true).join()
+        }
     }
 
     suspend fun dispatchCourier(
