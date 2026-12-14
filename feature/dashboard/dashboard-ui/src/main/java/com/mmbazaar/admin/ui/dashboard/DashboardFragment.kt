@@ -20,6 +20,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.ConcatAdapter
 import com.github.mikephil.charting.data.Entry
@@ -180,19 +182,41 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         sections.rvExpenses.isNestedScrollingEnabled = false
         sections.rvExpenses.adapter = expAdapter
         sections.tvExpenseViewAll.setOnClickListener { showAllExpenses() }
-        sections.tvExpenseLoadMore.setOnClickListener { expAdapter.loadNextPage(); sections.tvExpenseLoadMore.visibility = if (expAdapter.hasMore) View.VISIBLE else View.GONE }
+        sections.tvExpenseLoadMore.setOnClickListener { dashboardViewModel.loadMoreExpenses() }
         val activityRows = ActivityLogAdapter()
         activityAdapter = activityRows
         sections.rvRecentActivity.layoutManager = LinearLayoutManager(requireContext())
         sections.rvRecentActivity.isNestedScrollingEnabled = false
         sections.rvRecentActivity.adapter = activityRows
-        sections.tvActivityLoadMore.setOnClickListener { activityRows.loadNextPage(); sections.tvActivityLoadMore.visibility = if (activityRows.hasMore) View.VISIBLE else View.GONE }
+        sections.tvActivityLoadMore.setOnClickListener { activityLogViewModel.loadMoreActivityLogs() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     dashboardViewModel.isRefreshing.collect {
                         binding.swipeRefreshDash.isRefreshing = it
+                    }
+                }
+                launch {
+                    dashboardViewModel.expensesHasMore.collect {
+                        sections.tvExpenseLoadMore.visibility = if (it) View.VISIBLE else View.GONE
+                    }
+                }
+                launch {
+                    dashboardViewModel.isLoadingMoreExpenses.collect {
+                        sections.tvExpenseLoadMore.isEnabled = !it
+                        sections.tvExpenseLoadMore.alpha = if (it) 0.6f else 1f
+                    }
+                }
+                launch {
+                    activityLogViewModel.hasMore.collect {
+                        sections.tvActivityLoadMore.visibility = if (it) View.VISIBLE else View.GONE
+                    }
+                }
+                launch {
+                    activityLogViewModel.isLoadingMore.collect {
+                        sections.tvActivityLoadMore.isEnabled = !it
+                        sections.tvActivityLoadMore.alpha = if (it) 0.6f else 1f
                     }
                 }
                 launch {
@@ -228,10 +252,10 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 }
                 launch {
                     dashboardViewModel.expenses.collect { expenses ->
-                        expAdapter.submit(expenses.sortedByDescending { it.created_at })
+                        expAdapter.submitList(expenses.sortedByDescending { it.created_at })
                         sections.tvExpensesEmpty.visibility = if (expenses.isEmpty()) View.VISIBLE else View.GONE
                         sections.rvExpenses.visibility = if (expenses.isEmpty()) View.GONE else View.VISIBLE
-                        sections.tvExpenseLoadMore.visibility = if (expAdapter.hasMore) View.VISIBLE else View.GONE
+                        sections.tvExpenseLoadMore.visibility = if (dashboardViewModel.expensesHasMore.value) View.VISIBLE else View.GONE
                         sections.tvExpenseViewAll.isEnabled = expenses.isNotEmpty()
                         sections.tvExpenseViewAll.alpha = if (expenses.isNotEmpty()) 1f else 0.55f
                         updateFinancialIntelligence()
@@ -614,10 +638,9 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     private fun updateRecentActivity(logs: List<ActivityLog>) {
         val adapter = activityAdapter ?: return
         val sorted = logs.sortedByDescending { it.at }
-        adapter.submit(sorted)
+        adapter.submitList(sorted)
         sections.tvActivityEmpty.visibility = if (sorted.isEmpty()) View.VISIBLE else View.GONE
         sections.rvRecentActivity.visibility = if (sorted.isEmpty()) View.GONE else View.VISIBLE
-        sections.tvActivityLoadMore.visibility = if (adapter.hasMore) View.VISIBLE else View.GONE
     }
 
     private fun setupReportCenter() {
@@ -990,25 +1013,48 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     }
 }
 
-private class ExpenseAdapter : RecyclerView.Adapter<ExpenseAdapter.VH>() {
- private var items = emptyList<Expense>(); private var visibleCount = PAGE_SIZE
- val hasMore get() = visibleCount < items.size
- fun submit(value: List<Expense>) { items=value; visibleCount=minOf(PAGE_SIZE,items.size); notifyDataSetChanged() }
- fun loadNextPage() { if(!hasMore)return; val old=visibleCount; visibleCount=minOf(items.size,visibleCount+PAGE_SIZE); notifyItemRangeInserted(old,visibleCount-old) }
- inner class VH(val b: ItemSimpleRowBinding):RecyclerView.ViewHolder(b.root)
- override fun onCreateViewHolder(parent:ViewGroup,viewType:Int)=VH(ItemSimpleRowBinding.inflate(LayoutInflater.from(parent.context),parent,false))
- override fun getItemCount()=minOf(visibleCount,items.size)
- override fun onBindViewHolder(holder:VH,position:Int){val e=items[position];holder.b.tvRowTitle.text=e.title;holder.b.tvRowSubtitle.text="৳${e.amount.toInt()} • ${e.created_at.take(10)}";holder.b.llRowActions.removeAllViews()}
- companion object{private const val PAGE_SIZE=5}
+private class ExpenseAdapter : ListAdapter<Expense, ExpenseAdapter.VH>(DIFF) {
+    class VH(val binding: ItemSimpleRowBinding) : RecyclerView.ViewHolder(binding.root)
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = VH(
+        ItemSimpleRowBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+    )
+
+    override fun onBindViewHolder(holder: VH, position: Int) {
+        val expense = getItem(position)
+        holder.binding.tvRowTitle.text = expense.title
+        holder.binding.tvRowSubtitle.text = "৳${expense.amount.toInt()} • ${expense.created_at.take(10)}"
+        holder.binding.llRowActions.removeAllViews()
+    }
+
+    companion object {
+        private val DIFF = object : DiffUtil.ItemCallback<Expense>() {
+            override fun areItemsTheSame(oldItem: Expense, newItem: Expense) =
+                oldItem.id.isNotBlank() && oldItem.id == newItem.id
+            override fun areContentsTheSame(oldItem: Expense, newItem: Expense) = oldItem == newItem
+        }
+    }
 }
-private class ActivityLogAdapter:RecyclerView.Adapter<ActivityLogAdapter.VH>() {
- private var items=emptyList<ActivityLog>();private var visibleCount=PAGE_SIZE
- val hasMore get()=visibleCount<items.size
- fun submit(value:List<ActivityLog>){items=value;visibleCount=minOf(PAGE_SIZE,items.size);notifyDataSetChanged()}
- fun loadNextPage(){if(!hasMore)return;val old=visibleCount;visibleCount=minOf(items.size,visibleCount+PAGE_SIZE);notifyItemRangeInserted(old,visibleCount-old)}
- inner class VH(val b:ItemSimpleRowBinding):RecyclerView.ViewHolder(b.root)
- override fun onCreateViewHolder(parent:ViewGroup,viewType:Int)=VH(ItemSimpleRowBinding.inflate(LayoutInflater.from(parent.context),parent,false))
- override fun getItemCount()=minOf(visibleCount,items.size)
- override fun onBindViewHolder(holder:VH,position:Int){val log=items[position];holder.b.tvRowTitle.text=log.action.ifBlank{"Activity"};holder.b.tvRowSubtitle.text="${log.by.ifBlank{"System"}} • ${log.at.take(16)}";holder.b.llRowActions.removeAllViews()}
- companion object{private const val PAGE_SIZE=10}
+
+private class ActivityLogAdapter : ListAdapter<ActivityLog, ActivityLogAdapter.VH>(DIFF) {
+    class VH(val binding: ItemSimpleRowBinding) : RecyclerView.ViewHolder(binding.root)
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = VH(
+        ItemSimpleRowBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+    )
+
+    override fun onBindViewHolder(holder: VH, position: Int) {
+        val log = getItem(position)
+        holder.binding.tvRowTitle.text = log.action.ifBlank { "Activity" }
+        holder.binding.tvRowSubtitle.text = "${log.by.ifBlank { "System" }} • ${log.at.take(16)}"
+        holder.binding.llRowActions.removeAllViews()
+    }
+
+    companion object {
+        private val DIFF = object : DiffUtil.ItemCallback<ActivityLog>() {
+            override fun areItemsTheSame(oldItem: ActivityLog, newItem: ActivityLog) =
+                oldItem.id.isNotBlank() && oldItem.id == newItem.id
+            override fun areContentsTheSame(oldItem: ActivityLog, newItem: ActivityLog) = oldItem == newItem
+        }
+    }
 }
