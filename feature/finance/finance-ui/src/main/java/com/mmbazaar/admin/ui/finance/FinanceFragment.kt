@@ -69,6 +69,11 @@ class FinanceFragment : Fragment(R.layout.fragment_list_with_fab) {
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.refreshError.collectLatest { error ->
+                if (!error.isNullOrBlank()) showMessage("খরচ লোড হয়নি: $error", true)
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
             viewModel.expenses.collectLatest { expenses ->
                 val filtered = filterRows(expenses)
                 adapter.submit(filtered)
@@ -98,10 +103,13 @@ class FinanceFragment : Fragment(R.layout.fragment_list_with_fab) {
         binding.swipeRefreshList.isRefreshing = true
         binding.btnSecRefresh.isEnabled = false
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.refreshExpenses().join()
-            _binding?.swipeRefreshList?.isRefreshing = false
-            _binding?.btnSecRefresh?.isEnabled = true
-            refreshInProgress = false
+            try {
+                viewModel.refreshExpenses().join()
+            } finally {
+                _binding?.swipeRefreshList?.isRefreshing = false
+                _binding?.btnSecRefresh?.isEnabled = true
+                refreshInProgress = false
+            }
         }
     }
 
