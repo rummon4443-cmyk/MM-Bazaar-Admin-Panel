@@ -9,10 +9,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
-        app:cardBackgroundColor="#F7F4EC"
+        app:cardBackgroundColor="#FFF7F5FF"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
-        app:strokeColor="#E6DDCC"
+        app:strokeColor="#FFE7E1F5"
         app:strokeWidth="1dp">
         <LinearLayout
             android:layout_width="match_parent"
@@ -40,7 +40,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="বর্তমান সেটিংসের পাশাপাশি অটোমেশন, রিপোর্ট, সিকিউরিটি, ইনভেন্টরি ও গ্রোথ টুলসের পূর্ণাঙ্গ মডিউল পরিকল্পনা।"
-                android:textColor="#707987"
+                android:textColor="#FF77758B"
                 android:textSize="11sp"
                 android:lineSpacingExtra="3dp" />
             <LinearLayout
@@ -64,13 +64,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="7dp"
-                    android:background="#E7F1E9"
+                    android:background="#FFDDF8EC"
                     android:paddingStart="9dp"
                     android:paddingEnd="9dp"
                     android:paddingTop="5dp"
                     android:paddingBottom="5dp"
                     android:text="ফ্রি/লোকাল অপশন অগ্রাধিকার"
-                    android:textColor="#236B4F"
+                    android:textColor="#FF18A874"
                     android:textSize="10sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -84,7 +84,7 @@
     app:cardBackgroundColor="@color/bg_card"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
-    app:strokeColor="#E6DDCC"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp">
     <LinearLayout
         android:layout_width="match_parent"
@@ -104,7 +104,7 @@
             android:layout_marginTop="3dp"
             android:layout_marginBottom="10dp"
             android:text="দৈনন্দিন অপারেশন সহজ করা এবং checkout অভিজ্ঞতা নিয়ন্ত্রণ"
-            android:textColor="#7B8490"
+            android:textColor="#FF77758B"
             android:textSize="10sp" />
         <LinearLayout
             android:layout_width="match_parent"
@@ -116,10 +116,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureStoreHours">
     <LinearLayout
@@ -146,7 +146,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="খোলা ও বন্ধের সময়, ছুটির দিন"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -169,10 +169,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureDeliveryCalculator">
     <LinearLayout
@@ -199,7 +199,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="এলাকা ও অর্ডার অনুযায়ী চার্জ যাচাই"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -229,10 +229,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureDeliveryZones">
     <LinearLayout
@@ -259,7 +259,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="এলাকাভিত্তিক চার্জ ও কভারেজ"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -282,10 +282,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureAnnouncements">
     <LinearLayout
@@ -312,7 +312,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="ব্যানার, নোটিশ ও ক্যাম্পেইন"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -342,10 +342,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureNotifications">
     <LinearLayout
@@ -372,7 +372,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="অর্ডার ও স্টক অ্যালার্ট পছন্দ"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -395,10 +395,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureCheckout">
     <LinearLayout
@@ -425,7 +425,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="গেস্ট checkout ও ফর্ম অপশন"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -455,7 +455,7 @@
     app:cardBackgroundColor="@color/bg_card"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
-    app:strokeColor="#E6DDCC"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp">
     <LinearLayout
         android:layout_width="match_parent"
@@ -475,7 +475,7 @@
             android:layout_marginTop="3dp"
             android:layout_marginBottom="10dp"
             android:text="অর্ডার, বিক্রি, স্টক এবং কাস্টমার ডেটা থেকে সিদ্ধান্ত"
-            android:textColor="#7B8490"
+            android:textColor="#FF77758B"
             android:textSize="10sp" />
         <LinearLayout
             android:layout_width="match_parent"
@@ -487,10 +487,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureSales">
     <LinearLayout
@@ -517,7 +517,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="দৈনিক/সাপ্তাহিক বিক্রির সারাংশ"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -540,10 +540,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureLowStock">
     <LinearLayout
@@ -570,7 +570,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="কম স্টক পণ্যের সতর্কতা"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -600,10 +600,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureOrderIntel">
     <LinearLayout
@@ -630,7 +630,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="পেন্ডিং, ক্যানসেল ও ডেলিভারি ট্রেন্ড"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -653,10 +653,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureCustomerInsights">
     <LinearLayout
@@ -683,7 +683,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="নতুন ও repeat কাস্টমারের সারাংশ"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -713,10 +713,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureProfitExpense">
     <LinearLayout
@@ -743,7 +743,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="আয়, খরচ ও আনুমানিক লাভ"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -773,7 +773,7 @@
     app:cardBackgroundColor="@color/bg_card"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
-    app:strokeColor="#E6DDCC"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp">
     <LinearLayout
         android:layout_width="match_parent"
@@ -793,7 +793,7 @@
             android:layout_marginTop="3dp"
             android:layout_marginBottom="10dp"
             android:text="কম ধাপে বেশি কাজ, রিপোর্ট এবং দ্রুত অ্যাক্সেস"
-            android:textColor="#7B8490"
+            android:textColor="#FF77758B"
             android:textSize="10sp" />
         <LinearLayout
             android:layout_width="match_parent"
@@ -805,10 +805,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureQuickActions">
     <LinearLayout
@@ -835,7 +835,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="গুরুত্বপূর্ণ অ্যাডমিন কাজের শর্টকাট"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -858,10 +858,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureGlobalSearch">
     <LinearLayout
@@ -888,7 +888,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="অর্ডার, পণ্য ও কাস্টমার একসাথে খোঁজা"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -918,10 +918,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureReportExport">
     <LinearLayout
@@ -948,7 +948,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="CSV/PDF রিপোর্ট তৈরি ও শেয়ার"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -971,10 +971,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureInvoice">
     <LinearLayout
@@ -1001,7 +1001,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="প্রিন্ট/শেয়ার উপযোগী রসিদ"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -1031,10 +1031,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureAdminGuide">
     <LinearLayout
@@ -1061,7 +1061,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="স্ক্রিনভিত্তিক সহায়তা ও টিপস"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -1091,7 +1091,7 @@
     app:cardBackgroundColor="@color/bg_card"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
-    app:strokeColor="#E6DDCC"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp">
     <LinearLayout
         android:layout_width="match_parent"
@@ -1111,7 +1111,7 @@
             android:layout_marginTop="3dp"
             android:layout_marginBottom="10dp"
             android:text="অ্যাক্সেস নিয়ন্ত্রণ, অ্যাক্টিভিটি ট্র্যাকিং ও সিস্টেম অবস্থা"
-            android:textColor="#7B8490"
+            android:textColor="#FF77758B"
             android:textSize="10sp" />
         <LinearLayout
             android:layout_width="match_parent"
@@ -1123,10 +1123,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureBiometric">
     <LinearLayout
@@ -1153,7 +1153,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="ফিঙ্গারপ্রিন্ট/ডিভাইস অথেনটিকেশন"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -1176,10 +1176,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureRoles">
     <LinearLayout
@@ -1206,7 +1206,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="ভূমিকা অনুযায়ী অনুমতি"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -1236,10 +1236,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureActivity">
     <LinearLayout
@@ -1266,7 +1266,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="কে কখন কী পরিবর্তন করেছে"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -1289,10 +1289,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureSyncHealth">
     <LinearLayout
@@ -1319,7 +1319,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="সর্বশেষ sync ও ব্যর্থতার অবস্থা"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -1349,10 +1349,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureOffline">
     <LinearLayout
@@ -1379,7 +1379,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="নেট ছাড়াই সংরক্ষিত তথ্য দেখা"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -1409,7 +1409,7 @@
     app:cardBackgroundColor="@color/bg_card"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
-    app:strokeColor="#E6DDCC"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp">
     <LinearLayout
         android:layout_width="match_parent"
@@ -1429,7 +1429,7 @@
             android:layout_marginTop="3dp"
             android:layout_marginBottom="10dp"
             android:text="ব্যাকআপ, স্টক নীতি এবং ওয়েবসাইটের discoverability"
-            android:textColor="#7B8490"
+            android:textColor="#FF77758B"
             android:textSize="10sp" />
         <LinearLayout
             android:layout_width="match_parent"
@@ -1441,10 +1441,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureBackup">
     <LinearLayout
@@ -1471,7 +1471,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="লোকাল সেটিংসের কপি শেয়ার"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -1494,10 +1494,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureInventoryRules">
     <LinearLayout
@@ -1524,7 +1524,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="স্টক সীমা ও সতর্কতার নিয়ম"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -1554,10 +1554,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureSeo">
     <LinearLayout
@@ -1584,7 +1584,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="Meta title, description ও social preview"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -1607,10 +1607,10 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="#F8F7F3"
+    app:cardBackgroundColor="#FFF7F5FF"
     app:cardCornerRadius="13dp"
     app:cardElevation="0dp"
-    app:strokeColor="#E9E4D9"
+    app:strokeColor="#FFE7E1F5"
     app:strokeWidth="1dp"
                     android:id="@+id/featureChangeHistory">
     <LinearLayout
@@ -1637,7 +1637,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
             android:text="সেটিংস পরিবর্তনের আগের মান দেখা"
-            android:textColor="#77808B"
+            android:textColor="#FF77758B"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
         <TextView
@@ -1666,7 +1666,7 @@
         app:cardBackgroundColor="@color/bg_card"
         app:cardCornerRadius="17dp"
         app:cardElevation="1dp"
-        app:strokeColor="#E6DDCC"
+        app:strokeColor="#FFE7E1F5"
         app:strokeWidth="1dp">
         <LinearLayout
             android:layout_width="match_parent"
@@ -1686,7 +1686,7 @@
                 android:layout_marginTop="3dp"
                 android:layout_marginBottom="10dp"
                 android:text="অ্যাডমিন অভিজ্ঞতা, কাস্টমার সাপোর্ট ও ওয়েবসাইট কন্ট্রোল"
-                android:textColor="#7B8490"
+                android:textColor="#FF77758B"
                 android:textSize="10sp" />
             <LinearLayout
                 android:layout_width="match_parent"
@@ -1698,10 +1698,10 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
-                    app:cardBackgroundColor="#F8F7F3"
+                    app:cardBackgroundColor="#FFF7F5FF"
                     app:cardCornerRadius="13dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="#E9E4D9"
+                    app:strokeColor="#FFE7E1F5"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureDarkMode">
                     <LinearLayout
@@ -1712,7 +1712,7 @@
                         android:padding="11dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌙" android:textSize="19sp" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Dark Mode" android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="অ্যাডমিন অ্যাপের light/dark theme" android:textColor="#77808B" android:textSize="10sp" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="অ্যাডমিন অ্যাপের light/dark theme" android:textColor="#FF77758B" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="লোকাল UI" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -1720,10 +1720,10 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="#F8F7F3"
+                    app:cardBackgroundColor="#FFF7F5FF"
                     app:cardCornerRadius="13dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="#E9E4D9"
+                    app:strokeColor="#FFE7E1F5"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureDashboard">
                     <LinearLayout
@@ -1734,7 +1734,7 @@
                         android:padding="11dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🧩" android:textSize="19sp" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Custom Dashboard" android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="নিজের প্রয়োজনমতো উইজেট সাজানো" android:textColor="#77808B" android:textSize="10sp" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="নিজের প্রয়োজনমতো উইজেট সাজানো" android:textColor="#FF77758B" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="লোকাল UI" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -1749,16 +1749,16 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
-                    app:cardBackgroundColor="#F8F7F3"
+                    app:cardBackgroundColor="#FFF7F5FF"
                     app:cardCornerRadius="13dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="#E9E4D9"
+                    app:strokeColor="#FFE7E1F5"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureSupport">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="112dp" android:orientation="vertical" android:padding="11dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎧" android:textSize="19sp" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Customer Support" android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="যোগাযোগ, FAQ ও সাপোর্ট চ্যানেল" android:textColor="#77808B" android:textSize="10sp" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="যোগাযোগ, FAQ ও সাপোর্ট চ্যানেল" android:textColor="#FF77758B" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="সেটআপ প্রয়োজন" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -1766,16 +1766,16 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="#F8F7F3"
+                    app:cardBackgroundColor="#FFF7F5FF"
                     app:cardCornerRadius="13dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="#E9E4D9"
+                    app:strokeColor="#FFE7E1F5"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureWebsite">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="112dp" android:orientation="vertical" android:padding="11dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌐" android:textSize="19sp" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Website Control Center" android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="ওয়েবসাইটের ফিচার ও কনটেন্ট নিয়ন্ত্রণ" android:textColor="#77808B" android:textSize="10sp" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="ওয়েবসাইটের ফিচার ও কনটেন্ট নিয়ন্ত্রণ" android:textColor="#FF77758B" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="বিদ্যমান সিস্টেম" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -1789,16 +1789,16 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
-                    app:cardBackgroundColor="#F8F7F3"
+                    app:cardBackgroundColor="#FFF7F5FF"
                     app:cardCornerRadius="13dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="#E9E4D9"
+                    app:strokeColor="#FFE7E1F5"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureNotificationInbox">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="112dp" android:orientation="vertical" android:padding="11dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📥" android:textSize="19sp" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Activity Inbox" android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="সব অ্যাডমিন অ্যালার্ট এক জায়গায়" android:textColor="#77808B" android:textSize="10sp" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="সব অ্যাডমিন অ্যালার্ট এক জায়গায়" android:textColor="#FF77758B" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="নোটিফিকেশন সেটআপ" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -1813,7 +1813,7 @@
         android:layout_marginStart="4dp"
         android:layout_marginBottom="12dp"
         android:text="নোট: লোকাল ও বিদ্যমান ডেটা-নির্ভর কার্ডগুলো থেকে টুল চালু হবে। Backend, Android API বা অতিরিক্ত অনুমতি প্রয়োজন এমন ফিচারগুলো নিরাপদ ইন্টিগ্রেশন না হওয়া পর্যন্ত সীমিত থাকবে।"
-        android:textColor="#7B8490"
+        android:textColor="#FF77758B"
         android:textSize="10sp"
         android:lineSpacingExtra="2dp" />
 </LinearLayout>
