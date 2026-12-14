@@ -18,6 +18,12 @@
 
 # Feature Migration Status
 
+## 2026-12-14 — Shared invoice watermark ownership correction (stage 16)
+
+- CI for the Shell asset extraction (Runs #49217535063 and #49217596245) found that `InvoiceRenderer.kt` also loads `bg_mm_watermark` from Core UI.
+- Restored the watermark asset to Core UI as a shared invoice/branding resource. Shell-only navigation capsule, navigation icons and logout/message assets remain feature-owned/shared according to their audited call sites.
+- No invoice rendering, branding, menu or navigation behavior changed. Verification pending for the corrected main commit.
+
 ## 2026-12-14 — Activity manifest ownership (stage 15)
 
 - Removed the duplicate LoginActivity declaration from the app manifest; `:feature:auth:auth-ui` already owns its LoginActivity declaration and LOGIN action filter.
