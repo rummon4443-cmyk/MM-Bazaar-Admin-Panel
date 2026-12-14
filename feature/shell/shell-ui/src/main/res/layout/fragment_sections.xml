@@ -17,7 +17,7 @@
         app:cardBackgroundColor="@color/palette_navy"
         app:cardCornerRadius="24dp"
         app:cardElevation="3dp"
-        app:strokeColor="#66D4AF63"
+        app:strokeColor="#66FFFFFF"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -59,7 +59,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="আপনার স্টোরের প্রতিটি গুরুত্বপূর্ণ অংশ এক জায়গায়"
-                    android:textColor="#D6DFEA"
+                    android:textColor="#FFEAE5F5"
                     android:textSize="12sp" />
 
                 <TextView
