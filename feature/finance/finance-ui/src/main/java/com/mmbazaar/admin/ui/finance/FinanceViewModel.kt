@@ -21,8 +21,16 @@ class FinanceViewModel(app: Application) : AndroidViewModel(app) {
     private val _expenses = MutableStateFlow<List<Expense>>(emptyList())
     val expenses: StateFlow<List<Expense>> = _expenses.asStateFlow()
 
+    private val _refreshError = MutableStateFlow<String?>(null)
+    val refreshError: StateFlow<String?> = _refreshError.asStateFlow()
+
     fun refreshExpenses() = viewModelScope.launch {
-        safeFetch { repository.fetchExpenses() }.onSuccess { _expenses.value = it }
+        _refreshError.value = null
+        safeFetch { repository.fetchExpenses() }
+            .onSuccess { _expenses.value = it }
+            .onFailure { error ->
+                _refreshError.value = error.message ?: "খরচের তালিকা লোড করা যায়নি।"
+            }
     }
 
     suspend fun addExpense(title: String, amount: Double) {
