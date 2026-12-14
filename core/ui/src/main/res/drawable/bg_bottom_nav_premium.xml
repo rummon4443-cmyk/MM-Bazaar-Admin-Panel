@@ -2,14 +2,14 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <corners android:radius="28dp" />
-            <solid android:color="#7793B5CE" />
+            <corners android:radius="24dp" />
+            <solid android:color="#33B7A9E8" />
         </shape>
     </item>
     <item android:top="1dp" android:left="1dp" android:right="1dp" android:bottom="1dp">
         <shape android:shape="rectangle">
-            <corners android:radius="27dp" />
-            <gradient android:angle="270" android:startColor="#E5233049" android:centerColor="#E51A2942" android:endColor="#E5101B30" />
+            <corners android:radius="23dp" />
+            <gradient android:angle="270" android:startColor="#FF3B1D9E" android:centerColor="#FF4F2CC9" android:endColor="#FF28136F" />
         </shape>
     </item>
 </layer-list>
