@@ -62,11 +62,11 @@ class FinanceMetricsPolicyTest {
     }
 
     @Test
-    fun prefersPayableAmountAndUsesTotalAmountOnlyWhenPayableIsMissing() {
+    fun usesFinalPayableAmountWithoutFallingBackToPreDiscountTotal() {
         val metrics = FinanceMetricsPolicy.sourceMetrics(
             listOf(
                 Order(source = "app", payable_amount = 0.0, total_amount = 300.0, status = "delivered"),
-                Order(source = "web", total_amount = 450.0, status = "delivered")
+                Order(source = "web", payable_amount = 450.0, total_amount = 500.0, status = "delivered")
             )
         )
 
