@@ -1,3 +1,21 @@
+# MAIN BRANCH ONLY — MANDATORY WORKFLOW POLICY
+
+> **Binding rule for every contributor, developer, and AI assistant:** All implementation and maintenance work for this repository must be performed directly on the `main` branch. No feature, refactor, fix, migration, documentation, or verification work may be started or continued on a separate working branch, fork branch, or other non-main branch.
+
+## Required workflow
+
+1. Before making any change, confirm the checked-out/current target is the latest `main` branch.
+2. Make every code, resource, Gradle, configuration, test, and documentation change directly on `main`.
+3. Commit and push completed changes to `main`; keep this status file and `ARCHITECTURE.md` updated in the same work stage.
+4. Run the relevant checks against the exact commit on `main`. Record the commit SHA and actual verification result here.
+5. If an existing pull request or non-main branch contains unfinished work, do not continue implementing on that branch. First review its changes, safely transfer/reapply the required work onto the current `main`, verify it there, and then close or retire the obsolete branch/PR as appropriate. Never overwrite or discard unreviewed work.
+6. Do not create a new working branch or pull request for routine project implementation. Do not merge from a side branch as the normal workflow.
+7. If a change cannot safely be applied directly to `main`, stop and document the blocker before proceeding. Do not silently switch to a side branch.
+
+**Source of truth:** `main` is the only active development branch. Any progress not committed to `main` is not considered completed project work. Every future contributor must read and follow this policy before changing the repository.
+
+---
+
 # Feature Migration Status
 
 This file is the source of truth for the staged migration from the application-wide `AdminViewModel` and `AdminRepository` to feature-owned boundaries.
