@@ -187,11 +187,11 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             borderColor = android.graphics.Color.parseColor("#7899B8D3"),
             borderWidthPx = 1.2f * density
         )
-        binding.bottomNavHost.bottomNavHost.navSurface.background = navDrawable
+        binding.bottomNavHost.navSurface.background = navDrawable
 
-        binding.bottomNavHost.bottomNavHost.navSurface.post {
-            binding.bottomNavHost.bottomNavHost.navSurface.clipChildren = false
-            binding.bottomNavHost.bottomNavHost.navSurface.clipToPadding = false
+        binding.bottomNavHost.navSurface.post {
+            binding.bottomNavHost.navSurface.clipChildren = false
+            binding.bottomNavHost.navSurface.clipToPadding = false
         }
     }
 
