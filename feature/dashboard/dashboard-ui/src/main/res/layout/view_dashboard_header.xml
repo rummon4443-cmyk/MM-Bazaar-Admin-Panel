@@ -28,11 +28,11 @@
             android:paddingEnd="14dp">
             <FrameLayout
                 android:id="@+id/headerLogoFrame"
-                android:layout_width="54dp"
-                android:layout_height="54dp"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
                 android:background="@drawable/bg_header_logo_square"
                 android:elevation="8dp"
-                android:padding="4dp">
+                android:padding="5dp">
                 <ImageView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
