@@ -60,7 +60,7 @@
    android:textColor="#FFFFC76A"
    android:textSize="13sp"
    android:textStyle="bold"/>
-  <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#334F7898"/>
+  <View android:id="@+id/dividerAlertPending" android:layout_width="match_parent" android:layout_height="1dp" android:background="#334F7898"/>
   <TextView
    android:id="@+id/tvAlertLowStock"
    android:layout_width="match_parent"
@@ -74,7 +74,7 @@
    android:textColor="#FF69D9C4"
    android:textSize="13sp"
    android:textStyle="bold"/>
-  <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#334F7898"/>
+  <View android:id="@+id/dividerAlertLowStock" android:layout_width="match_parent" android:layout_height="1dp" android:background="#334F7898"/>
   <TextView
    android:id="@+id/tvAlertSupplierDue"
    android:layout_width="match_parent"
@@ -88,7 +88,7 @@
    android:textColor="#FF8CCBFF"
    android:textSize="13sp"
    android:textStyle="bold"/>
-  <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#334F7898"/>
+  <View android:id="@+id/dividerAlertSupplierDue" android:layout_width="match_parent" android:layout_height="1dp" android:background="#334F7898"/>
   <TextView
    android:id="@+id/tvAlertBlocked"
    android:layout_width="match_parent"
