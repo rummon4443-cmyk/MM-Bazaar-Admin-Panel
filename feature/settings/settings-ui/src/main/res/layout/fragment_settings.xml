@@ -90,10 +90,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="#FFF7F5FF"
+                app:cardBackgroundColor="@color/surface_soft"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="1dp"
-                app:strokeColor="#FFE7E1F5"
+                app:strokeColor="@color/border_subtle"
                 app:strokeWidth="1dp">
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -199,7 +199,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginTop="12dp"
-                        android:background="#E7E1F5" />
+                        android:background="@color/palette_mint" />
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -231,7 +231,7 @@
                 app:cardBackgroundColor="@color/bg_card"
                 app:cardCornerRadius="18dp"
                 app:cardElevation="2dp"
-                app:strokeColor="#FFE7E1F5"
+                app:strokeColor="@color/border_subtle"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -327,7 +327,7 @@
                 app:cardBackgroundColor="@color/bg_card"
                 app:cardCornerRadius="18dp"
                 app:cardElevation="2dp"
-                app:strokeColor="#FFE7E1F5"
+                app:strokeColor="@color/border_subtle"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -387,7 +387,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:background="#FFF7F5FF"
+                        android:background="@color/surface_soft"
                         android:paddingStart="12dp"
                         android:paddingTop="5dp"
                         android:paddingEnd="12dp"
@@ -406,7 +406,7 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:background="#E7E1F5" />
+                            android:background="@color/palette_mint" />
 
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/swNagadOn"
@@ -421,7 +421,7 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:background="#E7E1F5" />
+                            android:background="@color/palette_mint" />
 
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/swCodOn"
@@ -445,7 +445,7 @@
                 app:cardBackgroundColor="@color/bg_card"
                 app:cardCornerRadius="18dp"
                 app:cardElevation="2dp"
-                app:strokeColor="#FFE7E1F5"
+                app:strokeColor="@color/border_subtle"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -567,7 +567,7 @@
                 app:cardBackgroundColor="@color/bg_card"
                 app:cardCornerRadius="18dp"
                 app:cardElevation="2dp"
-                app:strokeColor="#FFE7E1F5"
+                app:strokeColor="@color/border_subtle"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -597,7 +597,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:background="#FFF7F5FF"
+                        android:background="@color/surface_soft"
                         android:paddingStart="12dp"
                         android:paddingTop="5dp"
                         android:paddingEnd="12dp"
@@ -625,7 +625,7 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:background="#E7E1F5" />
+                            android:background="@color/palette_mint" />
 
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/swWelcomeEnabled"
@@ -666,7 +666,7 @@
                 app:cardBackgroundColor="@color/bg_card"
                 app:cardCornerRadius="18dp"
                 app:cardElevation="2dp"
-                app:strokeColor="#FFE7E1F5"
+                app:strokeColor="@color/border_subtle"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -769,7 +769,7 @@
         app:cardBackgroundColor="@color/bg_card"
         app:cardCornerRadius="18dp"
         app:cardElevation="3dp"
-        app:strokeColor="#FFE7E1F5"
+        app:strokeColor="@color/border_subtle"
         app:strokeWidth="1dp">
 
         <com.google.android.material.button.MaterialButton
