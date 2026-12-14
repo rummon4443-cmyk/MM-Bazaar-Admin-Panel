@@ -12,8 +12,8 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.mmbazaar.admin.presentation.R
-import com.mmbazaar.admin.presentation.databinding.ItemSectionTileBinding
+import com.mmbazaar.admin.feature.shell.R as ShellR
+import com.mmbazaar.admin.feature.shell.databinding.ItemSectionTileBinding
 import com.mmbazaar.admin.ui.AdminSessionViewModel
 import com.mmbazaar.admin.ui.AdminNavigator
 
@@ -24,7 +24,7 @@ data class SectionTile(
     val description: String
 )
 
-class SectionsFragment : Fragment(R.layout.fragment_sections) {
+class SectionsFragment : Fragment(ShellR.layout.fragment_sections) {
     private val viewModel: AdminSessionViewModel by activityViewModels()
 
     private val sections = listOf(
@@ -47,10 +47,10 @@ class SectionsFragment : Fragment(R.layout.fragment_sections) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val recycler = view.findViewById<RecyclerView>(R.id.rvSections)
-        val search = view.findViewById<EditText>(R.id.etSectionSearch)
-        val count = view.findViewById<TextView>(R.id.tvSectionsCount)
-        val empty = view.findViewById<TextView>(R.id.tvSectionsEmpty)
+        val recycler = view.findViewById<RecyclerView>(ShellR.id.rvSections)
+        val search = view.findViewById<EditText>(ShellR.id.etSectionSearch)
+        val count = view.findViewById<TextView>(ShellR.id.tvSectionsCount)
+        val empty = view.findViewById<TextView>(ShellR.id.tvSectionsEmpty)
 
         val allowed = sections.filter { viewModel.isSectionAllowed(it.key) }
         val adapter = SectionAdapter(allowed) { openSection(it.key) }

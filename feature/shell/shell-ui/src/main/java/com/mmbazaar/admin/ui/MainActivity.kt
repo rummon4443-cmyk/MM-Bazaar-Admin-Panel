@@ -11,9 +11,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
-import com.mmbazaar.admin.presentation.R
+import com.mmbazaar.admin.feature.shell.R as ShellR
+import com.mmbazaar.admin.presentation.R as CoreR
 import com.mmbazaar.admin.data.model.AdminRole
-import com.mmbazaar.admin.presentation.databinding.ActivityMainBinding
+import com.mmbazaar.admin.feature.shell.databinding.ActivityMainBinding
 import com.mmbazaar.admin.util.AdminUtils
 import com.mmbazaar.admin.ui.dashboard.DashboardFragment
 import com.mmbazaar.admin.data.remote.SupabaseClient
@@ -71,9 +72,9 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
         // Bottom navigation. The center floating capsule selects the Dashboard item.
         binding.bottomNav.setOnItemSelectedListener { item ->
             val requiredFeature = when (item.itemId) {
-                R.id.nav_orders -> "orders"
-                R.id.nav_products -> "products"
-                R.id.nav_settings -> "settings"
+                ShellR.id.nav_orders -> "orders"
+                ShellR.id.nav_products -> "products"
+                ShellR.id.nav_settings -> "settings"
                 else -> null
             }
             if (requiredFeature != null && !viewModel.isSectionAllowed(requiredFeature)) {
@@ -83,17 +84,17 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             updateCustomNavSelection(item.itemId)
             supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
             val frag = when (item.itemId) {
-                R.id.nav_dash -> DashboardFragment()
-                R.id.nav_orders -> OrdersFragment()
-                R.id.nav_products -> ProductsFragment.newInstance(false)
-                R.id.nav_sections -> SectionsFragment()
-                R.id.nav_settings -> SettingsFragment()
+                ShellR.id.nav_dash -> DashboardFragment()
+                ShellR.id.nav_orders -> OrdersFragment()
+                ShellR.id.nav_products -> ProductsFragment.newInstance(false)
+                ShellR.id.nav_sections -> SectionsFragment()
+                ShellR.id.nav_settings -> SettingsFragment()
                 else -> return@setOnItemSelectedListener false
             }
             try {
                 Log.i("MMAdminStartup", "Opening fragment: ${frag::class.java.simpleName}")
                 supportFragmentManager.beginTransaction()
-                    .replace(R.id.fragmentContainer, frag)
+                    .replace(ShellR.id.fragmentContainer, frag)
                     .commitNow()
                 Log.i("MMAdminStartup", "Fragment opened: ${frag::class.java.simpleName}")
             } catch (error: Exception) {
@@ -104,23 +105,23 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             true
         }
         binding.navDashboardButton.setOnClickListener {
-            binding.bottomNav.selectedItemId = R.id.nav_dash
+            binding.bottomNav.selectedItemId = ShellR.id.nav_dash
         }
         binding.navProductsButton.setOnClickListener {
-            binding.bottomNav.selectedItemId = R.id.nav_products
+            binding.bottomNav.selectedItemId = ShellR.id.nav_products
         }
         binding.navOrdersButton.setOnClickListener {
-            binding.bottomNav.selectedItemId = R.id.nav_orders
+            binding.bottomNav.selectedItemId = ShellR.id.nav_orders
         }
         binding.navSectionsButton.setOnClickListener {
-            binding.bottomNav.selectedItemId = R.id.nav_sections
+            binding.bottomNav.selectedItemId = ShellR.id.nav_sections
         }
         binding.navSettingsButton.setOnClickListener {
-            binding.bottomNav.selectedItemId = R.id.nav_settings
+            binding.bottomNav.selectedItemId = ShellR.id.nav_settings
         }
         // Always open on Dashboard when the activity is created.
-        updateCustomNavSelection(R.id.nav_dash)
-        binding.bottomNav.selectedItemId = R.id.nav_dash
+        updateCustomNavSelection(ShellR.id.nav_dash)
+        binding.bottomNav.selectedItemId = ShellR.id.nav_dash
         Log.i("MMAdminStartup", "Initial Dashboard transaction requested")
         realtimeClient.connectRealtime(lifecycleScope) { }
         Log.i("MMAdminStartup", "Realtime transport started")
@@ -137,8 +138,8 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             override fun handleOnBackPressed() {
                 if (supportFragmentManager.backStackEntryCount > 0) {
                     supportFragmentManager.popBackStack()
-                } else if (binding.bottomNav.selectedItemId != R.id.nav_dash) {
-                    binding.bottomNav.selectedItemId = R.id.nav_dash
+                } else if (binding.bottomNav.selectedItemId != ShellR.id.nav_dash) {
+                    binding.bottomNav.selectedItemId = ShellR.id.nav_dash
                 } else {
                     val now = System.currentTimeMillis()
                     if (now - lastBackTime < 2000) finish()
@@ -152,16 +153,16 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     }
 
     private fun updateCustomNavSelection(selectedId: Int) {
-        val gold = getColor(R.color.palette_gold)
+        val gold = getColor(CoreR.color.palette_gold)
         val white = android.graphics.Color.WHITE
-        binding.navProductsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == R.id.nav_products) gold else white)
-        binding.navProductsLabel.setTextColor(if (selectedId == R.id.nav_products) gold else white)
-        binding.navOrdersIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == R.id.nav_orders) gold else white)
-        binding.navOrdersLabel.setTextColor(if (selectedId == R.id.nav_orders) gold else white)
-        binding.navSectionsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == R.id.nav_sections) gold else white)
-        binding.navSectionsLabel.setTextColor(if (selectedId == R.id.nav_sections) gold else white)
-        binding.navSettingsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == R.id.nav_settings) gold else white)
-        binding.navSettingsLabel.setTextColor(if (selectedId == R.id.nav_settings) gold else white)
+        binding.navProductsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == ShellR.id.nav_products) gold else white)
+        binding.navProductsLabel.setTextColor(if (selectedId == ShellR.id.nav_products) gold else white)
+        binding.navOrdersIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == ShellR.id.nav_orders) gold else white)
+        binding.navOrdersLabel.setTextColor(if (selectedId == ShellR.id.nav_orders) gold else white)
+        binding.navSectionsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == ShellR.id.nav_sections) gold else white)
+        binding.navSectionsLabel.setTextColor(if (selectedId == ShellR.id.nav_sections) gold else white)
+        binding.navSettingsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == ShellR.id.nav_settings) gold else white)
+        binding.navSettingsLabel.setTextColor(if (selectedId == ShellR.id.nav_settings) gold else white)
     }
 
     private fun setupBottomNavCurvedShape() {
@@ -172,11 +173,11 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
         val centerBumpHalfWidthPx = 58f * density
 
         val navDrawable = CurvedBottomNavDrawable(
-            fillColor = getColor(R.color.palette_navy),
+            fillColor = getColor(CoreR.color.palette_navy),
             cornerRadiusPx = cornerRadiusPx,
             centerBumpHeightPx = centerBumpHeightPx,
             centerBumpHalfWidthPx = centerBumpHalfWidthPx,
-            borderColor = getColor(R.color.palette_gold),
+            borderColor = getColor(CoreR.color.palette_gold),
             borderWidthPx = 1.2f * density
         )
         binding.navSurface.background = navDrawable
@@ -190,7 +191,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     override fun openOrders(backStackName: String) {
         if (!viewModel.isSectionAllowed("orders")) return
         supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, OrdersFragment())
+            .replace(ShellR.id.fragmentContainer, OrdersFragment())
             .addToBackStack(backStackName)
             .commit()
     }
@@ -217,7 +218,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     override fun openProducts(backStackName: String) {
         if (!viewModel.isSectionAllowed("products")) return
         supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, ProductsFragment.newInstance(false))
+            .replace(ShellR.id.fragmentContainer, ProductsFragment.newInstance(false))
             .addToBackStack(backStackName)
             .commit()
     }
@@ -225,7 +226,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     override fun openOwnProducts(backStackName: String) {
         if (!viewModel.isSectionAllowed("ownproducts")) return
         supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, ProductsFragment.newInstance(true))
+            .replace(ShellR.id.fragmentContainer, ProductsFragment.newInstance(true))
             .addToBackStack(backStackName)
             .commit()
     }
@@ -233,7 +234,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     override fun openFinance(backStackName: String) {
         if (!viewModel.isSectionAllowed("finance")) return
         supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, FinanceFragment())
+            .replace(ShellR.id.fragmentContainer, FinanceFragment())
             .addToBackStack(backStackName)
             .commit()
     }
@@ -247,7 +248,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             else -> return
         }
         supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, destination)
+            .replace(ShellR.id.fragmentContainer, destination)
             .addToBackStack(backStackName)
             .commit()
     }
@@ -271,7 +272,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
         if (!viewModel.isSectionAllowed(key)) return
         supportFragmentManager.beginTransaction()
             .setReorderingAllowed(true)
-            .replace(R.id.fragmentContainer, fragment)
+            .replace(ShellR.id.fragmentContainer, fragment)
             .addToBackStack("section-$key")
             .commit()
     }

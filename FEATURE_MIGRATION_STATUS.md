@@ -18,6 +18,14 @@
 
 # Feature Migration Status
 
+## 2026-12-14 — Application shell UI resource ownership (stage 7)
+
+- Moved `activity_main.xml`, `fragment_sections.xml`, `item_section_tile.xml`, `bottom_nav_menu.xml` and `top_admin_menu.xml` from `:core:ui` into `:feature:shell:shell-ui`.
+- Enabled ViewBinding in Shell UI and updated MainActivity/SectionsFragment to use Shell UI generated bindings and ShellR for shell-owned menu/view IDs; shared palette colors continue to resolve from Core UI as CoreR.
+- Preserved existing Activity/Fragment classes, component names, navigation destinations, menu item IDs, layout IDs, access checks, back-stack logic and visual XML contents.
+- Core UI retains shared AdminNavigator, AdminToast, AdminUtils, shared palette/theme resources and generic row/list layouts.
+- Verification pending for this exact commit. Runtime/device navigation and inset QA remain pending.
+
 ## 2026-12-14 — Settings UI resource ownership (stage 6)
 
 - Moved `fragment_settings.xml`, `fragment_toggles.xml` and `section_settings_control_center.xml` from `:core:ui` into `:feature:settings:settings-ui`.
