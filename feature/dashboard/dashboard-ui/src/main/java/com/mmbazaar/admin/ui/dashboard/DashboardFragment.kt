@@ -30,6 +30,21 @@ import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.google.android.material.button.MaterialButton
 import com.mmbazaar.admin.feature.dashboard.R as DashboardR
+import com.mmbazaar.admin.feature.dashboard.sections.search.DashboardSearchViewModel
+import com.mmbazaar.admin.feature.dashboard.sections.businessheader.DashboardBusinessHeaderViewModel
+import com.mmbazaar.admin.feature.dashboard.sections.metrics.DashboardMetricsViewModel
+import com.mmbazaar.admin.feature.dashboard.sections.executive.DashboardExecutiveViewModel
+import com.mmbazaar.admin.feature.dashboard.sections.analytics.DashboardAnalyticsViewModel
+import com.mmbazaar.admin.feature.dashboard.sections.alerts.DashboardAlertsViewModel
+import com.mmbazaar.admin.feature.dashboard.sections.inventory.DashboardInventoryViewModel
+import com.mmbazaar.admin.feature.dashboard.sections.customers.DashboardCustomersViewModel
+import com.mmbazaar.admin.feature.dashboard.sections.finance.DashboardFinanceViewModel
+import com.mmbazaar.admin.feature.dashboard.sections.livereport.DashboardLiveReportViewModel
+import com.mmbazaar.admin.feature.dashboard.sections.insights.DashboardInsightsViewModel
+import com.mmbazaar.admin.feature.dashboard.sections.activity.DashboardActivityViewModel
+import com.mmbazaar.admin.feature.dashboard.sections.reportcenter.DashboardReportCenterViewModel
+import com.mmbazaar.admin.feature.dashboard.sections.expensesummary.DashboardExpenseSummaryViewModel
+import com.mmbazaar.admin.feature.dashboard.sections.recentexpenses.DashboardRecentExpensesViewModel
 import com.mmbazaar.admin.feature.dashboard.sections.search.R as SearchR
 import com.mmbazaar.admin.feature.dashboard.sections.businessheader.R as BusinessHeaderR
 import com.mmbazaar.admin.feature.dashboard.sections.metrics.R as MetricsR
@@ -84,6 +99,21 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     private val navigator: AdminNavigator? get() = activity as? AdminNavigator
     private val dashboardViewModel: DashboardViewModel by activityViewModels()
     private val activityLogViewModel: DashboardActivityLogViewModel by activityViewModels()
+    private val searchSectionViewModel: DashboardSearchViewModel by activityViewModels()
+    private val businessHeaderSectionViewModel: DashboardBusinessHeaderViewModel by activityViewModels()
+    private val metricsSectionViewModel: DashboardMetricsViewModel by activityViewModels()
+    private val executiveSectionViewModel: DashboardExecutiveViewModel by activityViewModels()
+    private val analyticsSectionViewModel: DashboardAnalyticsViewModel by activityViewModels()
+    private val alertsSectionViewModel: DashboardAlertsViewModel by activityViewModels()
+    private val inventorySectionViewModel: DashboardInventoryViewModel by activityViewModels()
+    private val customersSectionViewModel: DashboardCustomersViewModel by activityViewModels()
+    private val financeSectionViewModel: DashboardFinanceViewModel by activityViewModels()
+    private val liveReportSectionViewModel: DashboardLiveReportViewModel by activityViewModels()
+    private val insightsSectionViewModel: DashboardInsightsViewModel by activityViewModels()
+    private val activitySectionViewModel: DashboardActivityViewModel by activityViewModels()
+    private val reportCenterSectionViewModel: DashboardReportCenterViewModel by activityViewModels()
+    private val expenseSummarySectionViewModel: DashboardExpenseSummaryViewModel by activityViewModels()
+    private val recentExpensesSectionViewModel: DashboardRecentExpensesViewModel by activityViewModels()
     private val headerAnimators = mutableListOf<Animator>()
     private var chartRangeDays: Int? = 30
     private var chartRangeLabel = "Last 30 days"
@@ -97,8 +127,10 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                     ?: error("ফাইল খোলা যায়নি")
                 output.bufferedWriter(Charsets.UTF_8).use { it.write(buildDashboardCsv()) }
             }.onSuccess {
+                reportCenterSectionViewModel.updateState { it.copy(isExporting = false, lastExportMessage = "Dashboard report exported", error = null) }
                 navigator?.showMessage("ড্যাশবোর্ড রিপোর্ট এক্সপোর্ট হয়েছে")
             }.onFailure {
+                reportCenterSectionViewModel.updateState { state -> state.copy(isExporting = false, error = it.message ?: "Report export failed") }
                 navigator?.showMessage("রিপোর্ট এক্সপোর্ট ব্যর্থ: ${it.message}", true)
             }
         }
@@ -135,6 +167,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             binding.dashboardHeader.headerCard.setBackgroundResource(DashboardR.drawable.bg_dashboard_header)
             binding.dashboardHeader.tvAdminBadge.text = "♛  ${navigator?.adminRoleLabel ?: "Admin"}"
             binding.dashboardHeader.tvWelcomeAdmin.text = "Welcome back, ${navigator?.adminDisplayName ?: "Admin"}"
+            businessHeaderSectionViewModel.updateState { it.copy(title = "MM BAZAAR", subtitle = binding.dashboardHeader.tvWelcomeAdmin.text.toString(), status = navigator?.adminRoleLabel ?: "Admin") }
             startHeaderAnimations()
         }
         runDashboardSafely("stat cards") { setupStatCards() }
@@ -174,6 +207,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                         2 -> "products"
                         else -> "auto"
                     }
+                    searchSectionViewModel.updateState { it.copy(target = dashboardSearchTarget) }
                     anchor.contentDescription = when (dashboardSearchTarget) {
                         "orders" -> "Search orders"
                         "products" -> "Search products"
@@ -189,6 +223,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 val q = v.text.toString().trim()
                 if (q.isNotEmpty()) {
+                    searchSectionViewModel.updateState { it.copy(query = q, target = dashboardSearchTarget) }
                     val lower = q.lowercase()
                     val matchedOrder = dashboardViewModel.orders.value.any {
                         it.id.lowercase().contains(lower) ||
@@ -243,17 +278,20 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 }
                 launch {
                     activityLogViewModel.hasMore.collect {
+                        activitySectionViewModel.updateState { state -> state.copy(hasMore = it, isLoading = activityLogViewModel.isLoading.value, isLoadingMore = activityLogViewModel.isLoadingMore.value, error = activityLogViewModel.error.value) }
                         sections.tvActivityLoadMore.visibility = if (it) View.VISIBLE else View.GONE
                     }
                 }
                 launch {
                     activityLogViewModel.isLoadingMore.collect {
+                        activitySectionViewModel.updateState { state -> state.copy(isLoadingMore = it, hasMore = activityLogViewModel.hasMore.value, isLoading = activityLogViewModel.isLoading.value, error = activityLogViewModel.error.value) }
                         sections.tvActivityLoadMore.isEnabled = !it
                         sections.tvActivityLoadMore.alpha = if (it) 0.6f else 1f
                     }
                 }
                 launch {
                     dashboardViewModel.dashboardStats.collect { s ->
+                        metricsSectionViewModel.updateState { it.copy(sales = s.totalSales, orders = s.totalOrders, profit = s.netProfit, pending = s.pendingOrders, expenses = s.totalExpenses, supplierDue = s.supplierDue, customers = s.totalCustomers, blockedUsers = s.blockedCustomers) }
                         sections.statSales.tvStatValue.text = "৳${s.totalSales.toInt()}"
                         sections.statOrders.tvStatValue.text = s.totalOrders.toString()
                         sections.statProfit.tvStatValue.text = "৳${s.netProfit.toInt()}"
@@ -264,6 +302,8 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                         sections.statBlocked.tvStatValue.text = s.blockedCustomers.toString()
 
                         sections.tvOtherCostTotal.text = "৳${s.otherExpensesTotal.toInt()}"
+                        expenseSummarySectionViewModel.updateState { it.copy(total = s.otherExpensesTotal, count = dashboardViewModel.expenses.value.size) }
+                        liveReportSectionViewModel.updateState { it.copy(todayOrders = s.todayOrders, delivered = s.todayOrders, todaySales = s.todaySales) }
                         val todayOrders = dashboardViewModel.orders.value.filter {
                             it.created_at.startsWith(AdminUtils.todayLocalDate())
                         }
@@ -285,6 +325,8 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 }
                 launch {
                     dashboardViewModel.expenses.collect { expenses ->
+                        recentExpensesSectionViewModel.updateState { it.copy(isLoading = dashboardViewModel.expensesState.value.isLoading, error = dashboardViewModel.expensesState.value.error, hasMore = dashboardViewModel.expensesHasMore.value, isLoadingMore = dashboardViewModel.isLoadingMoreExpenses.value) }
+                        expenseSummarySectionViewModel.updateState { it.copy(total = expenses.sumOf { expense -> expense.amount }, count = expenses.size) }
                         expAdapter.submitList(expenses.sortedByDescending { it.created_at })
                         sections.tvExpensesEmpty.visibility = if (expenses.isEmpty()) View.VISIBLE else View.GONE
                         sections.rvExpenses.visibility = if (expenses.isEmpty()) View.GONE else View.VISIBLE
@@ -577,10 +619,12 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         val supplierDue = dashboardViewModel.dashboardStats.value.supplierDue
         val blocked = dashboardViewModel.users.value.count { it.is_blocked }
 
-        sections.tvAlertPending.text = "🛒  Pending orders: $pending"
-        sections.tvAlertLowStock.text = "📦  Low-stock products: $lowStock"
-        sections.tvAlertSupplierDue.text = "🤝  Supplier due: ৳${supplierDue.toInt()}"
-        sections.tvAlertBlocked.text = "⛔  Blocked customers: $blocked"
+        alertsSectionViewModel.updateState { it.copy(pendingOrders = pending, lowStock = lowStock, supplierDue = supplierDue, blockedUsers = blocked) }
+        val alertState = alertsSectionViewModel.uiState.value
+        sections.tvAlertPending.text = "🛒  Pending orders: ${alertState.pendingOrders}"
+        sections.tvAlertLowStock.text = "📦  Low-stock products: ${alertState.lowStock}"
+        sections.tvAlertSupplierDue.text = "🤝  Supplier due: ৳${alertState.supplierDue.toInt()}"
+        sections.tvAlertBlocked.text = "⛔  Blocked customers: ${alertState.blockedUsers}"
 
         sections.tvAlertPending.alpha = if (pending > 0) 1f else 0.68f
         sections.tvAlertLowStock.alpha = if (lowStock > 0) 1f else 0.68f
@@ -612,18 +656,21 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             topProduct != null -> "সবচেয়ে বেশি ডেলিভারি হওয়া পণ্য: $topProduct।"
             else -> "নতুন ডেলিভারি ও COD হিসাব এলে এখানে ব্যবসার গুরুত্বপূর্ণ পরামর্শ দেখানো হবে।"
         }
-        sections.tvBusinessInsight.text =
-            "$primaryInsight\nমোট রেকর্ডকৃত অন্যান্য খরচ: ৳${expenses.toInt()}।"
+        val insightMessage = "$primaryInsight\nমোট রেকর্ডকৃত অন্যান্য খরচ: ৳${expenses.toInt()}।"
+        insightsSectionViewModel.updateState { it.copy(message = insightMessage, severity = if (pendingCount >= 10 || lowStockCount > 0) "warning" else "info") }
+        sections.tvBusinessInsight.text = insightsSectionViewModel.uiState.value.message
     }
 
     private fun updateExecutiveOverview() {
         val stats = dashboardViewModel.dashboardStats.value
         val averageOrder = if (stats.deliveredOrders == 0) 0.0
             else stats.totalSales / stats.deliveredOrders
-        sections.tvExecOrders.text = stats.todayOrders.toString()
-        sections.tvExecRevenue.text = "৳${stats.todaySales.toInt()}"
-        sections.tvExecAverage.text = "৳${averageOrder.toInt()}"
-        sections.tvExecMonth.text = "৳${stats.monthSales.toInt()}"
+        executiveSectionViewModel.updateState { it.copy(orders = stats.todayOrders, revenue = stats.todaySales, averageOrderValue = averageOrder, monthLabel = "৳${stats.monthSales.toInt()}") }
+        val executiveState = executiveSectionViewModel.uiState.value
+        sections.tvExecOrders.text = executiveState.orders.toString()
+        sections.tvExecRevenue.text = "৳${executiveState.revenue.toInt()}"
+        sections.tvExecAverage.text = "৳${executiveState.averageOrderValue.toInt()}"
+        sections.tvExecMonth.text = executiveState.monthLabel
     }
 
     private fun updateInventoryIntelligence() {
@@ -634,11 +681,12 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         val availableUnits = inventory.availableUnits
         val knownCostValue = inventory.knownCostValue
         val missingCost = inventory.missingCost
-        sections.tvInventorySummary.text =
-            "মোট পণ্য: ${products.size}  •  স্টকে ইউনিট: $availableUnits\n" +
-                "স্টক শেষ: $outOfStock  •  কম স্টক (১–৪): $lowStock\n" +
-                "জানা ক্রয়মূল্যে স্টক ভ্যালু: ৳${knownCostValue.toInt()}\n" +
-                "ক্রয়মূল্য অনুপস্থিত এমন স্টক পণ্য: $missingCost"
+        val summary = "মোট পণ্য: ${products.size}  •  স্টকে ইউনিট: $availableUnits\n" +
+            "স্টক শেষ: $outOfStock  •  কম স্টক (১–৪): $lowStock\n" +
+            "জানা ক্রয়মূল্যে স্টক ভ্যালু: ৳${knownCostValue.toInt()}\n" +
+            "ক্রয়মূল্য অনুপস্থিত এমন স্টক পণ্য: $missingCost"
+        inventorySectionViewModel.updateState { it.copy(summary = summary, lowStockCount = lowStock) }
+        sections.tvInventorySummary.text = inventorySectionViewModel.uiState.value.summary
     }
 
     private fun updateCustomerIntelligence() {
@@ -646,11 +694,12 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             orders = dashboardViewModel.orders.value,
             knownCustomerCount = dashboardViewModel.dashboardStats.value.totalCustomers
         )
-        sections.tvCustomerSummary.text =
-            "মোট পরিচিত কাস্টমার: ${insights.totalCustomers}  •  একাধিক ডেলিভারি ক্রয়: ${insights.repeatCustomers}\n" +
-                (insights.topCustomer?.let {
-                    "সর্বোচ্চ ক্রয়: ${it.name}  •  ৳${it.spend.toInt()} (${it.orderCount} অর্ডার)"
-                } ?: "এখনো যাচাইকৃত ডেলিভারি ক্রয়ের তথ্য নেই")
+        val summary = "মোট পরিচিত কাস্টমার: ${insights.totalCustomers}  •  একাধিক ডেলিভারি ক্রয়: ${insights.repeatCustomers}\n" +
+            (insights.topCustomer?.let {
+                "সর্বোচ্চ ক্রয়: ${it.name}  •  ৳${it.spend.toInt()} (${it.orderCount} অর্ডার)"
+            } ?: "এখনো যাচাইকৃত ডেলিভারি ক্রয়ের তথ্য নেই")
+        customersSectionViewModel.updateState { it.copy(summary = summary, total = insights.totalCustomers, blocked = dashboardViewModel.dashboardStats.value.blockedCustomers) }
+        sections.tvCustomerSummary.text = customersSectionViewModel.uiState.value.summary
     }
 
     private fun updateFinancialIntelligence() {
@@ -659,18 +708,20 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             otherExpenses = stats.otherExpensesTotal,
             sales = stats.totalSales
         )
-        sections.tvFinancialSummary.text =
-            "মোট নিশ্চিত বিক্রি: ৳${stats.totalSales.toInt()}  •  গ্রস লাভ: ৳${stats.grossProfit.toInt()}\n" +
-                "নিজস্ব পণ্য: বিক্রি ৳${stats.ownSales.toInt()} − ক্রয় ৳${stats.ownCogs.toInt()}\n" +
-                "সাপ্লায়ার COD: আদায় ৳${stats.supplierCollected.toInt()} − পণ্য ৳${stats.supplierProductCost.toInt()} − ডেলিভারি ৳${stats.supplierDeliveryCost.toInt()} − কর্তন ৳${stats.supplierOtherDeductions.toInt()}\n" +
-                "সাপ্লায়ার পাঠিয়েছে: ৳${stats.supplierRemitted.toInt()}  •  এখনো পাওনা: ৳${stats.supplierDue.toInt()}\n" +
-                "অন্যান্য খরচ: ৳${stats.otherExpensesTotal.toInt()}  •  আনুমানিক নেট লাভ: ৳${stats.netProfit.toInt()}\n" +
-                "বিক্রির তুলনায় অন্যান্য খরচ: ${String.format(Locale.US, "%.1f", expenseRate)}%"
+        val summary = "মোট নিশ্চিত বিক্রি: ৳${stats.totalSales.toInt()}  •  গ্রস লাভ: ৳${stats.grossProfit.toInt()}\n" +
+            "নিজস্ব পণ্য: বিক্রি ৳${stats.ownSales.toInt()} − ক্রয় ৳${stats.ownCogs.toInt()}\n" +
+            "সাপ্লায়ার COD: আদায় ৳${stats.supplierCollected.toInt()} − পণ্য ৳${stats.supplierProductCost.toInt()} − ডেলিভারি ৳${stats.supplierDeliveryCost.toInt()} − কর্তন ৳${stats.supplierOtherDeductions.toInt()}\n" +
+            "সাপ্লায়ার পাঠিয়েছে: ৳${stats.supplierRemitted.toInt()}  •  এখনো পাওনা: ৳${stats.supplierDue.toInt()}\n" +
+            "অন্যান্য খরচ: ৳${stats.otherExpensesTotal.toInt()}  •  আনুমানিক নেট লাভ: ৳${stats.netProfit.toInt()}\n" +
+            "বিক্রির তুলনায় অন্যান্য খরচ: ${String.format(Locale.US, "%.1f", expenseRate)}%"
+        financeSectionViewModel.updateState { it.copy(summary = summary, revenue = stats.totalSales, expenses = stats.totalExpenses, profit = stats.netProfit) }
+        sections.tvFinancialSummary.text = financeSectionViewModel.uiState.value.summary
     }
 
     private fun updateRecentActivity(logs: List<ActivityLog>) {
         val adapter = activityAdapter ?: return
         val sorted = logs.sortedByDescending { it.at }
+        activitySectionViewModel.updateState { it.copy(isLoading = false, error = null, hasMore = activityLogViewModel.hasMore.value, isLoadingMore = activityLogViewModel.isLoadingMore.value) }
         adapter.submitList(sorted)
         sections.tvActivityEmpty.visibility = if (sorted.isEmpty()) View.VISIBLE else View.GONE
         sections.rvRecentActivity.visibility = if (sorted.isEmpty()) View.GONE else View.VISIBLE
@@ -678,6 +729,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
 
     private fun setupReportCenter() {
         sections.btnReportExport.setOnClickListener {
+            reportCenterSectionViewModel.updateState { it.copy(isExporting = true, error = null) }
             reportExportLauncher.launch("MM-Bazaar-Dashboard-${AdminUtils.todayLocalDate()}.csv")
         }
     }
@@ -806,6 +858,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                         else -> "All time"
                     }
                     sections.tvAnalyticsPeriod.text = "$chartRangeLabel  ▾"
+                    analyticsSectionViewModel.updateState { it.copy(periodDays = chartRangeDays ?: 0, comparison = chartRangeLabel) }
                     updateChart(dashboardViewModel.orders.value)
                     true
                 }
@@ -884,6 +937,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             .ifEmpty { "সব প্রোডাক্টের স্টক ঠিক আছে" }
 
         // Kept for compatibility with the existing live-report data pipeline.
+        liveReportSectionViewModel.updateState { it.copy(todayOrders = todayOrders, delivered = dashboardViewModel.dashboardStats.value.todayOrders, processing = dashboardViewModel.orders.value.count { order -> order.created_at.startsWith(AdminUtils.todayLocalDate()) && order.status !in listOf("delivered", "completed", "cancelled", "refunded") }, todaySales = todaySales) }
         sections.tvLiveReport.text =
             "আজকের অর্ডার: $todayOrders টি | আজকের বিক্রয়: ৳${todaySales.toInt()}\n\n" +
                 "🔥 টপ সেলিং:\n$topProds\n\n👑 VIP কাস্টমার:\n$vipUsers\n\n⚠️ লো স্টক:\n$lowStock"
@@ -901,6 +955,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 it.created_at.substring(0, 10) <= today
         }
 
+        analyticsSectionViewModel.updateState { it.copy(total = validOrders.sumOf { order -> order.total_amount }, periodDays = chartRangeDays ?: 0, comparison = chartRangeLabel, isLoading = false, error = null) }
         val days = chartRangeDays
         val startDate = if (days != null && todayDate != null) {
             Calendar.getInstance().apply {
