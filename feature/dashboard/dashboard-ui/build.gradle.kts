@@ -6,6 +6,7 @@ android {
     namespace = "com.mmbazaar.admin.feature.dashboard"
     compileSdk = 35
     defaultConfig { minSdk = 24 }
+    buildFeatures { viewBinding = true }
     
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

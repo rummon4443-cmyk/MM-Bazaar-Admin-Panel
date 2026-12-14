@@ -26,13 +26,14 @@ import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.google.android.material.button.MaterialButton
-import com.mmbazaar.admin.presentation.R
+import com.mmbazaar.admin.feature.dashboard.R as DashboardR
+import com.mmbazaar.admin.presentation.R as CoreR
 import com.mmbazaar.admin.data.model.Expense
 import com.mmbazaar.admin.data.customer.CustomerInsightsMapper
 import com.mmbazaar.admin.data.inventory.InventorySummaryMapper
 import com.mmbazaar.admin.data.finance.FinanceMetricsPolicy
 import com.mmbazaar.admin.data.model.Order
-import com.mmbazaar.admin.presentation.databinding.FragmentDashboardBinding
+import com.mmbazaar.admin.feature.dashboard.databinding.FragmentDashboardBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
 import com.mmbazaar.admin.ui.AdminSessionViewModel
 import com.mmbazaar.admin.ui.AdminNavigator
@@ -42,7 +43,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
+class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
     private val viewModel: AdminSessionViewModel by activityViewModels()
@@ -72,7 +73,7 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentDashboardBinding.bind(view)
         runDashboardSafely("header setup") {
-            binding.headerCard.setBackgroundResource(R.drawable.bg_dashboard_header)
+            binding.headerCard.setBackgroundResource(CoreR.drawable.bg_dashboard_header)
             binding.tvAdminBadge.text = "♛  ${viewModel.adminRole.value.label}"
             startHeaderAnimations()
         }
@@ -646,18 +647,18 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
 
     private fun setupDashboardCustomization() {
         val widgets = listOf(
-            Triple("executive", R.id.cardExecutive, "Executive overview"),
-            Triple("analytics", R.id.cardAnalytics, "Sales analytics"),
-            Triple("alerts", R.id.cardSmartAlerts, "Smart alerts"),
-            Triple("inventory", R.id.cardInventory, "Inventory intelligence"),
-            Triple("customers", R.id.cardCustomers, "Customer intelligence"),
-            Triple("finance", R.id.cardFinance, "Financial intelligence"),
-            Triple("live", R.id.cardLiveReport, "Live report"),
-            Triple("insight", R.id.cardBusinessInsight, "Business insight"),
-            Triple("activity", R.id.cardActivity, "Recent activity"),
-            Triple("report", R.id.cardReportCenter, "Report center"),
-            Triple("expense", R.id.cardExpenseSummary, "Expense entry"),
-            Triple("recent_expense", R.id.cardRecentExpenses, "Recent expenses")
+            Triple("executive", DashboardR.id.cardExecutive, "Executive overview"),
+            Triple("analytics", DashboardR.id.cardAnalytics, "Sales analytics"),
+            Triple("alerts", DashboardR.id.cardSmartAlerts, "Smart alerts"),
+            Triple("inventory", DashboardR.id.cardInventory, "Inventory intelligence"),
+            Triple("customers", DashboardR.id.cardCustomers, "Customer intelligence"),
+            Triple("finance", DashboardR.id.cardFinance, "Financial intelligence"),
+            Triple("live", DashboardR.id.cardLiveReport, "Live report"),
+            Triple("insight", DashboardR.id.cardBusinessInsight, "Business insight"),
+            Triple("activity", DashboardR.id.cardActivity, "Recent activity"),
+            Triple("report", DashboardR.id.cardReportCenter, "Report center"),
+            Triple("expense", DashboardR.id.cardExpenseSummary, "Expense entry"),
+            Triple("recent_expense", DashboardR.id.cardRecentExpenses, "Recent expenses")
         )
         val prefs = requireContext().getSharedPreferences("dashboard_widgets", 0)
         binding.btnDashboardCustomize.setOnClickListener { anchor ->
@@ -685,18 +686,18 @@ class DashboardFragment : Fragment(R.layout.fragment_dashboard) {
     private fun applyDashboardWidgetPreferences() {
         val prefs = requireContext().getSharedPreferences("dashboard_widgets", 0)
         listOf(
-            "executive" to R.id.cardExecutive,
-            "analytics" to R.id.cardAnalytics,
-            "alerts" to R.id.cardSmartAlerts,
-            "inventory" to R.id.cardInventory,
-            "customers" to R.id.cardCustomers,
-            "finance" to R.id.cardFinance,
-            "live" to R.id.cardLiveReport,
-            "insight" to R.id.cardBusinessInsight,
-            "activity" to R.id.cardActivity,
-            "report" to R.id.cardReportCenter,
-            "expense" to R.id.cardExpenseSummary,
-            "recent_expense" to R.id.cardRecentExpenses
+            "executive" to DashboardR.id.cardExecutive,
+            "analytics" to DashboardR.id.cardAnalytics,
+            "alerts" to DashboardR.id.cardSmartAlerts,
+            "inventory" to DashboardR.id.cardInventory,
+            "customers" to DashboardR.id.cardCustomers,
+            "finance" to DashboardR.id.cardFinance,
+            "live" to DashboardR.id.cardLiveReport,
+            "insight" to DashboardR.id.cardBusinessInsight,
+            "activity" to DashboardR.id.cardActivity,
+            "report" to DashboardR.id.cardReportCenter,
+            "expense" to DashboardR.id.cardExpenseSummary,
+            "recent_expense" to DashboardR.id.cardRecentExpenses
         ).forEach { (key, id) ->
             binding.root.findViewById<View>(id)?.visibility =
                 if (prefs.getBoolean(key, true)) View.VISIBLE else View.GONE

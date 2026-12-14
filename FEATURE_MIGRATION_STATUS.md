@@ -2552,3 +2552,13 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Architecture documentation corrected to reflect that LoginActivity now belongs to Auth UI; the next UI ownership stage is remaining feature-specific resources and shared design-system separation.
 - No source code, resource files, Supabase contracts, authentication behavior or business logic changed in this documentation/audit step. No APK build was started.
 - Next bounded stage: extract the Dashboard-owned layout resources after completing the exact XML/drawable/string/style reference map, then run module verification before touching another feature.
+
+
+## 2026-12-14 — Dashboard UI layout ownership (stage 3)
+
+- Moved `fragment_dashboard.xml` and `item_dashboard_stat.xml` from `:core:ui` into `:feature:dashboard:dashboard-ui`. The Dashboard screen and its eight stat-card include instances now compile from the owning feature's resource namespace.
+- Enabled ViewBinding in Dashboard UI. Updated `DashboardFragment` to use the feature-generated `DashboardR` and `FragmentDashboardBinding`; retained the shared `:core:ui` resource namespace as `CoreR` for the still-shared dashboard header drawable. Existing `ItemSimpleRowBinding` remains sourced from core UI because it is a generic shared row binding.
+- Preserved all XML content, IDs, include references, styling, animation behavior and screen interaction code. No Dashboard ViewModel, repository, Supabase/backend, finance calculation, navigation or access-control logic was changed.
+- Shared palette/theme/drawables and generic list-row layout remain in `:core:ui`; this is intentional until their cross-feature usage is audited and the shared design-system module is introduced.
+- Verification: pending push-triggered module verification. No APK build was run. Device screenshot/visual comparison remains outstanding.
+- Next bounded stage: wait for CI. If successful, map remaining Dashboard-only drawable references across all source/resource files before moving those assets; do not move shared palette/theme assets as part of this step.

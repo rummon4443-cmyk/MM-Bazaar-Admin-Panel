@@ -11,7 +11,7 @@ This document describes the current feature-first implementation. The detailed m
 - `:core:ui`: shared Android resources, reusable UI utilities, AdminToast and the `AdminNavigator` navigation contract.
 - `:feature:admin-shell-ui`: MainActivity shell, navigation implementation and feature screen composition.\n- `:feature:splash:splash-ui`: independent launcher SplashActivity and splash layout/animation; launches Login through the in-app action contract.
 - `:feature:auth:auth-domain`, `:feature:auth:auth-data`, `:feature:auth:auth-ui`: authentication contract, Supabase implementation and LoginActivity/login-session UI.
-- `:feature:dashboard-domain`, `:feature:dashboard-data`, `:feature:dashboard-ui`: dashboard read models, cross-feature aggregate composition and dashboard presentation.
+- `:feature:dashboard:dashboard-domain`, `:feature:dashboard:dashboard-data`, `:feature:dashboard:dashboard-ui`: dashboard read models, cross-feature aggregate composition and dashboard presentation; Dashboard screen/stat-card layouts are owned by Dashboard UI.
 - `:feature:orders-domain`, `:feature:orders-data`, `:feature:orders-ui`: order workflow contract, data implementation and order/refund screens.
 - `:feature:catalog-domain`, `:feature:catalog-data`, `:feature:catalog-ui`: product/category policies, data implementation and catalog screens.
 - `:feature:supplier-domain`, `:feature:supplier-data`, `:feature:supplier-ui`: supplier ledger/sync contracts, data implementation and supplier screens.
