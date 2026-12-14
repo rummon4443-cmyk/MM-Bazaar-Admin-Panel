@@ -8,8 +8,8 @@ import com.mmbazaar.admin.data.model.Category
 import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.model.ProductCategoryReview
 import com.mmbazaar.admin.data.model.Supplier
-import com.mmbazaar.admin.data.filter.ProductFilter
-import com.mmbazaar.admin.data.filter.ProductFilterPolicy
+import com.mmbazaar.admin.domain.catalog.ProductFilter
+import com.mmbazaar.admin.domain.catalog.ProductFilterPolicy
 import com.mmbazaar.admin.domain.catalog.CatalogRepository
 import com.mmbazaar.admin.domain.catalog.CatalogRepositoryProvider
 import kotlinx.coroutines.CancellationException
@@ -30,6 +30,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import java.io.ByteArrayOutputStream
+
+enum class CatalogProductSource(val label: String) {
+    OWN("নিজস্ব স্টক"),
+    SUPPLIER("সাপ্লায়ার"),
+    SYNCED("সিঙ্ক প্রোডাক্ট")
+}
 
 @OptIn(FlowPreview::class)
 class CatalogViewModel(app: Application) : AndroidViewModel(app) {
@@ -63,6 +69,14 @@ class CatalogViewModel(app: Application) : AndroidViewModel(app) {
             input.products, input.categories, input.query, input.filter, rankedIds
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _products.value)
+
+    fun productSource(product: Product): CatalogProductSource = when {
+        product.supplier_id.isNullOrBlank() || product.supplier_id == "own" ->
+            CatalogProductSource.OWN
+        !product.supplier_product_id.isNullOrBlank() ->
+            CatalogProductSource.SYNCED
+        else -> CatalogProductSource.SUPPLIER
+    }
 
     fun refreshCatalogData() = viewModelScope.launch {
         val productsRequest = async { safeFetch { repository.fetchProducts() } }

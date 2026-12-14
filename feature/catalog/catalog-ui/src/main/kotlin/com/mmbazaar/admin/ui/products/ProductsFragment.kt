@@ -31,8 +31,9 @@ import com.mmbazaar.admin.presentation.R as CoreR
 import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.feature.catalog.databinding.FragmentProductsBinding
 import com.mmbazaar.admin.feature.catalog.databinding.ItemProductBinding
-import com.mmbazaar.admin.data.filter.ProductFilter
+import com.mmbazaar.admin.domain.catalog.ProductFilter
 import com.mmbazaar.admin.util.AdminUtils
+import com.mmbazaar.admin.ui.media.ImageViewer
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -124,12 +125,13 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
             },
 
             onImageClick = { product ->
-                ProductImageViewer(requireContext()).show(
+                ImageViewer(requireContext()).show(
                     product.image_url.ifBlank {
                         "https://via.placeholder.com/150"
                     }
                 )
-            }
+            },
+            sourceForProduct = catalogViewModel::productSource
         )
 
         val gridColumns = (resources.configuration.screenWidthDp / 190).coerceIn(2, 4)
@@ -450,7 +452,8 @@ class ProductAdapter(
     private val onStockChange: (Product, Int) -> Unit,
     private val onEdit: (Product) -> Unit,
     private val onDelete: (Product) -> Unit,
-    private val onImageClick: (Product) -> Unit
+    private val onImageClick: (Product) -> Unit,
+    private val sourceForProduct: (Product) -> CatalogProductSource
 ) : ListAdapter<Product, ProductAdapter.VH>(Diff) {
 
     inner class VH(
@@ -485,6 +488,15 @@ class ProductAdapter(
             ivProduct.contentDescription = "${item.title} পণ্যের ছবি, বড় করে দেখতে চাপ দিন"
 
             tvProdTitle.text = item.title
+            val source = sourceForProduct(item)
+            tvProductSource.text = source.label
+            tvProductSource.setTextColor(
+                when (source) {
+                    CatalogProductSource.OWN -> Color.rgb(23, 107, 80)
+                    CatalogProductSource.SUPPLIER -> Color.rgb(150, 92, 20)
+                    CatalogProductSource.SYNCED -> Color.rgb(45, 91, 150)
+                }
+            )
             tvProdPriceStock.text = "৳${item.price.toInt()}  •  স্টক: ${item.stock}"
             tvProdPriceStock.setTextColor(
                 if (item.stock <= 0) Color.rgb(180, 55, 55)

@@ -1,4 +1,4 @@
-package com.mmbazaar.admin.data.filter
+package com.mmbazaar.admin.domain.catalog
 
 import java.text.Normalizer
 import java.util.Locale
