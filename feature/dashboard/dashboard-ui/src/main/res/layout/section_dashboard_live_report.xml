@@ -103,7 +103,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="●"
-                                    android:textColor="#32864C"
+                                    android:textColor="#FF55D6A6"
                                     android:textSize="27sp" />
                                 <LinearLayout
                                     android:layout_width="wrap_content"
@@ -142,7 +142,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="◷"
-                                    android:textColor="#8D2944"
+                                    android:textColor="#FFFF8298"
                                     android:textSize="27sp" />
                                 <LinearLayout
                                     android:layout_width="wrap_content"
@@ -177,7 +177,7 @@
                             android:paddingBottom="12dp"
                             android:background="#FF102A49"
                             android:lineSpacingExtra="3dp"
-                            android:textColor="#5D4850"
+                            android:textColor="#FFB8CDE0"
                             android:textSize="11sp"
                             android:visibility="visible" />
                     </LinearLayout>
