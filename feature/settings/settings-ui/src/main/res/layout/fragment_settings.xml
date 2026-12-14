@@ -114,7 +114,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="সব পরিবর্তন সেভ করা আছে"
-                        android:textColor="#FF77758B"
+                        android:textColor="#FF475569"
                         android:textSize="11sp" />
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/MMBazaarTextInput"
@@ -199,7 +199,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginTop="12dp"
-                        android:background="#E5DED1" />
+                        android:background="#E7E1F5" />
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -254,7 +254,7 @@
                         android:layout_marginTop="3dp"
                         android:layout_marginBottom="13dp"
                         android:text="কাস্টমারদের কাছে প্রদর্শিত স্টোরের পরিচিতি ও যোগাযোগের তথ্য"
-                        android:textColor="#7B8490"
+                        android:textColor="#475569"
                         android:textSize="11sp" />
 
                     <com.google.android.material.textfield.TextInputLayout
@@ -350,7 +350,7 @@
                         android:layout_marginTop="3dp"
                         android:layout_marginBottom="13dp"
                         android:text="যে পেমেন্ট পদ্ধতি চালু থাকবে, কাস্টমার checkout-এ সেটিই দেখতে পাবে"
-                        android:textColor="#7B8490"
+                        android:textColor="#475569"
                         android:textSize="11sp" />
 
                     <com.google.android.material.textfield.TextInputLayout
@@ -406,7 +406,7 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:background="#E5DED1" />
+                            android:background="#E7E1F5" />
 
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/swNagadOn"
@@ -421,7 +421,7 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:background="#E5DED1" />
+                            android:background="#E7E1F5" />
 
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/swCodOn"
@@ -468,7 +468,7 @@
                         android:layout_marginTop="3dp"
                         android:layout_marginBottom="13dp"
                         android:text="ঢাকার ভেতর ও বাইরের ডেলিভারি চার্জ এবং অর্ডারের সীমা নির্ধারণ করুন"
-                        android:textColor="#7B8490"
+                        android:textColor="#475569"
                         android:textSize="11sp" />
 
                     <LinearLayout
@@ -590,7 +590,7 @@
                         android:layout_marginTop="3dp"
                         android:layout_marginBottom="13dp"
                         android:text="স্টোরের সামগ্রিক অবস্থা ও স্বয়ংক্রিয় কাস্টমার মেসেজ নিয়ন্ত্রণ করুন"
-                        android:textColor="#7B8490"
+                        android:textColor="#475569"
                         android:textSize="11sp" />
 
                     <LinearLayout
@@ -609,7 +609,7 @@
                             android:layout_height="wrap_content"
                             android:minHeight="56dp"
                             android:text="মেইনটেনেন্স মোড"
-                            android:textColor="#A33F35"
+                            android:textColor="#9F2D3F"
                             android:textSize="13sp"
                             android:textStyle="bold" />
 
@@ -619,13 +619,13 @@
                             android:layout_marginStart="2dp"
                             android:layout_marginBottom="9dp"
                             android:text="চালু করলে ওয়েবসাইটে স্বাভাবিক কেনাকাটা সাময়িকভাবে সীমিত হতে পারে।"
-                            android:textColor="#7B8490"
+                            android:textColor="#475569"
                             android:textSize="10sp" />
 
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:background="#E5DED1" />
+                            android:background="#E7E1F5" />
 
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/swWelcomeEnabled"
@@ -689,7 +689,7 @@
                         android:layout_marginTop="3dp"
                         android:layout_marginBottom="13dp"
                         android:text="ওয়েবসাইটে প্রকাশিত About, Return এবং Privacy সংক্রান্ত লেখা"
-                        android:textColor="#7B8490"
+                        android:textColor="#475569"
                         android:textSize="11sp" />
 
                     <com.google.android.material.textfield.TextInputLayout
@@ -752,7 +752,7 @@
                 android:layout_marginBottom="8dp"
                 android:gravity="center"
                 android:text="পরিবর্তনগুলো কার্যকর করতে নিচের Save Settings বাটন চাপুন।"
-                android:textColor="#7B8490"
+                android:textColor="#475569"
                 android:textSize="10sp" />
 
         </LinearLayout>
