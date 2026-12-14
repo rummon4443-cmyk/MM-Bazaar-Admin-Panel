@@ -81,3 +81,36 @@ Still tracked in `FEATURE_MIGRATION_STATUS.md`:
 - `:feature:auth:auth-ui` owns LoginActivity, its screen layout and AuthViewModel. It uses an explicit component-name handoff to the shell MainActivity to avoid an Auth -> Shell Gradle dependency.
 - `:feature:shell:shell-ui` owns MainActivity, shell navigation, section composition and logout orchestration. Logout hands off to the Auth Login Activity by explicit component name.
 - Shared palette, theme, drawable and feedback resources remain in `:core:ui` pending a dedicated design-system extraction.
+
+
+## Architecture audit baseline — 2026-12-14
+
+This section records the first bounded audit pass. It is an inventory and gap register, not a claim that runtime or all dependency checks are complete.
+
+### ViewModel and state ownership inventory
+
+- Feature UI source currently contains ViewModels for Auth, Catalog, Customer, Dashboard, Finance, Inventory, Marketing, Operations, Orders, Settings and Supplier. Shell session state is isolated in `:core:state`.
+- Dashboard has its primary `DashboardViewModel`, an activity-log ViewModel, and 15 section ViewModel source files under the section-* modules. The 15 section Gradle modules are registered in `settings.gradle.kts`; Dashboard UI composes them with ConcatAdapter.
+- Follow-up audit must trace each ViewModel's constructor dependencies, StateFlow ownership, command ownership, Fragment lifecycle collection and duplicate state/request paths. File presence alone does not prove full state isolation.
+
+### Shared Core UI resource inventory
+
+- Core UI currently contains the shared palette/theme/style resources, reusable row/list layouts, shared product image viewer, message/logout header assets, unread badge and invoice watermark.
+- Earlier ownership moves already assigned Shell, Orders, Catalog, Settings and Dashboard-exclusive resources to their owning UI modules. Assets with multiple call sites must remain shared.
+- A complete XML/Kotlin reference map for every remaining Core UI drawable, color, style and layout is still required before moving or deleting any resource.
+
+### Gradle dependency baseline
+
+- The repository registers app, core, shell, splash, business feature layers and Dashboard section modules.
+- Inspected build scripts show the intended UI -> own domain/shared core and data -> own domain/core data/model direction. The app is the composition root; Shell depends on feature UI modules to host them.
+- Known cross-domain contracts exist for Inventory -> Catalog, Marketing -> Catalog/Settings and Settings -> several feature domains. These are not automatically cycles, but their contract direction and transitive graph must be verified.
+- No complete automated cycle report has yet been recorded. Do not treat a successful Kotlin compile as proof that the dependency graph is cycle-free or correctly layered.
+
+### Test inventory baseline
+
+- The current source tree contains 13 Kotlin unit-test files across app, Core Model and Catalog, Customer, Dashboard, Finance, Inventory, Orders and Supplier domain modules.
+- Auth, Marketing, Operations, Settings, Shell, Splash, Core Data and several UI/data modules have no dedicated unit-test file in the current inventory. Some modules may legitimately have no pure logic; repository/mapper/state behavior still needs targeted tests where practical.
+
+### Runtime-only verification
+
+- Role-based permissions, realtime refresh behavior, Supabase integration and physical-device UI/navigation/screenshot QA cannot be established by source inspection or compile-only CI. Record these as pending until tested with an authorized test account and physical/emulated Android runtime.
