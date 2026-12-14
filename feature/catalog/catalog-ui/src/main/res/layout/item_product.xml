@@ -10,7 +10,7 @@
     app:cardBackgroundColor="@color/bg_card"
     app:cardCornerRadius="20dp"
     app:cardElevation="2dp"
-    app:strokeColor="#1F3B1D9E"
+    app:strokeColor="@color/border_subtle"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -42,7 +42,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="7dp"
-            android:background="#1A18A874"
+            android:background="@color/palette_mint"
             android:paddingHorizontal="9dp"
             android:paddingVertical="4dp"
             android:text="নিজস্ব স্টক"
