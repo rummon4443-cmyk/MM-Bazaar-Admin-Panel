@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.dashboard.sections.metrics
 
+import com.mmbazaar.admin.data.model.DashboardStats
+
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,5 +19,9 @@ class DashboardMetricsViewModel : ViewModel() {
 
     fun updateState(transform: (DashboardMetricsUiState) -> DashboardMetricsUiState) {
         _uiState.update(transform)
+    }
+
+    fun bind(stats: DashboardStats) {
+        updateState { it.copy(sales = stats.totalSales, orders = stats.totalOrders, profit = stats.netProfit, pending = stats.pendingOrders, expenses = stats.totalExpenses, supplierDue = stats.supplierDue, customers = stats.totalCustomers, blockedUsers = stats.blockedCustomers) }
     }
 }

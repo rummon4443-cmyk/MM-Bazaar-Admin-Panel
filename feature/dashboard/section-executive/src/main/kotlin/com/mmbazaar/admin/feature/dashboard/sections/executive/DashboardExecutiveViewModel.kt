@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.feature.dashboard.sections.executive
 
+import com.mmbazaar.admin.data.model.DashboardStats
+
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,5 +19,10 @@ class DashboardExecutiveViewModel : ViewModel() {
 
     fun updateState(transform: (DashboardExecutiveUiState) -> DashboardExecutiveUiState) {
         _uiState.update(transform)
+    }
+
+    fun bind(stats: DashboardStats) {
+        val average = if (stats.deliveredOrders == 0) 0.0 else stats.totalSales / stats.deliveredOrders
+        updateState { it.copy(orders = stats.todayOrders, revenue = stats.todaySales, averageOrderValue = average, monthLabel = "৳${stats.monthSales.toInt()}") }
     }
 }
