@@ -89,6 +89,13 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
                     settings = _settings.value,
                     isRefreshing = false
                 )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                showMessage(
+                    error.message ?: "কন্ট্রোল সেন্টারের তথ্য লোড করা যায়নি।",
+                    true
+                )
             } finally {
                 _controlCenterData.value = _controlCenterData.value.copy(isRefreshing = false)
             }
