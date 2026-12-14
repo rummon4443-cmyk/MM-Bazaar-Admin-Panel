@@ -71,7 +71,7 @@
                         android:layout_marginTop="5dp"
                         android:lineSpacingExtra="3dp"
                         android:text="আপনার স্টোর, পেমেন্ট, ডেলিভারি এবং ওয়েবসাইটের গুরুত্বপূর্ণ কনফিগারেশন এক জায়গা থেকে পরিচালনা করুন।"
-                        android:textColor="#D9E1EA"
+                        android:textColor="#FFEAE5F5"
                         android:textSize="12sp" />
 
                     <View
@@ -90,10 +90,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="#F7F4EC"
+                app:cardBackgroundColor="#FFF7F5FF"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="1dp"
-                app:strokeColor="#E6DDCC"
+                app:strokeColor="#FFE7E1F5"
                 app:strokeWidth="1dp">
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -114,7 +114,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:text="সব পরিবর্তন সেভ করা আছে"
-                        android:textColor="#64748B"
+                        android:textColor="#FF77758B"
                         android:textSize="11sp" />
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/MMBazaarTextInput"
@@ -231,7 +231,7 @@
                 app:cardBackgroundColor="@color/bg_card"
                 app:cardCornerRadius="18dp"
                 app:cardElevation="2dp"
-                app:strokeColor="#E6DDCC"
+                app:strokeColor="#FFE7E1F5"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -327,7 +327,7 @@
                 app:cardBackgroundColor="@color/bg_card"
                 app:cardCornerRadius="18dp"
                 app:cardElevation="2dp"
-                app:strokeColor="#E6DDCC"
+                app:strokeColor="#FFE7E1F5"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -387,7 +387,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:background="#F5F2EB"
+                        android:background="#FFF7F5FF"
                         android:paddingStart="12dp"
                         android:paddingTop="5dp"
                         android:paddingEnd="12dp"
@@ -445,7 +445,7 @@
                 app:cardBackgroundColor="@color/bg_card"
                 app:cardCornerRadius="18dp"
                 app:cardElevation="2dp"
-                app:strokeColor="#E6DDCC"
+                app:strokeColor="#FFE7E1F5"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -567,7 +567,7 @@
                 app:cardBackgroundColor="@color/bg_card"
                 app:cardCornerRadius="18dp"
                 app:cardElevation="2dp"
-                app:strokeColor="#E6DDCC"
+                app:strokeColor="#FFE7E1F5"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -597,7 +597,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:background="#F5F2EB"
+                        android:background="#FFF7F5FF"
                         android:paddingStart="12dp"
                         android:paddingTop="5dp"
                         android:paddingEnd="12dp"
@@ -666,7 +666,7 @@
                 app:cardBackgroundColor="@color/bg_card"
                 app:cardCornerRadius="18dp"
                 app:cardElevation="2dp"
-                app:strokeColor="#E6DDCC"
+                app:strokeColor="#FFE7E1F5"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -769,7 +769,7 @@
         app:cardBackgroundColor="@color/bg_card"
         app:cardCornerRadius="18dp"
         app:cardElevation="5dp"
-        app:strokeColor="#E6DDCC"
+        app:strokeColor="#FFE7E1F5"
         app:strokeWidth="1dp">
 
         <com.google.android.material.button.MaterialButton
