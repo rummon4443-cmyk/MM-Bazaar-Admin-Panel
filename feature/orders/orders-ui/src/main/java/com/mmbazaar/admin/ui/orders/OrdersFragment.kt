@@ -35,7 +35,7 @@ import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.data.model.OrderItem
 import com.mmbazaar.admin.feature.orders.databinding.FragmentOrdersBinding
 import com.mmbazaar.admin.feature.orders.databinding.ItemOrderBinding
-import com.mmbazaar.admin.ui.products.ProductImageViewer
+import com.mmbazaar.admin.ui.media.ImageViewer
 import com.mmbazaar.admin.util.AdminUtils
 import coil.load
 import com.google.android.material.card.MaterialCardView
@@ -77,7 +77,7 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
             onCourierClick = { showCourierDialog(it) },
             onSupplierWaClick = { sendToSuppliers(it) },
             onImageClick = { imageUrl ->
-                ProductImageViewer(requireContext()).show(imageUrl)
+                ImageViewer(requireContext()).show(imageUrl)
             },
             onSelectionChanged = { ids ->
                 selectedOrderIds.clear()
