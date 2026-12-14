@@ -30,7 +30,7 @@
 - Moved MainActivity declaration from the app manifest into `:feature:shell:shell-ui`, matching Shell's ownership of the application shell and navigation implementation.
 - The app manifest now retains application-level permissions, Application class, launcher icon/theme/label and FileProvider declaration. Splash remains launcher-owned by Splash UI.
 - Activity class names, exported flags, intent action/category, theme, provider authority and login/logout handoff behavior are preserved.
-- Verification pending for the current main commit.
+- Verification: cumulative main-branch GitHub Actions Run #49217924059 completed successfully on commit `329a56b8bf11b256b7ffb47c071aec68c5315d9c`; all configured module unit tests and app compilation passed. Device/runtime/backend/visual QA remains pending.
 
 ## 2026-12-14 — Application-owned launcher and FileProvider resources (stage 14)
 
@@ -75,7 +75,7 @@
 - Removed stale cross-feature Settings binding imports and replaced the direct FragmentTransaction/container dependency with a new `AdminNavigator.openSupplierDashboard(supplierId, backStackName)` contract.
 - MainActivity implements the contract, applies the existing Dropship/Supplier role-access check, and opens the same SupplierDashboardFragment with the same back-stack name.
 - Supplier UI no longer depends on a shell-owned view ID or constructs a shell transaction. Existing supplier dashboard behavior and fragment identity are retained.
-- The first follow-up verification (Run #49216673637 / Run #166) then identified two remaining references to shared Core UI drawables in the same file. Those references now use the explicit `CoreR` alias; the corrected main commit is being re-verified.
+- The first follow-up verification (Run #49216673637 / Run #166) identified two remaining references to shared Core UI drawables; those now use the explicit `CoreR` alias. Cumulative verification passed in Run #49217924059 on commit `329a56b8bf11b256b7ffb47c071aec68c5315d9c`.
 
 ## 2026-12-14 — Shell message action layout ownership (stage 8)
 
@@ -98,7 +98,7 @@
 - Enabled ViewBinding for Settings UI and updated SettingsFragment, TogglesFragment and SettingsControlCenter resource/binding imports to the Settings UI namespace.
 - Retained `ItemSimpleRowBinding` from Core UI because it is a reusable generic row, and retained `FragmentListWithFabBinding` in Core UI because it is not Settings-exclusive.
 - Preserved XML contents, IDs, control definitions, click handlers, settings state ownership, persistence behavior and backend contracts.
-- The first Settings layout extraction verification (Run #49216052167 / Run #160) exposed two stale, unused imports of Settings ViewBinding classes in Marketing UI. Those imports are removed in the current follow-up; the actual settings UI now owns the generated bindings. Re-run verification on the corrected main commit. Runtime/device and settings interaction QA remain pending.
+- The first Settings layout extraction verification (Run #49216052167 / Run #160) exposed stale unused imports in Marketing UI; those imports were removed. A subsequent source scan also found the same stale imports in Supplier UI, which were removed during the Supplier navigation boundary repair. Cumulative verification passed in Run #49217924059 on commit `329a56b8bf11b256b7ffb47c071aec68c5315d9c`. Runtime/device and settings interaction QA remain pending.
 
 ## 2026-12-14 — Catalog image viewer ownership (stage 5)
 
