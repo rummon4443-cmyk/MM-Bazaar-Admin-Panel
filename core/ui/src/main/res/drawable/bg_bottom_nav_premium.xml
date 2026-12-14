@@ -1,26 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <!-- Top Golden Accent Border -->
     <item>
         <shape android:shape="rectangle">
-            <gradient
-                android:angle="0"
-                android:centerColor="#E5C987"
-                android:endColor="#9A7738"
-                android:startColor="#9A7738" />
+            <corners android:radius="28dp" />
+            <solid android:color="#7793B5CE" />
         </shape>
     </item>
-
-    <!-- Main Premium Dark Gradient Surface -->
-    <item android:top="1.5dp">
+    <item android:top="1dp" android:left="1dp" android:right="1dp" android:bottom="1dp">
         <shape android:shape="rectangle">
-            <gradient
-                android:angle="180"
-                android:centerColor="#1B2E4E"
-                android:endColor="#12213A"
-                android:startColor="#243454" />
+            <corners android:radius="27dp" />
+            <gradient android:angle="270" android:startColor="#E5233049" android:centerColor="#E51A2942" android:endColor="#E5101B30" />
         </shape>
     </item>
-
 </layer-list>
