@@ -12,8 +12,8 @@ This document describes the current feature-first implementation. The detailed m
 - `:feature:admin-shell-ui`: MainActivity shell, navigation implementation and feature screen composition.\n- `:feature:splash:splash-ui`: independent launcher SplashActivity and splash layout/animation; launches Login through the in-app action contract.
 - `:feature:auth:auth-domain`, `:feature:auth:auth-data`, `:feature:auth:auth-ui`: authentication contract, Supabase implementation and LoginActivity/login-session UI.
 - `:feature:dashboard:dashboard-domain`, `:feature:dashboard:dashboard-data`, `:feature:dashboard:dashboard-ui`: dashboard read models, cross-feature aggregate composition and dashboard presentation; Dashboard screen/stat-card layouts are owned by Dashboard UI.
-- `:feature:orders-domain`, `:feature:orders-data`, `:feature:orders-ui`: order workflow contract, data implementation and order/refund screens.
-- `:feature:catalog-domain`, `:feature:catalog-data`, `:feature:catalog-ui`: product/category policies, data implementation and catalog screens.
+- `:feature:orders-domain`, `:feature:orders-data`, `:feature:orders-ui`: order workflow contract, data implementation and order/refund screens; Orders UI owns the primary Orders list and order-card layouts.
+- `:feature:catalog-domain`, `:feature:catalog-data`, `:feature:catalog-ui`: product/category policies, data implementation and catalog screens; Catalog UI owns product list, product card and product form layouts, while the shared image viewer remains in Core UI.
 - `:feature:supplier-domain`, `:feature:supplier-data`, `:feature:supplier-ui`: supplier ledger/sync contracts, data implementation and supplier screens.
 - `:feature:finance-domain`, `:feature:finance-data`, `:feature:finance-ui`: expense and dashboard-finance contracts, data implementation and finance screen.
 - `:feature:customer-domain`, `:feature:customer-data`, `:feature:customer-ui`: customer/review/chat contracts, data implementation and customer screens.
@@ -64,14 +64,14 @@ Dashboard aggregation is composed in `:feature:dashboard-data` from the Orders, 
 
 ## Verification and remaining work
 
-The latest feature-migration verification is Run #49209870651 on commit `c5e026195da8aa4981203d346866a54a45501625`; all configured module unit-test tasks and app compilation passed. The earlier owner-requested main-branch build Run #49206138110 on commit `2da4474028992dcc654490ee8d24a1bf713ebea5` also passed all configured module test tasks, `:app:compileDebugKotlin`, Debug APK assembly, rename and artifact upload. Artifact `MM-ADMIN` ID `16714528756` contains `MM-ADMIN.apk` (14,631,051 bytes). The temporary one-time trigger was removed after success; the regular APK workflow remains manual-only. This does not replace runtime/backend verification or visual comparison.
+The latest completed main-branch migration verification before the Orders/Catalog transfer was Run #49211663746 on commit `0451be2fa2a5acc8318ebd102ff1fda10f291d1e`; all configured module unit-test tasks and app compilation passed. Orders/Catalog changes have now been transferred directly to main and require fresh verification. The earlier owner-requested main-branch build Run #49206138110 on commit `2da4474028992dcc654490ee8d24a1bf713ebea5` also passed all configured module test tasks, `:app:compileDebugKotlin`, Debug APK assembly, rename and artifact upload. Artifact `MM-ADMIN` ID `16714528756` contains `MM-ADMIN.apk` (14,631,051 bytes). The temporary one-time trigger was removed after success; the regular APK workflow remains manual-only. This does not replace runtime/backend verification or visual comparison.
 
 Still tracked in `FEATURE_MIGRATION_STATUS.md`:
 - Complete the audit of each feature's remaining realtime, role-specific and edge-case behavior.
 - Verify navigation/back-stack behavior and backend-dependent flows on a device.
 - Compare all feature screens, grids, forms, dialogs and toast presentation against `docs/design/primary-ui-reference.png`.
 - Complete device/runtime, backend and visual QA after the nested module move; no source behavior or Supabase contracts were changed by the directory-only migration.
-- PR #43 was merged into `main` on 2026-12-13 (merge commit `d3e38c82abbccfeed5b0ebb9f3bb4ac9ebf2cb11`). Any follow-up code changes must use a new branch and PR.
+- PR #43 was merged into `main` on 2026-12-13 (merge commit `d3e38c82abbccfeed5b0ebb9f3bb4ac9ebf2cb11`). All follow-up implementation and documentation changes must be made directly on `main`; no side branches or PR-based implementation are permitted.
 
 
 ## App entry and authentication ownership
