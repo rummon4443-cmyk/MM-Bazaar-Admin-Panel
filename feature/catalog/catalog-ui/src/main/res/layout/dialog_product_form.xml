@@ -47,7 +47,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="তথ্য যাচাই করে সেভ করুন। * চিহ্নিত ফিল্ডগুলো প্রয়োজনীয়।"
-                    android:textColor="#FFEAE5F5"
+                    android:textColor="#FFD9E6F0"
                     android:textSize="11sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -59,7 +59,7 @@
             app:cardBackgroundColor="@color/bg_card"
             app:cardCornerRadius="16dp"
             app:cardElevation="1dp"
-            app:strokeColor="#1F4F2CC9"
+            app:strokeColor="@color/border_subtle"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -163,7 +163,7 @@
             app:cardBackgroundColor="@color/bg_card"
             app:cardCornerRadius="18dp"
             app:cardElevation="1dp"
-            app:strokeColor="#1F4F2CC9"
+            app:strokeColor="@color/border_subtle"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -262,7 +262,7 @@
             app:cardBackgroundColor="@color/bg_card"
             app:cardCornerRadius="18dp"
             app:cardElevation="1dp"
-            app:strokeColor="#1F4F2CC9"
+            app:strokeColor="@color/border_subtle"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -340,7 +340,7 @@
             app:cardBackgroundColor="@color/bg_card"
             app:cardCornerRadius="18dp"
             app:cardElevation="1dp"
-            app:strokeColor="#1F4F2CC9"
+            app:strokeColor="@color/border_subtle"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -387,7 +387,7 @@
             app:cardBackgroundColor="@color/bg_card"
             app:cardCornerRadius="18dp"
             app:cardElevation="1dp"
-            app:strokeColor="#1F4F2CC9"
+            app:strokeColor="@color/border_subtle"
             app:strokeWidth="1dp">
 
             <LinearLayout
