@@ -9,10 +9,10 @@
                     app:cardBackgroundColor="#FFFFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="3dp"
-                    app:strokeColor="#FFE7E1F5"
+                    app:strokeColor="@color/border_subtle"
                     app:strokeWidth="1dp">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="৳  FINANCIAL INTELLIGENCE" android:textColor="#FF4F2CC9" android:textSize="12sp" android:textStyle="bold" />
-                        <TextView android:id="@+id/tvFinancialSummary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:lineSpacingExtra="4dp" android:text="আর্থিক তথ্য লোড হচ্ছে..." android:textColor="#FF77758B" android:textSize="12sp" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="৳  FINANCIAL INTELLIGENCE" android:textColor="@color/palette_gold" android:textSize="12sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/tvFinancialSummary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:lineSpacingExtra="4dp" android:text="আর্থিক তথ্য লোড হচ্ছে..." android:textColor="@color/text_muted" android:textSize="12sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
