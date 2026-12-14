@@ -36,6 +36,7 @@ class DashboardActivityLogViewModel(app: Application) : AndroidViewModel(app) {
 
     private var loaded = false
     private var offset = 0
+    private var pageJob: kotlinx.coroutines.Job? = null
 
     init {
         viewModelScope.launch {
@@ -51,6 +52,8 @@ class DashboardActivityLogViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     suspend fun refreshActivityLogs() {
+        pageJob?.cancel()
+        pageJob = null
         _isLoading.value = true
         _error.value = null
         _hasMore.value = false
@@ -82,6 +85,7 @@ class DashboardActivityLogViewModel(app: Application) : AndroidViewModel(app) {
                 _activityLogs.value = _activityLogs.value + visible
                 offset += visible.size
                 _hasMore.value = page.size > PAGE_SIZE
+                _error.value = null
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -89,7 +93,7 @@ class DashboardActivityLogViewModel(app: Application) : AndroidViewModel(app) {
             } finally {
                 _isLoadingMore.value = false
             }
-        }
+        }.also { pageJob = it }
     }
 
     companion object {

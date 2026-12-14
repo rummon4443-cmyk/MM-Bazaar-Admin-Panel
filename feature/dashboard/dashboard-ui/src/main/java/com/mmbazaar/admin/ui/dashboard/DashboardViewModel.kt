@@ -54,6 +54,7 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
     private val _isLoadingMoreExpenses = MutableStateFlow(false)
     val isLoadingMoreExpenses = _isLoadingMoreExpenses.asStateFlow()
     private var expensesOffset = 0
+    private var expensesPageJob: Job? = null
 
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
@@ -92,6 +93,8 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun loadInitialExpenses() {
+        expensesPageJob?.cancel()
+        expensesPageJob = null
         _expensesState.value = DashboardSectionLoadState(isLoading = true)
         _expensesHasMore.value = false
         _isLoadingMoreExpenses.value = false
@@ -122,6 +125,7 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
                 _expenses.value = _expenses.value + visible
                 expensesOffset += visible.size
                 _expensesHasMore.value = page.size > EXPENSE_PAGE_SIZE
+                _expensesState.value = DashboardSectionLoadState()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -129,7 +133,7 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
             } finally {
                 _isLoadingMoreExpenses.value = false
             }
-        }
+        }.also { expensesPageJob = it }
     }
 
     private suspend fun <T> load(
