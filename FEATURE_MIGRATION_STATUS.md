@@ -2581,3 +2581,14 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Dashboard drawable audit remains open. The three simple assets `bg_dashboard_filter`, `bg_dashboard_period` and `bg_stat_icon_round` have no transitive drawable references in their XML definitions; `bg_dashboard_header` is a separate header surface and will remain shared until all layout and Kotlin call sites are verified. No drawable was moved in this pass because repository-wide call-site evidence is not yet complete.
 - No application source, Supabase contract, accounting rule, navigation behavior or APK artifact changed in this verification pass.
 - Next bounded implementation stage: complete the Dashboard resource call-site map, move only proven Dashboard-exclusive resources, update resource namespace references, then run module verification before starting Orders resource migration.
+
+
+## 2026-12-14 — Dashboard drawable ownership (stage 4)
+
+- Created Dashboard UI-owned copies of `bg_dashboard_header.xml`, `bg_dashboard_period.xml` and `bg_stat_icon_round.xml` under `:feature:dashboard:dashboard-ui` and removed their former copies from `:core:ui`.
+- Updated `DashboardFragment` to resolve the header background through `DashboardR`; the layout resources resolve the period and stat-card backgrounds from the Dashboard UI resource namespace.
+- Kept `bg_dashboard_filter.xml` in `:core:ui`: the Dashboard layout and the shared `item_section_tile.xml` both reference it, so it is not Dashboard-exclusive.
+- Drawable XML contents, names, shape/gradient/stroke values and existing layout IDs were preserved. No ViewModel, repository, Supabase, accounting, authorization or navigation logic was changed.
+- Verification: pending CI for this branch. Runtime/device and visual screenshot QA remain pending. No APK was built.
+- Audit limitation: the repository code-search endpoint returned incomplete results for exact drawable-name searches; the move is limited to the three assets with direct Dashboard layout/fragment call sites in the inspected source set. CI is required before this change is considered verified.
+- Next: run the module verification workflow for this branch; if green, continue the Orders layout/resource ownership audit in a separate bounded stage.
