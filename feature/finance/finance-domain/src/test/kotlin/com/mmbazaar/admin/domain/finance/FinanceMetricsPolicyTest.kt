@@ -43,6 +43,26 @@ class FinanceMetricsPolicyTest {
     }
 
     @Test
+    fun keepsOwnProductCostsAndOtherExpensesSeparate() {
+        val summary = DashboardFinancialSummary(
+            own_sales = 1500.0,
+            own_cogs = 900.0,
+            other_expenses_total = 125.0,
+            total_expenses = 1125.0,
+            total_sales = 2000.0
+        )
+
+        val own = FinanceMetricsPolicy.ownProductLedger(summary)
+        val expenses = FinanceMetricsPolicy.expenseLedger(summary)
+
+        assertEquals(1500.0, own.sales, 0.0)
+        assertEquals(900.0, own.cogs, 0.0)
+        assertEquals(125.0, expenses.otherExpenses, 0.0)
+        assertEquals(1125.0, expenses.totalExpenses, 0.0)
+        assertEquals(6.25, expenses.expenseRatePercent, 0.0001)
+    }
+
+    @Test
     fun separatesAppAndWebCustomerPayableTotalsAndExcludesRefundedOrders() {
         val metrics = FinanceMetricsPolicy.sourceMetrics(
             listOf(
