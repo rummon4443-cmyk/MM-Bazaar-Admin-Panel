@@ -5,7 +5,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="3dp"
-                    android:layout_marginBottom="7dp"
+                    android:layout_marginBottom="10dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
                     <TextView
@@ -13,8 +13,8 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="BUSINESS OVERVIEW"
-                        android:textColor="@color/palette_emerald"
-                        android:textSize="12sp"
+                        android:textColor="#FF54DCC7"
+                        android:textSize="11sp"
                         android:textStyle="bold"
                         android:letterSpacing="0.08" />
                     <TextView
@@ -25,9 +25,9 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:paddingStart="10dp"
-                        android:paddingTop="6dp"
+                        android:paddingTop="7dp"
                         android:paddingEnd="10dp"
-                        android:paddingBottom="6dp"
+                        android:paddingBottom="7dp"
                         android:text="⚙ CUSTOMIZE"
                         android:textColor="@color/palette_ivory"
                         android:textSize="9sp"
