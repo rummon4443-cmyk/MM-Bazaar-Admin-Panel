@@ -18,7 +18,7 @@
     <style name="MMBazaarToolbarSubtitle" parent="TextAppearance.Material3.LabelSmall">
         <item name="android:textSize">10sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/palette_mint</item>
+        <item name="android:textColor">#FFD9FBEA</item>
     </style>
     <style name="ShapeAppearance.MMBazaar.SlimBottomCurve" parent="">
         <item name="cornerFamilyTopLeft">rounded</item>
