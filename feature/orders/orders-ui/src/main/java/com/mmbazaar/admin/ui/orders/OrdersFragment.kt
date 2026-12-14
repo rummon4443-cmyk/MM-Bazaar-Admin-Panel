@@ -206,10 +206,10 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
         val layoutManager = binding.rvOrders.layoutManager as? LinearLayoutManager ?: return
         val first = layoutManager.findFirstVisibleItemPosition()
         val last = layoutManager.findLastVisibleItemPosition()
-        if (first == RecyclerView.NO_POSITION || last < first) return
-        val visibleIds = currentVisibleOrders
-            .subList(first.coerceAtMost(currentVisibleOrders.lastIndex), (last + 1).coerceAtMost(currentVisibleOrders.size))
-            .map { it.id }
+        if (first == RecyclerView.NO_POSITION || last < first || currentVisibleOrders.isEmpty()) return
+        val start = first.coerceIn(0, currentVisibleOrders.lastIndex)
+        val endExclusive = (last + 1).coerceIn(start + 1, currentVisibleOrders.size)
+        val visibleIds = currentVisibleOrders.subList(start, endExclusive).map { it.id }
         ordersViewModel.refreshSupplierFulfillment(visibleIds)
     }
 
