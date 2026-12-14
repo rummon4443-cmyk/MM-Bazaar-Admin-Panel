@@ -2,8 +2,8 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="oval">
-            <gradient android:angle="135" android:startColor="#FF54E1C5" android:centerColor="#FF24B9C7" android:endColor="#FF3188D9" />
-            <stroke android:width="1.5dp" android:color="#AAE9FFFF" />
+            <gradient android:angle="135" android:startColor="#FFD9F3EC" android:centerColor="#FF8BD3C7" android:endColor="#FF0F766E" />
+            <stroke android:width="1.5dp" android:color="#AAFFFFFF" />
         </shape>
     </item>
 </layer-list>
