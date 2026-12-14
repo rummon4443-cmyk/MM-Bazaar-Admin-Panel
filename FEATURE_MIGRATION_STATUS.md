@@ -2572,3 +2572,12 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Dashboard layout extraction remains verified at compile/test level. Existing shared header drawable and generic row binding are intentionally retained until every reference is mapped.
 - No Kotlin business logic, ViewModel/repository behavior, Supabase contracts, accounting formulas, access control or navigation behavior changed. No APK was built.
 - Next action: complete a repository-wide reference audit for the Dashboard-named assets and their transitive drawable/style references, then move only assets with exclusively Dashboard call sites. Continue with Orders resource ownership only after this bounded audit is documented and verified.
+
+
+## 2026-12-14 — Migration status documentation CI verification
+
+- Documentation commit `cfffd1564aa4d01f33d2b5ef19bcc63241d72d48` was verified by GitHub Actions Run #49210196345; job `verify` completed successfully.
+- All configured module unit-test tasks and app compilation passed for that documentation commit. This is compile/test evidence only, not device, backend-integration or visual QA.
+- Dashboard drawable audit remains open. The three simple assets `bg_dashboard_filter`, `bg_dashboard_period` and `bg_stat_icon_round` have no transitive drawable references in their XML definitions; `bg_dashboard_header` is a separate header surface and will remain shared until all layout and Kotlin call sites are verified. No drawable was moved in this pass because repository-wide call-site evidence is not yet complete.
+- No application source, Supabase contract, accounting rule, navigation behavior or APK artifact changed in this verification pass.
+- Next bounded implementation stage: complete the Dashboard resource call-site map, move only proven Dashboard-exclusive resources, update resource namespace references, then run module verification before starting Orders resource migration.
