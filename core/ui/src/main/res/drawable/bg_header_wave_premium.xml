@@ -7,12 +7,12 @@
 
     <!-- Deep emerald base -->
     <path
-        android:fillColor="#083D32"
+        android:fillColor="#10243D"
         android:pathData="M0,0 H360 V150 H0 Z" />
 
     <!-- Main emerald wave -->
     <path
-        android:fillColor="#126447"
+        android:fillColor="#173B5E"
         android:pathData="M0,0 H360 V94
             C310,112 270,82 220,96
             C165,112 130,132 78,112
@@ -20,7 +20,7 @@
 
     <!-- Upper soft green layer -->
     <path
-        android:fillColor="#176B50"
+        android:fillColor="#1D5870"
         android:pathData="M0,0 H360 V48
             C310,65 275,45 230,57
             C170,75 135,82 85,62
@@ -28,7 +28,7 @@
 
     <!-- Lower dark wave depth -->
     <path
-        android:fillColor="#073F32"
+        android:fillColor="#0B1C30"
         android:pathData="M0,116
             C45,100 75,126 125,126
             C190,126 220,96 275,103
@@ -38,7 +38,7 @@
     <!-- Fine golden wave outline -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#E5C987"
+        android:strokeColor="#8BD3C7"
         android:strokeWidth="1.5"
         android:pathData="M0,116
             C45,100 75,126 125,126
@@ -48,7 +48,7 @@
     <!-- Subtle secondary gold accent -->
     <path
         android:fillColor="#00000000"
-        android:strokeColor="#66E5C987"
+        android:strokeColor="#668BD3C7"
         android:strokeWidth="0.8"
         android:pathData="M0,72
             C50,49 85,70 130,73
