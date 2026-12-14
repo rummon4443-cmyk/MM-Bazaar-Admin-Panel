@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         app:cardBackgroundColor="@color/palette_navy"
         app:cardElevation="2dp"
-        app:strokeColor="#66D4AF63"
+        app:strokeColor="#66FFFFFF"
         app:strokeWidth="1dp"
         app:shapeAppearanceOverlay="@style/ShapeAppearance.MMBazaar.SlimBottomCurve">
 
@@ -49,7 +49,7 @@
                     android:textColor="@color/palette_ivory"
                     android:textSize="22sp"
                     android:visibility="gone"
-                    app:strokeColor="#66D4AF63"
+                    app:strokeColor="#66FFFFFF"
                     app:cornerRadius="9dp" />
 
                 <TextView
@@ -81,7 +81,7 @@
                     android:text="🖼️ ক্যাটালগ"
                     android:textColor="@color/palette_ivory"
                     android:textSize="12sp"
-                    app:strokeColor="#66D4AF63" />
+                    app:strokeColor="#66FFFFFF" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAddProduct"
@@ -146,7 +146,7 @@
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:textColor="@color/palette_ivory"
-                    app:strokeColor="#66D4AF63"
+                    app:strokeColor="#66FFFFFF"
                     app:cornerRadius="9dp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -165,7 +165,7 @@
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:textColor="@color/palette_ivory"
-                    app:strokeColor="#66D4AF63"
+                    app:strokeColor="#66FFFFFF"
                     app:cornerRadius="9dp" />
             </LinearLayout>
 
