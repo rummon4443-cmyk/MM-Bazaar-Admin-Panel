@@ -2592,3 +2592,14 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Verification: pending CI for this branch. Runtime/device and visual screenshot QA remain pending. No APK was built.
 - Audit limitation: the repository code-search endpoint returned incomplete results for exact drawable-name searches; the move is limited to the three assets with direct Dashboard layout/fragment call sites in the inspected source set. CI is required before this change is considered verified.
 - Next: run the module verification workflow for this branch; if green, continue the Orders layout/resource ownership audit in a separate bounded stage.
+
+
+## 2026-12-14 — Orders screen layout ownership (stage 5)
+
+- Moved `fragment_orders.xml` and `item_order.xml` from `:core:ui` into `:feature:orders:orders-ui` without changing their XML contents, IDs, dimensions, styling or visible labels.
+- Enabled ViewBinding in Orders UI and updated `OrdersFragment` to use the Orders feature resource namespace and generated feature bindings. Existing shared placeholder imagery remains referenced through `:core:ui`.
+- Kept `bg_order_count_pill` and `bg_order_status_pill` in `:core:ui` pending complete call-site audit; generic shared palette, styles and drawable dependencies were not moved.
+- No order state, filtering, status transition, refund, courier, supplier fulfillment, invoice, authorization, Supabase query or serialization logic changed. RefundManagementFragment remains on shared generic list layouts.
+- Dashboard drawable ownership stage is merged to main as commit `0451be2fa2a5acc8318ebd102ff1fda10f291d1e`; GitHub Actions Run #49210804935 passed all configured module unit-test tasks and app compilation.
+- Orders layout migration verification: GitHub Actions Run #49211118437 passed all configured module unit-test tasks and app compilation. Runtime/device/backend and visual screenshot QA remain pending. No APK was built.
+- Next: continue the Orders-specific drawable audit and subsequent Catalog resource migration in separate bounded stages.
