@@ -35,6 +35,7 @@ class DashboardViewModel(app:Application):AndroidViewModel(app){
  init{viewModelScope.launch{events.debounce(250).collectLatest{if(it in REFRESH_TABLES)refreshAll().join()}}}
  fun ensureLoaded():Job?=if(loaded.containsAll(ALL_SECTIONS))null else refreshAll()
  fun refreshAll():Job=viewModelScope.launch{
+  if (_isRefreshing.value) return@launch
   _isRefreshing.value=true
   try{coroutineScope{
    launch{load("orders",_ordersState,{repo.fetchOrders()}){_orders.value=it}}
