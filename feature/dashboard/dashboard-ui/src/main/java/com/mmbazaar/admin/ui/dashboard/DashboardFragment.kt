@@ -147,6 +147,9 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
  ReportCenterR.layout.section_report_center, ExpenseSummaryR.layout.section_expense_summary,
  RecentExpensesR.layout.section_recent_expenses
  )
+ // RecyclerView must have a LayoutManager before child layouts are inflated
+ // with it as their parent, because it creates each child's LayoutParams.
+ binding.rvDashboardSections.layoutManager = LinearLayoutManager(requireContext())
  val inflater = LayoutInflater.from(requireContext())
  val sectionRoots = sectionLayouts.map { inflater.inflate(it, binding.rvDashboardSections, false) }
  _sections = DashboardSectionViews(sectionRoots)
@@ -160,7 +163,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
  ReportCenterSectionAdapter(sectionRoots[12]), ExpenseSummarySectionAdapter(sectionRoots[13]),
  RecentExpensesSectionAdapter(sectionRoots[14])
  )
- binding.rvDashboardSections.apply { layoutManager = LinearLayoutManager(requireContext()); adapter = ConcatAdapter(sectionAdapters); setHasFixedSize(false) }
+ binding.rvDashboardSections.apply { adapter = ConcatAdapter(sectionAdapters); setHasFixedSize(false) }
         runDashboardSafely("header setup") {
             binding.dashboardHeader.headerCard.setBackgroundResource(DashboardR.drawable.bg_dashboard_header)
             binding.dashboardHeader.tvAdminBadge.text = "♛  ${navigator?.adminRoleLabel ?: "Admin"}"
