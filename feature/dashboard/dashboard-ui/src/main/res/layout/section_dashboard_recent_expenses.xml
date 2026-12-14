@@ -6,10 +6,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="14dp"
-                    app:cardBackgroundColor="#FFF9F4"
+                    app:cardBackgroundColor="#E51D2B44"
                     app:cardCornerRadius="15dp"
                     app:cardElevation="3dp"
-                    app:strokeColor="#E7B995"
+                    app:strokeColor="#526B86"
                     app:strokeWidth="1dp">
 
                     <LinearLayout
@@ -20,7 +20,7 @@
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="42dp"
-                            android:background="#761B38"
+                            android:background="#1B304B"
                             android:gravity="center_vertical"
                             android:paddingStart="13dp"
                             android:paddingEnd="13dp">
@@ -30,7 +30,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="▤  Recent Expenses"
-                                android:textColor="#FFF8F1"
+                                android:textColor="#E51D2B44"
                                 android:textSize="15sp"
                                 android:textStyle="bold" />
 
@@ -43,7 +43,7 @@
                                 android:focusable="true"
                                 android:padding="6dp"
                                 android:text="View All  →"
-                                android:textColor="#FFF8F1"
+                                android:textColor="#E51D2B44"
                                 android:textSize="11sp" />
                         </LinearLayout>
 
@@ -54,7 +54,7 @@
                             android:gravity="center"
                             android:padding="18dp"
                             android:text="এখনো কোনো খরচ যোগ করা হয়নি"
-                            android:textColor="#806B64"
+                            android:textColor="#A9BBD1"
                             android:textSize="12sp"
                             android:visibility="gone" />
 
@@ -75,7 +75,7 @@
                             android:gravity="center"
                             android:padding="10dp"
                             android:text="আরও খরচ দেখুন"
-                            android:textColor="#761B38"
+                            android:textColor="#1B304B"
                             android:textSize="11sp"
                             android:textStyle="bold"
                             android:visibility="gone" />
