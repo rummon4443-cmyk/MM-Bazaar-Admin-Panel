@@ -65,5 +65,5 @@ jobs:
           :feature:dashboard:dashboard-ui:testDebugUnitTest
           :feature:orders:orders-ui:testDebugUnitTest
           :feature:catalog:catalog-ui:testDebugUnitTest
-          :feature:admin-shell-ui:testDebugUnitTest
+          :feature:shell:shell-ui:testDebugUnitTest
           :app:compileDebugKotlin
