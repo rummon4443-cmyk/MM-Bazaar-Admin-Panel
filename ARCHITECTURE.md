@@ -13,7 +13,7 @@ This document describes the current feature-first implementation. The detailed m
 - `:feature:auth:auth-domain`, `:feature:auth:auth-data`, `:feature:auth:auth-ui`: authentication contract, Supabase implementation and LoginActivity/login-session UI.
 - `:feature:dashboard:dashboard-domain`, `:feature:dashboard:dashboard-data`, `:feature:dashboard:dashboard-ui`: dashboard read models, cross-feature aggregate composition and dashboard presentation; Dashboard screen/stat-card layouts are owned by Dashboard UI.
 - `:feature:orders-domain`, `:feature:orders-data`, `:feature:orders-ui`: order workflow contract, data implementation and order/refund screens; Orders UI now owns the primary Orders list and order-card layouts.
-- `:feature:catalog-domain`, `:feature:catalog-data`, `:feature:catalog-ui`: product/category policies, data implementation and catalog screens.
+- `:feature:catalog-domain`, `:feature:catalog-data`, `:feature:catalog-ui`: product/category policies, data implementation and catalog screens; Catalog UI owns product list, product card and product form layouts, while the shared image viewer remains in Core UI.
 - `:feature:supplier-domain`, `:feature:supplier-data`, `:feature:supplier-ui`: supplier ledger/sync contracts, data implementation and supplier screens.
 - `:feature:finance-domain`, `:feature:finance-data`, `:feature:finance-ui`: expense and dashboard-finance contracts, data implementation and finance screen.
 - `:feature:customer-domain`, `:feature:customer-data`, `:feature:customer-ui`: customer/review/chat contracts, data implementation and customer screens.
