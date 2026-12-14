@@ -145,23 +145,24 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
  FinanceR.layout.section_finance, LiveReportR.layout.section_live_report,
  InsightsR.layout.section_insights, ActivityR.layout.section_activity,
  ReportCenterR.layout.section_report_center, ExpenseSummaryR.layout.section_expense_summary,
- RecentExpensesR.layout.section_recent_expenses
+ RecentExpensesR.layout.section_recent_expenses, DashboardR.layout.section_dashboard_intelligence
  )
- // RecyclerView must have a LayoutManager before child layouts are inflated
- // with it as their parent, because it creates each child's LayoutParams.
+ // Keep legacy roots inflated for their existing bindings, but show consolidated sections only.
  binding.rvDashboardSections.layoutManager = LinearLayoutManager(requireContext())
  val inflater = LayoutInflater.from(requireContext())
  val sectionRoots = sectionLayouts.map { inflater.inflate(it, binding.rvDashboardSections, false) }
  _sections = DashboardSectionViews(sectionRoots)
  val sectionAdapters: List<RecyclerView.Adapter<out RecyclerView.ViewHolder>> = listOf(
- SearchSectionAdapter(sectionRoots[0]), BusinessHeaderSectionAdapter(sectionRoots[1]),
- MetricsSectionAdapter(sectionRoots[2]), ExecutiveSectionAdapter(sectionRoots[3]),
- AnalyticsSectionAdapter(sectionRoots[4]), AlertsSectionAdapter(sectionRoots[5]),
- InventorySectionAdapter(sectionRoots[6]), CustomersSectionAdapter(sectionRoots[7]),
- FinanceSectionAdapter(sectionRoots[8]), LiveReportSectionAdapter(sectionRoots[9]),
- InsightsSectionAdapter(sectionRoots[10]), ActivitySectionAdapter(sectionRoots[11]),
- ReportCenterSectionAdapter(sectionRoots[12]), ExpenseSummarySectionAdapter(sectionRoots[13]),
- RecentExpensesSectionAdapter(sectionRoots[14])
+ BusinessHeaderSectionAdapter(sectionRoots[1]),
+ SearchSectionAdapter(sectionRoots[0]),
+ MetricsSectionAdapter(sectionRoots[2]),
+ ExecutiveSectionAdapter(sectionRoots[3]),
+ AnalyticsSectionAdapter(sectionRoots[4]),
+ AlertsSectionAdapter(sectionRoots[5]),
+ DashboardSingleViewAdapter(sectionRoots[15]),
+ RecentExpensesSectionAdapter(sectionRoots[14]),
+ ActivitySectionAdapter(sectionRoots[11]),
+ ReportCenterSectionAdapter(sectionRoots[12])
  )
  binding.rvDashboardSections.apply { adapter = ConcatAdapter(sectionAdapters); setHasFixedSize(false) }
         runDashboardSafely("header setup") {
@@ -649,10 +650,13 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         sections.tvAlertLowStock.text = "📦  Low-stock products: ${state.lowStock}"
         sections.tvAlertSupplierDue.text = "🤝  Supplier due: ৳${state.supplierDue.toInt()}"
         sections.tvAlertBlocked.text = "⛔  Blocked customers: ${state.blockedUsers}"
-        sections.tvAlertPending.alpha = if (state.pendingOrders > 0) 1f else 0.68f
-        sections.tvAlertLowStock.alpha = if (state.lowStock > 0) 1f else 0.68f
-        sections.tvAlertSupplierDue.alpha = if (state.supplierDue > 0) 1f else 0.68f
-        sections.tvAlertBlocked.alpha = if (state.blockedUsers > 0) 1f else 0.68f
+        sections.tvAlertPending.visibility = if (state.pendingOrders > 0) View.VISIBLE else View.GONE
+        sections.tvAlertLowStock.visibility = if (state.lowStock > 0) View.VISIBLE else View.GONE
+        sections.tvAlertSupplierDue.visibility = if (state.supplierDue > 0) View.VISIBLE else View.GONE
+        sections.tvAlertBlocked.visibility = if (state.blockedUsers > 0) View.VISIBLE else View.GONE
+        sections.cardSmartAlerts.visibility = if (
+            state.pendingOrders > 0 || state.lowStock > 0 || state.supplierDue > 0 || state.blockedUsers > 0
+        ) View.VISIBLE else View.GONE
     }
 
         private fun updateBusinessInsight() {
@@ -664,6 +668,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             otherExpenses = stats.otherExpensesTotal
         )
         sections.tvBusinessInsight.text = insightsSectionViewModel.uiState.value.message
+        sections.tvIntelInsight.text = insightsSectionViewModel.uiState.value.message
     }
 
         private fun updateExecutiveOverview() {
@@ -673,11 +678,20 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         sections.tvExecRevenue.text = "৳${state.revenue.toInt()}"
         sections.tvExecAverage.text = "৳${state.averageOrderValue.toInt()}"
         sections.tvExecMonth.text = state.monthLabel
+        val today = AdminUtils.todayLocalDate()
+        val todayOrders = dashboardViewModel.orders.value.filter { it.created_at.startsWith(today) }
+        sections.tvExecDelivered.text = todayOrders.count {
+            it.status in listOf("delivered", "completed") && it.refund_status != "approved"
+        }.toString()
+        sections.tvExecProcessing.text = todayOrders.count {
+            it.status !in listOf("delivered", "completed", "cancelled", "refunded")
+        }.toString()
     }
 
         private fun updateInventoryIntelligence() {
         inventorySectionViewModel.bind(dashboardViewModel.products.value)
         sections.tvInventorySummary.text = inventorySectionViewModel.uiState.value.summary
+        sections.tvIntelInventory.text = inventorySectionViewModel.uiState.value.summary
     }
 
         private fun updateCustomerIntelligence() {
@@ -688,11 +702,14 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             blockedCount = stats.blockedCustomers
         )
         sections.tvCustomerSummary.text = customersSectionViewModel.uiState.value.summary
+        sections.tvIntelCustomers.text = customersSectionViewModel.uiState.value.summary
     }
 
         private fun updateFinancialIntelligence() {
         financeSectionViewModel.bind(dashboardViewModel.dashboardStats.value)
         sections.tvFinancialSummary.text = financeSectionViewModel.uiState.value.summary
+        sections.tvIntelFinance.text = financeSectionViewModel.uiState.value.summary
+        sections.tvIntelOtherCosts.text = "Other costs: ৳${dashboardViewModel.dashboardStats.value.otherExpensesTotal.toInt()}"
     }
 
         private fun updateRecentActivity(logs: List<ActivityLog>) {
@@ -765,15 +782,10 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             Triple("executive", ExecutiveR.id.cardExecutive, "Executive overview"),
             Triple("analytics", AnalyticsR.id.cardAnalytics, "Sales analytics"),
             Triple("alerts", AlertsR.id.cardSmartAlerts, "Smart alerts"),
-            Triple("inventory", InventoryR.id.cardInventory, "Inventory intelligence"),
-            Triple("customers", CustomersR.id.cardCustomers, "Customer intelligence"),
-            Triple("finance", FinanceR.id.cardFinance, "Financial intelligence"),
-            Triple("live", LiveReportR.id.cardLiveReport, "Live report"),
-            Triple("insight", InsightsR.id.cardBusinessInsight, "Business insight"),
+            Triple("intelligence", DashboardR.id.cardBusinessIntelligence, "Business intelligence"),
+            Triple("recent_expense", RecentExpensesR.id.cardRecentExpenses, "Recent expenses"),
             Triple("activity", ActivityR.id.cardActivity, "Recent activity"),
-            Triple("report", ReportCenterR.id.cardReportCenter, "Report center"),
-            Triple("expense", ExpenseSummaryR.id.cardExpenseSummary, "Expense entry"),
-            Triple("recent_expense", RecentExpensesR.id.cardRecentExpenses, "Recent expenses")
+            Triple("report", ReportCenterR.id.cardReportCenter, "Report center")
         )
         val prefs = requireContext().getSharedPreferences("dashboard_widgets", 0)
         sections.btnDashboardCustomize.setOnClickListener { anchor ->
@@ -804,14 +816,9 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             "executive" to ExecutiveR.id.cardExecutive,
             "analytics" to AnalyticsR.id.cardAnalytics,
             "alerts" to AlertsR.id.cardSmartAlerts,
-            "inventory" to InventoryR.id.cardInventory,
-            "customers" to CustomersR.id.cardCustomers,
-            "finance" to FinanceR.id.cardFinance,
-            "live" to LiveReportR.id.cardLiveReport,
-            "insight" to InsightsR.id.cardBusinessInsight,
+            "intelligence" to DashboardR.id.cardBusinessIntelligence,
             "activity" to ActivityR.id.cardActivity,
             "report" to ReportCenterR.id.cardReportCenter,
-            "expense" to ExpenseSummaryR.id.cardExpenseSummary,
             "recent_expense" to RecentExpensesR.id.cardRecentExpenses
         ).forEach { (key, id) ->
             sections.findView<View>(id)?.visibility =
@@ -1060,6 +1067,15 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         super.onDestroyView()
     }
 }
+
+private class DashboardSingleViewAdapter(private val itemView: View) :
+    RecyclerView.Adapter<DashboardSingleViewAdapter.Holder>() {
+    class Holder(view: View) : RecyclerView.ViewHolder(view)
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = Holder(itemView)
+    override fun onBindViewHolder(holder: Holder, position: Int) = Unit
+    override fun getItemCount() = 1
+}
+
 
 private class ExpenseAdapter : ListAdapter<Expense, ExpenseAdapter.VH>(DIFF) {
     class VH(val binding: ItemSimpleRowBinding) : RecyclerView.ViewHolder(binding.root)
