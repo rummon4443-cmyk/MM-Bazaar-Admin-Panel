@@ -21,6 +21,16 @@ class SupabaseFinanceRepository(
 ) : FinanceRepository {
     private val json = client.json
 
+    override suspend fun fetchExpensesPage(offset: Int, limit: Int): List<Expense> {
+        require(offset >= 0) { "offset must not be negative" }
+        require(limit in 1..100) { "limit must be between 1 and 100" }
+        val raw = client.get(
+            "expenses?select=*&order=created_at.desc",
+            "$offset-${offset + limit - 1}"
+        )
+        return json.decodeFromString(raw)
+    }
+
     override suspend fun fetchExpenses(): List<Expense> {
         val pageSize = 500
         val all = mutableListOf<Expense>()
