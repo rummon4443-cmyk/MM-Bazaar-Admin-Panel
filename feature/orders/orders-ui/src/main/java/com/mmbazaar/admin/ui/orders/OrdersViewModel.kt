@@ -154,6 +154,7 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refreshSupplierFulfillment(orderIds: List<String>, forceRefresh: Boolean = false) =
         viewModelScope.launch {
+            requestedSupplierOrderIds.clear()
             requestedSupplierOrderIds.addAll(orderIds)
             val requestedIds = orderIds.toSet()
             val selectedOrders = _orders.value.filter { it.id in requestedIds }
