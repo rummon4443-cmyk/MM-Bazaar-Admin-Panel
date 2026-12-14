@@ -15,6 +15,8 @@ class FeatureDashboardRepository(
     override suspend fun fetchUsers() = sources.fetchUsers()
     override suspend fun fetchChats() = sources.fetchChats()
     override suspend fun fetchExpenses() = sources.fetchExpenses()
+    override suspend fun fetchExpensesPage(offset: Int, limit: Int) = sources.fetchExpensesPage(offset, limit)
     override suspend fun fetchActivityLogs() = sources.fetchActivityLogs()
+    override suspend fun fetchActivityLogsPage(offset: Int, limit: Int) = sources.fetchActivityLogsPage(offset, limit)
     override suspend fun fetchFinancialSummary() = sources.fetchFinancialSummary()
 }

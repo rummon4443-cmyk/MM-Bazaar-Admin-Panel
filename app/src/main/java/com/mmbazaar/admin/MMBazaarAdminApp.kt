@@ -82,7 +82,9 @@ class MMBazaarAdminApp : Application(),
             override suspend fun fetchUsers() = customerRepository.fetchUsers()
             override suspend fun fetchChats() = customerRepository.fetchChats()
             override suspend fun fetchExpenses() = financeRepository.fetchExpenses()
+            override suspend fun fetchExpensesPage(offset: Int, limit: Int) = financeRepository.fetchExpensesPage(offset, limit)
             override suspend fun fetchActivityLogs() = operationsRepository.fetchLogs()
+            override suspend fun fetchActivityLogsPage(offset: Int, limit: Int) = operationsRepository.fetchLogsPage(offset, limit)
             override suspend fun fetchFinancialSummary() = financeRepository.fetchDashboardFinancialSummary()
         }
     }

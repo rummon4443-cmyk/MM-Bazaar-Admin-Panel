@@ -19,6 +19,8 @@ interface DashboardRepository {
     suspend fun fetchUsers(): List<AppUser>
     suspend fun fetchChats(): List<ChatThread>
     suspend fun fetchExpenses(): List<Expense>
+    suspend fun fetchExpensesPage(offset: Int, limit: Int): List<Expense>
     suspend fun fetchActivityLogs(): List<ActivityLog>
+    suspend fun fetchActivityLogsPage(offset: Int, limit: Int): List<ActivityLog>
     suspend fun fetchFinancialSummary(): DashboardFinancialSummary
 }
