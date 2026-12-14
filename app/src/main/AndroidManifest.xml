@@ -15,22 +15,8 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.MMBazaarAdmin"><!-- Login Screen -->
-        <activity
-            android:name=".ui.LoginActivity"
-            android:exported="true"
-            android:theme="@style/Theme.MMBazaarAdmin">
-            <intent-filter>
-                <action android:name="com.mmbazaar.admin.action.LOGIN" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
-
-        <!-- Main Activity -->
-        <activity
-            android:name=".ui.MainActivity"
-            android:exported="false" />
-
-        <!-- File Provider -->
+<!-- Main Activity -->
+<!-- File Provider -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

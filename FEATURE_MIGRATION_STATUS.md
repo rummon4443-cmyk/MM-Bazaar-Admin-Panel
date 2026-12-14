@@ -18,6 +18,14 @@
 
 # Feature Migration Status
 
+## 2026-12-14 — Activity manifest ownership (stage 15)
+
+- Removed the duplicate LoginActivity declaration from the app manifest; `:feature:auth:auth-ui` already owns its LoginActivity declaration and LOGIN action filter.
+- Moved MainActivity declaration from the app manifest into `:feature:shell:shell-ui`, matching Shell's ownership of the application shell and navigation implementation.
+- The app manifest now retains application-level permissions, Application class, launcher icon/theme/label and FileProvider declaration. Splash remains launcher-owned by Splash UI.
+- Activity class names, exported flags, intent action/category, theme, provider authority and login/logout handoff behavior are preserved.
+- Verification pending for the current main commit.
+
 ## 2026-12-14 — Application-owned launcher and FileProvider resources (stage 14)
 
 - Moved the five density-specific `ic_launcher.png` assets from Core UI into the Android application module's matching `mipmap-*` resource folders.
