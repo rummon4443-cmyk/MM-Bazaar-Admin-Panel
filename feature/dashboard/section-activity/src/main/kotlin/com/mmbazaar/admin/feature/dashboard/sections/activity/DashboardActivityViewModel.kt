@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class DashboardActivityUiState(
-    isLoading: Boolean = false, error: String? = null, hasMore: Boolean = false, isLoadingMore: Boolean = false
+    val isLoading: Boolean = false, error: String? = null, hasMore: Boolean = false, isLoadingMore: Boolean = false
 )
 
 /** Isolated presentation state owner for the activity dashboard section. */

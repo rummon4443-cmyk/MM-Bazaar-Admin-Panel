@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class DashboardAlertsUiState(
-    pendingOrders: Int = 0, lowStock: Int = 0, supplierDue: Double = 0.0, blockedUsers: Int = 0
+    val pendingOrders: Int = 0, lowStock: Int = 0, supplierDue: Double = 0.0, blockedUsers: Int = 0
 )
 
 /** Isolated presentation state owner for the alerts dashboard section. */

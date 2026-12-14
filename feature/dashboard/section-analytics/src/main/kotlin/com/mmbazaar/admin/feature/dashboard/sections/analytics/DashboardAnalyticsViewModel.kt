@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class DashboardAnalyticsUiState(
-    total: Double = 0.0, comparison: String = "", periodDays: Int = 30, isLoading: Boolean = false, error: String? = null
+    val total: Double = 0.0, comparison: String = "", periodDays: Int = 30, isLoading: Boolean = false, error: String? = null
 )
 
 /** Isolated presentation state owner for the analytics dashboard section. */
