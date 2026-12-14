@@ -515,25 +515,45 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         sections.statBlocked.root.contentDescription = "Blocked customers. Tap to view customer list."
 
         val themedCards = listOf(
-            Triple(sections.statSales, "#174B3A", "#45A889"),
-            Triple(sections.statOrders, "#173C62", "#5C9BD4"),
-            Triple(sections.statProfit, "#43285E", "#B38AD9"),
-            Triple(sections.statPending, "#5A3D12", "#E6B85C"),
-            Triple(sections.statExpense, "#642E32", "#D77D83"),
-            Triple(sections.statSupplierDue, "#124F5A", "#55B8C5"),
-            Triple(sections.statUsers, "#2F3E70", "#8194EA"),
-            Triple(sections.statBlocked, "#3C414C", "#A7ADB8")
+            Triple(sections.statSales, "#073E43", "#00D8C1"),
+            Triple(sections.statOrders, "#092F67", "#20A5FF"),
+            Triple(sections.statProfit, "#07543F", "#20E69A"),
+            Triple(sections.statPending, "#50340B", "#FFC928"),
+            Triple(sections.statExpense, "#30205F", "#A78BFA"),
+            Triple(sections.statSupplierDue, "#064C59", "#19D5E8"),
+            Triple(sections.statUsers, "#103C72", "#38BDF8"),
+            Triple(sections.statBlocked, "#57152F", "#FF4D83")
         )
         themedCards.forEach { (cardBinding, background, accent) ->
             val card = cardBinding.root as? MaterialCardView ?: return@forEach
-            card.setCardBackgroundColor(Color.parseColor(background))
-            card.strokeColor = Color.parseColor(accent)
-            card.strokeWidth = (resources.displayMetrics.density * 1.2f).toInt()
-            cardBinding.tvStatLabel.setTextColor(Color.parseColor("#E8EDF5"))
+            val base = Color.parseColor(background)
+            val glow = Color.parseColor(accent)
+            card.setCardBackgroundColor(Color.TRANSPARENT)
+            card.strokeColor = glow
+            card.strokeWidth = (resources.displayMetrics.density * 1.15f).toInt()
+            card.cardElevation = 7f * resources.displayMetrics.density
+            card.radius = 22f * resources.displayMetrics.density
+            card.clipToOutline = true
+            card.getChildAt(0)?.background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(
+                    Color.parseColor(accent).let { Color.argb(105, Color.red(it), Color.green(it), Color.blue(it)) },
+                    base,
+                    Color.parseColor("#FF07182B")
+                )
+            ).apply {
+                cornerRadius = 22f * resources.displayMetrics.density
+            }
+            cardBinding.tvStatLabel.setTextColor(Color.parseColor("#EAF6FF"))
             cardBinding.tvStatValue.setTextColor(Color.WHITE)
-            cardBinding.tvStatIcon.backgroundTintList =
-                android.content.res.ColorStateList.valueOf(Color.parseColor(accent))
-            cardBinding.tvStatIcon.setTextColor(Color.parseColor(background))
+            cardBinding.tvStatIcon.background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+                intArrayOf(glow, Color.argb(115, Color.red(glow), Color.green(glow), Color.blue(glow)))
+            ).apply {
+                cornerRadius = 17f * resources.displayMetrics.density
+                setStroke((resources.displayMetrics.density).toInt(), Color.argb(150, 255, 255, 255))
+            }
+            cardBinding.tvStatIcon.setTextColor(Color.WHITE)
         }
     }
 
@@ -1003,15 +1023,15 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         }
 
         val dataSet = LineDataSet(entries, "Sales").apply {
-            color = Color.rgb(126, 31, 57)
-            setCircleColor(Color.rgb(126, 31, 57))
+            color = Color.rgb(37, 226, 205)
+            setCircleColor(Color.rgb(93, 255, 226))
             circleRadius = 3.5f
             circleHoleRadius = 2f
             lineWidth = 2.5f
             setDrawValues(false)
             setDrawFilled(true)
-            fillColor = Color.rgb(48, 190, 184)
-            fillAlpha = 90
+            fillColor = Color.rgb(20, 160, 156)
+            fillAlpha = 115
             mode = LineDataSet.Mode.CUBIC_BEZIER
             setDrawCircles(entries.size <= 14)
         }
