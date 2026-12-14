@@ -184,8 +184,8 @@
 
         <FrameLayout
             android:id="@+id/navDashboardButton"
-            android:layout_width="92dp"
-            android:layout_height="46dp"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
             android:layout_gravity="top|center_horizontal"
             android:background="@drawable/bg_nav_dashboard_capsule"
             android:clickable="true"
@@ -194,8 +194,8 @@
             android:contentDescription="Dashboard">
 
             <ImageView
-                android:layout_width="27dp"
-                android:layout_height="27dp"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_nav_dashboard"
                 android:tint="@color/palette_navy"
