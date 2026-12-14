@@ -2,22 +2,25 @@
 <resources>
     <style name="Theme.MMBazaarAdmin" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/violet_primary</item>
-        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MMBazaar.Dialog</item>
-        <item name="android:alertDialogTheme">@style/ThemeOverlay.MMBazaar.Dialog</item>
-        <item name="colorOnPrimary">@color/palette_ivory</item>
+        <item name="colorOnPrimary">@color/text_pure_white</item>
         <item name="colorPrimaryContainer">@color/violet_accent</item>
-        <item name="colorOnPrimaryContainer">@color/palette_ivory</item>
+        <item name="colorOnPrimaryContainer">@color/text_pure_white</item>
         <item name="colorSecondary">@color/violet_accent</item>
-        <item name="colorOnSecondary">@color/palette_charcoal</item>
+        <item name="colorOnSecondary">@color/text_pure_white</item>
         <item name="colorSecondaryContainer">@color/palette_mint</item>
         <item name="colorOnSecondaryContainer">@color/palette_navy</item>
         <item name="colorTertiary">@color/sky_accent</item>
-        <item name="colorOnTertiary">@color/palette_ivory</item>
+        <item name="colorOnTertiary">@color/text_pure_white</item>
         <item name="colorSurface">@color/bg_card</item>
         <item name="colorOnSurface">@color/text_main</item>
         <item name="colorSurfaceVariant">@color/surface_soft</item>
         <item name="colorOnSurfaceVariant">@color/text_muted</item>
         <item name="colorError">@color/palette_burgundy</item>
+        <item name="colorOutline">@color/border_subtle</item>
+        <item name="colorControlActivated">@color/palette_gold</item>
+        <item name="colorControlNormal">@color/text_muted</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MMBazaar.Dialog</item>
+        <item name="android:alertDialogTheme">@style/ThemeOverlay.MMBazaar.Dialog</item>
         <item name="android:fontFamily">sans</item>
         <item name="android:colorBackground">@color/bg_main</item>
         <item name="android:statusBarColor">@color/violet_primary</item>
@@ -26,21 +29,18 @@
         <item name="android:windowLightNavigationBar">true</item>
         <item name="android:forceDarkAllowed">false</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:windowBackground">@color/bg_main</item>
     </style>
-
     <style name="Theme.MMBazaar.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/palette_navy</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_mm_logo</item>
         <item name="postSplashScreenTheme">@style/Theme.MMBazaarAdmin</item>
     </style>
-
     <style name="ThemeOverlay.MMBazaar.Header" parent="ThemeOverlay.Material3">
         <item name="colorControlNormal">@color/header_icon</item>
         <item name="colorControlHighlight">@color/header_ripple</item>
         <item name="android:textColorPrimary">@color/header_title</item>
     </style>
-
     <style name="Widget.MMBazaar.BottomNav" parent="Widget.Material3.BottomNavigationView">
         <item name="android:minHeight">64dp</item>
         <item name="android:background">@drawable/bg_bottom_nav_premium</item>
@@ -48,14 +48,14 @@
         <item name="itemIconSize">20dp</item>
         <item name="itemPaddingTop">5dp</item>
         <item name="itemPaddingBottom">4dp</item>
+        <item name="itemTextColor">@color/nav_unselected</item>
+        <item name="itemIconTint">@color/nav_unselected</item>
     </style>
-
     <style name="Widget.MMBazaar.BottomNav.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">#33E5C987</item>
+        <item name="android:color">#338BD3C7</item>
         <item name="android:width">52dp</item>
         <item name="android:height">26dp</item>
     </style>
-
     <style name="TextAppearance.MMBazaar.BottomNav" parent="TextAppearance.Material3.LabelSmall">
         <item name="android:textSize">10.5sp</item>
         <item name="android:textStyle">bold</item>
