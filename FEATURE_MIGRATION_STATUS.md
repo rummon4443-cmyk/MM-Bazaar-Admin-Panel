@@ -18,6 +18,13 @@
 
 # Feature Migration Status
 
+## 2026-12-14 — Shell message action layout ownership (stage 8)
+
+- Moved the custom `action_messages.xml` menu action layout from Core UI to Shell UI because it is referenced by the Shell-owned `top_admin_menu.xml` only.
+- Preserved action view IDs, icon/badge structure, accessibility descriptions and visual attributes. Its shared icon, palette color and badge drawable remain in Core UI pending the complete shared-asset call-site audit.
+- No message navigation, unread count or customer-chat behavior changed.
+- Verification pending for the current main commit; device menu behavior remains pending.
+
 ## 2026-12-14 — Application shell UI resource ownership (stage 7)
 
 - Moved `activity_main.xml`, `fragment_sections.xml`, `item_section_tile.xml`, `bottom_nav_menu.xml` and `top_admin_menu.xml` from `:core:ui` into `:feature:shell:shell-ui`.
