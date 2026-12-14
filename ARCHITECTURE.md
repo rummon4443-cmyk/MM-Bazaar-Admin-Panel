@@ -8,7 +8,7 @@ This document describes the current feature-first implementation. The detailed m
 - `:core:model`: shared serializable models, roles, access policy and platform-independent policies.
 - `:core:data`: Supabase transport, authentication/session storage, cache and realtime client.
 - `:core:state`: shell-only `AdminSessionViewModel` for admin identity, role/access policy and global feedback. Feature lists, queries and commands must not be added here.
-- `:core:ui`: shared Android resources, reusable UI utilities, AdminToast and the `AdminNavigator` navigation contract. Dashboard-exclusive header, analytics-period and stat-icon drawables now live in Dashboard UI; the dashboard filter drawable remains shared because section tiles also use it. The Catalog full-screen product image viewer and its dialog layout are owned by Catalog UI.
+- `:core:ui`: shared Android resources, reusable UI utilities, AdminToast and the `AdminNavigator` navigation contract. Dashboard-exclusive header, analytics-period and stat-icon drawables now live in Dashboard UI; the dashboard filter drawable remains shared because section tiles also use it. The Catalog full-screen product image viewer and its dialog layout are owned by Catalog UI. Settings and feature-toggle/control-center layouts are owned by Settings UI; generic row/list layouts remain shared.
 - `:feature:shell:shell-ui`: nested application-shell UI module owning MainActivity, navigation implementation and feature screen composition.
 - `:feature:splash:splash-ui`: independent launcher SplashActivity and splash layout/animation; launches Login through the in-app action contract.
 - `:feature:auth:auth-domain`, `:feature:auth:auth-data`, `:feature:auth:auth-ui`: authentication contract, Supabase implementation and LoginActivity/login-session UI.
@@ -21,7 +21,7 @@ This document describes the current feature-first implementation. The detailed m
 - `:feature:inventory:inventory-domain`, `:feature:inventory:inventory-data`, `:feature:inventory:inventory-ui`: own-inventory contracts, data implementation and inventory screen.
 - `:feature:operations:operations-domain`, `:feature:operations:operations-data`, `:feature:operations:operations-ui`: staff/activity contracts, data implementation and operations screens.
 - `:feature:marketing:marketing-domain`, `:feature:marketing:marketing-data`, `:feature:marketing:marketing-ui`: banners/ads/coupons/bundles contracts, data implementation and marketing screens.
-- `:feature:settings:settings-domain`, `:feature:settings:settings-data`, `:feature:settings:settings-ui`: settings/control-center contracts, data implementation and settings screens.
+- `:feature:settings:settings-domain`, `:feature:settings:settings-data`, `:feature:settings:settings-ui`: settings/control-center contracts, data implementation and settings screens; Settings UI owns its settings, toggles and control-center layouts.
 
 The legacy `:data:repository` and generic `:feature:management-ui` modules have been retired. Feature ViewModels live in their owning UI module source sets. All feature groups (Dashboard, Orders, Catalog, Finance, Customer, Supplier, Inventory, Settings, Auth, Marketing and Operations) now live physically under `feature/<name>/<name>-<layer>`, with nested Gradle project paths `:feature:<name>:<name>-<layer>`. The application shell is nested at `feature/shell/shell-ui` with Gradle path `:feature:shell:shell-ui`.
 

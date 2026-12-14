@@ -18,6 +18,14 @@
 
 # Feature Migration Status
 
+## 2026-12-14 — Settings UI resource ownership (stage 6)
+
+- Moved `fragment_settings.xml`, `fragment_toggles.xml` and `section_settings_control_center.xml` from `:core:ui` into `:feature:settings:settings-ui`.
+- Enabled ViewBinding for Settings UI and updated SettingsFragment, TogglesFragment and SettingsControlCenter resource/binding imports to the Settings UI namespace.
+- Retained `ItemSimpleRowBinding` from Core UI because it is a reusable generic row, and retained `FragmentListWithFabBinding` in Core UI because it is not Settings-exclusive.
+- Preserved XML contents, IDs, control definitions, click handlers, settings state ownership, persistence behavior and backend contracts.
+- Verification pending for this exact commit. Runtime/device and settings interaction QA remain pending.
+
 ## 2026-12-14 — Catalog image viewer ownership (stage 5)
 
 - Moved `ProductImageViewer.kt` and `dialog_product_image.xml` from `:core:ui` into `:feature:catalog:catalog-ui`, preserving the Kotlin package, class name, dialog view IDs, image zoom/pan gestures, image download behavior, permission request code and user-facing feedback.

@@ -15,11 +15,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.google.android.material.button.MaterialButton
-import com.mmbazaar.admin.presentation.R
+import com.mmbazaar.admin.feature.settings.R
 import com.mmbazaar.admin.data.model.*
-import com.mmbazaar.admin.presentation.databinding.FragmentListWithFabBinding
-import com.mmbazaar.admin.presentation.databinding.FragmentSettingsBinding
-import com.mmbazaar.admin.presentation.databinding.FragmentTogglesBinding
+import com.mmbazaar.admin.feature.settings.databinding.FragmentSettingsBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.Job

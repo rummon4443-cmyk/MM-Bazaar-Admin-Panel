@@ -9,7 +9,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
-import com.mmbazaar.admin.presentation.R
+import com.mmbazaar.admin.feature.settings.R
 import com.mmbazaar.admin.data.model.*
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.serialization.encodeToString
