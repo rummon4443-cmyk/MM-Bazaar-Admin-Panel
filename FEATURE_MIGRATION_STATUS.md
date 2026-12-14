@@ -26,7 +26,7 @@
 - Dashboard's seven existing data-source jobs (orders, products, suppliers, users, chats, expenses and finance) remain independently caught and state-tracked; Recent Activity remains on its own ViewModel. One failing source does not cancel the sibling fetches.
 - The Dashboard feature remains three Gradle modules (UI, Domain, Data) with 15 section layouts and independent ConcatAdapter entries. This step does not claim 15 separate Gradle modules or fully extracted per-section ViewModels; the shared DashboardFragment still coordinates section presentation and navigation.
 - No Supabase schema, RPC, Edge Function, financial formula, auth, permission or business behavior was changed. No APK was built. Device screenshot comparison and live-account integration QA remain outstanding.
-- Verification: backend/repository contract commits 642a888e10d3d6782012204787aca57a641f372a and e55dc7ef9865853075b06150041b4dd987612c33 passed GitHub Actions. ViewModel paging commit 0b2f748545d04168a2f27d1784410bbd0221c214 passed. Latest Load More/ListAdapter UI commit 0ed4116f879130c5ba1183d7310958701813b87c is awaiting GitHub Actions completion.
+- A follow-up guard cancels an in-flight page request when refresh/realtime reload resets the list, preventing stale rows from being appended to a fresh page sequence (commit 4e4f01959cd52f676aa8d237c6a16b4707cf8ae4).
 ## 2026-12-14 — Dashboard premium dark/glass visual pass (stage 18; verified)
 
 - Applied a deep-navy gradient background and dark card surfaces across Dashboard section layouts; adjusted card headings, secondary text, borders and analytics chart labels for contrast. Existing section IDs, values, actions and ViewModel bindings are retained.
