@@ -8,7 +8,6 @@ interface FinanceRepository {
     suspend fun fetchExpenses(): List<Expense>
     suspend fun fetchExpensesPage(offset: Int, limit: Int): List<Expense>
     suspend fun fetchDashboardFinancialSummary(): DashboardFinancialSummary
-    suspend fun fetchOrderSourceRecords(): List<FinanceOrderSourceRecord>
     suspend fun addExpense(title: String, amount: Double)
     suspend fun deleteExpense(id: String)
 }
