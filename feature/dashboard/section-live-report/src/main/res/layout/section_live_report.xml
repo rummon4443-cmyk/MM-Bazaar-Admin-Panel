@@ -75,14 +75,14 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="Orders Today"
-                                        android:textColor="#DDE7F2"
+                                        android:textColor="#D9E6F0"
                                         android:textSize="10sp" />
                                     <TextView
                                         android:id="@+id/tvTodayOrders"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="0"
-                                        android:textColor="#F0DDE5"
+                                        android:textColor="#FCE7EB"
                                         android:textSize="18sp"
                                         android:textStyle="bold" />
                                 </LinearLayout>
@@ -91,7 +91,7 @@
                             <View
                                 android:layout_width="1dp"
                                 android:layout_height="42dp"
-                                android:background="#FFE7E1F5" />
+                                android:background="@color/border_subtle" />
 
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -103,7 +103,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="●"
-                                    android:textColor="#32864C"
+                                    android:textColor="#087F6E"
                                     android:textSize="27sp" />
                                 <LinearLayout
                                     android:layout_width="wrap_content"
@@ -114,14 +114,14 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="Delivered"
-                                        android:textColor="#DDE7F2"
+                                        android:textColor="#D9E6F0"
                                         android:textSize="10sp" />
                                     <TextView
                                         android:id="@+id/tvTodayDelivered"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="0"
-                                        android:textColor="#F0DDE5"
+                                        android:textColor="#FCE7EB"
                                         android:textSize="18sp"
                                         android:textStyle="bold" />
                                 </LinearLayout>
@@ -130,7 +130,7 @@
                             <View
                                 android:layout_width="1dp"
                                 android:layout_height="42dp"
-                                android:background="#FFE7E1F5" />
+                                android:background="@color/border_subtle" />
 
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -142,7 +142,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="◷"
-                                    android:textColor="#8D2944"
+                                    android:textColor="#B4233A"
                                     android:textSize="27sp" />
                                 <LinearLayout
                                     android:layout_width="wrap_content"
@@ -153,14 +153,14 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="Processing"
-                                        android:textColor="#DDE7F2"
+                                        android:textColor="#D9E6F0"
                                         android:textSize="10sp" />
                                     <TextView
                                         android:id="@+id/tvTodayProcessing"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="0"
-                                        android:textColor="#F0DDE5"
+                                        android:textColor="#FCE7EB"
                                         android:textSize="18sp"
                                         android:textStyle="bold" />
                                 </LinearLayout>
@@ -177,7 +177,7 @@
                             android:paddingBottom="12dp"
                             android:background="#FFFFFFFF"
                             android:lineSpacingExtra="3dp"
-                            android:textColor="#5D4850"
+                            android:textColor="@color/text_main"
                             android:textSize="11sp"
                             android:visibility="visible" />
                     </LinearLayout>
