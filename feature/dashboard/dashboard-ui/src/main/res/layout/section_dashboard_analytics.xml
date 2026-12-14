@@ -5,11 +5,11 @@
                     android:id="@+id/cardAnalytics"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="13dp"
-                    app:cardBackgroundColor="#FFFFFFFF"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="4dp"
-                    app:strokeColor="@color/border_subtle"
+                    android:layout_marginBottom="15dp"
+                    app:cardBackgroundColor="#FF0D2340"
+                    app:cardCornerRadius="24dp"
+                    app:cardElevation="8dp"
+                    app:strokeColor="#6653C8D5"
                     app:strokeWidth="1dp">
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -17,7 +17,7 @@
                         android:orientation="vertical">
                         <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="62dp"
+                            android:layout_height="70dp"
                             android:background="@drawable/bg_dashboard_header"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
@@ -32,7 +32,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="REVENUE OVERVIEW"
-                                    android:textColor="@color/palette_emerald"
+                                    android:textColor="#FF5DE8D0"
                                     android:textSize="9sp"
                                     android:letterSpacing="0.15"
                                     android:textStyle="bold" />
@@ -42,7 +42,7 @@
                                     android:layout_marginTop="2dp"
                                     android:text="Sales Analytics"
                                     android:textColor="#FFFFFFFF"
-                                    android:textSize="19sp"
+                                    android:textSize="20sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
                             <TextView
@@ -58,7 +58,7 @@
                                 android:paddingEnd="11dp"
                                 android:paddingBottom="7dp"
                                 android:text="Last 30 days  ▾"
-                                android:textColor="@color/palette_ivory"
+                                android:textColor="#FFFFFFFF"
                                 android:textSize="11sp" />
                         </LinearLayout>
                         <LinearLayout
@@ -79,7 +79,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="TOTAL REVENUE"
-                                    android:textColor="@color/text_muted"
+                                    android:textColor="#FF9CB7CC"
                                     android:textSize="10sp"
                                     android:letterSpacing="0.10"
                                     android:textStyle="bold" />
@@ -89,8 +89,8 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="3dp"
                                     android:text="৳0"
-                                    android:textColor="@color/text_main"
-                                    android:textSize="25sp"
+                                    android:textColor="#FFFFFFFF"
+                                    android:textSize="27sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
                             <TextView
@@ -121,7 +121,7 @@
                         <com.github.mikephil.charting.charts.LineChart
                             android:id="@+id/salesChart"
                             android:layout_width="match_parent"
-                            android:layout_height="174dp"
+                            android:layout_height="190dp"
                             android:layout_marginStart="8dp"
                             android:layout_marginTop="4dp"
                             android:layout_marginEnd="12dp"
