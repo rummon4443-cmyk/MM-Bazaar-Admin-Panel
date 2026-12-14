@@ -9,7 +9,7 @@
                     app:cardBackgroundColor="#FFFFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="2dp"
-                    app:strokeColor="#E7C79F"
+                    app:strokeColor="@color/border_subtle"
                     app:strokeWidth="1dp">
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -20,7 +20,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="✦  BUSINESS INSIGHT"
-                            android:textColor="#FF3B1D9E"
+                            android:textColor="@color/palette_navy"
                             android:textSize="12sp"
                             android:textStyle="bold"
                             android:letterSpacing="0.06" />
@@ -31,7 +31,7 @@
                             android:layout_marginTop="7dp"
                             android:lineSpacingExtra="3dp"
                             android:text="Business insights will appear here."
-                            android:textColor="#E1C8D0"
+                            android:textColor="@color/text_muted"
                             android:textSize="12sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
