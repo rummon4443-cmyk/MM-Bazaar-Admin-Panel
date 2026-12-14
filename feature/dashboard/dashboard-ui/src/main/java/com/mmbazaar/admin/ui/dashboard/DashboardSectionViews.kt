@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.ui.dashboard
 
 import android.view.View
+import com.mmbazaar.admin.feature.dashboard.R as DashboardR
 import com.mmbazaar.admin.feature.dashboard.sections.search.R as SearchR
 import com.mmbazaar.admin.feature.dashboard.sections.businessheader.R as BusinessHeaderR
 import com.mmbazaar.admin.feature.dashboard.sections.metrics.R as MetricsR
