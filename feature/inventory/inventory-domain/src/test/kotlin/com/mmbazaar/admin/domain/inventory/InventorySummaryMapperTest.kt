@@ -1,4 +1,4 @@
-package com.mmbazaar.admin.data.inventory
+package com.mmbazaar.admin.domain.inventory
 
 import com.mmbazaar.admin.data.model.Product
 import org.junit.Assert.assertEquals
