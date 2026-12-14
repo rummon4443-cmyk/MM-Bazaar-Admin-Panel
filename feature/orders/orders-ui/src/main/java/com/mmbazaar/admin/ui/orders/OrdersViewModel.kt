@@ -86,7 +86,7 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
         productsRequest.await().onSuccess {
             _products.value = it
             productsLoaded = true
-            refreshSupplierFulfillmentFor(_orders.value.filter { order -> order.id in requestedSupplierOrderIds }, false)
+            refreshSupplierFulfillmentFor(_orders.value.filter { order -> order.id in requestedSupplierOrderIds }, true)
         }
         suppliersRequest.await().onSuccess { _suppliers.value = it }
         settingsRequest.await().onSuccess { _settings.value = it }
@@ -100,7 +100,7 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
             "products" -> safeFetch { repository.fetchOrderProducts() }.onSuccess {
                 _products.value = it
                 productsLoaded = true
-                refreshSupplierFulfillmentFor(_orders.value.filter { order -> order.id in requestedSupplierOrderIds }, false)
+                refreshSupplierFulfillmentFor(_orders.value.filter { order -> order.id in requestedSupplierOrderIds }, true)
             }
             "suppliers" -> safeFetch { repository.fetchOrderSuppliers() }.onSuccess { _suppliers.value = it }
             "settings" -> safeFetch { repository.fetchOrderSettings() }.onSuccess { _settings.value = it }
