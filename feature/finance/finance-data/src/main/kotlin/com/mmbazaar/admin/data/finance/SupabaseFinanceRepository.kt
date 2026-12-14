@@ -3,15 +3,9 @@ package com.mmbazaar.admin.data.finance
 import com.mmbazaar.admin.data.model.DashboardFinancialSummary
 import com.mmbazaar.admin.data.model.Expense
 import com.mmbazaar.admin.data.remote.SupabaseClient
-import com.mmbazaar.admin.domain.finance.FinanceOrderSourceRecord
 import com.mmbazaar.admin.domain.finance.FinanceRepository
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -58,37 +52,6 @@ class SupabaseFinanceRepository(
         json.decodeFromString(
             client.rpc("admin_get_dashboard_financial_summary", "{}")
         )
-
-    /**
-     * Channel attribution is intentionally separate from the authoritative ledger RPC.
-     * These are delivered-order customer-payable totals, not profit or settlement totals.
-     */
-    override suspend fun fetchOrderSourceRecords(): List<FinanceOrderSourceRecord> {
-        val pageSize = 500
-        val all = mutableListOf<FinanceOrderSourceRecord>()
-        var offset = 0
-        while (true) {
-            val raw = client.get(
-                "rpc/admin_get_orders?select=source,order_source,payable_amount,total_amount,status,refund_status&status=in.(delivered,completed)",
-                "$offset-${offset + pageSize - 1}"
-            )
-            val page = json.parseToJsonElement(raw).jsonArray.map { element ->
-                val row = element.jsonObject
-                FinanceOrderSourceRecord(
-                    source = row["source"]?.jsonPrimitive?.contentOrNull,
-                    orderSource = row["order_source"]?.jsonPrimitive?.contentOrNull,
-                    payableAmount = row["payable_amount"]?.jsonPrimitive?.doubleOrNull,
-                    totalAmount = row["total_amount"]?.jsonPrimitive?.doubleOrNull,
-                    status = row["status"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                    refundStatus = row["refund_status"]?.jsonPrimitive?.contentOrNull
-                )
-            }
-            all.addAll(page)
-            if (page.size < pageSize) break
-            offset += pageSize
-        }
-        return all
-    }
 
     override suspend fun addExpense(title: String, amount: Double) {
         val body = buildJsonObject {
