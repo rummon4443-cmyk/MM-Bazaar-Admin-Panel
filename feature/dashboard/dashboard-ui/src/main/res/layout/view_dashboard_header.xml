@@ -67,7 +67,7 @@
                     android:paddingEnd="10dp"
                     android:paddingBottom="3dp"
                     android:text="SUPER ADMIN"
-                    android:textColor="#FFE7DEFF"
+                    android:textColor="#FFD9E6F0"
                     android:textSize="9sp"
                     android:textStyle="bold" />
                 <TextView
@@ -78,7 +78,7 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="Welcome back, Admin"
-                    android:textColor="#FFEAE5F5"
+                    android:textColor="#FFEAF0F6"
                     android:textSize="12sp" />
             </LinearLayout>
             <FrameLayout
@@ -93,7 +93,7 @@
                     android:contentDescription="Messages"
                     android:padding="10dp"
                     android:src="@drawable/ic_action_messages"
-                    app:tint="#FFE5F3FF" />
+                    app:tint="#FF8BD3C7" />
                 <TextView
                     android:id="@+id/tvMessagesBadge"
                     android:layout_width="wrap_content"
