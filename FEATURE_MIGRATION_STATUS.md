@@ -18,6 +18,13 @@
 
 # Feature Migration Status
 
+## 2026-12-14 — Shell navigation drawable ownership (stage 11)
+
+- Repository-wide Kotlin source scan found `CurvedBottomNavDrawable` is referenced only by Shell MainActivity.
+- Moved this drawable implementation from Core UI into Shell UI, preserving its package, public class/API, drawing path, colors supplied by the caller and dimensions.
+- No resource or navigation behavior changed. `HeaderWaveDrawable` remains in Core UI pending a separate reference/ownership decision because no current call site was found.
+- Verification pending for the current main commit.
+
 ## 2026-12-14 — Operations realtime dependency inversion (stage 10)
 
 - Dependency-graph audit found the only remaining feature UI -> Core Data implementation edge: Operations UI imported the process-wide `RealtimeTableEvents` object directly.
