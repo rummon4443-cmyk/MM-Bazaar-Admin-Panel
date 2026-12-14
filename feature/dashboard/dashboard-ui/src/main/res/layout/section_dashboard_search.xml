@@ -2,39 +2,46 @@
 <LinearLayout
  xmlns:android="http://schemas.android.com/apk/res/android"
  xmlns:app="http://schemas.android.com/apk/res-auto"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginBottom="11dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+ android:layout_width="match_parent"
+ android:layout_height="58dp"
+ android:layout_marginBottom="14dp"
+ android:gravity="center_vertical"
+ android:orientation="horizontal">
 
-                    <com.google.android.material.textfield.TextInputLayout
-                        style="@style/MMBazaarTextInput"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
-                        android:hint="Search anything..."
-                        app:startIconDrawable="@android:drawable/ic_menu_search">
+ <com.google.android.material.textfield.TextInputLayout
+  style="@style/MMBazaarTextInput"
+  android:layout_width="0dp"
+  android:layout_height="match_parent"
+  android:layout_weight="1"
+  android:background="@drawable/bg_dashboard_search_field"
+  android:hint="Search anything..."
+  android:paddingStart="5dp"
+  android:paddingEnd="5dp"
+  app:boxBackgroundMode="none"
+  app:startIconDrawable="@android:drawable/ic_menu_search"
+  app:startIconTint="#8BD3C7">
 
-                        <com.google.android.material.textfield.TextInputEditText
-                            android:id="@+id/etDashSearch"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:imeOptions="actionSearch"
-                            android:inputType="text"
-                            android:paddingTop="0dp"
-                            android:paddingBottom="0dp"
-                            android:textSize="14sp" />
-                    </com.google.android.material.textfield.TextInputLayout>
+  <com.google.android.material.textfield.TextInputEditText
+   android:id="@+id/etDashSearch"
+   android:layout_width="match_parent"
+   android:layout_height="match_parent"
+   android:imeOptions="actionSearch"
+   android:inputType="text"
+   android:paddingTop="0dp"
+   android:paddingBottom="0dp"
+   android:textColor="#FFFFFFFF"
+   android:textColorHint="#99C2D4E5"
+   android:textSize="14sp"/>
+ </com.google.android.material.textfield.TextInputLayout>
 
-                    <ImageView
-                        android:id="@+id/btnDashFilter"
-                        android:layout_width="42dp"
-                        android:layout_height="42dp"
-                        android:layout_marginStart="9dp"
-                        android:background="@drawable/bg_dashboard_filter"
-                        android:contentDescription="Filter"
-                        android:padding="11dp"
-                        android:src="@android:drawable/ic_menu_sort_by_size"
-                        app:tint="#FFFFFFFF" />
-                </LinearLayout>
+ <ImageView
+  android:id="@+id/btnDashFilter"
+  android:layout_width="50dp"
+  android:layout_height="50dp"
+  android:layout_marginStart="10dp"
+  android:background="@drawable/bg_dashboard_filter"
+  android:contentDescription="Filter"
+  android:padding="13dp"
+  android:src="@android:drawable/ic_menu_sort_by_size"
+  app:tint="#FFFFFFFF"/>
+</LinearLayout>
