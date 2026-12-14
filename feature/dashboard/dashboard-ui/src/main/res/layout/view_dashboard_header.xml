@@ -58,7 +58,7 @@
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="MM BAZAAR"
-                        android:textColor="#FFF5FAFF"
+                        android:textColor="#FFFFFFFF"
                         android:textSize="19sp"
                         android:textStyle="bold" />
                     <TextView
@@ -72,8 +72,8 @@
                         android:paddingTop="3dp"
                         android:paddingEnd="8dp"
                         android:paddingBottom="3dp"
-                        android:text="ADMIN"
-                        android:textColor="#FFBFEFE5"
+                        android:text="SUPER ADMIN"
+                        android:textColor="#FFE7DEFF"
                         android:textSize="9sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -85,7 +85,7 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="Welcome back, Admin"
-                    android:textColor="#FFD4DFEF"
+                    android:textColor="#FFEAE5F5"
                     android:textSize="12sp" />
             </LinearLayout>
             <FrameLayout

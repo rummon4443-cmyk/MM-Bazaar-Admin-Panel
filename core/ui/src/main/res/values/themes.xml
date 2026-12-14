@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.MMBazaarAdmin" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/palette_navy</item>
+        <item name="colorPrimary">@color/violet_primary</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.MMBazaar.Dialog</item>
         <item name="android:alertDialogTheme">@style/ThemeOverlay.MMBazaar.Dialog</item>
         <item name="colorOnPrimary">@color/palette_ivory</item>
-        <item name="colorPrimaryContainer">@color/palette_emerald</item>
+        <item name="colorPrimaryContainer">@color/violet_accent</item>
         <item name="colorOnPrimaryContainer">@color/palette_ivory</item>
-        <item name="colorSecondary">@color/palette_gold</item>
+        <item name="colorSecondary">@color/violet_accent</item>
         <item name="colorOnSecondary">@color/palette_charcoal</item>
         <item name="colorSecondaryContainer">@color/palette_mint</item>
         <item name="colorOnSecondaryContainer">@color/palette_navy</item>
-        <item name="colorTertiary">@color/palette_burgundy</item>
+        <item name="colorTertiary">@color/sky_accent</item>
         <item name="colorOnTertiary">@color/palette_ivory</item>
         <item name="colorSurface">@color/bg_card</item>
         <item name="colorOnSurface">@color/text_main</item>
@@ -20,7 +20,7 @@
         <item name="colorError">@color/palette_burgundy</item>
         <item name="android:fontFamily">sans</item>
         <item name="android:colorBackground">@color/bg_main</item>
-        <item name="android:statusBarColor">@color/palette_navy</item>
+        <item name="android:statusBarColor">@color/violet_primary</item>
         <item name="android:navigationBarColor">@android:color/white</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">true</item>
