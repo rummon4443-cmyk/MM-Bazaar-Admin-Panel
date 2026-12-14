@@ -2610,3 +2610,14 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Verification: pending CI for this branch. Runtime/device and visual screenshot QA remain pending. No APK was built.
 - Audit limitation: the repository code-search endpoint returned incomplete results for exact drawable-name searches; the move is limited to the three assets with direct Dashboard layout/fragment call sites in the inspected source set. CI is required before this change is considered verified.
 - Next: run the module verification workflow for this branch; if green, continue the Orders layout/resource ownership audit in a separate bounded stage.
+
+
+## 2026-12-14 — Orders and Catalog changes transferred directly to main
+
+- Applied the previously reviewed Orders UI ownership changes directly to `main`: `fragment_orders.xml` and `item_order.xml` now belong to `:feature:orders:orders-ui`; ViewBinding and feature resource/binding references are enabled in `OrdersFragment`.
+- Removed the old Orders layout copies from `:core:ui` after their feature-owned copies and Kotlin references were committed to main.
+- Applied the previously reviewed Catalog UI ownership changes directly to `main`: `fragment_products.xml`, `item_product.xml` and `dialog_product_form.xml` now belong to `:feature:catalog:catalog-ui`; ViewBinding and feature resource/binding references are enabled.
+- Removed the old Catalog layout copies from `:core:ui` after their feature-owned copies and Kotlin references were committed to main. Shared image viewer and shared visual assets remain in Core UI.
+- Changes were transferred from reviewed PR #45 and PR #46 file contents, not merged from side branches. Orders PR-head workflow #49211888509 passed; Catalog PR-head workflow #49211489504 passed. These runs verify the reviewed PR heads, not the final main commit.
+- **Fresh verification of the resulting main commit is pending.** Runtime/device/backend and visual screenshot QA remain pending. No APK was built.
+- PR #45 and PR #46 remain unmerged; side branches are not the source of truth. Close/retire them only after direct-main commits and verification are confirmed.
