@@ -289,7 +289,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
         lifecycleScope.launch {
             realtimeClient.disconnectRealtime()
             authViewModel.signOut()
-            startActivity(Intent(this@MainActivity, LoginActivity::class.java))
+            startActivity(Intent().setClassName(packageName, "com.mmbazaar.admin.ui.LoginActivity"))
             finish()
         }
     }

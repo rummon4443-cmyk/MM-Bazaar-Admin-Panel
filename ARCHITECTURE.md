@@ -72,3 +72,11 @@ Still tracked in `FEATURE_MIGRATION_STATUS.md`:
 - Compare all feature screens, grids, forms, dialogs and toast presentation against `docs/design/primary-ui-reference.png`.
 - Complete device/runtime, backend and visual QA after the nested module move; no source behavior or Supabase contracts were changed by the directory-only migration.
 - PR #43 was merged into `main` on 2026-12-13 (merge commit `d3e38c82abbccfeed5b0ebb9f3bb4ac9ebf2cb11`). Any follow-up code changes must use a new branch and PR.
+
+
+## App entry and authentication ownership
+
+- `:feature:splash:splash-ui` owns the launcher SplashActivity and splash layout. It hands off to Login through the `com.mmbazaar.admin.action.LOGIN` activity contract.
+- `:feature:auth:auth-ui` owns LoginActivity, its screen layout and AuthViewModel. It uses an explicit component-name handoff to the shell MainActivity to avoid an Auth -> Shell Gradle dependency.
+- `:feature:admin-shell-ui` owns MainActivity, shell navigation, section composition and logout orchestration. Logout hands off to the Auth Login Activity by explicit component name.
+- Shared palette, theme, drawable and feedback resources remain in `:core:ui` pending a dedicated design-system extraction.

@@ -15,7 +15,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.mmbazaar.admin.ui.auth.AuthViewModel
-import com.mmbazaar.admin.presentation.databinding.ActivityLoginBinding
+import com.mmbazaar.admin.feature.auth.ui.databinding.ActivityLoginBinding
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
 
@@ -123,7 +123,7 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun openMain(name: String, roleKey: String) {
-        startActivity(Intent(this, MainActivity::class.java).apply {
+        startActivity(Intent().setClassName(packageName, "com.mmbazaar.admin.ui.MainActivity").apply {
             putExtra("ADMIN_NAME", name)
             putExtra("ADMIN_ROLE", roleKey)
         })

@@ -2526,3 +2526,18 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Supabase, authentication, login flow, existing session/biometric behavior, business rules and backend contracts were not changed.
 - Verification for this extraction: pending CI after commit. No APK was built or packaged.
 - Next bounded stage: audit and extract Login UI into the Auth UI module while retaining its AuthViewModel, biometric flow, session verification and shell navigation handoff.
+
+
+## 2026-12-14 — Authentication screen ownership (stage 2)
+
+- Starting commit: `d5dba63eb96440875f7ef92216ca54102f9f3823`
+- Splash extraction verification: GitHub Actions Run #49208949869 completed successfully; all configured module tests and app compilation passed.
+- Moved `LoginActivity.kt` from `:feature:admin-shell-ui` into `:feature:auth:auth-ui`, retaining its existing package/class name so the installed component identity remains stable.
+- Moved `activity_login.xml` from `:core:ui` into `:feature:auth:auth-ui`; enabled ViewBinding in Auth UI and updated the generated binding import to the Auth UI namespace.
+- Added the Login Activity declaration and LOGIN action filter to the Auth UI library manifest. Removed the duplicate app-level Login declaration so manifest ownership follows the feature.
+- Kept AuthViewModel and AuthRepositoryProvider flow unchanged. Credential login, existing-session verification, biometric unlock, crash-report display, button states, feedback and admin role verification remain in the Auth feature.
+- Login now opens MainActivity using an explicit component-name handoff; shell logout similarly opens LoginActivity using an explicit component-name handoff. This avoids a compile-time Auth UI -> shell dependency and prevents a Gradle cycle.
+- Shared theme, color, drawable and AdminUtils resources remain in `:core:ui` because Splash/Login still use the shared visual system. No assets were duplicated or deleted.
+- No Supabase schema/RPC, authentication contract, role policy, business logic or database behavior was changed.
+- Verification for this stage: pending push-triggered GitHub Actions run. No APK was built.
+- Next stage: inspect and separate remaining feature-specific layouts/resources from `:core:ui` into their owning UI modules, then extract shared primitives into `:core:design-system` only after dependency/resource audit.
