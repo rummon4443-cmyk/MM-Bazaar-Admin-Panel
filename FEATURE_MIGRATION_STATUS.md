@@ -2768,3 +2768,11 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Recent Activity and Recent Expenses use recycled RecyclerView row holders and incremental client-side pages (10 activity rows / 5 expense rows). Existing backend contracts remain unchanged: Finance keeps its existing paged expense fetch and Operations keeps its latest-60 activity query.
 - No Supabase schema/RPC/RLS, authentication, business rules, financial calculations, navigation or backend payload contracts changed. No APK was built or packaged.
 - Verification: GitHub Actions Run #49223873635 (Run #181) completed successfully on commit `039b2589c3a58d7786e4a5eaee48b8eeefc75528`; all configured module unit tests and app compilation passed. This is source/test evidence only, not device/runtime/backend or visual screenshot QA. No APK was built.
+
+
+## 2026-12-14 — Dashboard glass header visual pass (stage 17; verification pending)
+
+- Reworked the existing DashboardHeaderView into a horizontal dark-glass header matching the supplied reference: circular brand mark, MM BAZAAR title with inline Admin badge, welcome line, circular Messages action with unread badge, and red-accent Logout action.
+- Preserved the existing header view IDs, DashboardFragment message/logout listeners, role label/name binding, unread badge updates and shimmer/animation target IDs.
+- Updated only the header layout and its presentation drawables. No API, Supabase, repository, ViewModel, data-flow, authorization or navigation logic was changed.
+- Bottom navigation extraction/styling and Dashboard section-card redesign are separate subsequent stages. Android CI/build and device screenshot comparison are pending; no APK was built.
