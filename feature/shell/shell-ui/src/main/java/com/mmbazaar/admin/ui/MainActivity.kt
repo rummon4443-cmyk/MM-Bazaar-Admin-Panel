@@ -26,7 +26,7 @@ import com.mmbazaar.admin.ui.products.ProductsFragment
 import com.mmbazaar.admin.ui.products.CategoryManagementFragment
 import com.mmbazaar.admin.ui.orders.RefundManagementFragment
 import com.mmbazaar.admin.ui.marketing.MarketingManagementFragment
-import com.mmbazaar.admin.ui.staff.OperationsListFragment
+import com.mmbazaar.admin.ui.operations.OperationsListFragment
 import com.mmbazaar.admin.ui.customers.CustomerListFragment
 import com.mmbazaar.admin.ui.finance.FinanceFragment
 import com.mmbazaar.admin.ui.supplier.SupplierListFragment
