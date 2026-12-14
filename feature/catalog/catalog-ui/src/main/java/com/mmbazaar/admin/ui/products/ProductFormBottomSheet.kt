@@ -17,9 +17,9 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.mmbazaar.admin.presentation.R
+import com.mmbazaar.admin.presentation.R as CoreR
 import com.mmbazaar.admin.data.model.Product
-import com.mmbazaar.admin.presentation.databinding.DialogProductFormBinding
+import com.mmbazaar.admin.feature.catalog.databinding.DialogProductFormBinding
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonNull
@@ -278,7 +278,7 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
                 textSize = 14f
                 setTextColor(android.graphics.Color.rgb(31, 41, 55))
                 setPadding(dp(12), dp(10), dp(12), dp(10))
-                background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.bg_login_field)
+                background = androidx.core.content.ContextCompat.getDrawable(requireContext(), CoreR.drawable.bg_login_field)
                 layoutParams = LinearLayout.LayoutParams(0, dp(54), 0.42f)
             }
             variantInputs[key] = et; row.addView(lbl); row.addView(et)
