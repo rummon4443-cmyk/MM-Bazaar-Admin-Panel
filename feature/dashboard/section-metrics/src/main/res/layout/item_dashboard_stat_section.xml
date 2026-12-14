@@ -74,7 +74,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="3dp"
             android:text="›"
-            android:textColor="#E51D2B44"
+            android:textColor="#FFFFFFFF"
             android:textSize="27sp" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
