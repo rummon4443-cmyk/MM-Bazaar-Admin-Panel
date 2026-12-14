@@ -14,13 +14,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.google.android.material.button.MaterialButton
-import com.mmbazaar.admin.presentation.R
 import com.mmbazaar.admin.data.model.*
-import com.mmbazaar.admin.presentation.databinding.FragmentListWithFabBinding
-import com.mmbazaar.admin.presentation.databinding.FragmentSettingsBinding
-import com.mmbazaar.admin.presentation.databinding.FragmentTogglesBinding
-import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
 import com.mmbazaar.admin.util.AdminUtils
+import com.mmbazaar.admin.ui.AdminNavigator
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -37,10 +33,10 @@ import kotlinx.serialization.json.doubleOrNull
 
 
 internal fun SupplierListFragment.openResellhatDashboard(supplierId: String) {
-        parentFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, com.mmbazaar.admin.ui.supplier.SupplierDashboardFragment.newInstance(supplierId))
-            .addToBackStack("resellhat-dashboard")
-            .commit()
+        (activity as? AdminNavigator)?.openSupplierDashboard(
+            supplierId,
+            "resellhat-dashboard"
+        )
     }
 
 internal fun SupplierListFragment.showResellhatResetConfirmation(s: Supplier) {

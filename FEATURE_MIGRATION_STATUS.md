@@ -18,6 +18,14 @@
 
 # Feature Migration Status
 
+## 2026-12-14 — Supplier-to-shell navigation boundary repair (stage 9)
+
+- CI after the Settings/Shell layout ownership changes exposed that SupplierManagementDialogs imported unused Settings ViewBinding classes and directly referenced the old Core UI `fragmentContainer` ID.
+- Removed stale cross-feature Settings binding imports and replaced the direct FragmentTransaction/container dependency with a new `AdminNavigator.openSupplierDashboard(supplierId, backStackName)` contract.
+- MainActivity implements the contract, applies the existing Dropship/Supplier role-access check, and opens the same SupplierDashboardFragment with the same back-stack name.
+- Supplier UI no longer depends on a shell-owned view ID or constructs a shell transaction. Existing supplier dashboard behavior and fragment identity are retained.
+- Verification pending for this exact main commit.
+
 ## 2026-12-14 — Shell message action layout ownership (stage 8)
 
 - Moved the custom `action_messages.xml` menu action layout from Core UI to Shell UI because it is referenced by the Shell-owned `top_admin_menu.xml` only.

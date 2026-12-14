@@ -30,6 +30,7 @@ import com.mmbazaar.admin.ui.staff.OperationsListFragment
 import com.mmbazaar.admin.ui.customers.CustomerListFragment
 import com.mmbazaar.admin.ui.finance.FinanceFragment
 import com.mmbazaar.admin.ui.supplier.SupplierListFragment
+import com.mmbazaar.admin.ui.supplier.SupplierDashboardFragment
 import com.mmbazaar.admin.ui.inventory.OwnInventoryFragment
 import com.mmbazaar.admin.ui.sections.SectionsFragment
 import com.mmbazaar.admin.ui.settings.SettingsFragment
@@ -227,6 +228,14 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
         if (!viewModel.isSectionAllowed("ownproducts")) return
         supportFragmentManager.beginTransaction()
             .replace(ShellR.id.fragmentContainer, ProductsFragment.newInstance(true))
+            .addToBackStack(backStackName)
+            .commit()
+    }
+
+    override fun openSupplierDashboard(supplierId: String, backStackName: String) {
+        if (!viewModel.isSectionAllowed("dropship")) return
+        supportFragmentManager.beginTransaction()
+            .replace(ShellR.id.fragmentContainer, SupplierDashboardFragment.newInstance(supplierId))
             .addToBackStack(backStackName)
             .commit()
     }
