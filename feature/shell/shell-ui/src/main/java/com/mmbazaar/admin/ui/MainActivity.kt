@@ -77,7 +77,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
         }
 
         // Bottom navigation. The center floating capsule selects the Dashboard item.
-        binding.bottomNav.setOnItemSelectedListener { item ->
+        binding.bottomNavHost.bottomNav.setOnItemSelectedListener { item ->
             val requiredFeature = when (item.itemId) {
                 ShellR.id.nav_orders -> "orders"
                 ShellR.id.nav_products -> "products"
@@ -111,24 +111,24 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             }
             true
         }
-        binding.navDashboardButton.setOnClickListener {
-            binding.bottomNav.selectedItemId = ShellR.id.nav_dash
+        binding.bottomNavHost.navDashboardButton.setOnClickListener {
+            binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_dash
         }
-        binding.navProductsButton.setOnClickListener {
-            binding.bottomNav.selectedItemId = ShellR.id.nav_products
+        binding.bottomNavHost.navProductsButton.setOnClickListener {
+            binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_products
         }
-        binding.navOrdersButton.setOnClickListener {
-            binding.bottomNav.selectedItemId = ShellR.id.nav_orders
+        binding.bottomNavHost.navOrdersButton.setOnClickListener {
+            binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_orders
         }
-        binding.navSectionsButton.setOnClickListener {
-            binding.bottomNav.selectedItemId = ShellR.id.nav_sections
+        binding.bottomNavHost.navSectionsButton.setOnClickListener {
+            binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_sections
         }
-        binding.navSettingsButton.setOnClickListener {
-            binding.bottomNav.selectedItemId = ShellR.id.nav_settings
+        binding.bottomNavHost.navSettingsButton.setOnClickListener {
+            binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_settings
         }
         // Always open on Dashboard when the activity is created.
         updateCustomNavSelection(ShellR.id.nav_dash)
-        binding.bottomNav.selectedItemId = ShellR.id.nav_dash
+        binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_dash
         Log.i("MMAdminStartup", "Initial Dashboard transaction requested")
         realtimeClient.connectRealtime(lifecycleScope) { }
         Log.i("MMAdminStartup", "Realtime transport started")
@@ -145,8 +145,8 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             override fun handleOnBackPressed() {
                 if (supportFragmentManager.backStackEntryCount > 0) {
                     supportFragmentManager.popBackStack()
-                } else if (binding.bottomNav.selectedItemId != ShellR.id.nav_dash) {
-                    binding.bottomNav.selectedItemId = ShellR.id.nav_dash
+                } else if (binding.bottomNavHost.bottomNav.selectedItemId != ShellR.id.nav_dash) {
+                    binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_dash
                 } else {
                     val now = System.currentTimeMillis()
                     if (now - lastBackTime < 2000) finish()
@@ -162,18 +162,18 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     private fun updateCustomNavSelection(selectedId: Int) {
         val gold = getColor(CoreR.color.palette_gold)
         val white = android.graphics.Color.WHITE
-        binding.navProductsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == ShellR.id.nav_products) gold else white)
-        binding.navProductsLabel.setTextColor(if (selectedId == ShellR.id.nav_products) gold else white)
-        binding.navOrdersIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == ShellR.id.nav_orders) gold else white)
-        binding.navOrdersLabel.setTextColor(if (selectedId == ShellR.id.nav_orders) gold else white)
-        binding.navSectionsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == ShellR.id.nav_sections) gold else white)
-        binding.navSectionsLabel.setTextColor(if (selectedId == ShellR.id.nav_sections) gold else white)
-        binding.navSettingsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == ShellR.id.nav_settings) gold else white)
-        binding.navSettingsLabel.setTextColor(if (selectedId == ShellR.id.nav_settings) gold else white)
+        binding.bottomNavHost.navProductsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == ShellR.id.nav_products) gold else white)
+        binding.bottomNavHost.navProductsLabel.setTextColor(if (selectedId == ShellR.id.nav_products) gold else white)
+        binding.bottomNavHost.navOrdersIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == ShellR.id.nav_orders) gold else white)
+        binding.bottomNavHost.navOrdersLabel.setTextColor(if (selectedId == ShellR.id.nav_orders) gold else white)
+        binding.bottomNavHost.navSectionsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == ShellR.id.nav_sections) gold else white)
+        binding.bottomNavHost.navSectionsLabel.setTextColor(if (selectedId == ShellR.id.nav_sections) gold else white)
+        binding.bottomNavHost.navSettingsIcon.imageTintList = android.content.res.ColorStateList.valueOf(if (selectedId == ShellR.id.nav_settings) gold else white)
+        binding.bottomNavHost.navSettingsLabel.setTextColor(if (selectedId == ShellR.id.nav_settings) gold else white)
     }
 
     private fun setupBottomNavCurvedShape() {
-        binding.bottomNav.setItemActiveIndicatorEnabled(false)
+        binding.bottomNavHost.bottomNav.setItemActiveIndicatorEnabled(false)
         val density = resources.displayMetrics.density
         val cornerRadiusPx = 26f * density
         val centerBumpHeightPx = 30f * density
@@ -187,11 +187,11 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             borderColor = getColor(CoreR.color.palette_gold),
             borderWidthPx = 1.2f * density
         )
-        binding.navSurface.background = navDrawable
+        binding.bottomNavHost.bottomNavHost.navSurface.background = navDrawable
 
-        binding.navSurface.post {
-            binding.navSurface.clipChildren = false
-            binding.navSurface.clipToPadding = false
+        binding.bottomNavHost.bottomNavHost.navSurface.post {
+            binding.bottomNavHost.bottomNavHost.navSurface.clipChildren = false
+            binding.bottomNavHost.bottomNavHost.navSurface.clipToPadding = false
         }
     }
 
