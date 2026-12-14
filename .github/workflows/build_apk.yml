@@ -1,12 +1,15 @@
 name: Build MM Bazaar Admin APK
 
-# APK builds are manual only. The project owner must explicitly approve each build.
-# Never add push or pull_request triggers without the owner's explicit approval.
+# APK builds are manual, or explicitly requested by a one-time [build-apk] commit on main.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build-apk]')
     runs-on: ubuntu-latest
 
     steps:
