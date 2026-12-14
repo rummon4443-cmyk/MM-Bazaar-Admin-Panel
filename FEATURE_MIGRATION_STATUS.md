@@ -2560,5 +2560,15 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Enabled ViewBinding in Dashboard UI. Updated `DashboardFragment` to use the feature-generated `DashboardR` and `FragmentDashboardBinding`; retained the shared `:core:ui` resource namespace as `CoreR` for the still-shared dashboard header drawable. Existing `ItemSimpleRowBinding` remains sourced from core UI because it is a generic shared row binding.
 - Preserved all XML content, IDs, include references, styling, animation behavior and screen interaction code. No Dashboard ViewModel, repository, Supabase/backend, finance calculation, navigation or access-control logic was changed.
 - Shared palette/theme/drawables and generic list-row layout remain in `:core:ui`; this is intentional until their cross-feature usage is audited and the shared design-system module is introduced.
-- Verification: pending push-triggered module verification. No APK build was run. Device screenshot/visual comparison remains outstanding.
-- Next bounded stage: wait for CI. If successful, map remaining Dashboard-only drawable references across all source/resource files before moving those assets; do not move shared palette/theme assets as part of this step.
+- Verification: GitHub Actions Run #49209870651 completed successfully on commit `c5e026195da8aa4981203d346866a54a45501625`; all configured module unit-test tasks and app compilation passed. This is compile/test evidence only, not device, backend or visual QA. No APK build was run. Device screenshot/visual comparison remains outstanding.
+- Next bounded stage: audit remaining Dashboard drawable/string/dimen/style references across source and resource files. Move only assets proven to be Dashboard-exclusive; keep shared palette/theme assets in `:core:ui` until the design-system extraction.
+
+
+## 2026-12-14 — Dashboard layout migration verification and resource audit (stage 3 follow-up)
+
+- Verified GitHub Actions Run #49209870651 for commit `c5e026195da8aa4981203d346866a54a45501625`: job `verify` completed successfully. All configured module unit-test tasks and app compilation passed.
+- This verification does not establish device installation, runtime/backend integration or visual screenshot correctness.
+- Began the post-migration resource ownership audit. The remaining shared UI resource tree contains Dashboard-named drawables (`bg_dashboard_filter`, `bg_dashboard_header`, `bg_dashboard_period`, `bg_stat_icon_round`) alongside shared navigation, login, shell and general visual assets. Resource ownership cannot be inferred from filenames alone; no drawable was moved in this audit pass because full call-site verification is still required.
+- Dashboard layout extraction remains verified at compile/test level. Existing shared header drawable and generic row binding are intentionally retained until every reference is mapped.
+- No Kotlin business logic, ViewModel/repository behavior, Supabase contracts, accounting formulas, access control or navigation behavior changed. No APK was built.
+- Next action: complete a repository-wide reference audit for the Dashboard-named assets and their transitive drawable/style references, then move only assets with exclusively Dashboard call sites. Continue with Orders resource ownership only after this bounded audit is documented and verified.
