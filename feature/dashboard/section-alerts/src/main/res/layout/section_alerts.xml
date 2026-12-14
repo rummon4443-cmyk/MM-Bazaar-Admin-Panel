@@ -1,25 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/cardSmartAlerts"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="13dp"
+    android:layout_marginBottom="14dp"
     app:cardBackgroundColor="#FFFFFFFF"
     app:cardCornerRadius="22dp"
-    app:cardElevation="5dp"
-    app:strokeColor="#FFE5EAF0"
+    app:cardElevation="4dp"
+    app:strokeColor="#FFE4EAF0"
     app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="16dp"
-        android:paddingTop="15dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="10dp">
+        android:padding="16dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -28,55 +24,92 @@
             android:orientation="horizontal">
 
             <TextView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_alert_header_icon"
+                android:gravity="center"
+                android:text="!"
+                android:textColor="#FFB4233A"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
-                android:text="SMART ALERTS"
-                android:textColor="#142B4A"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.07" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Smart Alerts"
+                    android:textColor="#FF142B4A"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Items that need your attention"
+                    android:textColor="#FF718096"
+                    android:textSize="11sp" />
+            </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="#FFFFF1E6"
+                android:background="@drawable/bg_alert_status"
                 android:paddingStart="9dp"
                 android:paddingTop="5dp"
                 android:paddingEnd="9dp"
                 android:paddingBottom="5dp"
-                android:text="NEEDS ATTENTION"
-                android:textColor="#A65316"
+                android:text="ACTION"
+                android:textColor="#FFA65316"
                 android:textSize="9sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.04" />
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Important updates that may need your action"
-            android:textColor="#718096"
-            android:textSize="11sp" />
-
-        <TextView
-            android:id="@+id/tvAlertPending"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:minHeight="48dp"
+            android:layout_marginTop="14dp"
             android:gravity="center_vertical"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:paddingTop="9dp"
-            android:paddingBottom="9dp"
-            android:text="🛒  Pending orders: 0"
-            android:textColor="#986000"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:orientation="horizontal"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp">
+
+            <TextView
+                android:id="@+id/tvAlertPending"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:text="Pending orders"
+                android:textColor="#FF34465A"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvAlertPendingCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_alert_count_amber"
+                android:minWidth="34dp"
+                android:gravity="center"
+                android:paddingStart="9dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="9dp"
+                android:paddingBottom="6dp"
+                android:text="0"
+                android:textColor="#FF986000"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <View
             android:id="@+id/dividerAlertPending"
@@ -84,23 +117,44 @@
             android:layout_height="1dp"
             android:background="#FFEAF0F5" />
 
-        <TextView
-            android:id="@+id/tvAlertLowStock"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:minHeight="48dp"
             android:gravity="center_vertical"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:paddingTop="9dp"
-            android:paddingBottom="9dp"
-            android:text="📦  Low-stock products: 0"
-            android:textColor="#087F6E"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:orientation="horizontal"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp">
+
+            <TextView
+                android:id="@+id/tvAlertLowStock"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:text="Low-stock products"
+                android:textColor="#FF34465A"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvAlertLowStockCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_alert_count_teal"
+                android:minWidth="34dp"
+                android:gravity="center"
+                android:paddingStart="9dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="9dp"
+                android:paddingBottom="6dp"
+                android:text="0"
+                android:textColor="#FF087F6E"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <View
             android:id="@+id/dividerAlertLowStock"
@@ -108,23 +162,42 @@
             android:layout_height="1dp"
             android:background="#FFEAF0F5" />
 
-        <TextView
-            android:id="@+id/tvAlertSupplierDue"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:minHeight="48dp"
             android:gravity="center_vertical"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:paddingTop="9dp"
-            android:paddingBottom="9dp"
-            android:text="🤝  Supplier due: ৳0"
-            android:textColor="#2563A6"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:orientation="horizontal"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp">
+
+            <TextView
+                android:id="@+id/tvAlertSupplierDue"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:text="Supplier due"
+                android:textColor="#FF34465A"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvAlertSupplierDueCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_alert_count_blue"
+                android:paddingStart="9dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="9dp"
+                android:paddingBottom="6dp"
+                android:text="৳0"
+                android:textColor="#FF2563A6"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <View
             android:id="@+id/dividerAlertSupplierDue"
@@ -132,22 +205,43 @@
             android:layout_height="1dp"
             android:background="#FFEAF0F5" />
 
-        <TextView
-            android:id="@+id/tvAlertBlocked"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:minHeight="48dp"
             android:gravity="center_vertical"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:paddingTop="9dp"
-            android:paddingBottom="9dp"
-            android:text="⛔  Blocked customers: 0"
-            android:textColor="#B4233A"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:orientation="horizontal"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp">
+
+            <TextView
+                android:id="@+id/tvAlertBlocked"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:text="Blocked customers"
+                android:textColor="#FF34465A"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvAlertBlockedCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_alert_count_red"
+                android:minWidth="34dp"
+                android:gravity="center"
+                android:paddingStart="9dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="9dp"
+                android:paddingBottom="6dp"
+                android:text="0"
+                android:textColor="#FFB4233A"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
