@@ -24,7 +24,7 @@
     <color name="text_muted">@color/palette_slate</color>
     <color name="status_success">@color/palette_emerald</color>
     <color name="status_danger">@color/palette_burgundy</color>
-    <color name="status_warning">@color/palette_gold</color>
+    <color name="status_warning">#FFFFB547</color>
     <color name="status_info">@color/palette_slate</color>
     <color name="status_pending">@color/palette_rose</color>
 
