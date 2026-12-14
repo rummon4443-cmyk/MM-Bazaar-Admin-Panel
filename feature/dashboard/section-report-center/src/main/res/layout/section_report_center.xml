@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/cardReportCenter"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="13dp"
+    android:layout_marginBottom="14dp"
     app:cardBackgroundColor="#FF102A49"
-    app:cardCornerRadius="22dp"
+    app:cardCornerRadius="23dp"
     app:cardElevation="6dp"
     app:strokeColor="#6655C9D2"
     app:strokeWidth="1dp">
@@ -15,62 +14,119 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingTop="16dp"
-        android:paddingEnd="14dp"
-        android:paddingBottom="16dp">
+        android:orientation="vertical"
+        android:padding="16dp">
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:paddingEnd="10dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
-                android:layout_width="match_parent"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_report_icon"
+                android:gravity="center"
+                android:text="▤"
+                android:textColor="#FF102A49"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="REPORT CENTER"
-                android:textColor="#FF8BD3C7"
-                android:textSize="10sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.1" />
+                android:layout_marginStart="11dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="REPORT CENTER"
+                    android:textColor="#FF8BD3C7"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.1" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="Export your business data"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="One spreadsheet with the latest dashboard, order, expense and inventory data."
+            android:textColor="#FFD1DFEA"
+            android:textSize="11sp"
+            android:lineSpacingExtra="2dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="13dp"
+            android:orientation="horizontal">
 
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:text="Your data, ready to export"
-                android:textColor="#FFFFFFFF"
-                android:textSize="16sp"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_report_data_chip"
+                android:gravity="center"
+                android:text="ORDERS"
+                android:textColor="#FFBDEBE2"
+                android:textSize="9sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
-                android:lineSpacingExtra="2dp"
-                android:text="Orders, expenses ও inventory-এর spreadsheet-ready CSV রিপোর্ট"
-                android:textColor="#FFD1DFEA"
-                android:textSize="11sp" />
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_report_data_chip"
+                android:gravity="center"
+                android:text="EXPENSES"
+                android:textColor="#FFBDEBE2"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_report_data_chip"
+                android:gravity="center"
+                android:text="INVENTORY"
+                android:textColor="#FFBDEBE2"
+                android:textSize="9sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnReportExport"
-            android:layout_width="wrap_content"
-            android:layout_height="46dp"
-            android:minWidth="104dp"
-            android:text="EXPORT CSV"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="14dp"
+            android:text="EXPORT CSV REPORT"
             android:textColor="#FF102A49"
-            android:textSize="10sp"
+            android:textSize="11sp"
             android:textStyle="bold"
             app:backgroundTint="#FF8BD3C7"
             app:cornerRadius="13dp"
             app:icon="@android:drawable/ic_menu_save"
             app:iconGravity="textStart"
-            app:iconPadding="5dp"
+            app:iconPadding="8dp"
             app:iconTint="#FF102A49" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
