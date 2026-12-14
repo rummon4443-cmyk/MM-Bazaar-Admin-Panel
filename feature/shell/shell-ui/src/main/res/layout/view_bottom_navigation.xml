@@ -211,5 +211,3 @@
             android:visibility="gone"
             app:menu="@menu/bottom_nav_menu" />
     </FrameLayout>
-
-</FrameLayout>
