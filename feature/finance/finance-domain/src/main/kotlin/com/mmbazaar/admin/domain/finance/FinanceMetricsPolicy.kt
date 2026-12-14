@@ -1,20 +1,12 @@
 package com.mmbazaar.admin.domain.finance
 
 import com.mmbazaar.admin.data.model.DashboardFinancialSummary
+import com.mmbazaar.admin.data.model.Order
 
 /**
  * Pure Finance projections. Server-ledger totals remain authoritative for supplier
  * settlement and profit; channel totals are customer-payable order attribution only.
  */
-data class FinanceOrderSourceRecord(
-    val source: String? = null,
-    val orderSource: String? = null,
-    val payableAmount: Double? = null,
-    val totalAmount: Double? = null,
-    val status: String = "",
-    val refundStatus: String? = null
-)
-
 data class FinanceSourceMetrics(
     val appOrders: Int = 0,
     val appSales: Double = 0.0,
@@ -49,7 +41,7 @@ object FinanceMetricsPolicy {
         due = summary.supplier_due.finiteOrZero()
     )
 
-    fun sourceMetrics(records: List<FinanceOrderSourceRecord>): FinanceSourceMetrics {
+    fun sourceMetrics(records: List<Order>): FinanceSourceMetrics {
         var appOrders = 0
         var appSales = 0.0
         var webOrders = 0
@@ -58,13 +50,13 @@ object FinanceMetricsPolicy {
         records.forEach { record ->
             val status = record.status.trim().lowercase()
             if (status !in setOf("delivered", "completed")) return@forEach
-            if (record.refundStatus.equals("approved", ignoreCase = true)) return@forEach
+            if (record.refund_status.equals("approved", ignoreCase = true)) return@forEach
 
-            val amount = (record.payableAmount?.takeIf { it.isFinite() }
-                ?: record.totalAmount?.takeIf { it.isFinite() }
+            val amount = (record.payable_amount.takeIf { it.isFinite() }
+                ?: record.total_amount.takeIf { it.isFinite() }
                 ?: 0.0).coerceAtLeast(0.0)
 
-            when (normalizeSource(record.source, record.orderSource)) {
+            when (normalizeSource(record.source, record.order_source)) {
                 OrderSource.WEB -> {
                     webOrders++
                     webSales += amount
