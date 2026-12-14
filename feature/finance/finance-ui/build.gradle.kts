@@ -2,10 +2,12 @@ plugins {
     id("com.android.library")
     id("org.jetbrains.kotlin.android")
 }
+
 android {
     namespace = "com.mmbazaar.admin.feature.finance"
     compileSdk = 35
     defaultConfig { minSdk = 24 }
+    buildFeatures { viewBinding = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -16,6 +18,7 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:model"))
     implementation(project(":feature:finance:finance-domain"))
+    implementation(project(":feature:supplier:supplier-domain"))
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
