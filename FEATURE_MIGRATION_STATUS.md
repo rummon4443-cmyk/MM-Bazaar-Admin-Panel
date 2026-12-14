@@ -18,6 +18,14 @@
 
 # Feature Migration Status
 
+## 2026-12-14 — Application-owned launcher and FileProvider resources (stage 14)
+
+- Moved the five density-specific `ic_launcher.png` assets from Core UI into the Android application module's matching `mipmap-*` resource folders.
+- Moved `file_paths.xml` into `:app` because the FileProvider is declared in the application manifest and its path configuration is application-owned.
+- The app manifest's existing `@mipmap/ic_launcher` and `@xml/file_paths` references remain unchanged; PNG bytes and XML contents are unchanged.
+- No provider authority, URI path, launcher icon artwork or user-facing behavior changed.
+- Verification pending for the current main commit.
+
 ## 2026-12-14 — Orders-owned status/count assets and shared Dashboard header icons (stage 13)
 
 - Moved `bg_order_count_pill.xml` and `bg_order_status_pill.xml` from Core UI into Orders UI because the Orders screen/card layouts own both resources.

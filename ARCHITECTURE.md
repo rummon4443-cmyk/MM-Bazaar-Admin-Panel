@@ -4,7 +4,7 @@ This document describes the current feature-first implementation. The detailed m
 
 ## Current Gradle modules
 
-- `:app`: application entry point and Application composition root.
+- `:app`: application entry point and Application composition root; owns the launcher mipmap assets and FileProvider path configuration.
 - `:core:model`: shared serializable models, roles, access policy and platform-independent policies.
 - `:core:data`: Supabase transport, authentication/session storage, cache and realtime client.
 - `:core:state`: shell-only `AdminSessionViewModel` for admin identity, role/access policy and global feedback. Feature lists, queries and commands must not be added here.
