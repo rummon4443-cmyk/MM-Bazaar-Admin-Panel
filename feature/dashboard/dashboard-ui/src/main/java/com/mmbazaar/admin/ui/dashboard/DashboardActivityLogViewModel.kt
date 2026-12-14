@@ -4,9 +4,9 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mmbazaar.admin.data.model.ActivityLog
-import com.mmbazaar.admin.data.remote.RealtimeTableEvents
 import com.mmbazaar.admin.domain.dashboard.DashboardRepository
 import com.mmbazaar.admin.domain.dashboard.DashboardRepositoryProvider
+import com.mmbazaar.admin.domain.dashboard.DashboardRealtimeEventsProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +21,8 @@ class DashboardActivityLogViewModel(app: Application) : AndroidViewModel(app) {
     private val repository: DashboardRepository =
         (app as? DashboardRepositoryProvider)?.dashboardRepository
             ?: error("Application must provide DashboardRepository")
+    private val refreshEvents = (app as? DashboardRealtimeEventsProvider)?.dashboardRealtimeEvents?.events
+        ?: error("Application must provide DashboardRealtimeEvents")
 
     private val _activityLogs = MutableStateFlow<List<ActivityLog>>(emptyList())
     val activityLogs: StateFlow<List<ActivityLog>> = _activityLogs.asStateFlow()
@@ -29,7 +31,7 @@ class DashboardActivityLogViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
-            RealtimeTableEvents.events
+            refreshEvents
                 .filter { it == "activity_logs" }
                 .collectLatest {
                     delay(200)

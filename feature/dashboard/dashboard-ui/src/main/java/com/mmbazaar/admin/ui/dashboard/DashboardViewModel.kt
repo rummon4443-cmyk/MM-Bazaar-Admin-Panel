@@ -12,8 +12,8 @@ import com.mmbazaar.admin.data.model.Expense
 import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.model.Supplier
-import com.mmbazaar.admin.data.remote.RealtimeTableEvents
 import com.mmbazaar.admin.domain.dashboard.DashboardRepositoryProvider
+import com.mmbazaar.admin.domain.dashboard.DashboardRealtimeEventsProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -33,6 +33,8 @@ import kotlinx.coroutines.flow.collectLatest
 class DashboardViewModel(app: Application) : AndroidViewModel(app) {
     private val dashboardRepository = (app as? DashboardRepositoryProvider)?.dashboardRepository
         ?: error("Application must provide DashboardRepository")
+    private val refreshEvents = (app as? DashboardRealtimeEventsProvider)?.dashboardRealtimeEvents?.events
+        ?: error("Application must provide DashboardRealtimeEvents")
 
     private val _orders = MutableStateFlow(dashboardRepository.readCachedOrders())
     val orders: StateFlow<List<Order>> = _orders.asStateFlow()
@@ -68,7 +70,7 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
-            RealtimeTableEvents.events
+            refreshEvents
                 .debounce(250)
                 .collectLatest { table ->
                     if (table in REFRESH_TABLES) refreshAll().join()

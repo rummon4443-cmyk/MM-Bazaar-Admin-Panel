@@ -70,7 +70,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 5. Move remaining management section/dialog presentation into clear feature-owned packages or Gradle modules where the dependency graph supports it. Avoid creating modules solely for cosmetic separation.
 6. Recheck module dependencies and imports after each extraction.
 7. Run the repository's manual **Verify MM Bazaar Admin Modules** workflow, resolve failures, and record the actual run result here.
-8. Only after successful verification and regression review should the PR be considered ready for review/merge.
+8. After successful verification and regression review, commit the completed work directly to `main` and record the exact commit/run result here.
 
 ## Compatibility and safety notes
 
@@ -78,7 +78,7 @@ Status is recorded by verifiable deliverables, not guessed percentages. A featur
 - The former `Legacy*Repository` adapters and monolithic `AdminRepository` have been removed from the active project graph. Preserve the feature-owned Supabase implementations as the source of truth.
 - `AdminSessionViewModel` is the shell-only owner for admin identity/role, access policy and feedback; it must not regain feature data state or repository orchestration.
 - Do not change database schema, Supabase RPC contracts, RLS behavior, order status semantics, supplier settlement formulas, serialized model field names or cache keys as incidental refactoring.
-- PR #43 was merged into `main` on 2026-12-13 (merge commit `d3e38c82abbccfeed5b0ebb9f3bb4ac9ebf2cb11`). Follow-up fixes on `main` must use a new reviewable branch/PR.
+- PR #43 was merged into `main` on 2026-12-13 (merge commit `d3e38c82abbccfeed5b0ebb9f3bb4ac9ebf2cb11`). Follow-up fixes and migration work must be committed directly to `main`; do not create a side branch or PR.
 - The regular APK workflow remains manual-only. The owner-requested one-time build Run #49206138110 completed successfully through a temporary workflow, which was removed from `main` after artifact upload.
 
 ## Completion reporting
@@ -97,7 +97,7 @@ feature/
   supplier/{supplier-ui,supplier-domain,supplier-data}/
   inventory/{inventory-ui,inventory-domain,inventory-data}/
   finance/{finance-ui,finance-domain,finance-data}/
-  customers/{customer-ui,customer-domain,customer-data}/
+  customer/{customer-ui,customer-domain,customer-data}/
   settings/{settings-ui,settings-domain,settings-data}/
   auth/{auth-ui,auth-domain,auth-data}/
   marketing/{marketing-ui,marketing-domain,marketing-data}/
@@ -2621,3 +2621,14 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Changes were transferred from reviewed PR #45 and PR #46 file contents, not merged from side branches. Orders PR-head workflow #49211888509 passed; Catalog PR-head workflow #49211489504 passed. These runs verify the reviewed PR heads, not the final main commit.
 - **Fresh verification of the resulting main commit is pending.** Runtime/device/backend and visual screenshot QA remain pending. No APK was built.
 - PR #45 and PR #46 remain unmerged; side branches are not the source of truth. Close/retire them only after direct-main commits and verification are confirmed.
+
+
+## 2026-12-14 — Dashboard realtime dependency inversion
+
+- Audited the actual nested Gradle dependency graph and found a remaining UI-to-data edge: `:feature:dashboard:dashboard-ui` depended directly on `:core:data` only to read the process-wide `RealtimeTableEvents` stream from DashboardViewModel and DashboardActivityLogViewModel.
+- Added a Dashboard-owned domain event contract (`DashboardRealtimeEvents` / provider) and wired the existing Core Data event stream to it in the application composition root. Dashboard UI now consumes the stable Dashboard domain contract and no longer imports the Core Data event bus.
+- Removed the direct `:core:data` dependency from Dashboard UI and added the coroutine Flow API dependency to Dashboard Domain. The existing event names, debounce behavior, refresh table set, refresh ownership, and repository calls are unchanged.
+- Updated architecture/status documentation to record the dependency inversion and correct the nested Gradle paths / main-only implementation instructions.
+- No Supabase schema, RPC, payload, RLS, serialization, cache, accounting, order-status, or navigation behavior was changed.
+- Verification for this commit: pending GitHub Actions module verification. Device/backend and visual QA remain pending. No APK packaging was requested or run.
+- Next audit: inspect every remaining UI/data and data-to-other-feature-data Gradle edge, then finish per-feature realtime, role-specific and edge-case checks before declaring the architecture complete.

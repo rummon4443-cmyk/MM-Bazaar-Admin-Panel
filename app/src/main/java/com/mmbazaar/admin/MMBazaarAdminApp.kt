@@ -4,6 +4,7 @@ import android.app.Application
 import android.util.Log
 import com.google.android.material.color.DynamicColors
 import com.mmbazaar.admin.data.remote.SupabaseClient
+import com.mmbazaar.admin.data.remote.RealtimeTableEvents
 import com.mmbazaar.admin.data.dashboard.FeatureDashboardRepository
 import com.mmbazaar.admin.domain.dashboard.DashboardRepository
 import com.mmbazaar.admin.data.auth.SupabaseAuthRepository
@@ -12,6 +13,8 @@ import com.mmbazaar.admin.domain.auth.AuthRepositoryProvider
 import com.mmbazaar.admin.domain.catalog.CatalogRepositoryProvider
 import com.mmbazaar.admin.domain.customer.CustomerRepositoryProvider
 import com.mmbazaar.admin.domain.dashboard.DashboardRepositoryProvider
+import com.mmbazaar.admin.domain.dashboard.DashboardRealtimeEvents
+import com.mmbazaar.admin.domain.dashboard.DashboardRealtimeEventsProvider
 import com.mmbazaar.admin.domain.finance.FinanceRepositoryProvider
 import com.mmbazaar.admin.domain.inventory.InventoryRepositoryProvider
 import com.mmbazaar.admin.domain.marketing.MarketingRepositoryProvider
@@ -45,6 +48,7 @@ class MMBazaarAdminApp : Application(),
     CatalogRepositoryProvider,
     CustomerRepositoryProvider,
     DashboardRepositoryProvider,
+    DashboardRealtimeEventsProvider,
     FinanceRepositoryProvider,
     InventoryRepositoryProvider,
     MarketingRepositoryProvider,
@@ -52,6 +56,12 @@ class MMBazaarAdminApp : Application(),
     OrdersRepositoryProvider,
     SettingsRepositoryProvider,
     SupplierRepositoryProvider {
+    override val dashboardRealtimeEvents: DashboardRealtimeEvents by lazy {
+        object : DashboardRealtimeEvents {
+            override val events = RealtimeTableEvents.events
+        }
+    }
+
     override val dashboardRepository: DashboardRepository by lazy {
         FeatureDashboardRepository(ordersRepository, catalogRepository, supplierRepository, customerRepository, financeRepository, operationsRepository)
     }

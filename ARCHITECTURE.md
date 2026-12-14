@@ -12,12 +12,12 @@ This document describes the current feature-first implementation. The detailed m
 - `:feature:admin-shell-ui`: MainActivity shell, navigation implementation and feature screen composition.\n- `:feature:splash:splash-ui`: independent launcher SplashActivity and splash layout/animation; launches Login through the in-app action contract.
 - `:feature:auth:auth-domain`, `:feature:auth:auth-data`, `:feature:auth:auth-ui`: authentication contract, Supabase implementation and LoginActivity/login-session UI.
 - `:feature:dashboard:dashboard-domain`, `:feature:dashboard:dashboard-data`, `:feature:dashboard:dashboard-ui`: dashboard read models, cross-feature aggregate composition and dashboard presentation; Dashboard screen/stat-card layouts are owned by Dashboard UI.
-- `:feature:orders-domain`, `:feature:orders-data`, `:feature:orders-ui`: order workflow contract, data implementation and order/refund screens; Orders UI owns the primary Orders list and order-card layouts.
-- `:feature:catalog-domain`, `:feature:catalog-data`, `:feature:catalog-ui`: product/category policies, data implementation and catalog screens; Catalog UI owns product list, product card and product form layouts, while the shared image viewer remains in Core UI.
-- `:feature:supplier-domain`, `:feature:supplier-data`, `:feature:supplier-ui`: supplier ledger/sync contracts, data implementation and supplier screens.
-- `:feature:finance-domain`, `:feature:finance-data`, `:feature:finance-ui`: expense and dashboard-finance contracts, data implementation and finance screen.
-- `:feature:customer-domain`, `:feature:customer-data`, `:feature:customer-ui`: customer/review/chat contracts, data implementation and customer screens.
-- `:feature:inventory-domain`, `:feature:inventory-data`, `:feature:inventory-ui`: own-inventory contracts, data implementation and inventory screen.
+- `:feature:orders:orders-domain`, `:feature:orders:orders-data`, `:feature:orders:orders-ui`: order workflow contract, data implementation and order/refund screens; Orders UI owns the primary Orders list and order-card layouts.
+- `:feature:catalog:catalog-domain`, `:feature:catalog:catalog-data`, `:feature:catalog:catalog-ui`: product/category policies, data implementation and catalog screens; Catalog UI owns product list, product card and product form layouts, while the shared image viewer remains in Core UI.
+- `:feature:supplier:supplier-domain`, `:feature:supplier:supplier-data`, `:feature:supplier:supplier-ui`: supplier ledger/sync contracts, data implementation and supplier screens.
+- `:feature:finance:finance-domain`, `:feature:finance:finance-data`, `:feature:finance:finance-ui`: expense and dashboard-finance contracts, data implementation and finance screen.
+- `:feature:customer:customer-domain`, `:feature:customer:customer-data`, `:feature:customer:customer-ui`: customer/review/chat contracts, data implementation and customer screens.
+- `:feature:inventory:inventory-domain`, `:feature:inventory:inventory-data`, `:feature:inventory:inventory-ui`: own-inventory contracts, data implementation and inventory screen.
 - `:feature:operations:operations-domain`, `:feature:operations:operations-data`, `:feature:operations:operations-ui`: staff/activity contracts, data implementation and operations screens.
 - `:feature:marketing:marketing-domain`, `:feature:marketing:marketing-data`, `:feature:marketing:marketing-ui`: banners/ads/coupons/bundles contracts, data implementation and marketing screens.
 - `:feature:settings:settings-domain`, `:feature:settings:settings-data`, `:feature:settings:settings-ui`: settings/control-center contracts, data implementation and settings screens.
@@ -42,7 +42,7 @@ feature:<name>-domain ──> platform-independent core model/policies
 
 Cross-feature collaboration must use exported domain contracts or stable shared contracts. A feature UI must not depend on another feature UI or data implementation. A feature data module must not depend on another feature's data implementation. The application composition root wires feature data implementations to repository provider contracts.
 
-Dashboard aggregation is composed in `:feature:dashboard-data` from the Orders, Catalog, Supplier, Customer, Finance and Operations domain APIs. Dashboard is a read-only projection: financial formulas and ledger rules remain owned by Finance/Supplier/Inventory domain/data implementations.
+Dashboard aggregation is composed in `:feature:dashboard:dashboard-data` from the Orders, Catalog, Supplier, Customer, Finance and Operations domain APIs. Dashboard is a read-only projection: financial formulas and ledger rules remain owned by Finance/Supplier/Inventory domain/data implementations.
 
 ## Ownership boundaries
 
@@ -50,7 +50,7 @@ Dashboard aggregation is composed in `:feature:dashboard-data` from the Orders, 
 - Each feature ViewModel owns its feature state, filters, refresh/query orchestration and commands.
 - `AdminNavigator` is the feature-to-shell navigation contract. MainActivity implements it, owns destination creation, applies access checks and performs cross-feature navigation handoffs.
 - `AdminToast` is the shared Snackbar-based feedback component. Feature ViewModels emit message/error pairs; screens must forward both values.
-- Realtime transport lifecycle is owned by MainActivity. Feature ViewModels refresh only the data relevant to their own repositories in response to their supported events.
+- Realtime transport lifecycle and table-event publication are owned by `:core:data` and MainActivity. Features consume stable event contracts exposed through their own domain API; feature UI modules do not import the core data implementation.
 
 ## Compatibility and safety rules
 
