@@ -1,7 +1,7 @@
 name: Verify MM Bazaar Admin Modules
 
 # Verification only: this workflow never assembles or uploads an APK.
-# It is manual-only and does not run on push or pull_request.
+# Runs on main pushes, pull requests targeting main, and manual dispatch.
 on:
   workflow_dispatch:
   push:
