@@ -58,7 +58,7 @@
                             android:textStyle="bold"
                             android:maxLines="1" />
                     </LinearLayout>
-                </eightbitlab.com.blurview.BlurView>
+                </FrameLayout>
 
                 <FrameLayout
                     android:id="@+id/navOrdersButton"
@@ -181,7 +181,7 @@
                 android:textColor="#FF8BD3C7"
                 android:textSize="9sp"
                 android:textStyle="bold" />
-        </FrameLayout>
+        </eightbitlab.com.blurview.BlurView>
 
         <FrameLayout
             android:id="@+id/navDashboardButton"
