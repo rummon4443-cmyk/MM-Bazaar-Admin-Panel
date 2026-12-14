@@ -83,7 +83,9 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
                 selectedOrderIds.clear()
                 selectedOrderIds.addAll(ids)
                 updateSelectionUi()
-            }
+            },
+            sourceLabel = ordersViewModel::orderSourceLabel,
+            supplierStatusLabel = ordersViewModel::supplierStatusLabel
         )
 
         binding.rvOrders.layoutManager = LinearLayoutManager(requireContext())
@@ -141,6 +143,14 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
             }
         }
 
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                ordersViewModel.supplierFulfillment.collect { states ->
+                    adapter.setSupplierFulfillmentStates(states)
+                }
+            }
+        }
+
         binding.chipGroupOrderFilter.setOnCheckedStateChangeListener { _, ids ->
             ordersViewModel.orderStatusFilter.value = when (ids.firstOrNull()) {
                 OrdersR.id.chipOrdPending -> "pending"
@@ -177,6 +187,7 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
                     val todayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
                     binding.tvOrdersTodayStat.text = "আজ: ${allOrders.count { it.created_at.startsWith(todayKey) }} অর্ডার"
                     selectedOrderIds.retainAll(ordersViewModel.orders.value.map { it.id }.toSet())
+                    ordersViewModel.refreshSupplierFulfillment(orders.map { it.id })
                     renderVisibleOrders(orders)
                     adapter.setSelectedIds(selectedOrderIds)
                     updateSelectionUi()
@@ -824,11 +835,24 @@ class OrderAdapter(
     private val onCourierClick: (Order) -> Unit,
     private val onSupplierWaClick: (Order) -> Unit,
     private val onImageClick: (String) -> Unit,
-    private val onSelectionChanged: (Set<String>) -> Unit
+    private val onSelectionChanged: (Set<String>) -> Unit,
+    private val sourceLabel: (Order) -> String,
+    private val supplierStatusLabel: (String) -> String
 ) : ListAdapter<Order, OrderAdapter.VH>(Diff) {
 
     private val selectedIds = linkedSetOf<String>()
-    fun setSelectedIds(ids: Set<String>) { selectedIds.clear(); selectedIds.addAll(ids); notifyDataSetChanged() }
+    private var supplierStates: Map<String, SupplierFulfillmentUiState> = emptyMap()
+
+    fun setSelectedIds(ids: Set<String>) {
+        selectedIds.clear()
+        selectedIds.addAll(ids)
+        notifyDataSetChanged()
+    }
+
+    fun setSupplierFulfillmentStates(states: Map<String, SupplierFulfillmentUiState>) {
+        supplierStates = states
+        notifyDataSetChanged()
+    }
 
     inner class VH(val b: ItemOrderBinding) : RecyclerView.ViewHolder(b.root)
     override fun onCreateViewHolder(p: ViewGroup, t: Int) = VH(ItemOrderBinding.inflate(LayoutInflater.from(p.context), p, false))
@@ -843,6 +867,21 @@ class OrderAdapter(
                 onSelectionChanged(selectedIds.toSet())
             }
             tvOrderIdAmount.text = "#${o.id.take(8).uppercase()}"
+            tvOrderSource.text = "Source: ${sourceLabel(o)}"
+            val supplierState = supplierStates[o.id]
+            val supplierStatus = when {
+                supplierState == null || supplierState.isLoading -> "যাচাই হচ্ছে"
+                supplierState.error != null -> "লোড হয়নি"
+                else -> supplierStatusLabel(supplierState.status)
+            }
+            tvSupplierStatus.text = "Supplier: $supplierStatus"
+            tvSupplierSync.text = when {
+                supplierState == null || supplierState.isLoading -> "Supplier sync: অপেক্ষমাণ"
+                supplierState.error != null -> "Supplier sync: ব্যর্থ"
+                supplierState.status == "not_applicable" -> "Supplier sync: প্রযোজ্য নয়"
+                supplierState.updatedAt.isBlank() -> "Supplier sync: এখনো রেকর্ড নেই"
+                else -> "Supplier sync: ${supplierState.updatedAt.take(16).replace('T', ' ')}"
+            }
             tvOrderStatus.text = when (o.status.lowercase()) {
                 "pending" -> "পেন্ডিং"
                 "confirmed" -> "কনফার্মড"
