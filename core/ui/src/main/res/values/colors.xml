@@ -84,4 +84,5 @@
     <color name="mint_accent">#FF18A874</color>
     <color name="sky_accent">#FF38A8E8</color>
     <color name="amber_accent">#FFFFB547</color>
+    <color name="border_subtle">#FFE7E1F5</color>
 </resources>
