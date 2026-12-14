@@ -12,6 +12,7 @@ import com.mmbazaar.admin.domain.finance.FinanceRepositoryProvider
 import com.mmbazaar.admin.domain.finance.FinanceSourceMetrics
 import com.mmbazaar.admin.domain.finance.SupplierLedgerMetrics
 import com.mmbazaar.admin.domain.supplier.SupplierRepositoryProvider
+import com.mmbazaar.admin.domain.orders.OrdersRepositoryProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -39,6 +40,10 @@ class FinanceViewModel(app: Application) : AndroidViewModel(app) {
         (app as? FinanceRepositoryProvider)?.financeRepository
             ?: error("Application must provide FinanceRepository")
 
+    private val ordersRepository =
+        (app as? OrdersRepositoryProvider)?.ordersRepository
+            ?: error("Application must provide OrdersRepository")
+
     private val supplierRepository =
         (app as? SupplierRepositoryProvider)?.supplierRepository
 
@@ -64,7 +69,7 @@ class FinanceViewModel(app: Application) : AndroidViewModel(app) {
         _metrics.value = _metrics.value.copy(isLoading = true, error = null)
         coroutineScope {
             val summaryRequest = async { safeFetch { repository.fetchDashboardFinancialSummary() } }
-            val sourceRequest = async { safeFetch { repository.fetchOrderSourceRecords() } }
+            val sourceRequest = async { safeFetch { ordersRepository.fetchOrders() } }
             val syncRequest = supplierRepository?.let {
                 async { safeFetch { it.fetchResellhatSyncRuns().firstOrNull() } }
             }
