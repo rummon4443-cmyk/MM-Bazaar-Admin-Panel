@@ -8,7 +8,7 @@
     app:cardBackgroundColor="#FFFFFFFF"
     app:cardCornerRadius="16dp"
     app:cardElevation="3dp"
-    app:strokeColor="#FFE7E1F5"
+    app:strokeColor="@color/border_subtle"
     app:strokeWidth="1dp">
 
     <LinearLayout
