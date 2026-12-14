@@ -52,7 +52,7 @@
                 android:ellipsize="end"
                 android:maxLines="2"
                 android:text="Total Sales"
-                android:textColor="#FF77758B"
+                android:textColor="#FF475569"
                 android:textSize="11sp"
                 android:textStyle="normal" />
 
@@ -64,7 +64,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="৳0"
-                android:textColor="#FF201A35"
+                android:textColor="#FF1E293B"
                 android:textSize="18sp"
                 android:textStyle="bold" />
         </LinearLayout>
