@@ -2795,3 +2795,15 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Preserved the existing header view IDs, DashboardFragment message/logout listeners, role label/name binding, unread badge updates and shimmer/animation target IDs.
 - Updated only the header layout and its presentation drawables. No API, Supabase, repository, ViewModel, data-flow, authorization or navigation logic was changed.
 - Bottom navigation extraction/styling and Dashboard section-card redesign are separate subsequent stages. Android CI/build and device screenshot comparison are pending; no APK was built.
+
+
+## 2026-12-14 — Architecture audit baseline (phase 1)
+
+- Confirmed target branch `main` at starting commit `3767a111eba365af5aaa3739ab4ecaf6ad09c5e5`. The repository tree contains 148 Kotlin source files, 57 Gradle build/settings files, 136 XML resources and 13 Kotlin unit-test files.
+- ViewModel inventory found feature ViewModels for Auth, Catalog, Customer, Dashboard, Finance, Inventory, Marketing, Operations, Orders, Settings and Supplier; Shell session state remains in Core State. Dashboard has its main ViewModel, activity-log ViewModel and 15 section ViewModel source files. Full lifecycle/state/command ownership tracing remains in progress.
+- Core UI resource inventory confirms shared palette/theme/style, generic row/list layouts, product image viewer, Dashboard/Shell message and logout assets, unread badge and invoice watermark remain. Previous feature-owned resource moves are retained. Full per-resource XML/Kotlin call-site mapping is still required before further moves.
+- Inspected the Gradle settings and representative app/core/feature build scripts. The intended layering is visible, with Shell acting as feature UI host and app as composition root. Cross-domain contract edges include Inventory -> Catalog, Marketing -> Catalog/Settings and Settings -> multiple feature domains. Complete transitive cycle detection and all remaining build-script inspection are still pending; compile success is not proof of a clean graph.
+- Test inventory currently contains 13 Kotlin test files across app, Core Model, Catalog, Customer, Dashboard, Finance, Inventory, Orders and Supplier. Auth, Marketing, Operations, Settings, Shell, Splash, Core Data and several UI/data layers have no dedicated test file in the tree inventory; targeted tests should be added where there is testable logic.
+- Latest pre-audit main commit `3767a111eba365af5aaa3739ab4ecaf6ad09c5e5` had GitHub Actions Run #49244123538 completed successfully. This is configured module/unit-test and compile evidence only.
+- Role/permission and realtime coverage, authorized live Supabase integration, and physical-device UI/navigation/screenshot QA remain unverified. These require test identities/backend access and an Android runtime; no credentials or device access were assumed. No APK was built.
+- This phase changes documentation only. Next bounded phase: complete ViewModel ownership tracing and add missing focused tests without changing existing API, schema, business rules or navigation behavior.
