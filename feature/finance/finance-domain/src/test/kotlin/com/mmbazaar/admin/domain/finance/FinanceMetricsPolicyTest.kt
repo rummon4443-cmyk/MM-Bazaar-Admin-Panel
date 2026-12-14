@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.domain.finance
 
 import com.mmbazaar.admin.data.model.DashboardFinancialSummary
+import com.mmbazaar.admin.data.model.Order
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -45,12 +46,12 @@ class FinanceMetricsPolicyTest {
     fun separatesAppAndWebCustomerPayableTotalsAndExcludesRefundedOrders() {
         val metrics = FinanceMetricsPolicy.sourceMetrics(
             listOf(
-                FinanceOrderSourceRecord("app", null, 500.0, 520.0, "delivered"),
-                FinanceOrderSourceRecord("website", null, 800.0, 820.0, "completed"),
-                FinanceOrderSourceRecord(null, "browser", 200.0, 220.0, "delivered"),
-                FinanceOrderSourceRecord("app", null, 900.0, 900.0, "cancelled"),
-                FinanceOrderSourceRecord("web", null, 1000.0, 1000.0, "delivered", "approved"),
-                FinanceOrderSourceRecord(null, null, 150.0, 150.0, "delivered")
+                Order(source = "app", payable_amount = 500.0, total_amount = 520.0, status = "delivered"),
+                Order(source = "website", payable_amount = 800.0, total_amount = 820.0, status = "completed"),
+                Order(source = null, order_source = "browser", payable_amount = 200.0, total_amount = 220.0, status = "delivered"),
+                Order(source = "app", payable_amount = 900.0, total_amount = 900.0, status = "cancelled"),
+                Order(source = "web", payable_amount = 1000.0, total_amount = 1000.0, status = "delivered", refund_status = "approved"),
+                Order(status = "delivered", payable_amount = 150.0, total_amount = 150.0)
             )
         )
 
@@ -64,8 +65,8 @@ class FinanceMetricsPolicyTest {
     fun prefersPayableAmountAndUsesTotalAmountOnlyWhenPayableIsMissing() {
         val metrics = FinanceMetricsPolicy.sourceMetrics(
             listOf(
-                FinanceOrderSourceRecord("app", null, 0.0, 300.0, "delivered"),
-                FinanceOrderSourceRecord("web", null, null, 450.0, "delivered")
+                Order(source = "app", payable_amount = 0.0, total_amount = 300.0, status = "delivered"),
+                Order(source = "web", total_amount = 450.0, status = "delivered")
             )
         )
 
