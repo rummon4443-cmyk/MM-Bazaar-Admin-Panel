@@ -1,70 +1,258 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView
- xmlns:android="http://schemas.android.com/apk/res/android"
- xmlns:app="http://schemas.android.com/apk/res-auto"
-                    android:id="@+id/cardExecutive"
-                    android:layout_width="match_parent"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardExecutive"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="15dp"
+    app:cardBackgroundColor="#FF102943"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="7dp"
+    app:strokeColor="#555DE8D0"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_executive_header"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="15dp"
+            android:paddingTop="13dp"
+            android:paddingEnd="15dp"
+            android:paddingBottom="13dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="13dp"
-                    app:cardBackgroundColor="#FFFFFFFF"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="3dp"
-                    app:strokeColor="@color/border_subtle"
-                    app:strokeWidth="1dp">
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="14dp">
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="▣  EXECUTIVE OVERVIEW"
-                            android:textColor="@color/text_main"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                        <GridLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:columnCount="2"
-                            android:rowCount="2"
-                            android:layout_marginTop="8dp">
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_columnWeight="1"
-                                android:orientation="vertical"
-                                android:padding="7dp">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Orders today" android:textColor="@color/text_muted" android:textSize="11sp" />
-                                <TextView android:id="@+id/tvExecOrders" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="@color/text_main" android:textSize="21sp" android:textStyle="bold" />
-                            </LinearLayout>
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_columnWeight="1"
-                                android:orientation="vertical"
-                                android:padding="7dp">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Revenue today" android:textColor="@color/text_muted" android:textSize="11sp" />
-                                <TextView android:id="@+id/tvExecRevenue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="৳0" android:textColor="#087F6E" android:textSize="21sp" android:textStyle="bold" />
-                            </LinearLayout>
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_columnWeight="1"
-                                android:orientation="vertical"
-                                android:padding="7dp">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Average order value" android:textColor="@color/text_muted" android:textSize="11sp" />
-                                <TextView android:id="@+id/tvExecAverage" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="৳0" android:textColor="#526174" android:textSize="18sp" android:textStyle="bold" />
-                            </LinearLayout>
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_columnWeight="1"
-                                android:orientation="vertical"
-                                android:padding="7dp">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Revenue this month" android:textColor="@color/text_muted" android:textSize="11sp" />
-                                <TextView android:id="@+id/tvExecMonth" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="৳0" android:textColor="#986000" android:textSize="18sp" android:textStyle="bold" />
-                            </LinearLayout>
-                        </GridLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+                    android:letterSpacing="0.15"
+                    android:text="BUSINESS AT A GLANCE"
+                    android:textColor="#FF8BD3C7"
+                    android:textSize="9sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Executive Overview"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="19sp"
+                    android:fontFamily="sans-serif"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Your daily business performance"
+                    android:textColor="#FFD5E4F0"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_executive_live_badge"
+                android:paddingStart="10dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="6dp"
+                android:text="●  TODAY"
+                android:textColor="#FFE8FFFA"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <GridLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:columnCount="2"
+            android:rowCount="3"
+            android:useDefaultMargins="false">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:background="@drawable/bg_executive_metric_tile"
+                android:orientation="vertical"
+                android:minHeight="82dp"
+                android:padding="12dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ORDERS TODAY"
+                    android:textColor="#FFB6C9DA"
+                    android:textSize="9sp"
+                    android:letterSpacing="0.08"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tvExecOrders"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="0"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="23sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:background="@drawable/bg_executive_metric_tile"
+                android:orientation="vertical"
+                android:minHeight="82dp"
+                android:padding="12dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="REVENUE TODAY"
+                    android:textColor="#FFB6C9DA"
+                    android:textSize="9sp"
+                    android:letterSpacing="0.08"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tvExecRevenue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="৳0"
+                    android:textColor="#FF8BD3C7"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:background="@drawable/bg_executive_metric_tile"
+                android:orientation="vertical"
+                android:minHeight="82dp"
+                android:padding="12dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="AVERAGE ORDER VALUE"
+                    android:textColor="#FFB6C9DA"
+                    android:textSize="9sp"
+                    android:letterSpacing="0.04"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tvExecAverage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="৳0"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:background="@drawable/bg_executive_metric_tile"
+                android:orientation="vertical"
+                android:minHeight="82dp"
+                android:padding="12dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="REVENUE THIS MONTH"
+                    android:textColor="#FFB6C9DA"
+                    android:textSize="9sp"
+                    android:letterSpacing="0.04"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tvExecMonth"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="৳0"
+                    android:textColor="#FFFFD18A"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:background="@drawable/bg_executive_metric_tile"
+                android:orientation="vertical"
+                android:minHeight="82dp"
+                android:padding="12dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="DELIVERED TODAY"
+                    android:textColor="#FFB6C9DA"
+                    android:textSize="9sp"
+                    android:letterSpacing="0.05"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tvExecDelivered"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="0"
+                    android:textColor="#FF8BD3C7"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:background="@drawable/bg_executive_metric_tile"
+                android:orientation="vertical"
+                android:minHeight="82dp"
+                android:padding="12dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="PROCESSING TODAY"
+                    android:textColor="#FFB6C9DA"
+                    android:textSize="9sp"
+                    android:letterSpacing="0.04"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/tvExecProcessing"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="0"
+                    android:textColor="#FFFFD18A"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </GridLayout>
+
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
