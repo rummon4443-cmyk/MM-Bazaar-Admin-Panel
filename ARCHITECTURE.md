@@ -60,7 +60,7 @@ Dashboard aggregation is composed in `:feature:dashboard-data` from the Orders, 
 4. Do not reintroduce the monolithic `AdminViewModel`, `AdminRepository`, global feature repository owner, compatibility adapters or generic management screen ownership.
 5. Keep UI-to-data and cross-feature implementation dependencies out of the Gradle graph.
 6. Keep the APK workflow manual-only. The module verification workflow compiles the app and runs available unit tests; it does not authorize APK packaging.
-7. Do not build/package/publish an APK or merge the Draft PR without explicit project-owner authorization.
+7. Trigger APK packaging or merge follow-up PRs only with explicit project-owner authorization. PR #43 has already been merged.
 
 ## Verification and remaining work
 
