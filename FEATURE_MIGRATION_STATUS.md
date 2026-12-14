@@ -2749,3 +2749,11 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - GitHub Actions Run #49214185840 (Run #155), workflow `Verify MM Bazaar Admin Modules`, completed with conclusion `success`; its `verify` job and the combined module unit-test/app compile step both passed.
 - Corrected the architecture document's literal newline typo and replaced its stale pre-migration verification note with the exact verified main commit/run.
 - Remaining work is unchanged: complete the full feature Gradle dependency audit; verify per-feature realtime, role-specific and edge-case behavior; run device/backend/navigation and visual QA. The successful workflow does not prove those runtime properties. No APK was built.
+
+
+## 2026-12-14 — Dashboard header component isolation
+
+- Extracted the existing animated dashboard header into a dedicated `DashboardHeaderView` custom view backed by a ConstraintLayout root.
+- Preserved the existing header artwork, IDs, 118dp height, message badge, logout action, and animation behavior; DashboardFragment now accesses header elements through the component boundary.
+- This is the first bounded step of the requested Dashboard modularization. Root ConcatAdapter migration, independent section loading/state, and paginated activity/expense lists remain pending.
+- No APK was built. CI verification is pending for this commit.

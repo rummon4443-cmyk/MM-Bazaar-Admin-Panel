@@ -71,9 +71,9 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentDashboardBinding.bind(view)
         runDashboardSafely("header setup") {
-            binding.headerCard.setBackgroundResource(DashboardR.drawable.bg_dashboard_header)
-            binding.tvAdminBadge.text = "♛  ${navigator?.adminRoleLabel ?: "Admin"}"
-            binding.tvWelcomeAdmin.text = "Welcome back, ${navigator?.adminDisplayName ?: "Admin"}"
+            binding.dashboardHeader.headerCard.setBackgroundResource(DashboardR.drawable.bg_dashboard_header)
+            binding.dashboardHeader.tvAdminBadge.text = "♛  ${navigator?.adminRoleLabel ?: "Admin"}"
+            binding.dashboardHeader.tvWelcomeAdmin.text = "Welcome back, ${navigator?.adminDisplayName ?: "Admin"}"
             startHeaderAnimations()
         }
         runDashboardSafely("stat cards") { setupStatCards() }
@@ -95,10 +95,10 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             activityLogViewModel.ensureActivityLogsLoaded()
         }
 
-        binding.btnHeaderMessages.setOnClickListener {
+        binding.dashboardHeader.btnHeaderMessages.setOnClickListener {
             navigator?.openMessages()
         }
-        binding.btnHeaderLogout.setOnClickListener {
+        binding.dashboardHeader.btnHeaderLogout.setOnClickListener {
             navigator?.doLogout()
         }
 
@@ -244,9 +244,9 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 dashboardViewModel.chats.collect { threads ->
                     val unread = threads.count { it.unread_for_admin }
-                    binding.tvMessagesBadge.text =
+                    binding.dashboardHeader.tvMessagesBadge.text =
                         if (unread > 99) "99+" else unread.toString()
-                    binding.tvMessagesBadge.visibility =
+                    binding.dashboardHeader.tvMessagesBadge.visibility =
                         if (unread > 0) View.VISIBLE else View.GONE
                 }
             }
@@ -267,14 +267,14 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     private fun startHeaderAnimations() {
         val b = binding
 
-        b.viewHeaderGlass.post {
+        b.dashboardHeader.viewHeaderGlass.post {
             if (_binding !== b) return@post
 
             val shimmer = ObjectAnimator.ofFloat(
-                b.viewHeaderGlass,
+                b.dashboardHeader.viewHeaderGlass,
                 View.TRANSLATION_X,
-                -b.viewHeaderGlass.width.toFloat(),
-                (b.headerCard.width + b.viewHeaderGlass.width).toFloat()
+                -b.dashboardHeader.viewHeaderGlass.width.toFloat(),
+                (b.dashboardHeader.headerCard.width + b.dashboardHeader.viewHeaderGlass.width).toFloat()
             ).apply {
                 duration = 3200L
                 repeatCount = ObjectAnimator.INFINITE
@@ -286,7 +286,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
 
         listOf(View.SCALE_X, View.SCALE_Y).forEach { property ->
             val pulse = ObjectAnimator.ofFloat(
-                b.headerLogoFrame, property, 1f, 1.055f, 1f
+                b.dashboardHeader.headerLogoFrame, property, 1f, 1.055f, 1f
             ).apply {
                 duration = 2600L
                 repeatCount = ObjectAnimator.INFINITE
@@ -297,7 +297,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         }
 
         val logoFloat = ObjectAnimator.ofFloat(
-            b.headerLogoFrame, View.TRANSLATION_Y, 0f, -3f, 0f
+            b.dashboardHeader.headerLogoFrame, View.TRANSLATION_Y, 0f, -3f, 0f
         ).apply {
             duration = 2200L
             repeatCount = ObjectAnimator.INFINITE
@@ -307,7 +307,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         logoFloat.start()
 
         val logoRotation = ObjectAnimator.ofFloat(
-            b.headerLogoFrame, View.ROTATION_Y, 0f, 9f, 0f, -5f, 0f
+            b.dashboardHeader.headerLogoFrame, View.ROTATION_Y, 0f, 9f, 0f, -5f, 0f
         ).apply {
             duration = 4200L
             repeatCount = ObjectAnimator.INFINITE
@@ -316,16 +316,16 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         headerAnimators.add(logoRotation)
         logoRotation.start()
 
-        b.headerCard.alpha = 0.82f
-        b.headerCard.translationY = -14f
-        b.headerCard.animate()
+        b.dashboardHeader.headerCard.alpha = 0.82f
+        b.dashboardHeader.headerCard.translationY = -14f
+        b.dashboardHeader.headerCard.animate()
             .alpha(1f)
             .translationY(0f)
             .setDuration(600L)
             .setInterpolator(AccelerateDecelerateInterpolator())
             .start()
 
-        listOf(b.btnHeaderMessages, b.btnHeaderLogout).forEachIndexed { index, button ->
+        listOf(b.dashboardHeader.btnHeaderMessages, b.dashboardHeader.btnHeaderLogout).forEachIndexed { index, button ->
             button.alpha = 0f
             button.scaleX = 0.82f
             button.scaleY = 0.82f
@@ -945,7 +945,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         val oldBinding = _binding
         headerAnimators.forEach { animator -> runCatching { animator.cancel() } }
         headerAnimators.clear()
-        oldBinding?.headerCard?.animate()?.cancel()
+        oldBinding?.dashboardHeader?.headerCard?.animate()?.cancel()
         _binding = null
         super.onDestroyView()
     }
