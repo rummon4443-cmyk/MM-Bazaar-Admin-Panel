@@ -27,7 +27,6 @@ import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.google.android.material.button.MaterialButton
 import com.mmbazaar.admin.feature.dashboard.R as DashboardR
-import com.mmbazaar.admin.presentation.R as CoreR
 import com.mmbazaar.admin.data.model.Expense
 import com.mmbazaar.admin.data.customer.CustomerInsightsMapper
 import com.mmbazaar.admin.data.inventory.InventorySummaryMapper
@@ -73,7 +72,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentDashboardBinding.bind(view)
         runDashboardSafely("header setup") {
-            binding.headerCard.setBackgroundResource(CoreR.drawable.bg_dashboard_header)
+            binding.headerCard.setBackgroundResource(DashboardR.drawable.bg_dashboard_header)
             binding.tvAdminBadge.text = "♛  ${viewModel.adminRole.value.label}"
             startHeaderAnimations()
         }
