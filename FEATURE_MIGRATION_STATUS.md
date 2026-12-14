@@ -32,7 +32,7 @@
 - Enabled ViewBinding for Settings UI and updated SettingsFragment, TogglesFragment and SettingsControlCenter resource/binding imports to the Settings UI namespace.
 - Retained `ItemSimpleRowBinding` from Core UI because it is a reusable generic row, and retained `FragmentListWithFabBinding` in Core UI because it is not Settings-exclusive.
 - Preserved XML contents, IDs, control definitions, click handlers, settings state ownership, persistence behavior and backend contracts.
-- Verification pending for this exact commit. Runtime/device and settings interaction QA remain pending.
+- The first Settings layout extraction verification (Run #49216052167 / Run #160) exposed two stale, unused imports of Settings ViewBinding classes in Marketing UI. Those imports are removed in the current follow-up; the actual settings UI now owns the generated bindings. Re-run verification on the corrected main commit. Runtime/device and settings interaction QA remain pending.
 
 ## 2026-12-14 — Catalog image viewer ownership (stage 5)
 
