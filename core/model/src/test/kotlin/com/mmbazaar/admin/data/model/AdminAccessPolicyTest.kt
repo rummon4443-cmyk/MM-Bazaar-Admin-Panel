@@ -30,6 +30,17 @@ class AdminAccessPolicyTest {
     }
 
     @Test
+    fun financeAndOwnInventoryAccessFollowRolePolicy() {
+        assertTrue(AdminAccessPolicy.isAllowed(AdminRole.ADMIN, "finance"))
+        assertTrue(AdminAccessPolicy.isAllowed(AdminRole.MANAGER, "finance"))
+        assertFalse(AdminAccessPolicy.isAllowed(AdminRole.ORDER_MANAGER, "finance"))
+        assertFalse(AdminAccessPolicy.isAllowed(AdminRole.PRODUCT_MANAGER, "finance"))
+
+        assertFalse(AdminAccessPolicy.isAllowed(AdminRole.ORDER_MANAGER, "ownproducts"))
+        assertTrue(AdminAccessPolicy.isAllowed(AdminRole.PRODUCT_MANAGER, "ownproducts"))
+    }
+
+    @Test
     fun productManagerOnlyGetsProductRelatedFeatures() {
         listOf("dropship", "ownproducts", "products", "bundles", "categories", "banners", "ads", "coupons")
             .forEach { assertTrue("$it should be available", AdminAccessPolicy.isAllowed(AdminRole.PRODUCT_MANAGER, it)) }
