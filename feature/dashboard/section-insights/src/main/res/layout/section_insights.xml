@@ -6,7 +6,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="13dp"
-                    app:cardBackgroundColor="#E51D2B44"
+                    app:cardBackgroundColor="#FFFFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="2dp"
                     app:strokeColor="#E7C79F"
@@ -20,7 +20,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="✦  BUSINESS INSIGHT"
-                            android:textColor="#1B304B"
+                            android:textColor="#FF3B1D9E"
                             android:textSize="12sp"
                             android:textStyle="bold"
                             android:letterSpacing="0.06" />
