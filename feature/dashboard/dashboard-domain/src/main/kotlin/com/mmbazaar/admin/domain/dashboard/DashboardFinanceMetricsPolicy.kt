@@ -1,4 +1,4 @@
-package com.mmbazaar.admin.data.model
+package com.mmbazaar.admin.domain.dashboard
 
 /** Presentation-only ratio. Finance remains the owner of all ledger and profit calculations. */
 object DashboardFinanceMetricsPolicy {

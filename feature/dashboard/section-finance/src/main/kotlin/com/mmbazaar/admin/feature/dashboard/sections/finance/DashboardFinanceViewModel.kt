@@ -1,7 +1,7 @@
 package com.mmbazaar.admin.feature.dashboard.sections.finance
 
 import com.mmbazaar.admin.data.model.DashboardStats
-import com.mmbazaar.admin.data.model.DashboardFinanceMetricsPolicy
+import com.mmbazaar.admin.domain.dashboard.DashboardFinanceMetricsPolicy
 import java.util.Locale
 
 import androidx.lifecycle.ViewModel

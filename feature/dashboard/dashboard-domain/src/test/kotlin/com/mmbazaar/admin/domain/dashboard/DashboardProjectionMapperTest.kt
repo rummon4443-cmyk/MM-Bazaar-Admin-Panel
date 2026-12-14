@@ -1,4 +1,7 @@
-package com.mmbazaar.admin.data.model
+package com.mmbazaar.admin.domain.dashboard
+
+import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.data.model.Product
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

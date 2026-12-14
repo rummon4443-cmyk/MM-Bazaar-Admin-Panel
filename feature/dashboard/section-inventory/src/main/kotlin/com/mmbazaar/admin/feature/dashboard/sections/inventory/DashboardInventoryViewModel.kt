@@ -1,7 +1,7 @@
 package com.mmbazaar.admin.feature.dashboard.sections.inventory
 
 import com.mmbazaar.admin.data.model.Product
-import com.mmbazaar.admin.data.model.DashboardInventorySummaryMapper
+import com.mmbazaar.admin.domain.dashboard.DashboardInventorySummaryMapper
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow

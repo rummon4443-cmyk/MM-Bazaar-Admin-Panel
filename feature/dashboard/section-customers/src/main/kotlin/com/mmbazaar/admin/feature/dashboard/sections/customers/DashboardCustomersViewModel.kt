@@ -1,7 +1,7 @@
 package com.mmbazaar.admin.feature.dashboard.sections.customers
 
 import com.mmbazaar.admin.data.model.Order
-import com.mmbazaar.admin.data.model.DashboardCustomerInsightsMapper
+import com.mmbazaar.admin.domain.dashboard.DashboardCustomerInsightsMapper
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
