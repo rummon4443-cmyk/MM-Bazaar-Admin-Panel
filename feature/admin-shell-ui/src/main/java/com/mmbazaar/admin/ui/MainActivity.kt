@@ -70,6 +70,16 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
 
         // Bottom navigation. The center floating capsule selects the Dashboard item.
         binding.bottomNav.setOnItemSelectedListener { item ->
+            val requiredFeature = when (item.itemId) {
+                R.id.nav_orders -> "orders"
+                R.id.nav_products -> "products"
+                R.id.nav_settings -> "settings"
+                else -> null
+            }
+            if (requiredFeature != null && !viewModel.isSectionAllowed(requiredFeature)) {
+                AdminUtils.showFeedback(binding.root, "এই সেকশন ব্যবহারের অনুমতি আপনার নেই", true)
+                return@setOnItemSelectedListener false
+            }
             updateCustomNavSelection(item.itemId)
             supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
             val frag = when (item.itemId) {
@@ -213,6 +223,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     }
 
     override fun openOwnProducts(backStackName: String) {
+        if (!viewModel.isSectionAllowed("ownproducts")) return
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragmentContainer, ProductsFragment.newInstance(true))
             .addToBackStack(backStackName)
@@ -220,6 +231,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     }
 
     override fun openFinance(backStackName: String) {
+        if (!viewModel.isSectionAllowed("finance")) return
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragmentContainer, FinanceFragment())
             .addToBackStack(backStackName)
@@ -256,6 +268,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     }
 
     private fun openLocalSection(fragment: androidx.fragment.app.Fragment, key: String) {
+        if (!viewModel.isSectionAllowed(key)) return
         supportFragmentManager.beginTransaction()
             .setReorderingAllowed(true)
             .replace(R.id.fragmentContainer, fragment)
