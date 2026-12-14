@@ -42,7 +42,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="7dp"
-            android:background="#14216B50"
+            android:background="#1A18A874"
             android:paddingHorizontal="9dp"
             android:paddingVertical="4dp"
             android:text="নিজস্ব স্টক"
