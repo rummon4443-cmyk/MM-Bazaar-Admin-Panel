@@ -94,6 +94,11 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
         val listPadding = dp(3)
         binding.rvOrders.setPadding(listPadding, listPadding, listPadding, listPadding)
         binding.rvOrders.adapter = adapter
+        binding.rvOrders.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                refreshVisibleSupplierStates()
+            }
+        })
 
         val refreshOrders: () -> Unit = {
             lifecycleScope.launch {
@@ -187,13 +192,25 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
                     val todayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
                     binding.tvOrdersTodayStat.text = "আজ: ${allOrders.count { it.created_at.startsWith(todayKey) }} অর্ডার"
                     selectedOrderIds.retainAll(ordersViewModel.orders.value.map { it.id }.toSet())
-                    ordersViewModel.refreshSupplierFulfillment(orders.map { it.id })
                     renderVisibleOrders(orders)
+                    binding.rvOrders.post { refreshVisibleSupplierStates() }
                     adapter.setSelectedIds(selectedOrderIds)
                     updateSelectionUi()
                 }
             }
         }
+    }
+
+    private fun refreshVisibleSupplierStates() {
+        if (_binding == null) return
+        val layoutManager = binding.rvOrders.layoutManager as? LinearLayoutManager ?: return
+        val first = layoutManager.findFirstVisibleItemPosition()
+        val last = layoutManager.findLastVisibleItemPosition()
+        if (first == RecyclerView.NO_POSITION || last < first) return
+        val visibleIds = currentVisibleOrders
+            .subList(first.coerceAtMost(currentVisibleOrders.lastIndex), (last + 1).coerceAtMost(currentVisibleOrders.size))
+            .map { it.id }
+        ordersViewModel.refreshSupplierFulfillment(visibleIds)
     }
 
     private fun renderVisibleOrders(source: List<Order> = ordersViewModel.filteredOrders.value) {
