@@ -43,7 +43,7 @@ feature:<name>-domain ──> platform-independent core model/policies
 
 Cross-feature collaboration must use exported domain contracts or stable shared contracts. A feature UI must not depend on another feature UI or data implementation. A feature data module must not depend on another feature's data implementation. The application composition root wires feature data implementations to repository provider contracts.
 
-Dashboard Data depends only on its own `DashboardDataSources` contract. `MMBazaarAdminApp` adapts Orders, Catalog, Supplier, Customer, Finance and Operations repository contracts to that source boundary at the application composition root. Dashboard remains a read-only projection; authoritative financial formulas and ledger rules remain owned by Finance/Supplier/Inventory. Dashboard UI does not depend on `:core:state` or any other feature domain; shell identity, authorization, feedback and navigation are exposed through `AdminNavigator`.
+Dashboard Data depends only on its own `DashboardDataSources` contract. `MMBazaarAdminApp` adapts Orders, Catalog, Supplier, Customer, Finance and Operations repository contracts to that source boundary at the application composition root. Dashboard remains a read-only projection; authoritative financial formulas and ledger rules remain owned by Finance/Supplier/Inventory. Dashboard UI does not depend on `:core:state` or any other feature domain; shell identity, authorization, feedback and navigation are exposed through `AdminNavigator`. Dashboard-only inventory/customer summaries and expense-rate display ratios are pure Dashboard Domain projections, covered by unit tests; Finance remains authoritative for ledger and profit figures.
 
 ## Ownership boundaries
 

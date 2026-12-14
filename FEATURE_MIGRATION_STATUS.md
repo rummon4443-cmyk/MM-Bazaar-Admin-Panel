@@ -18,13 +18,13 @@
 
 # Feature Migration Status
 
-## 2026-12-14 — Dashboard feature independence (implementation submitted; CI pending)
+## 2026-12-14 — Dashboard feature independence (CI fix submitted; verification pending)
 
 - Removed Dashboard UI's direct dependency on `:core:state`; Dashboard no longer obtains shell identity, role, access checks or global feedback through `AdminSessionViewModel`. The shell exposes those operations through `AdminNavigator` and remains the authorization/navigation owner.
 - Removed Dashboard UI's direct dependencies on Customer, Finance and Inventory domain modules. Dashboard-only customer insights, inventory summaries and expense-rate display calculations now live in Dashboard Domain with unit tests; authoritative finance/accounting figures remain supplied by Finance.
 - Replaced Dashboard Data's six cross-feature domain Gradle dependencies with Dashboard-owned `DashboardDataSources`. `MMBazaarAdminApp` adapts the owning feature repositories to this contract at the composition root; Dashboard Data now depends only on Dashboard Domain and Core Model.
 - Preserved dashboard repository calls, realtime table stream, refresh debounce, metrics, export, navigation destinations, shell access checks and backend contracts. No Supabase schema/RPC or financial calculation ownership changed.
-- Verification for the implementation commit: pending GitHub Actions module verification. Device/runtime/backend and visual QA remain outstanding. No APK was built.
+- The first verification run (#176) caught missing Dashboard projection mapper source files and missing UI imports. Added the Dashboard-owned inventory/customer/expense-rate projection implementations and focused unit tests, and wired the UI imports. This follow-up commit is awaiting GitHub Actions module verification. Device/runtime/backend and visual QA remain outstanding. No APK was built.
 
 
 ## 2026-12-14 — Shared invoice watermark ownership correction (stage 16)
