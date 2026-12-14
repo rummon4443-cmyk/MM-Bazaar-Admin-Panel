@@ -6,10 +6,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="13dp"
-                    app:cardBackgroundColor="#EAF4FF"
+                    app:cardBackgroundColor="#E51D2B44"
                     app:cardCornerRadius="17dp"
                     app:cardElevation="3dp"
-                    app:strokeColor="#9CC5EC"
+                    app:strokeColor="#526B86"
                     app:strokeWidth="1dp">
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -20,7 +20,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="▣  EXECUTIVE OVERVIEW"
-                            android:textColor="#174A78"
+                            android:textColor="#E2ECF8"
                             android:textSize="12sp"
                             android:textStyle="bold" />
                         <GridLayout
@@ -35,8 +35,8 @@
                                 android:layout_columnWeight="1"
                                 android:orientation="vertical"
                                 android:padding="7dp">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Orders today" android:textColor="#53718B" android:textSize="11sp" />
-                                <TextView android:id="@+id/tvExecOrders" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="#174A78" android:textSize="21sp" android:textStyle="bold" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Orders today" android:textColor="#A9BBD1" android:textSize="11sp" />
+                                <TextView android:id="@+id/tvExecOrders" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:textColor="#E2ECF8" android:textSize="21sp" android:textStyle="bold" />
                             </LinearLayout>
                             <LinearLayout
                                 android:layout_width="0dp"
@@ -44,7 +44,7 @@
                                 android:layout_columnWeight="1"
                                 android:orientation="vertical"
                                 android:padding="7dp">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Revenue today" android:textColor="#53718B" android:textSize="11sp" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Revenue today" android:textColor="#A9BBD1" android:textSize="11sp" />
                                 <TextView android:id="@+id/tvExecRevenue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="৳0" android:textColor="#16734D" android:textSize="21sp" android:textStyle="bold" />
                             </LinearLayout>
                             <LinearLayout
@@ -53,7 +53,7 @@
                                 android:layout_columnWeight="1"
                                 android:orientation="vertical"
                                 android:padding="7dp">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Average order value" android:textColor="#53718B" android:textSize="11sp" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Average order value" android:textColor="#A9BBD1" android:textSize="11sp" />
                                 <TextView android:id="@+id/tvExecAverage" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="৳0" android:textColor="#6A4A9A" android:textSize="18sp" android:textStyle="bold" />
                             </LinearLayout>
                             <LinearLayout
@@ -62,7 +62,7 @@
                                 android:layout_columnWeight="1"
                                 android:orientation="vertical"
                                 android:padding="7dp">
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Revenue this month" android:textColor="#53718B" android:textSize="11sp" />
+                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Revenue this month" android:textColor="#A9BBD1" android:textSize="11sp" />
                                 <TextView android:id="@+id/tvExecMonth" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="৳0" android:textColor="#9A5B16" android:textSize="18sp" android:textStyle="bold" />
                             </LinearLayout>
                         </GridLayout>
