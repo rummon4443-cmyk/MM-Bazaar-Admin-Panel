@@ -44,7 +44,6 @@ class DashboardSectionViews(private val roots: List<View>) {
     val tvExecDelivered: android.widget.TextView get() = requireView(android.widget.TextView::class.java, ExecutiveR.id.tvExecDelivered)
     val tvExecProcessing: android.widget.TextView get() = requireView(android.widget.TextView::class.java, ExecutiveR.id.tvExecProcessing)
     val tvIntelFinance: android.widget.TextView get() = requireView(android.widget.TextView::class.java, DashboardR.id.tvIntelFinance)
-    val tvIntelOtherCosts: android.widget.TextView get() = requireView(android.widget.TextView::class.java, DashboardR.id.tvIntelOtherCosts)
     val tvIntelInventory: android.widget.TextView get() = requireView(android.widget.TextView::class.java, DashboardR.id.tvIntelInventory)
     val tvIntelCustomers: android.widget.TextView get() = requireView(android.widget.TextView::class.java, DashboardR.id.tvIntelCustomers)
     val tvIntelInsight: android.widget.TextView get() = requireView(android.widget.TextView::class.java, DashboardR.id.tvIntelInsight)
