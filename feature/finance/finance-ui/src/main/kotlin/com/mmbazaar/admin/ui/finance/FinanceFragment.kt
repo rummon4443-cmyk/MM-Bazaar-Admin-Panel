@@ -108,7 +108,7 @@ class FinanceFragment : Fragment(FinanceR.layout.fragment_finance) {
         append("\nব্যবসার অন্যান্য খরচ: ৳${money(state.otherExpenses)} • মোট বিক্রি: ৳${money(state.totalSales)} • নেট লাভ: ৳${money(state.netProfit)}")
         append("\nঅন্যান্য খরচ / বিক্রি: ${String.format(Locale.US, "%.1f", state.expenseRatePercent)}%")
         append("\nApp: ${source.appOrders} অর্ডার • ৳${money(source.appSales)}")
-        append("   |   Web: ${source.webOrders} অর্ডার • ৳${money(source.webSales)}")
+        append("   |   Web customer-payable: ${source.webOrders} অর্ডার • ৳${money(source.webSales)}")
         append("\nসাপ্লায়ার সিঙ্ক: ${state.supplierSyncStatus}")
         if (state.supplierSyncAt.isNotBlank()) append(" • ${state.supplierSyncAt.take(16).replace('T', ' ')}")
         if (state.supplierSyncMessage.isNotBlank()) append("\n${state.supplierSyncMessage}")
