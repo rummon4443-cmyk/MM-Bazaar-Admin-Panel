@@ -19,9 +19,9 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
             app:cardBackgroundColor="@color/palette_navy"
-            app:cardCornerRadius="22dp"
+            app:cardCornerRadius="16dp"
             app:cardElevation="2dp"
-            app:strokeColor="#66D4AF63"
+            app:strokeColor="#66FFFFFF"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -68,7 +68,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:textColor="#D6DFEA"
+                        android:textColor="#FFEAE5F5"
                         android:textSize="12sp" />
                 </LinearLayout>
 
@@ -111,7 +111,7 @@
             app:cardBackgroundColor="@color/bg_card"
             app:cardCornerRadius="16dp"
             app:cardElevation="1dp"
-            app:strokeColor="#1F9A8060"
+            app:strokeColor="#1F4F2CC9"
             app:strokeWidth="1dp">
 
             <TextView
