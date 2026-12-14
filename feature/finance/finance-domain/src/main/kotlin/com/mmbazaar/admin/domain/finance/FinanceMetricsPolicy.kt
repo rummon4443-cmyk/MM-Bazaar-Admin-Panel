@@ -52,9 +52,9 @@ object FinanceMetricsPolicy {
             if (status !in setOf("delivered", "completed")) return@forEach
             if (record.refund_status.equals("approved", ignoreCase = true)) return@forEach
 
-            val amount = (record.payable_amount.takeIf { it.isFinite() }
-                ?: record.total_amount.takeIf { it.isFinite() }
-                ?: 0.0).coerceAtLeast(0.0)
+            // payable_amount is the customer's final charge; total_amount may include
+            // pre-discount values and must not silently inflate channel sales.
+            val amount = record.payable_amount.takeIf { it.isFinite() }?.coerceAtLeast(0.0) ?: 0.0
 
             when (normalizeSource(record.source, record.order_source)) {
                 OrderSource.WEB -> {
