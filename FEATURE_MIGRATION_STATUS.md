@@ -2539,5 +2539,16 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Login now opens MainActivity using an explicit component-name handoff; shell logout similarly opens LoginActivity using an explicit component-name handoff. This avoids a compile-time Auth UI -> shell dependency and prevents a Gradle cycle.
 - Shared theme, color, drawable and AdminUtils resources remain in `:core:ui` because Splash/Login still use the shared visual system. No assets were duplicated or deleted.
 - No Supabase schema/RPC, authentication contract, role policy, business logic or database behavior was changed.
-- Verification for this stage: pending push-triggered GitHub Actions run. No APK was built.
+- Verification: GitHub Actions Run #49209275110 completed successfully on commit `cd4fb938c5aadac0795ced25db881e2a5ae1b846`; all configured module unit-test tasks and app compilation passed. No APK was built.
 - Next stage: inspect and separate remaining feature-specific layouts/resources from `:core:ui` into their owning UI modules, then extract shared primitives into `:core:design-system` only after dependency/resource audit.
+
+
+## 2026-12-14 — Login extraction verification and resource ownership audit
+
+- Login extraction commit: `cd4fb938c5aadac0795ced25db881e2a5ae1b846`.
+- Verification: GitHub Actions Run #49209275110 completed successfully. The configured module unit-test tasks and app compilation passed. This is compile/test evidence only; it is not device, backend or visual QA.
+- Resource audit started after successful verification. `:core:ui` still contains a mix of shared visual resources and feature/shell layouts. Identified layout ownership candidates include Dashboard (`fragment_dashboard`, `item_dashboard_stat`), Orders (`fragment_orders`, `item_order`), Catalog (`fragment_products`, `item_product`, product dialogs), Settings (`fragment_settings`, `fragment_toggles`, `section_settings_control_center`), and Shell (`activity_main`, `fragment_sections`, navigation menus). Generic row/list layouts and palette/theme assets require call-site checks before moving.
+- Dashboard currently imports generated resources and ViewBinding from `:core:ui`; it also uses shared `item_simple_row` binding and shared drawable/style resources. Therefore, resource moves must include the matching binding/R imports, ViewBinding enablement, transitive dependency checks and drawable ownership audit. No resources were moved in this audit step.
+- Architecture documentation corrected to reflect that LoginActivity now belongs to Auth UI; the next UI ownership stage is remaining feature-specific resources and shared design-system separation.
+- No source code, resource files, Supabase contracts, authentication behavior or business logic changed in this documentation/audit step. No APK build was started.
+- Next bounded stage: extract the Dashboard-owned layout resources after completing the exact XML/drawable/string/style reference map, then run module verification before touching another feature.
