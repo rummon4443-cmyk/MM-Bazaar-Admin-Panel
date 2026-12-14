@@ -79,6 +79,7 @@
             android:textStyle="bold" />
 
         <View
+            android:id="@+id/dividerAlertPending"
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="#FFEAF0F5" />
@@ -102,6 +103,7 @@
             android:textStyle="bold" />
 
         <View
+            android:id="@+id/dividerAlertLowStock"
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="#FFEAF0F5" />
@@ -125,6 +127,7 @@
             android:textStyle="bold" />
 
         <View
+            android:id="@+id/dividerAlertSupplierDue"
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="#FFEAF0F5" />
