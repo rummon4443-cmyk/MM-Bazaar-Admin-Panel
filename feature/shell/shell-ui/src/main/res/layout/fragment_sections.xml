@@ -59,7 +59,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="আপনার স্টোরের প্রতিটি গুরুত্বপূর্ণ অংশ এক জায়গায়"
-                    android:textColor="#FFEAE5F5"
+                    android:textColor="#FFD9E6F0"
                     android:textSize="12sp" />
 
                 <TextView
