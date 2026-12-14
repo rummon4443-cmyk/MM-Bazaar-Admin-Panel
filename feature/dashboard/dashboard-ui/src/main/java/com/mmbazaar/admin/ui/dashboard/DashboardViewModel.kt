@@ -30,8 +30,6 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
     val users: StateFlow<List<AppUser>> = _users.asStateFlow()
     private val _chats = MutableStateFlow<List<ChatThread>>(emptyList())
     val chats: StateFlow<List<ChatThread>> = _chats.asStateFlow()
-    private val _expenses = MutableStateFlow<List<Expense>>(emptyList())
-    val expenses: StateFlow<List<Expense>> = _expenses.asStateFlow()
     private val _finance = MutableStateFlow(DashboardFinancialSummary())
 
     private val _ordersState = MutableStateFlow(DashboardSectionLoadState())
@@ -44,17 +42,8 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
     val usersState = _usersState.asStateFlow()
     private val _chatsState = MutableStateFlow(DashboardSectionLoadState())
     val chatsState = _chatsState.asStateFlow()
-    private val _expensesState = MutableStateFlow(DashboardSectionLoadState())
-    val expensesState = _expensesState.asStateFlow()
     private val _financeState = MutableStateFlow(DashboardSectionLoadState())
     val financeState = _financeState.asStateFlow()
-
-    private val _expensesHasMore = MutableStateFlow(false)
-    val expensesHasMore = _expensesHasMore.asStateFlow()
-    private val _isLoadingMoreExpenses = MutableStateFlow(false)
-    val isLoadingMoreExpenses = _isLoadingMoreExpenses.asStateFlow()
-    private var expensesOffset = 0
-    private var expensesPageJob: Job? = null
 
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
@@ -84,56 +73,11 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
                 launch { load("suppliers", _suppliersState, { repo.fetchSuppliers() }) { _suppliers.value = it } }
                 launch { load("users", _usersState, { repo.fetchUsers() }) { _users.value = it } }
                 launch { load("chats", _chatsState, { repo.fetchChats() }) { _chats.value = it } }
-                launch { loadInitialExpenses() }
                 launch { load("finance", _financeState, { repo.fetchFinancialSummary() }) { _finance.value = it } }
             }
         } finally {
             _isRefreshing.value = false
         }
-    }
-
-    private suspend fun loadInitialExpenses() {
-        expensesPageJob?.cancel()
-        expensesPageJob = null
-        _expensesState.value = DashboardSectionLoadState(isLoading = true)
-        _expensesHasMore.value = false
-        _isLoadingMoreExpenses.value = false
-        expensesOffset = 0
-        try {
-            val page = repo.fetchExpensesPage(0, EXPENSE_PAGE_SIZE + 1)
-            val visible = page.take(EXPENSE_PAGE_SIZE)
-            _expenses.value = visible
-            expensesOffset = visible.size
-            _expensesHasMore.value = page.size > EXPENSE_PAGE_SIZE
-            loaded += "expenses"
-            _expensesState.value = DashboardSectionLoadState()
-        } catch (cancelled: CancellationException) {
-            _expensesState.value = DashboardSectionLoadState()
-            throw cancelled
-        } catch (error: Exception) {
-            _expensesState.value = DashboardSectionLoadState(error = error.message ?: "Unable to load expenses")
-        }
-    }
-
-    fun loadMoreExpenses(): Job? {
-        if (_isLoadingMoreExpenses.value || !_expensesHasMore.value) return null
-        return viewModelScope.launch {
-            _isLoadingMoreExpenses.value = true
-            try {
-                val page = repo.fetchExpensesPage(expensesOffset, EXPENSE_PAGE_SIZE + 1)
-                val visible = page.take(EXPENSE_PAGE_SIZE)
-                _expenses.value = _expenses.value + visible
-                expensesOffset += visible.size
-                _expensesHasMore.value = page.size > EXPENSE_PAGE_SIZE
-                _expensesState.value = DashboardSectionLoadState()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                _expensesState.value = DashboardSectionLoadState(error = error.message ?: "Unable to load more expenses")
-            } finally {
-                _isLoadingMoreExpenses.value = false
-            }
-        }.also { expensesPageJob = it }
     }
 
     private suspend fun <T> load(
@@ -156,8 +100,7 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
-        private const val EXPENSE_PAGE_SIZE = 5
-        private val ALL_SECTIONS = setOf("orders", "products", "suppliers", "users", "chats", "expenses", "finance")
+        private val ALL_SECTIONS = setOf("orders", "products", "suppliers", "users", "chats", "finance")
         private val REFRESH_TABLES = setOf(
             "orders", "products", "suppliers", "users", "chats", "expenses",
             "supplier_cod_settlements", "supplier_remittances", "supplier_settlement_adjustments",

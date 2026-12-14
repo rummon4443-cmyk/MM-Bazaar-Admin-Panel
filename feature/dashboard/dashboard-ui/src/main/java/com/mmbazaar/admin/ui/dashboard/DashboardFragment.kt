@@ -95,7 +95,6 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
  private var activityAdapter: ActivityLogAdapter? = null
     private val navigator: AdminNavigator? get() = activity as? AdminNavigator
     private val dashboardViewModel: DashboardViewModel by activityViewModels()
-    private val activityLogViewModel: DashboardActivityLogViewModel by activityViewModels()
     private val searchSectionViewModel: DashboardSearchViewModel by activityViewModels()
     private val businessHeaderSectionViewModel: DashboardBusinessHeaderViewModel by activityViewModels()
     private val metricsSectionViewModel: DashboardMetricsViewModel by activityViewModels()
@@ -181,11 +180,13 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         binding.swipeRefreshDash.setOnRefreshListener {
             dashboardViewModel.refreshAll()
             viewLifecycleOwner.lifecycleScope.launch {
-                activityLogViewModel.refreshActivityLogs()
+                activitySectionViewModel.refreshActivityLogs()
+                recentExpensesSectionViewModel.refreshExpenses()
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            activityLogViewModel.ensureActivityLogsLoaded()
+            activitySectionViewModel.ensureActivityLogsLoaded()
+            recentExpensesSectionViewModel.ensureExpensesLoaded()
         }
 
         binding.dashboardHeader.btnHeaderMessages.setOnClickListener {
@@ -250,13 +251,13 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         sections.rvExpenses.isNestedScrollingEnabled = false
         sections.rvExpenses.adapter = expAdapter
         sections.tvExpenseViewAll.setOnClickListener { showAllExpenses() }
-        sections.tvExpenseLoadMore.setOnClickListener { dashboardViewModel.loadMoreExpenses() }
+        sections.tvExpenseLoadMore.setOnClickListener { recentExpensesSectionViewModel.loadMoreExpenses() }
         val activityRows = ActivityLogAdapter()
         activityAdapter = activityRows
         sections.rvRecentActivity.layoutManager = LinearLayoutManager(requireContext())
         sections.rvRecentActivity.isNestedScrollingEnabled = false
         sections.rvRecentActivity.adapter = activityRows
-        sections.tvActivityLoadMore.setOnClickListener { activityLogViewModel.loadMoreActivityLogs() }
+        sections.tvActivityLoadMore.setOnClickListener { activitySectionViewModel.loadMoreActivityLogs() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -266,25 +267,25 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                     }
                 }
                 launch {
-                    dashboardViewModel.expensesHasMore.collect {
+                    recentExpensesSectionViewModel.hasMore.collect {
                         sections.tvExpenseLoadMore.visibility = if (it) View.VISIBLE else View.GONE
                     }
                 }
                 launch {
-                    dashboardViewModel.isLoadingMoreExpenses.collect {
+                    recentExpensesSectionViewModel.isLoadingMore.collect {
                         sections.tvExpenseLoadMore.isEnabled = !it
                         sections.tvExpenseLoadMore.alpha = if (it) 0.6f else 1f
                     }
                 }
                 launch {
-                    activityLogViewModel.hasMore.collect {
-                        activitySectionViewModel.bindProgress(activityLogViewModel.isLoading.value, activityLogViewModel.error.value, it, activityLogViewModel.isLoadingMore.value)
+                    activitySectionViewModel.hasMore.collect {
+                        activitySectionViewModel.bindProgress(activitySectionViewModel.isLoading.value, activitySectionViewModel.error.value, it, activitySectionViewModel.isLoadingMore.value)
                         sections.tvActivityLoadMore.visibility = if (it) View.VISIBLE else View.GONE
                     }
                 }
                 launch {
-                    activityLogViewModel.isLoadingMore.collect {
-                        activitySectionViewModel.bindProgress(activityLogViewModel.isLoading.value, activityLogViewModel.error.value, activityLogViewModel.hasMore.value, it)
+                    activitySectionViewModel.isLoadingMore.collect {
+                        activitySectionViewModel.bindProgress(activitySectionViewModel.isLoading.value, activitySectionViewModel.error.value, activitySectionViewModel.hasMore.value, it)
                         sections.tvActivityLoadMore.isEnabled = !it
                         sections.tvActivityLoadMore.alpha = if (it) 0.6f else 1f
                     }
@@ -302,7 +303,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                         sections.statBlocked.tvStatValue.text = s.blockedCustomers.toString()
 
                         sections.tvOtherCostTotal.text = "৳${s.otherExpensesTotal.toInt()}"
-                        expenseSummarySectionViewModel.bindSummary(s.otherExpensesTotal, dashboardViewModel.expenses.value.size)
+                        expenseSummarySectionViewModel.bindSummary(s.otherExpensesTotal, recentExpensesSectionViewModel.expenses.value.size)
                         val todayOrders = dashboardViewModel.orders.value.filter {
                             it.created_at.startsWith(AdminUtils.todayLocalDate())
                         }
@@ -323,13 +324,13 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                     }
                 }
                 launch {
-                    dashboardViewModel.expenses.collect { expenses ->
-                        recentExpensesSectionViewModel.bindPaging(dashboardViewModel.expensesState.value.isLoading, dashboardViewModel.expensesState.value.error, dashboardViewModel.expensesHasMore.value, dashboardViewModel.isLoadingMoreExpenses.value)
+                    recentExpensesSectionViewModel.expenses.collect { expenses ->
+                        recentExpensesSectionViewModel.bindPaging(recentExpensesSectionViewModel.uiState.value.isLoading, recentExpensesSectionViewModel.uiState.value.error, recentExpensesSectionViewModel.hasMore.value, recentExpensesSectionViewModel.isLoadingMore.value)
                         expenseSummarySectionViewModel.bindSummary(expenses.sumOf { expense -> expense.amount }, expenses.size)
                         expAdapter.submitList(expenses.sortedByDescending { it.created_at })
                         sections.tvExpensesEmpty.visibility = if (expenses.isEmpty()) View.VISIBLE else View.GONE
                         sections.rvExpenses.visibility = if (expenses.isEmpty()) View.GONE else View.VISIBLE
-                        sections.tvExpenseLoadMore.visibility = if (dashboardViewModel.expensesHasMore.value) View.VISIBLE else View.GONE
+                        sections.tvExpenseLoadMore.visibility = if (recentExpensesSectionViewModel.hasMore.value) View.VISIBLE else View.GONE
                         sections.tvExpenseViewAll.isEnabled = expenses.isNotEmpty()
                         sections.tvExpenseViewAll.alpha = if (expenses.isNotEmpty()) 1f else 0.55f
                         updateFinancialIntelligence()
@@ -367,7 +368,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                     }
                 }
                 launch {
-                    activityLogViewModel.activityLogs.collect { updateRecentActivity(it) }
+                    activitySectionViewModel.activityLogs.collect { updateRecentActivity(it) }
                 }
             }
         }
@@ -674,7 +675,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         private fun updateRecentActivity(logs: List<ActivityLog>) {
         val adapter = activityAdapter ?: return
         val sorted = logs.sortedByDescending { it.at }
-        activitySectionViewModel.bindProgress(false, null, activityLogViewModel.hasMore.value, activityLogViewModel.isLoadingMore.value)
+        activitySectionViewModel.bindProgress(false, null, activitySectionViewModel.hasMore.value, activitySectionViewModel.isLoadingMore.value)
         adapter.submitList(sorted)
         sections.tvActivityEmpty.visibility = if (sorted.isEmpty()) View.VISIBLE else View.GONE
         sections.rvRecentActivity.visibility = if (sorted.isEmpty()) View.GONE else View.VISIBLE
@@ -724,7 +725,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                     order.total_amount.toString(), order.created_at).joinToString(",") { cell(it) }).append('\n')
             }
             append("\nExpenses\nTitle,Amount,Created at\n")
-            dashboardViewModel.expenses.value.forEach { expense ->
+            recentExpensesSectionViewModel.expenses.value.forEach { expense ->
                 append(listOf(expense.title, expense.amount.toString(), expense.created_at)
                     .joinToString(",") { cell(it) }).append('\n')
             }

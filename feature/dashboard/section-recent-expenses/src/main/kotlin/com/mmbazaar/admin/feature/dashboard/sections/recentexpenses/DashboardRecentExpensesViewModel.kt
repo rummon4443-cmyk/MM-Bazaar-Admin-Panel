@@ -1,23 +1,110 @@
 package com.mmbazaar.admin.feature.dashboard.sections.recentexpenses
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.mmbazaar.admin.data.model.Expense
+import com.mmbazaar.admin.domain.dashboard.DashboardRepositoryProvider
+import com.mmbazaar.admin.domain.dashboard.DashboardRealtimeEventsProvider
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.launch
 
 data class DashboardRecentExpensesUiState(
-    val isLoading: Boolean = false, val error: String? = null, val hasMore: Boolean = false, val isLoadingMore: Boolean = false
+    val isLoading: Boolean = false,
+    val error: String? = null,
+    val hasMore: Boolean = false,
+    val isLoadingMore: Boolean = false
 )
 
-/** Isolated presentation state owner for the recent-expenses dashboard section. */
-class DashboardRecentExpensesViewModel : ViewModel() {
-    private val _uiState = MutableStateFlow(DashboardRecentExpensesUiState())
-    val uiState: StateFlow<DashboardRecentExpensesUiState> = _uiState.asStateFlow()
+/** Owns the Recent Expenses section state and its independent server pagination. */
+class DashboardRecentExpensesViewModel(app: Application) : AndroidViewModel(app) {
+    private val repository = (app as? DashboardRepositoryProvider)?.dashboardRepository
+        ?: error("Application must provide DashboardRepository")
+    private val refreshEvents = (app as? DashboardRealtimeEventsProvider)?.dashboardRealtimeEvents?.events
+        ?: error("Application must provide DashboardRealtimeEvents")
 
-    fun updateState(transform: (DashboardRecentExpensesUiState) -> DashboardRecentExpensesUiState) {
-        _uiState.update(transform)
+    private val _expenses = MutableStateFlow<List<Expense>>(emptyList())
+    val expenses = _expenses.asStateFlow()
+    private val _uiState = MutableStateFlow(DashboardRecentExpensesUiState())
+    val uiState = _uiState.asStateFlow()
+    private val _hasMore = MutableStateFlow(false)
+    val hasMore = _hasMore.asStateFlow()
+    private val _isLoadingMore = MutableStateFlow(false)
+    val isLoadingMore = _isLoadingMore.asStateFlow()
+
+    private var loaded = false
+    private var offset = 0
+    private var pageJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            refreshEvents.filter { it == "expenses" }.collectLatest {
+                delay(200)
+                refreshExpenses()
+            }
+        }
     }
 
-    fun bindPaging(isLoading: Boolean, error: String?, hasMore: Boolean, isLoadingMore: Boolean) = updateState { it.copy(isLoading = isLoading, error = error, hasMore = hasMore, isLoadingMore = isLoadingMore) }
+    fun bindPaging(isLoading: Boolean, error: String?, hasMore: Boolean, isLoadingMore: Boolean) {
+        _uiState.value = DashboardRecentExpensesUiState(isLoading, error, hasMore, isLoadingMore)
+    }
+
+    suspend fun ensureExpensesLoaded() {
+        if (!loaded) refreshExpenses()
+    }
+
+    suspend fun refreshExpenses() {
+        pageJob?.cancel()
+        pageJob = null
+        offset = 0
+        _hasMore.value = false
+        _isLoadingMore.value = false
+        _uiState.value = DashboardRecentExpensesUiState(isLoading = true)
+        try {
+            val page = repository.fetchExpensesPage(0, PAGE_SIZE + 1)
+            val visible = page.take(PAGE_SIZE)
+            _expenses.value = visible
+            offset = visible.size
+            _hasMore.value = page.size > PAGE_SIZE
+            loaded = true
+            _uiState.value = DashboardRecentExpensesUiState(hasMore = _hasMore.value)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            _uiState.value = DashboardRecentExpensesUiState(error = error.message ?: "Unable to load expenses")
+        }
+    }
+
+    fun loadMoreExpenses() {
+        if (_isLoadingMore.value || !_hasMore.value) return
+        viewModelScope.launch {
+            _isLoadingMore.value = true
+            bindPaging(_uiState.value.isLoading, _uiState.value.error, _hasMore.value, true)
+            try {
+                val page = repository.fetchExpensesPage(offset, PAGE_SIZE + 1)
+                val visible = page.take(PAGE_SIZE)
+                _expenses.value = _expenses.value + visible
+                offset += visible.size
+                _hasMore.value = page.size > PAGE_SIZE
+                _uiState.value = DashboardRecentExpensesUiState(hasMore = _hasMore.value)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                _uiState.value = _uiState.value.copy(error = error.message ?: "Unable to load more expenses")
+            } finally {
+                _isLoadingMore.value = false
+                bindPaging(_uiState.value.isLoading, _uiState.value.error, _hasMore.value, false)
+            }
+        }.also { pageJob = it }
+    }
+
+    companion object {
+        private const val PAGE_SIZE = 5
+    }
 }
