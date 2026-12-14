@@ -102,7 +102,7 @@
                                 android:paddingEnd="10dp"
                                 android:paddingBottom="6dp"
                                 android:text="●  SALES TREND"
-                                android:textColor="@color/text_main"
+                                android:textColor="#FFEAF4FF"
                                 android:textSize="9sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -115,7 +115,7 @@
                             android:layout_marginEnd="16dp"
                             android:paddingBottom="3dp"
                             android:text="Compared with previous period"
-                            android:textColor="@color/text_muted"
+                            android:textColor="#FFA8BED2"
                             android:textSize="11sp" />
 
                         <com.github.mikephil.charting.charts.LineChart
