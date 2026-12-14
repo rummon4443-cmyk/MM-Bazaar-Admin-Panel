@@ -56,6 +56,8 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
     val supplierFulfillment: StateFlow<Map<String, SupplierFulfillmentUiState>> =
         _supplierFulfillment.asStateFlow()
     private val supplierFulfillmentRequests = mutableSetOf<String>()
+    private val requestedSupplierOrderIds = linkedSetOf<String>()
+    private var productsLoaded = false
 
     private val _settings = MutableStateFlow(GlobalSettings())
     val settings: StateFlow<GlobalSettings> = _settings.asStateFlow()
@@ -81,7 +83,11 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
         val settingsRequest = async { safeFetch { repository.fetchOrderSettings() } }
         val ordersResult = ordersRequest.await()
         ordersResult.onSuccess { _orders.value = it }
-        productsRequest.await().onSuccess { _products.value = it }
+        productsRequest.await().onSuccess {
+            _products.value = it
+            productsLoaded = true
+            refreshSupplierFulfillmentFor(_orders.value.filter { order -> order.id in requestedSupplierOrderIds }, false)
+        }
         suppliersRequest.await().onSuccess { _suppliers.value = it }
         settingsRequest.await().onSuccess { _settings.value = it }
     }
@@ -91,7 +97,11 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshContextTable(table: String) = viewModelScope.launch {
         when (table) {
             "orders" -> safeFetch { repository.fetchOrders() }.onSuccess { _orders.value = it }
-            "products" -> safeFetch { repository.fetchOrderProducts() }.onSuccess { _products.value = it }
+            "products" -> safeFetch { repository.fetchOrderProducts() }.onSuccess {
+                _products.value = it
+                productsLoaded = true
+                refreshSupplierFulfillmentFor(_orders.value.filter { order -> order.id in requestedSupplierOrderIds }, false)
+            }
             "suppliers" -> safeFetch { repository.fetchOrderSuppliers() }.onSuccess { _suppliers.value = it }
             "settings" -> safeFetch { repository.fetchOrderSettings() }.onSuccess { _settings.value = it }
         }
@@ -144,6 +154,7 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refreshSupplierFulfillment(orderIds: List<String>, forceRefresh: Boolean = false) =
         viewModelScope.launch {
+            requestedSupplierOrderIds.addAll(orderIds)
             val requestedIds = orderIds.toSet()
             val selectedOrders = _orders.value.filter { it.id in requestedIds }
             refreshSupplierFulfillmentFor(selectedOrders, forceRefresh)
@@ -155,8 +166,10 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
     ) {
         orderList.forEach { order ->
             if (!hasSupplierItems(order)) {
-                _supplierFulfillment.value = _supplierFulfillment.value +
-                    (order.id to SupplierFulfillmentUiState(status = "not_applicable"))
+                if (productsLoaded) {
+                    _supplierFulfillment.value = _supplierFulfillment.value +
+                        (order.id to SupplierFulfillmentUiState(status = "not_applicable"))
+                }
                 return@forEach
             }
             if (!forceRefresh && _supplierFulfillment.value.containsKey(order.id)) return@forEach
