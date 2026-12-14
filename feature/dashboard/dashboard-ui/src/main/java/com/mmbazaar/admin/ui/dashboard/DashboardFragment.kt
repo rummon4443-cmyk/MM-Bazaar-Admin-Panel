@@ -771,17 +771,17 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             setScaleEnabled(false)
             axisRight.isEnabled = false
             axisLeft.apply {
-                textColor = Color.rgb(65, 43, 49)
+                textColor = Color.rgb(190, 207, 228)
                 textSize = 10f
                 setDrawGridLines(true)
-                gridColor = Color.rgb(231, 213, 202)
+                gridColor = Color.rgb(54, 73, 98)
                 axisMinimum = 0f
                 setDrawAxisLine(false)
             }
             xAxis.apply {
                 isEnabled = true
                 position = com.github.mikephil.charting.components.XAxis.XAxisPosition.BOTTOM
-                textColor = Color.rgb(105, 79, 75)
+                textColor = Color.rgb(169, 187, 209)
                 textSize = 9f
                 setDrawGridLines(false)
                 setDrawAxisLine(false)
@@ -797,7 +797,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             }
             setExtraOffsets(8f, 8f, 8f, 4f)
             setNoDataText("এখনো বিক্রির তথ্য নেই")
-            setNoDataTextColor(Color.rgb(126, 31, 57))
+            setNoDataTextColor(Color.rgb(198, 220, 244))
         }
     }
 
@@ -959,7 +959,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             lineWidth = 2.5f
             setDrawValues(false)
             setDrawFilled(true)
-            fillColor = Color.rgb(224, 143, 137)
+            fillColor = Color.rgb(48, 190, 184)
             fillAlpha = 90
             mode = LineDataSet.Mode.CUBIC_BEZIER
             setDrawCircles(entries.size <= 14)
