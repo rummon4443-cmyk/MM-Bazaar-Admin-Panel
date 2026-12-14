@@ -18,6 +18,13 @@
 
 # Feature Migration Status
 
+## 2026-12-14 — Orders-owned status/count assets and shared Dashboard header icons (stage 13)
+
+- Moved `bg_order_count_pill.xml` and `bg_order_status_pill.xml` from Core UI into Orders UI because the Orders screen/card layouts own both resources.
+- Resource audit found Dashboard also uses `ic_action_messages`, `ic_action_logout` and `bg_unread_badge` in its header. Restored those three assets to Core UI as genuinely shared Dashboard/Shell assets instead of incorrectly assigning them only to Shell.
+- Shell-only navigation icons and navigation capsule remain in Shell UI. Shared palette and header resources remain in Core UI.
+- All moved XML resource contents are unchanged. Verification pending for the current main commit.
+
 ## 2026-12-14 — Shell-owned navigation and message assets (stage 12)
 
 - Moved the shell-only watermark, dashboard navigation capsule, unread badge and navigation/message/logout vector icons from Core UI into Shell UI.
