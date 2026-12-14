@@ -46,6 +46,8 @@ data class CourierInfo(
 data class Order(
     val id: String = "",
     val user_id: String = "guest",
+    val source: String? = null,
+    val order_source: String? = null,
     val customer_name: String = "",
     val phone: String = "",
     val address: String = "",
