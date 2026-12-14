@@ -22,7 +22,7 @@ This document describes the current feature-first implementation. The detailed m
 - `:feature:marketing-domain`, `:feature:marketing-data`, `:feature:marketing-ui`: banners/ads/coupons/bundles contracts, data implementation and marketing screens.
 - `:feature:settings:settings-domain`, `:feature:settings:settings-data`, `:feature:settings:settings-ui`: settings/control-center contracts, data implementation and settings screens.
 
-The legacy `:data:repository` and generic `:feature:management-ui` modules have been retired. Feature ViewModels live in their owning UI module source sets. Gradle project paths are not yet all nested under `:feature:<name>:`; the accepted nested physical/project layout remains a tracked architecture gap, not a claim of completion.
+The legacy `:data:repository` and generic `:feature:management-ui` modules have been retired. Feature ViewModels live in their owning UI module source sets. Dashboard, Orders, Catalog, Finance, Customer, Supplier and Inventory modules now live physically under `feature/<name>/<name>-<layer>`. Their Gradle project paths are nested as `:feature:<name>:<name>-<layer>`. Settings already uses the same nested convention.
 
 ## Dependency direction
 

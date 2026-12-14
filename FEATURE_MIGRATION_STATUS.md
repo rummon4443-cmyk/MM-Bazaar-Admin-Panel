@@ -2419,3 +2419,12 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - This build proves the configured automated tests, compile and packaging only. Physical-device install, Supabase runtime/RLS, live Realtime reconnect, full navigation/back-stack and visual reference comparison remain unverified.
 - The accepted nested Gradle module paths and the broader feature ViewModel/realtime audit remain tracked as architecture work; no bulk module moves were attempted because they require per-move build and behavior checks.
 - Handoff: continue from current `main`, read this file and `ARCHITECTURE.md`, and do not treat APK packaging as proof of runtime or visual completion.
+
+
+## Nested feature module migration (2026-12-14)
+
+- Owner-requested scope: Dashboard, Orders, Catalog, Finance, Customer, Supplier and Inventory.
+- Moved each feature's existing UI, domain and data module directory under its feature folder: `feature/<name>/<name>-ui`, `feature/<name>/<name>-domain`, and `feature/<name>/<name>-data`.
+- Updated Gradle project includes to the nested paths `:feature:<name>:<name>-<layer>` and updated the module-verification workflow task paths. Verification workflow now runs on pushes to `main`; the APK workflow remains manual-only and was not triggered.
+- Existing source files, module build scripts, namespaces, dependencies, repository code, Supabase contracts and feature logic were moved without content changes.
+- Verification status: repository tree/settings/workflow consistency updated. A fresh GitHub Actions verification run is required after this commit; no APK build was requested or performed, and no device/backend runtime test is claimed.

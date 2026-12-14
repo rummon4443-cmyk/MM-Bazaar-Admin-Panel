@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - refactor/supplier-domain
+      - main
   pull_request:
     branches:
       - main
@@ -33,37 +33,37 @@ jobs:
           :core:data:testDebugUnitTest
           :core:state:testDebugUnitTest
           :core:ui:testDebugUnitTest
-          :feature:catalog-domain:test
+          :feature:catalog:catalog-domain:test
           :feature:auth-domain:test
           :feature:auth-data:testDebugUnitTest
           :feature:auth-ui:testDebugUnitTest
-          :feature:orders-domain:test
-          :feature:dashboard-domain:test
-          :feature:supplier-domain:test
-          :feature:finance-domain:test
+          :feature:orders:orders-domain:test
+          :feature:dashboard:dashboard-domain:test
+          :feature:supplier:supplier-domain:test
+          :feature:finance:finance-domain:test
           :feature:marketing-domain:test
           :feature:marketing-data:testDebugUnitTest
           :feature:marketing-ui:testDebugUnitTest
-          :feature:customer-domain:test
-          :feature:inventory-domain:test
+          :feature:customer:customer-domain:test
+          :feature:inventory:inventory-domain:test
           :feature:operations-domain:test
           :feature:operations-data:testDebugUnitTest
           :feature:operations-ui:testDebugUnitTest
-          :feature:catalog-data:testDebugUnitTest
-          :feature:orders-data:testDebugUnitTest
-          :feature:supplier-data:testDebugUnitTest
-          :feature:inventory-data:testDebugUnitTest
-          :feature:finance-data:testDebugUnitTest
-          :feature:customer-data:testDebugUnitTest
-          :feature:supplier-ui:testDebugUnitTest
-          :feature:inventory-ui:testDebugUnitTest
-          :feature:finance-ui:testDebugUnitTest
-          :feature:customer-ui:testDebugUnitTest
+          :feature:catalog:catalog-data:testDebugUnitTest
+          :feature:orders:orders-data:testDebugUnitTest
+          :feature:supplier:supplier-data:testDebugUnitTest
+          :feature:inventory:inventory-data:testDebugUnitTest
+          :feature:finance:finance-data:testDebugUnitTest
+          :feature:customer:customer-data:testDebugUnitTest
+          :feature:supplier:supplier-ui:testDebugUnitTest
+          :feature:inventory:inventory-ui:testDebugUnitTest
+          :feature:finance:finance-ui:testDebugUnitTest
+          :feature:customer:customer-ui:testDebugUnitTest
           :feature:settings:settings-domain:test
           :feature:settings:settings-data:testDebugUnitTest
           :feature:settings:settings-ui:testDebugUnitTest
-          :feature:dashboard-ui:testDebugUnitTest
-          :feature:orders-ui:testDebugUnitTest
-          :feature:catalog-ui:testDebugUnitTest
+          :feature:dashboard:dashboard-ui:testDebugUnitTest
+          :feature:orders:orders-ui:testDebugUnitTest
+          :feature:catalog:catalog-ui:testDebugUnitTest
           :feature:admin-shell-ui:testDebugUnitTest
           :app:compileDebugKotlin
