@@ -76,9 +76,6 @@ import com.mmbazaar.admin.feature.dashboard.sections.reportcenter.ReportCenterSe
 import com.mmbazaar.admin.feature.dashboard.sections.expensesummary.ExpenseSummarySectionAdapter
 import com.mmbazaar.admin.feature.dashboard.sections.recentexpenses.RecentExpensesSectionAdapter
 import com.mmbazaar.admin.data.model.Expense
-import com.mmbazaar.admin.data.model.DashboardCustomerInsightsMapper
-import com.mmbazaar.admin.data.model.DashboardFinanceMetricsPolicy
-import com.mmbazaar.admin.data.model.DashboardInventorySummaryMapper
 import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.data.model.ActivityLog
 import com.mmbazaar.admin.feature.dashboard.databinding.FragmentDashboardBinding
@@ -291,7 +288,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 }
                 launch {
                     dashboardViewModel.dashboardStats.collect { s ->
-                        metricsSectionViewModel.updateState { it.copy(sales = s.totalSales, orders = s.totalOrders, profit = s.netProfit, pending = s.pendingOrders, expenses = s.totalExpenses, supplierDue = s.supplierDue, customers = s.totalCustomers, blockedUsers = s.blockedCustomers) }
+                        metricsSectionViewModel.bind(s)
                         sections.statSales.tvStatValue.text = "৳${s.totalSales.toInt()}"
                         sections.statOrders.tvStatValue.text = s.totalOrders.toString()
                         sections.statProfit.tvStatValue.text = "৳${s.netProfit.toInt()}"
@@ -303,7 +300,6 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
 
                         sections.tvOtherCostTotal.text = "৳${s.otherExpensesTotal.toInt()}"
                         expenseSummarySectionViewModel.updateState { it.copy(total = s.otherExpensesTotal, count = dashboardViewModel.expenses.value.size) }
-                        liveReportSectionViewModel.updateState { it.copy(todayOrders = s.todayOrders, delivered = s.todayOrders, todaySales = s.todaySales) }
                         val todayOrders = dashboardViewModel.orders.value.filter {
                             it.created_at.startsWith(AdminUtils.todayLocalDate())
                         }
@@ -614,111 +610,65 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     }
 
     private fun updateSmartAlerts() {
-        val pending = dashboardViewModel.orders.value.count { it.status == "pending" }
-        val lowStock = dashboardViewModel.products.value.count { it.stock < 5 }
-        val supplierDue = dashboardViewModel.dashboardStats.value.supplierDue
-        val blocked = dashboardViewModel.users.value.count { it.is_blocked }
-
-        alertsSectionViewModel.updateState { it.copy(pendingOrders = pending, lowStock = lowStock, supplierDue = supplierDue, blockedUsers = blocked) }
-        val alertState = alertsSectionViewModel.uiState.value
-        sections.tvAlertPending.text = "🛒  Pending orders: ${alertState.pendingOrders}"
-        sections.tvAlertLowStock.text = "📦  Low-stock products: ${alertState.lowStock}"
-        sections.tvAlertSupplierDue.text = "🤝  Supplier due: ৳${alertState.supplierDue.toInt()}"
-        sections.tvAlertBlocked.text = "⛔  Blocked customers: ${alertState.blockedUsers}"
-
-        sections.tvAlertPending.alpha = if (pending > 0) 1f else 0.68f
-        sections.tvAlertLowStock.alpha = if (lowStock > 0) 1f else 0.68f
-        sections.tvAlertSupplierDue.alpha = if (supplierDue > 0) 1f else 0.68f
-        sections.tvAlertBlocked.alpha = if (blocked > 0) 1f else 0.68f
+        val stats = dashboardViewModel.dashboardStats.value
+        alertsSectionViewModel.bind(
+            orders = dashboardViewModel.orders.value,
+            products = dashboardViewModel.products.value,
+            supplierDue = stats.supplierDue,
+            users = dashboardViewModel.users.value
+        )
+        val state = alertsSectionViewModel.uiState.value
+        sections.tvAlertPending.text = "🛒  Pending orders: ${state.pendingOrders}"
+        sections.tvAlertLowStock.text = "📦  Low-stock products: ${state.lowStock}"
+        sections.tvAlertSupplierDue.text = "🤝  Supplier due: ৳${state.supplierDue.toInt()}"
+        sections.tvAlertBlocked.text = "⛔  Blocked customers: ${state.blockedUsers}"
+        sections.tvAlertPending.alpha = if (state.pendingOrders > 0) 1f else 0.68f
+        sections.tvAlertLowStock.alpha = if (state.lowStock > 0) 1f else 0.68f
+        sections.tvAlertSupplierDue.alpha = if (state.supplierDue > 0) 1f else 0.68f
+        sections.tvAlertBlocked.alpha = if (state.blockedUsers > 0) 1f else 0.68f
     }
 
-    private fun updateBusinessInsight() {
-        val productMap = dashboardViewModel.products.value.associateBy { it.id }
-        val quantities = mutableMapOf<String, Int>()
-        dashboardViewModel.orders.value
-            .filter { it.status in listOf("delivered", "completed") && it.refund_status != "approved" }
-            .forEach { order ->
-                order.items.forEach { item ->
-                    quantities[item.id] = (quantities[item.id] ?: 0) + item.qty
-                }
-            }
-        val topProduct = quantities.maxByOrNull { it.value }?.let { (id, qty) ->
-            productMap[id]?.let { "${it.title} ($qty টি)" }
-        }
-        val lowStockCount = dashboardViewModel.products.value.count { it.stock < 5 }
-        val pendingCount = dashboardViewModel.orders.value.count { it.status == "pending" }
-        val due = dashboardViewModel.dashboardStats.value.supplierDue
-        val expenses = dashboardViewModel.dashboardStats.value.otherExpensesTotal
-        val primaryInsight = when {
-            pendingCount >= 10 -> "$pendingCount টি অর্ডার Pending আছে। আগে অর্ডারগুলো প্রসেস করুন।"
-            lowStockCount > 0 -> "$lowStockCount টি পণ্যের স্টক ৫-এর নিচে। রিস্টক যাচাই করুন।"
-            due > 0 -> "সাপ্লায়ার বকেয়া ৳${due.toInt()}। পেমেন্টের হিসাব মিলিয়ে নিন।"
-            topProduct != null -> "সবচেয়ে বেশি ডেলিভারি হওয়া পণ্য: $topProduct।"
-            else -> "নতুন ডেলিভারি ও COD হিসাব এলে এখানে ব্যবসার গুরুত্বপূর্ণ পরামর্শ দেখানো হবে।"
-        }
-        val insightMessage = "$primaryInsight\nমোট রেকর্ডকৃত অন্যান্য খরচ: ৳${expenses.toInt()}।"
-        insightsSectionViewModel.updateState { it.copy(message = insightMessage, severity = if (pendingCount >= 10 || lowStockCount > 0) "warning" else "info") }
+        private fun updateBusinessInsight() {
+        val stats = dashboardViewModel.dashboardStats.value
+        insightsSectionViewModel.bind(
+            orders = dashboardViewModel.orders.value,
+            products = dashboardViewModel.products.value,
+            supplierDue = stats.supplierDue,
+            otherExpenses = stats.otherExpensesTotal
+        )
         sections.tvBusinessInsight.text = insightsSectionViewModel.uiState.value.message
     }
 
-    private fun updateExecutiveOverview() {
-        val stats = dashboardViewModel.dashboardStats.value
-        val averageOrder = if (stats.deliveredOrders == 0) 0.0
-            else stats.totalSales / stats.deliveredOrders
-        executiveSectionViewModel.updateState { it.copy(orders = stats.todayOrders, revenue = stats.todaySales, averageOrderValue = averageOrder, monthLabel = "৳${stats.monthSales.toInt()}") }
-        val executiveState = executiveSectionViewModel.uiState.value
-        sections.tvExecOrders.text = executiveState.orders.toString()
-        sections.tvExecRevenue.text = "৳${executiveState.revenue.toInt()}"
-        sections.tvExecAverage.text = "৳${executiveState.averageOrderValue.toInt()}"
-        sections.tvExecMonth.text = executiveState.monthLabel
+        private fun updateExecutiveOverview() {
+        executiveSectionViewModel.bind(dashboardViewModel.dashboardStats.value)
+        val state = executiveSectionViewModel.uiState.value
+        sections.tvExecOrders.text = state.orders.toString()
+        sections.tvExecRevenue.text = "৳${state.revenue.toInt()}"
+        sections.tvExecAverage.text = "৳${state.averageOrderValue.toInt()}"
+        sections.tvExecMonth.text = state.monthLabel
     }
 
-    private fun updateInventoryIntelligence() {
-        val products = dashboardViewModel.products.value
-        val inventory = DashboardInventorySummaryMapper.map(products)
-        val outOfStock = inventory.outOfStock
-        val lowStock = inventory.lowStock
-        val availableUnits = inventory.availableUnits
-        val knownCostValue = inventory.knownCostValue
-        val missingCost = inventory.missingCost
-        val summary = "মোট পণ্য: ${products.size}  •  স্টকে ইউনিট: $availableUnits\n" +
-            "স্টক শেষ: $outOfStock  •  কম স্টক (১–৪): $lowStock\n" +
-            "জানা ক্রয়মূল্যে স্টক ভ্যালু: ৳${knownCostValue.toInt()}\n" +
-            "ক্রয়মূল্য অনুপস্থিত এমন স্টক পণ্য: $missingCost"
-        inventorySectionViewModel.updateState { it.copy(summary = summary, lowStockCount = lowStock) }
+        private fun updateInventoryIntelligence() {
+        inventorySectionViewModel.bind(dashboardViewModel.products.value)
         sections.tvInventorySummary.text = inventorySectionViewModel.uiState.value.summary
     }
 
-    private fun updateCustomerIntelligence() {
-        val insights = DashboardCustomerInsightsMapper.map(
+        private fun updateCustomerIntelligence() {
+        val stats = dashboardViewModel.dashboardStats.value
+        customersSectionViewModel.bind(
             orders = dashboardViewModel.orders.value,
-            knownCustomerCount = dashboardViewModel.dashboardStats.value.totalCustomers
+            knownCustomerCount = stats.totalCustomers,
+            blockedCount = stats.blockedCustomers
         )
-        val summary = "মোট পরিচিত কাস্টমার: ${insights.totalCustomers}  •  একাধিক ডেলিভারি ক্রয়: ${insights.repeatCustomers}\n" +
-            (insights.topCustomer?.let {
-                "সর্বোচ্চ ক্রয়: ${it.name}  •  ৳${it.spend.toInt()} (${it.orderCount} অর্ডার)"
-            } ?: "এখনো যাচাইকৃত ডেলিভারি ক্রয়ের তথ্য নেই")
-        customersSectionViewModel.updateState { it.copy(summary = summary, total = insights.totalCustomers, blocked = dashboardViewModel.dashboardStats.value.blockedCustomers) }
         sections.tvCustomerSummary.text = customersSectionViewModel.uiState.value.summary
     }
 
-    private fun updateFinancialIntelligence() {
-        val stats = dashboardViewModel.dashboardStats.value
-        val expenseRate = DashboardFinanceMetricsPolicy.expenseRatePercent(
-            otherExpenses = stats.otherExpensesTotal,
-            sales = stats.totalSales
-        )
-        val summary = "মোট নিশ্চিত বিক্রি: ৳${stats.totalSales.toInt()}  •  গ্রস লাভ: ৳${stats.grossProfit.toInt()}\n" +
-            "নিজস্ব পণ্য: বিক্রি ৳${stats.ownSales.toInt()} − ক্রয় ৳${stats.ownCogs.toInt()}\n" +
-            "সাপ্লায়ার COD: আদায় ৳${stats.supplierCollected.toInt()} − পণ্য ৳${stats.supplierProductCost.toInt()} − ডেলিভারি ৳${stats.supplierDeliveryCost.toInt()} − কর্তন ৳${stats.supplierOtherDeductions.toInt()}\n" +
-            "সাপ্লায়ার পাঠিয়েছে: ৳${stats.supplierRemitted.toInt()}  •  এখনো পাওনা: ৳${stats.supplierDue.toInt()}\n" +
-            "অন্যান্য খরচ: ৳${stats.otherExpensesTotal.toInt()}  •  আনুমানিক নেট লাভ: ৳${stats.netProfit.toInt()}\n" +
-            "বিক্রির তুলনায় অন্যান্য খরচ: ${String.format(Locale.US, "%.1f", expenseRate)}%"
-        financeSectionViewModel.updateState { it.copy(summary = summary, revenue = stats.totalSales, expenses = stats.totalExpenses, profit = stats.netProfit) }
+        private fun updateFinancialIntelligence() {
+        financeSectionViewModel.bind(dashboardViewModel.dashboardStats.value)
         sections.tvFinancialSummary.text = financeSectionViewModel.uiState.value.summary
     }
 
-    private fun updateRecentActivity(logs: List<ActivityLog>) {
+        private fun updateRecentActivity(logs: List<ActivityLog>) {
         val adapter = activityAdapter ?: return
         val sorted = logs.sortedByDescending { it.at }
         activitySectionViewModel.updateState { it.copy(isLoading = false, error = null, hasMore = activityLogViewModel.hasMore.value, isLoadingMore = activityLogViewModel.isLoadingMore.value) }
@@ -911,40 +861,23 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     }
 
     private fun updateLiveReport(todayOrders: Int, todaySales: Double) {
-        val prodSales = mutableMapOf<String, Int>()
-        val userSpend = mutableMapOf<String, Double>()
-        dashboardViewModel.orders.value.forEach { o ->
-            if (o.status in listOf("delivered", "completed") && o.refund_status != "approved") {
-                o.items.forEach { prodSales[it.id] = (prodSales[it.id] ?: 0) + it.qty }
-            }
-            if (o.status in listOf("delivered", "completed") && o.refund_status != "approved" && o.user_id != "guest") {
-                userSpend[o.user_id] = (userSpend[o.user_id] ?: 0.0) + o.total_amount
-            }
+        val orders = dashboardViewModel.orders.value
+        val processing = orders.count {
+            it.created_at.startsWith(AdminUtils.todayLocalDate()) &&
+                it.status !in listOf("delivered", "completed", "cancelled", "refunded")
         }
-        val prodMap = dashboardViewModel.products.value.associateBy { it.id }
-        val userMap = dashboardViewModel.users.value.associateBy { it.id }
-
-        val topProds = prodSales.entries.sortedByDescending { it.value }.take(3)
-            .mapNotNull { (pid, qty) -> prodMap[pid]?.let { "• ${it.title} ($qty টি)" } }
-            .joinToString("\n").ifEmpty { "ডেটা নেই" }
-
-        val vipUsers = userSpend.entries.sortedByDescending { it.value }.take(3)
-            .mapNotNull { (uid, amt) -> userMap[uid]?.let { "• ${it.name} (৳${amt.toInt()})" } }
-            .joinToString("\n").ifEmpty { "ডেটা নেই" }
-
-        val lowStock = dashboardViewModel.products.value.filter { it.stock < 5 }.take(4)
-            .joinToString("\n") { "• ${it.title} (স্টক: ${it.stock})" }
-            .ifEmpty { "সব প্রোডাক্টের স্টক ঠিক আছে" }
-
-        // Kept for compatibility with the existing live-report data pipeline.
-        liveReportSectionViewModel.updateState { it.copy(todayOrders = todayOrders, delivered = dashboardViewModel.dashboardStats.value.todayOrders, processing = dashboardViewModel.orders.value.count { order -> order.created_at.startsWith(AdminUtils.todayLocalDate()) && order.status !in listOf("delivered", "completed", "cancelled", "refunded") }, todaySales = todaySales) }
-        sections.tvLiveReport.text =
-            "আজকের অর্ডার: $todayOrders টি | আজকের বিক্রয়: ৳${todaySales.toInt()}\n\n" +
-                "🔥 টপ সেলিং:\n$topProds\n\n👑 VIP কাস্টমার:\n$vipUsers\n\n⚠️ লো স্টক:\n$lowStock"
+        liveReportSectionViewModel.bind(
+            todayOrders = todayOrders,
+            todaySales = todaySales,
+            orders = orders,
+            products = dashboardViewModel.products.value,
+            users = dashboardViewModel.users.value,
+            processing = processing
+        )
+        sections.tvLiveReport.text = liveReportSectionViewModel.uiState.value.message
     }
 
-
-    private fun updateChart(orders: List<Order>) {
+        private fun updateChart(orders: List<Order>) {
         val today = AdminUtils.todayLocalDate()
         val parser = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }
         val todayDate = runCatching { parser.parse(today) }.getOrNull()
