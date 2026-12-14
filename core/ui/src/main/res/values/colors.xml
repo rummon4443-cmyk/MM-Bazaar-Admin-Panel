@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- MM BAZAAR: Official 10-color luxury palette -->
-    <color name="palette_navy">#172B4D</color>
-    <color name="palette_emerald">#176B50</color>
-    <color name="palette_gold">#D4AF63</color>
-    <color name="palette_ivory">#FFFDF5</color>
-    <color name="palette_cream">#F2EBDD</color>
-    <color name="palette_burgundy">#7D2946</color>
-    <color name="palette_slate">#64748B</color>
-    <color name="palette_mint">#C7E6D5</color>
-    <color name="palette_charcoal">#292D32</color>
-    <color name="palette_rose">#E8B9B9</color>
+    <color name="palette_navy">#3B1D9E</color>
+    <color name="palette_emerald">#18A874</color>
+    <color name="palette_gold">#4F2CC9</color>
+    <color name="palette_ivory">#F8F6FF</color>
+    <color name="palette_cream">#EEE9FA</color>
+    <color name="palette_burgundy">#D94B70</color>
+    <color name="palette_slate">#77758B</color>
+    <color name="palette_mint">#DDF8EC</color>
+    <color name="palette_charcoal">#201A35</color>
+    <color name="palette_rose">#FFE2E9</color>
 
     <!-- Semantic colors: use these aliases throughout layouts and components -->
     <color name="gold_primary">@color/palette_gold</color>
-    <color name="gold_light">#E5C987</color>
-    <color name="gold_deep">#9A7738</color>
+    <color name="gold_light">#B9A7ED</color>
+    <color name="gold_deep">#3B1D9E</color>
     <color name="gold_soft">@color/palette_cream</color>
     <color name="emerald_primary">@color/palette_emerald</color>
     <color name="bg_main">@color/palette_ivory</color>
@@ -51,21 +51,21 @@
     <color name="nav_unselected">#FFFEFF</color>
 
     <!-- Header -->
-<color name="header_border_gold">#E5C987</color>
+<color name="header_border_gold">#B9A7ED</color>
 <color name="header_bg_start">#3B1D9E</color>
 <color name="header_bg_mid">#4F2CC9</color>
 <color name="header_bg_end">#28136F</color>
 <color name="header_divider">@color/palette_gold</color>
-<color name="header_title">#FFFDF5</color>
-<color name="header_icon">#E5C987</color>
+<color name="header_title">#F8F6FF</color>
+<color name="header_icon">#B9A7ED</color>
 <color name="header_ripple">#33E5C987</color>
 <color name="header_badge_bg">#A83245</color>
-<color name="header_badge_text">#FFFDF5</color>
-<color name="header_logo_bg">#FFFDF5</color>
-<color name="header_logo_ring">#E5C987</color>
-<color name="header_unread_bg">#D4AF63</color>
-<color name="header_welcome_text">#FFFDF5</color>
-<color name="header_welcome_subtext">#F2EBDD</color>
+<color name="header_badge_text">#F8F6FF</color>
+<color name="header_logo_bg">#F8F6FF</color>
+<color name="header_logo_ring">#B9A7ED</color>
+<color name="header_unread_bg">#4F2CC9</color>
+<color name="header_welcome_text">#F8F6FF</color>
+<color name="header_welcome_subtext">#EEE9FA</color>
 
     <!-- Search -->
     <color name="search_bg">@color/palette_ivory</color>
