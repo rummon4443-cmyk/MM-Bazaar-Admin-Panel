@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class DashboardRecentExpensesUiState(
-    isLoading: Boolean = false, error: String? = null, hasMore: Boolean = false, isLoadingMore: Boolean = false
+    val isLoading: Boolean = false, val error: String? = null, val hasMore: Boolean = false, val isLoadingMore: Boolean = false
 )
 
 /** Isolated presentation state owner for the recent-expenses dashboard section. */

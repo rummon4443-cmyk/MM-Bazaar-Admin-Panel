@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class DashboardLiveReportUiState(
-    todayOrders: Int = 0, delivered: Int = 0, processing: Int = 0, todaySales: Double = 0.0
+    val todayOrders: Int = 0, val delivered: Int = 0, val processing: Int = 0, val todaySales: Double = 0.0
 )
 
 /** Isolated presentation state owner for the live-report dashboard section. */

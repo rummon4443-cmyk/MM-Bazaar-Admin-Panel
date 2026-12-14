@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class DashboardInsightsUiState(
-    message: String = "", severity: String = "info", isLoading: Boolean = false, error: String? = null
+    val message: String = "", val severity: String = "info", val isLoading: Boolean = false, val error: String? = null
 )
 
 /** Isolated presentation state owner for the insights dashboard section. */

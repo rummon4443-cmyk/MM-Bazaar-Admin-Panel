@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class DashboardFinanceUiState(
-    summary: String = "", revenue: Double = 0.0, expenses: Double = 0.0, profit: Double = 0.0, isLoading: Boolean = false, error: String? = null
+    val summary: String = "", val revenue: Double = 0.0, val expenses: Double = 0.0, val profit: Double = 0.0, val isLoading: Boolean = false, val error: String? = null
 )
 
 /** Isolated presentation state owner for the finance dashboard section. */

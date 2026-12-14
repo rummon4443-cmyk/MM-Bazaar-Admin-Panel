@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class DashboardReportCenterUiState(
-    isExporting: Boolean = false, lastExportMessage: String? = null, error: String? = null
+    val isExporting: Boolean = false, val lastExportMessage: String? = null, val error: String? = null
 )
 
 /** Isolated presentation state owner for the report-center dashboard section. */
