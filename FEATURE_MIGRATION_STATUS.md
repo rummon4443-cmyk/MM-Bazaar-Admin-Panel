@@ -2581,3 +2581,14 @@ Append a dated entry under **Work log / Handoff history** using this template:
 - Dashboard drawable audit remains open. The three simple assets `bg_dashboard_filter`, `bg_dashboard_period` and `bg_stat_icon_round` have no transitive drawable references in their XML definitions; `bg_dashboard_header` is a separate header surface and will remain shared until all layout and Kotlin call sites are verified. No drawable was moved in this pass because repository-wide call-site evidence is not yet complete.
 - No application source, Supabase contract, accounting rule, navigation behavior or APK artifact changed in this verification pass.
 - Next bounded implementation stage: complete the Dashboard resource call-site map, move only proven Dashboard-exclusive resources, update resource namespace references, then run module verification before starting Orders resource migration.
+
+
+## 2026-12-14 — Orders screen layout ownership (stage 5)
+
+- Moved `fragment_orders.xml` and `item_order.xml` from `:core:ui` into `:feature:orders:orders-ui` without changing their XML contents, IDs, dimensions, styling or visible labels.
+- Enabled ViewBinding in Orders UI and updated `OrdersFragment` to use the Orders feature resource namespace and generated feature bindings. Existing shared placeholder imagery remains referenced through `:core:ui`.
+- Kept `bg_order_count_pill` and `bg_order_status_pill` in `:core:ui` pending complete call-site audit; generic shared palette, styles and drawable dependencies were not moved.
+- No order state, filtering, status transition, refund, courier, supplier fulfillment, invoice, authorization, Supabase query or serialization logic changed. RefundManagementFragment remains on shared generic list layouts.
+- Dashboard drawable ownership stage passed GitHub Actions Run #49210804935 on commit `375bf23f198e1c763dcdad52952fc2037bb4138a`; all configured module unit-test tasks and app compilation succeeded. PR #44 remains open and unmerged pending owner authorization.
+- Orders layout migration verification: pending CI for this branch. Runtime/device/backend and visual screenshot QA remain pending. No APK was built.
+- Next: verify this Orders UI layout migration, then continue the Orders-specific drawable audit and subsequent Catalog resource migration in separate bounded stages.
