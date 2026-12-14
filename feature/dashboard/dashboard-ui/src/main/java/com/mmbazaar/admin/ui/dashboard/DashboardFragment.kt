@@ -664,8 +664,11 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             if (stockActive && (supplierActive || blockedActive)) View.VISIBLE else View.GONE
         sections.findView<View>(AlertsR.id.dividerAlertSupplierDue)?.visibility =
             if (supplierActive && blockedActive) View.VISIBLE else View.GONE
+        val alertsEnabled = requireContext()
+            .getSharedPreferences("dashboard_widgets", 0)
+            .getBoolean("alerts", true)
         sections.cardSmartAlerts.visibility = if (
-            pendingActive || stockActive || supplierActive || blockedActive
+            alertsEnabled && (pendingActive || stockActive || supplierActive || blockedActive)
         ) View.VISIBLE else View.GONE
     }
 
