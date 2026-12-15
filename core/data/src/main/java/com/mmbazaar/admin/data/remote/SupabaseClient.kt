@@ -55,7 +55,9 @@ private class SecureSessionStore(context: Context) {
 
     @Synchronized
     fun clear() {
-        prefs.edit().remove("encrypted_session").remove(*legacyKeys).commit()
+        val editor = prefs.edit().remove("encrypted_session")
+        legacyKeys.forEach { editor.remove(it) }
+        editor.commit()
     }
 
     private fun readSession(): JSONObject {
@@ -70,7 +72,9 @@ private class SecureSessionStore(context: Context) {
             }
             if (legacy.length() > 0) {
                 writeSession(legacy)
-                prefs.edit().remove(*legacyKeys).commit()
+                val editor = prefs.edit()
+                legacyKeys.forEach { editor.remove(it) }
+                editor.commit()
             }
             return legacy
         }
