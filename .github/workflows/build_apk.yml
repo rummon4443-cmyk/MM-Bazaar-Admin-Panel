@@ -1,5 +1,5 @@
 name: Build MM Bazaar Admin APK
-# Final branded admin APK build [build-apk] [manual-user-approved-2026-12-15]
+# Admin APK build trigger [build-apk] [manual-user-approved-2026-12-16]
 
 # APK builds are manual, or explicitly requested by a one-time [build-apk] commit on main.
 on:
