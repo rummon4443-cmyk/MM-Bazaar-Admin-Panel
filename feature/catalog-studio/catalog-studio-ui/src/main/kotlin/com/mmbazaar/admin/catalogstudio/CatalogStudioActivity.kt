@@ -106,7 +106,7 @@ class CatalogStudioActivity:AppCompatActivity(){
   header.addView(TextView(this).apply{text=title;textSize=18f;typeface=Typeface.DEFAULT_BOLD;setTextColor(-1)},LinearLayout.LayoutParams(0,-2,1f))
   header.addView(MaterialButton(this).apply{text="✕";minWidth=dp(44);setOnClickListener{onClose?.invoke();dialog.dismiss()} })
   page.addView(header)
-  val scroll=ScrollView(this).apply{fillViewport=true;addView(content)}
+  val scroll=ScrollView(this).apply{isFillViewport=true;addView(content)}
   page.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
   if(primaryText!=null&&onPrimary!=null){
    val footer=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.END;setPadding(dp(12),dp(10),dp(12),dp(10));setBackgroundColor(-1)}
