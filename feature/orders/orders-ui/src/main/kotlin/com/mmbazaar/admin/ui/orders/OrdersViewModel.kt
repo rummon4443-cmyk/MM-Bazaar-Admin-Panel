@@ -23,6 +23,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -43,8 +48,21 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
         (app as? OrdersRepositoryProvider)?.ordersRepository
             ?: error("Application must provide OrdersRepository")
 
-    private val _orders = MutableStateFlow(repository.readCachedOrders())
+    private val _orders = MutableStateFlow<List<Order>>(emptyList())
     val orders: StateFlow<List<Order>> = _orders.asStateFlow()
+    private val orderRefreshMutex = Mutex()
+    private val hasLoadedOrdersFromNetwork = AtomicBoolean(false)
+
+    init {
+        // SharedPreferences/cache access must not block the main thread. Do not let a
+        // late cache read overwrite data that has already arrived from Supabase.
+        viewModelScope.launch {
+            val cachedOrders = withContext(Dispatchers.IO) { repository.readCachedOrders() }
+            if (!hasLoadedOrdersFromNetwork.get() && _orders.value.isEmpty() && cachedOrders.isNotEmpty()) {
+                _orders.value = cachedOrders
+            }
+        }
+    }
 
     private val _products = MutableStateFlow<List<Product>>(emptyList())
     val products: StateFlow<List<Product>> = _products.asStateFlow()
@@ -77,33 +95,37 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _orders.value)
 
     fun refreshOrdersContext() = viewModelScope.launch {
-        val ordersRequest = async { safeFetch { repository.fetchOrders() } }
+        val ordersRequest = async { safeFetch { fetchOrdersSerialized() } }
         val productsRequest = async { safeFetch { repository.fetchOrderProducts() } }
         val suppliersRequest = async { safeFetch { repository.fetchOrderSuppliers() } }
         val settingsRequest = async { safeFetch { repository.fetchOrderSettings() } }
         val ordersResult = ordersRequest.await()
-        ordersResult.onSuccess { _orders.value = it }
+        ordersResult.onSuccess { _orders.value = it }.onFailure { showMsg("অর্ডার লোড হয়নি: " + (it.message ?: "অজানা সমস্যা"), true) }
         productsRequest.await().onSuccess {
             _products.value = it
             productsLoaded = true
             refreshSupplierFulfillmentFor(_orders.value.filter { order -> order.id in requestedSupplierOrderIds }, true)
-        }
+        }.onFailure { showMsg("পণ্যের তথ্য লোড হয়নি: " + (it.message ?: "অজানা সমস্যা"), true) }
         suppliersRequest.await().onSuccess { _suppliers.value = it }
+            .onFailure { showMsg("সাপ্লায়ারের তথ্য লোড হয়নি: " + (it.message ?: "অজানা সমস্যা"), true) }
         settingsRequest.await().onSuccess { _settings.value = it }
+            .onFailure { showMsg("সেটিংস লোড হয়নি: " + (it.message ?: "অজানা সমস্যা"), true) }
     }
 
     fun refreshOrders() = refreshContextTable("orders")
 
     fun refreshContextTable(table: String) = viewModelScope.launch {
         when (table) {
-            "orders" -> safeFetch { repository.fetchOrders() }.onSuccess { _orders.value = it }
+            "orders" -> safeFetch { fetchOrdersSerialized() }.onSuccess { _orders.value = it }.onFailure { showMsg("অর্ডার রিফ্রেশ ব্যর্থ: " + (it.message ?: "অজানা সমস্যা"), true) }
             "products" -> safeFetch { repository.fetchOrderProducts() }.onSuccess {
                 _products.value = it
                 productsLoaded = true
                 refreshSupplierFulfillmentFor(_orders.value.filter { order -> order.id in requestedSupplierOrderIds }, true)
-            }
+            }.onFailure { showMsg("পণ্যের তথ্য রিফ্রেশ ব্যর্থ: " + (it.message ?: "অজানা সমস্যা"), true) }
             "suppliers" -> safeFetch { repository.fetchOrderSuppliers() }.onSuccess { _suppliers.value = it }
+                .onFailure { showMsg("সাপ্লায়ারের তথ্য রিফ্রেশ ব্যর্থ: " + (it.message ?: "অজানা সমস্যা"), true) }
             "settings" -> safeFetch { repository.fetchOrderSettings() }.onSuccess { _settings.value = it }
+                .onFailure { showMsg("সেটিংস রিফ্রেশ ব্যর্থ: " + (it.message ?: "অজানা সমস্যা"), true) }
         }
     }
 
@@ -265,6 +287,10 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
     ) {
         repository.dispatchCourier(order, service, trackingId)
         if (refresh) refreshOrders().join()
+    }
+
+    private suspend fun fetchOrdersSerialized(): List<Order> = orderRefreshMutex.withLock {
+        repository.fetchOrders().also { hasLoadedOrdersFromNetwork.set(true) }
     }
 
     private suspend fun <T> safeFetch(block: suspend () -> T): Result<T> = try {
