@@ -74,7 +74,7 @@ class CatalogStudioActivity:AppCompatActivity(){
    box.addView(row)
    box.addView(exportRow)
    val row2=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
-   row2.addView(action("Duplicate"){lifecycleScope.launch{runCatching{repo.duplicate(c)}.onSuccess{refresh()}.onFailure{toast(it.message?:"Copy failed",true)}}},weight())
+   if(c.mode=="business")row2.addView(action("Items"){editBusinessItems(c)},weight())\n   row2.addView(action("Duplicate"){lifecycleScope.launch{runCatching{repo.duplicate(c)}.onSuccess{refresh()}.onFailure{toast(it.message?:"Copy failed",true)}}},weight())
    row2.addView(action("Delete"){AlertDialog.Builder(this@CatalogStudioActivity).setTitle("ক্যাটালগ মুছবেন?").setMessage(c.title).setNegativeButton("বাতিল",null).setPositiveButton("মুছুন"){_,_->lifecycleScope.launch{runCatching{repo.delete(c.id)}.onSuccess{refresh()}.onFailure{toast(it.message?:"Delete failed",true)}}}.show()},weight())
    if(c.status=="published"&&c.slug.isNotBlank())row2.addView(TextView(this).apply{text="Slug: ${c.slug}";textSize=10f;setTextColor(0xFF168253.toInt());gravity=Gravity.CENTER_VERTICAL},LinearLayout.LayoutParams(0,-2,1f))
    box.addView(row2);card.addView(box);list.addView(card,margin(0,0,0,12))
@@ -260,6 +260,31 @@ class CatalogStudioActivity:AppCompatActivity(){
   }.onFailure{toast("XLSX তৈরি হয়নি: "+it.message,true)}}
  }
  private fun xml(value:String)=value.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;").replace("'","&apos;")
+
+
+ private fun editBusinessItems(c:StudioCatalog){
+  lifecycleScope.launch{runCatching{repo.businessItems(c.id)}.onSuccess{items->
+   if(items.isEmpty()){toast("এই Business Catalog-এ কোনো item নেই");return@onSuccess}
+   AlertDialog.Builder(this@CatalogStudioActivity).setTitle("Business Items")
+    .setItems(items.map{it.productId+" • "+it.sku+" • Stock "+it.stock}.toTypedArray()){_,which->editBusinessItem(c,items[which])}
+    .setNegativeButton("বন্ধ",null).show()
+  }.onFailure{toast("Items লোড হয়নি: "+it.message,true)}}
+ }
+ private fun editBusinessItem(c:StudioCatalog,item:StudioBusinessItem){
+  val form=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(18),dp(8),dp(18),dp(4))}
+  fun input(value:String,hintText:String)=EditText(this).apply{setText(value);hint=hintText;setSingleLine(true)}
+  val sku=input(item.sku,"SKU")
+  val purchase=input(item.purchasePrice,"ক্রয়মূল্য")
+  val selling=input(item.sellingPrice,"বিক্রয়মূল্য")
+  val stock=input(item.stock,"স্টক")
+  val supplier=input(item.supplierId,"Supplier ID")
+  val note=EditText(this).apply{setText(item.note);hint="Internal note";minLines=2}
+  listOf<View>(sku,purchase,selling,stock,supplier,note).forEach{form.addView(it)}
+  AlertDialog.Builder(this).setTitle("Business Item Edit").setView(form).setNegativeButton("বাতিল",null)
+   .setPositiveButton("সংরক্ষণ"){_,_->lifecycleScope.launch{runCatching{
+    repo.updateBusinessItem(c.id,item,sku.text.toString(),purchase.text.toString(),selling.text.toString(),stock.text.toString(),supplier.text.toString(),note.text.toString())
+   }.onSuccess{toast("Business item আপডেট হয়েছে");editBusinessItems(c)}.onFailure{toast("আপডেট হয়নি: "+it.message,true)}}}.show()
+ }
 
  private fun action(t:String,click:()->Unit)=MaterialButton(this).apply{text=t;textSize=10f;minHeight=dp(36);setPadding(dp(3),0,dp(3),0);setOnClickListener{click()}}
  private fun toast(t:String,e:Boolean=false)=Toast.makeText(this,t,if(e)Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
