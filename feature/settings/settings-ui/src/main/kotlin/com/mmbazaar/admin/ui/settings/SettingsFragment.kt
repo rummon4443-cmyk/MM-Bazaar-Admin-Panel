@@ -43,6 +43,8 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     private var isPopulatingSettings = false
     private var hasUnsavedChanges = false
 
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentSettingsBinding.bind(view)
