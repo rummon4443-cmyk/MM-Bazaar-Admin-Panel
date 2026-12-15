@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.serialization.json.JsonObject
 
 /** Inventory feature owns its product selection and ledger commands. */
@@ -19,11 +22,30 @@ class InventoryViewModel(app: Application) : AndroidViewModel(app) {
         (app as? InventoryRepositoryProvider)?.inventoryRepository
             ?: error("Application must provide InventoryRepository")
 
-    private val _products = MutableStateFlow(repository.readCachedProducts())
+    private val _products = MutableStateFlow<List<Product>>(emptyList())
     val products: StateFlow<List<Product>> = _products.asStateFlow()
+    private val hasLoadedFromNetwork = AtomicBoolean(false)
+
+    private val _refreshError = MutableStateFlow<String?>(null)
+    val refreshError: StateFlow<String?> = _refreshError.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val cached = withContext(Dispatchers.IO) { repository.readCachedProducts() }
+            if (!hasLoadedFromNetwork.get() && _products.value.isEmpty() && cached.isNotEmpty()) {
+                _products.value = cached
+            }
+        }
+    }
 
     fun refreshProducts() = viewModelScope.launch {
-        safeFetch { repository.fetchProducts() }.onSuccess { _products.value = it }
+        _refreshError.value = null
+        safeFetch { repository.fetchProducts() }
+            .onSuccess {
+                hasLoadedFromNetwork.set(true)
+                _products.value = it
+            }
+            .onFailure { _refreshError.value = it.message ?: "ইনভেন্টরি পণ্য লোড করা যায়নি।" }
     }
 
     suspend fun fetchSummary(): JsonObject = repository.fetchOwnInventorySummary()
