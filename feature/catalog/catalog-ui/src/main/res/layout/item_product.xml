@@ -8,7 +8,7 @@
     android:layout_margin="4dp"
     android:foreground="?attr/selectableItemBackground"
     app:cardBackgroundColor="@color/bg_card"
-    app:cardCornerRadius="13dp"
+    app:cardCornerRadius="15dp"
     app:cardElevation="1dp"
     app:strokeColor="@color/border_subtle"
     app:strokeWidth="1dp">
@@ -21,7 +21,7 @@
 
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="116dp">
+            android:layout_height="126dp">
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -68,7 +68,7 @@
             android:minLines="2"
             android:gravity="center_vertical"
             android:textColor="@color/text_main"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
