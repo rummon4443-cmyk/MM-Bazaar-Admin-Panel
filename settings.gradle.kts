@@ -13,7 +13,6 @@ include(
     ":core:state",
     ":core:ui",
     ":feature:shell:shell-ui",
-    ":feature:splash:splash-ui",
     ":feature:dashboard:dashboard-ui",
     ":feature:dashboard:section-search",
     ":feature:dashboard:section-business-header",
