@@ -58,7 +58,7 @@ class SplashActivity : AppCompatActivity() {
 
         // ২.৫ সেকেন্ড পর LoginActivity-তে যাওয়া
         handler.postDelayed({
-            startActivity(Intent(this, LoginActivity::class.java))
+            startActivity(Intent().setClassName(packageName, "com.mmbazaar.admin.ui.LoginActivity"))
             finish()
         }, 2500)
     }
