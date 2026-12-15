@@ -42,6 +42,7 @@ class CatalogStudioActivity:AppCompatActivity(){
  private lateinit var list:LinearLayout
  private var data:List<StudioCatalog> = emptyList()
  private var loadingDialog:ProgressDialog?=null
+ private var taskRunning=false
  private val navy=0xFF102A56.toInt()
  private val storefrontBase="https://mm-bazaar-catalog.pages.dev"
  override fun onCreate(savedInstanceState:Bundle?){
@@ -75,10 +76,13 @@ class CatalogStudioActivity:AppCompatActivity(){
  private fun hideLoading(){runCatching{loadingDialog?.dismiss()};loadingDialog=null}
  private fun refresh()=runTask("ক্যাটালগ লোড হচ্ছে…","ক্যাটালগ লোড হয়নি"){data=repo.catalogs();render()}
  private fun runTask(message:String,errorPrefix:String,task:suspend()->Unit){
+  if(taskRunning)return
   lifecycleScope.launch{
+   if(taskRunning)return@launch
+   taskRunning=true
    showLoading(message)
    try{task()}catch(t:Throwable){if(t !is kotlinx.coroutines.CancellationException)toast("$errorPrefix: ${t.message?: "অজানা সমস্যা"}",true)}
-   finally{hideLoading()}
+   finally{taskRunning=false;hideLoading()}
   }
  }
  private fun pageDialog(title:String,content:View,primaryText:String?=null,onPrimary:(()->Boolean)?=null,onClose:(()->Unit)?=null):Dialog{
@@ -166,18 +170,19 @@ class CatalogStudioActivity:AppCompatActivity(){
      }
     })
    }
+   var page:Dialog?=null
    if(products.size==100){
     content.addView(MaterialButton(this).apply{
      text="পরের ১০০টি পণ্য"
      setOnClickListener{
       runTask("পরের ১০০টি পণ্য লোড হচ্ছে…","পণ্য লোড হয়নি"){
        val next=repo.products(offset=offset+100,limit=100)
-       if(next.isEmpty())toast("আর কোনো পণ্য নেই",true)else showPage(offset+100,next)
+       if(next.isEmpty())toast("আর কোনো পণ্য নেই",true)else{page?.dismiss();showPage(offset+100,next)}
       }
      }
     },margin(0,dp(14),0,0))
    }
-   pageDialog("পণ্য নির্বাচন",content,"ক্যাটালগ তৈরি",onPrimary={
+   page=pageDialog("পণ্য নির্বাচন",content,"ক্যাটালগ তৈরি",onPrimary={
     if(selected.isEmpty()){toast("অন্তত একটি পণ্য নির্বাচন করুন",true);return@pageDialog false}
     val chosen=selected.values.toList()
     runTask("ক্যাটালগ তৈরি হচ্ছে…","ক্যাটালগ তৈরি হয়নি"){
@@ -403,12 +408,15 @@ class CatalogStudioActivity:AppCompatActivity(){
    runTask("Business Item সংরক্ষণ হচ্ছে…","আপডেট হয়নি"){
     repo.updateBusinessItem(c.id,item,sku.text.toString(),purchase.text.toString(),selling.text.toString(),stock.text.toString(),supplier.text.toString(),note.text.toString())
     toast("Business item আপডেট হয়েছে")
-    editBusinessItems(c)
    }
    true
   })
  }
- private fun action(t:String,click:()->Unit)=MaterialButton(this).apply{text=t;textSize=10f;minHeight=dp(36);setPadding(dp(3),0,dp(3),0);setOnClickListener{click()}}
+ private fun action(t:String,click:()->Unit)=MaterialButton(this).apply{
+  text=t;textSize=11f;isAllCaps=false;minHeight=dp(42);insetTop=0;insetBottom=0
+  setPadding(dp(4),0,dp(4),0);cornerRadius=dp(10);setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFEAF0F8.toInt()))
+  setTextColor(navy);setOnClickListener{click()}
+ }
  private fun toast(t:String,e:Boolean=false)=Toast.makeText(this,t,if(e)Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
  private fun margin(l:Int,t:Int,r:Int,b:Int)=LinearLayout.LayoutParams(-1,-2).apply{setMargins(dp(l),dp(t),dp(r),dp(b))}
