@@ -3,11 +3,11 @@
     <application>
         <activity
             android:name="com.mmbazaar.admin.ui.LoginActivity"
-            android:exported="false"
+            android:exported="true"
             android:theme="@style/Theme.MMBazaarAdmin">
             <intent-filter>
-                <action android:name="com.mmbazaar.admin.action.LOGIN" />
-                <category android:name="android.intent.category.DEFAULT" />
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
     </application>
