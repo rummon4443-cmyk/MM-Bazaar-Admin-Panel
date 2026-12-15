@@ -161,7 +161,8 @@ class SupabaseClient(context: Context) {
     fun readCache(key: String): String? = cachePrefs.getString(key, null)
 
     suspend fun signIn(email: String, pass: String): Pair<String, String> = withContext(Dispatchers.IO) {
-        val payload = buildJsonObject { put("email", email); put("password", pass) }.toString()
+        refreshMutex.withLock {
+            val payload = buildJsonObject { put("email", email); put("password", pass) }.toString()
         val req = Request.Builder().url("$SUPABASE_URL/auth/v1/token?grant_type=password")
             .addHeader("apikey", SUPABASE_KEY).addHeader("Content-Type", "application/json")
             .post(payload.toRequestBody(jsonMedia)).build()
@@ -184,7 +185,8 @@ class SupabaseClient(context: Context) {
                 email = mail,
                 expiresAt = (System.currentTimeMillis() / 1000L) + expIn
             )
-            uid to mail
+                uid to mail
+            }
         }
     }
 
