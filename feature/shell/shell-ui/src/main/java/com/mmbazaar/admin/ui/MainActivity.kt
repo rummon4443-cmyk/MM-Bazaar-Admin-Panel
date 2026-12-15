@@ -99,6 +99,28 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             return
         }
 
+        binding.bottomNavHost.navDashboardButton.setOnClickListener {
+            binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_dash
+        }
+        binding.bottomNavHost.navProductsButton.setOnClickListener {
+            binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_products
+        }
+        binding.bottomNavHost.navOrdersButton.setOnClickListener {
+            binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_orders
+        }
+        binding.bottomNavHost.navSectionsButton.setOnClickListener {
+            binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_sections
+        }
+        binding.bottomNavHost.navSettingsButton.setOnClickListener {
+            binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_settings
+        }
+        // Select and open Dashboard before attaching the listener. NavigationBarView may
+        // already have its first item selected from XML and would not emit a selection event.
+        binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_dash
+        updateCustomNavSelection(ShellR.id.nav_dash)
+        navigateTo(DashboardFragment(), clearBackStack = true)
+        Log.i("MMAdminStartup", "Initial Dashboard transaction requested")
+
         // Bottom navigation. The center floating capsule selects the Dashboard item.
         binding.bottomNavHost.bottomNav.setOnItemSelectedListener { item ->
             val requiredFeature = when (item.itemId) {
@@ -123,25 +145,6 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             navigateTo(destination, clearBackStack = true)
             true
         }
-        binding.bottomNavHost.navDashboardButton.setOnClickListener {
-            binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_dash
-        }
-        binding.bottomNavHost.navProductsButton.setOnClickListener {
-            binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_products
-        }
-        binding.bottomNavHost.navOrdersButton.setOnClickListener {
-            binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_orders
-        }
-        binding.bottomNavHost.navSectionsButton.setOnClickListener {
-            binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_sections
-        }
-        binding.bottomNavHost.navSettingsButton.setOnClickListener {
-            binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_settings
-        }
-        // Always open on Dashboard when the activity is created.
-        updateCustomNavSelection(ShellR.id.nav_dash)
-        binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_dash
-        Log.i("MMAdminStartup", "Initial Dashboard transaction requested")
         lifecycleScope.launch {
             runCatching { realtimeClient.connectRealtime(lifecycleScope) { } }
                 .onSuccess { Log.i("MMAdminStartup", "Authenticated Realtime transport started") }
