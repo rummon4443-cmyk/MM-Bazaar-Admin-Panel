@@ -97,18 +97,26 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
 
     override fun onStart() {
         super.onStart()
-        dialog?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        dialog?.window?.apply {
+            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            setLayout(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.MATCH_PARENT
+            )
+        }
         val sheetDialog = dialog as? BottomSheetDialog ?: return
-        val screenHeight = resources.displayMetrics.heightPixels
-        val maxSheetHeight = (screenHeight * 0.94f).toInt()
         sheetDialog.behavior.apply {
             state = BottomSheetBehavior.STATE_EXPANDED
             skipCollapsed = true
-            isDraggable = true
-            peekHeight = maxSheetHeight
+            isDraggable = false
+            peekHeight = resources.displayMetrics.heightPixels
         }
         sheetDialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.let { sheet ->
-            sheet.layoutParams = sheet.layoutParams.apply { height = maxSheetHeight }
+            sheet.setBackgroundColor(android.graphics.Color.WHITE)
+            sheet.layoutParams = sheet.layoutParams.apply {
+                width = ViewGroup.LayoutParams.MATCH_PARENT
+                height = ViewGroup.LayoutParams.MATCH_PARENT
+            }
             sheet.requestLayout()
         }
     }
