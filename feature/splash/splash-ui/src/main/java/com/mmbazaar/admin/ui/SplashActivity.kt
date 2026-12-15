@@ -4,7 +4,6 @@ package com.mmbazaar.admin.ui
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.content.Intent
-import android.graphics.Color
 import androidx.core.content.ContextCompat
 import android.os.Bundle
 import android.os.Handler
@@ -12,6 +11,7 @@ import android.os.Looper
 import android.view.View
 import android.view.animation.LinearInterpolator
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.mmbazaar.admin.presentation.R
@@ -24,8 +24,11 @@ class SplashActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySplashBinding
 
     private val handler = Handler(Looper.getMainLooper())
+    private val runningBubbleAnimators = mutableListOf<AnimatorSet>()
+    private val runningSpringAnimations = mutableListOf<SpringAnimation>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
 
         // Status Bar-এর কমলা রং পরিবর্তন
@@ -34,13 +37,13 @@ class SplashActivity : AppCompatActivity() {
         window.statusBarColor = ContextCompat.getColor(this, R.color.palette_navy)
         window.navigationBarColor = ContextCompat.getColor(this, R.color.palette_navy)
 
-        // Status Bar-এর আইকন কালো করা
+        // Dark status bar background-এর জন্য light (white) status bar icons
         WindowInsetsControllerCompat(
             window,
             window.decorView
         ).isAppearanceLightStatusBars = false
 
-        // Navigation Bar-এর আইকন কালো করা
+        // Dark navigation bar background-এর জন্য light (white) navigation bar icons
         WindowInsetsControllerCompat(
             window,
             window.decorView
@@ -55,7 +58,7 @@ class SplashActivity : AppCompatActivity() {
 
         // ২.৫ সেকেন্ড পর LoginActivity-তে যাওয়া
         handler.postDelayed({
-            startActivity(Intent("com.mmbazaar.admin.action.LOGIN"))
+            startActivity(Intent(this, LoginActivity::class.java))
             finish()
         }, 2500)
     }
@@ -82,7 +85,7 @@ class SplashActivity : AppCompatActivity() {
         animateBubble(binding.bubble3, 80f, 120f, 2500)
 
         // ১. Glass Card Spring Animation
-        binding.glassCard.postDelayed({
+        handler.postDelayed({
 
             binding.glassCard.visibility = View.VISIBLE
             binding.glassCard.alpha = 0f
@@ -108,6 +111,7 @@ class SplashActivity : AppCompatActivity() {
             springX.spring.dampingRatio =
                 SpringForce.DAMPING_RATIO_HIGH_BOUNCY
 
+            runningSpringAnimations.add(springX)
             springX.start()
 
             // Spring Scale Y
@@ -123,12 +127,13 @@ class SplashActivity : AppCompatActivity() {
             springY.spring.dampingRatio =
                 SpringForce.DAMPING_RATIO_HIGH_BOUNCY
 
+            runningSpringAnimations.add(springY)
             springY.start()
 
         }, 300)
 
         // ২. App Name Animation
-        binding.tvAppName.postDelayed({
+        handler.postDelayed({
 
             binding.tvAppName.visibility = View.VISIBLE
             binding.tvAppName.alpha = 0f
@@ -143,7 +148,7 @@ class SplashActivity : AppCompatActivity() {
         }, 600)
 
         // ৩. Admin Panel Animation
-        binding.tvAdmin.postDelayed({
+        handler.postDelayed({
 
             binding.tvAdmin.visibility = View.VISIBLE
             binding.tvAdmin.alpha = 0f
@@ -158,7 +163,7 @@ class SplashActivity : AppCompatActivity() {
         }, 900)
 
         // ৪. Tagline Animation
-        binding.tvTagline.postDelayed({
+        handler.postDelayed({
 
             binding.tvTagline.visibility = View.VISIBLE
             binding.tvTagline.alpha = 0f
@@ -171,7 +176,7 @@ class SplashActivity : AppCompatActivity() {
         }, 1200)
 
         // ৫. Progress Bar এবং Version Animation
-        binding.progressBar.postDelayed({
+        handler.postDelayed({
 
             binding.progressBar.visibility = View.VISIBLE
             binding.tvVersion.visibility = View.VISIBLE
@@ -232,6 +237,7 @@ class SplashActivity : AppCompatActivity() {
         animatorSet.startDelay =
             (0..1000).random().toLong()
 
+        runningBubbleAnimators.add(animatorSet)
         animatorSet.start()
     }
 
@@ -240,5 +246,16 @@ class SplashActivity : AppCompatActivity() {
 
         // Pending Handler Callback বন্ধ করা
         handler.removeCallbacksAndMessages(null)
+        runningBubbleAnimators.forEach { it.cancel() }
+        runningBubbleAnimators.clear()
+        runningSpringAnimations.forEach { it.cancel() }
+        runningSpringAnimations.clear()
+        if (::binding.isInitialized) {
+            binding.glassCard.animate().cancel()
+            binding.tvAppName.animate().cancel()
+            binding.tvAdmin.animate().cancel()
+            binding.tvTagline.animate().cancel()
+            binding.tvVersion.animate().cancel()
+        }
     }
 }
