@@ -106,252 +106,353 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <HorizontalScrollView
+    <!-- Status filters: grouped in a single compact surface -->
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:layout_marginBottom="4dp"
-        android:fillViewport="false"
-        android:overScrollMode="never"
-        android:paddingStart="10dp"
-        android:paddingEnd="10dp"
-        android:scrollbars="none">
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupOrderFilter"
-            android:layout_width="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="7dp"
+        android:layout_marginEnd="12dp"
+        app:cardBackgroundColor="@color/bg_card"
+        app:cardCornerRadius="13dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/border_subtle"
+        app:strokeWidth="1dp">
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:chipSpacingHorizontal="6dp"
-            app:chipSpacingVertical="0dp"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true">
+            android:orientation="vertical"
+            android:paddingTop="7dp"
+            android:paddingBottom="7dp">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="11dp"
+                android:layout_marginBottom="3dp"
+                android:text="স্ট্যাটাস অনুযায়ী অর্ডার"
+                android:textColor="@color/text_muted"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fillViewport="false"
+                android:overScrollMode="never"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:scrollbars="none">
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipGroupOrderFilter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="5dp"
+                    app:chipSpacingVertical="0dp"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true">
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipOrdAll"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:checked="true"
+                        android:text="সকল"
+                        android:textSize="11sp" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipOrdPending"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:text="পেন্ডিং"
+                        android:textSize="11sp" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipOrdConfirmed"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:text="কনফার্মড"
+                        android:textSize="11sp" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipOrdProcessing"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:text="প্রসেসিং"
+                        android:textSize="11sp" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipOrdSupOrdered"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:text="সাপ্লায়ার"
+                        android:textSize="11sp" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipOrdShipped"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:text="শিপড"
+                        android:textSize="11sp" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipOrdDelivered"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:text="ডেলিভার্ড"
+                        android:textSize="11sp" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipOrdCancelled"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="32dp"
+                        android:text="বাতিল"
+                        android:textSize="11sp" />
+                </com.google.android.material.chip.ChipGroup>
+            </HorizontalScrollView>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipOrdAll"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:checked="true"
-                android:text="সকল"
-                android:textSize="12sp" />
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipOrdPending"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:text="পেন্ডিং"
-                android:textSize="12sp" />
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipOrdConfirmed"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:text="কনফার্মড"
-                android:textSize="12sp" />
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipOrdProcessing"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:text="প্রসেসিং"
-                android:textSize="12sp" />
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipOrdSupOrdered"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:text="সাপ্লায়ার"
-                android:textSize="12sp" />
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipOrdShipped"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:text="শিপড"
-                android:textSize="12sp" />
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipOrdDelivered"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:text="ডেলিভার্ড"
-                android:textSize="12sp" />
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipOrdCancelled"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:text="বাতিল"
-                android:textSize="12sp" />
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
-
+    <!-- At-a-glance order metrics -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
-        android:layout_marginTop="3dp"
+        android:layout_marginTop="7dp"
         android:layout_marginEnd="12dp"
         android:orientation="horizontal">
-
         <com.google.android.material.card.MaterialCardView
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="62dp"
             android:layout_weight="1"
             android:layout_marginEnd="4dp"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="11dp"
             app:cardElevation="0dp"
             app:cardBackgroundColor="#E8F4F0"
             app:strokeColor="#C9E6DC"
             app:strokeWidth="1dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
-                <TextView android:id="@+id/tvOrdersTotalStat" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="০" android:textColor="@color/palette_navy" android:textSize="17sp" android:textStyle="bold"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="মোট অর্ডার" android:textColor="@color/text_muted" android:textSize="9sp"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/tvOrdersTotalStat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="০"
+                    android:textColor="@color/palette_navy"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="মোট অর্ডার"
+                    android:textColor="@color/text_muted"
+                    android:textSize="9sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-
         <com.google.android.material.card.MaterialCardView
             android:layout_width="0dp"
-            android:layout_height="58dp"
+            android:layout_height="62dp"
             android:layout_weight="1"
             android:layout_marginHorizontal="3dp"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="11dp"
             app:cardElevation="0dp"
             app:cardBackgroundColor="#FFF4DB"
             app:strokeColor="#F0DDAA"
             app:strokeWidth="1dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
-                <TextView android:id="@+id/tvOrdersPendingStat" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="০" android:textColor="#87520A" android:textSize="17sp" android:textStyle="bold"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="পেন্ডিং" android:textColor="@color/text_muted" android:textSize="9sp"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/tvOrdersPendingStat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="০"
+                    android:textColor="#87520A"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="পেন্ডিং"
+                    android:textColor="@color/text_muted"
+                    android:textSize="9sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
-
         <com.google.android.material.card.MaterialCardView
             android:layout_width="0dp"
-            android:layout_height="58dp"
+            android:layout_height="62dp"
             android:layout_weight="1"
             android:layout_marginStart="4dp"
-            app:cardCornerRadius="12dp"
+            app:cardCornerRadius="11dp"
             app:cardElevation="0dp"
             app:cardBackgroundColor="#EAF0F6"
             app:strokeColor="#D5E0EA"
             app:strokeWidth="1dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
-                <TextView android:id="@+id/tvOrdersSalesStat" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="৳০" android:textColor="@color/palette_navy" android:textSize="15sp" android:textStyle="bold"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="মোট বিক্রি" android:textColor="@color/text_muted" android:textSize="9sp"/>
-                <TextView android:id="@+id/tvOrdersTodayStat" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="আজ: ০ অর্ডার" android:textColor="@color/text_muted" android:textSize="8sp"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/tvOrdersSalesStat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="৳০"
+                    android:textColor="@color/palette_navy"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="মোট বিক্রি"
+                    android:textColor="@color/text_muted"
+                    android:textSize="9sp" />
+                <TextView
+                    android:id="@+id/tvOrdersTodayStat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="আজ: ০ অর্ডার"
+                    android:textColor="@color/text_muted"
+                    android:textSize="8sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 
-    <LinearLayout
+    <!-- Sorting and payment/date filters -->
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="7dp"
         android:layout_marginEnd="12dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <Spinner
-            android:id="@+id/spOrderSort"
-            android:layout_width="0dp"
-            android:layout_height="36dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingEnd="4dp"
-            android:spinnerMode="dropdown" />
-
-        <Spinner
-            android:id="@+id/spOrderPaymentFilter"
-            android:layout_width="0dp"
-            android:layout_height="42dp"
-            android:layout_marginStart="7dp"
-            android:layout_weight="1"
-            android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingEnd="4dp"
-            android:spinnerMode="dropdown" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginEnd="12dp"
-        android:orientation="horizontal">
-
-        <Spinner
-            android:id="@+id/spOrderDateFilter"
+        app:cardBackgroundColor="@color/bg_card"
+        app:cardCornerRadius="13dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/border_subtle"
+        app:strokeWidth="1dp">
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="36dp"
-            android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="8dp"
-            android:paddingEnd="6dp"
-            android:spinnerMode="dropdown" />
-    </LinearLayout>
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="9dp">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="5dp"
+                android:text="সাজানো ও অতিরিক্ত ফিল্টার"
+                android:textColor="@color/text_muted"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <Spinner
+                    android:id="@+id/spOrderSort"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_order_count_pill"
+                    android:paddingStart="7dp"
+                    android:paddingEnd="4dp"
+                    android:spinnerMode="dropdown" />
+                <Spinner
+                    android:id="@+id/spOrderPaymentFilter"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="7dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_order_count_pill"
+                    android:paddingStart="7dp"
+                    android:paddingEnd="4dp"
+                    android:spinnerMode="dropdown" />
+            </LinearLayout>
+            <Spinner
+                android:id="@+id/spOrderDateFilter"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_order_count_pill"
+                android:paddingStart="8dp"
+                android:paddingEnd="6dp"
+                android:spinnerMode="dropdown" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
-    <LinearLayout
+    <!-- Bulk selection toolbar -->
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
-        android:layout_marginTop="5dp"
+        android:layout_marginTop="7dp"
         android:layout_marginEnd="12dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/tvSelectedOrdersCount"
-            android:layout_width="0dp"
+        app:cardBackgroundColor="#F0F4F8"
+        app:cardCornerRadius="11dp"
+        app:cardElevation="0dp"
+        app:strokeColor="@color/border_subtle"
+        app:strokeWidth="1dp">
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="০ টি নির্বাচিত"
-            android:textColor="@color/text_muted"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="7dp"
+            android:paddingBottom="4dp">
+            <TextView
+                android:id="@+id/tvSelectedOrdersCount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="০ টি নির্বাচিত"
+                android:textColor="@color/text_muted"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSelectAllOrders"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:minHeight="34dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="সব নির্বাচন"
+                android:textSize="10sp"
+                app:cornerRadius="8dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBulkOrderAction"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="wrap_content"
+                android:layout_height="34dp"
+                android:layout_marginStart="5dp"
+                android:minHeight="34dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:enabled="false"
+                android:text="Bulk Action"
+                android:textSize="10sp"
+                android:textColor="@android:color/white"
+                app:backgroundTint="@color/palette_navy"
+                app:cornerRadius="8dp" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSelectAllOrders"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="38dp"
-            android:minHeight="38dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:text="সব নির্বাচন"
-            android:textSize="10sp"
-            app:cornerRadius="9dp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnBulkOrderAction"
-            style="@style/Widget.Material3.Button"
-            android:layout_width="wrap_content"
-            android:layout_height="38dp"
-            android:layout_marginStart="5dp"
-            android:minHeight="38dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:enabled="false"
-            android:text="Bulk Action"
-            android:textSize="10sp"
-            android:textColor="@android:color/white"
-            app:backgroundTint="@color/palette_navy"
-            app:cornerRadius="9dp" />
-    </LinearLayout>
-
+    <!-- Results heading -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="14dp"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="8dp"
         android:layout_marginEnd="14dp"
-        android:layout_marginBottom="4dp"
+        android:layout_marginBottom="3dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
-
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -360,7 +461,6 @@
             android:textColor="@color/text_main"
             android:textSize="13sp"
             android:textStyle="bold" />
-
         <TextView
             android:id="@+id/tvOrderResultsCount"
             android:layout_width="wrap_content"
