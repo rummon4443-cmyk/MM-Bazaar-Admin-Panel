@@ -71,11 +71,15 @@ class MarketingViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private suspend fun <T> safeFetch(current: T, block: suspend () -> T): T = try {
+    private suspend fun <T> safeFetch(current: T, label: String, block: suspend () -> T): T = try {
         block()
     } catch (cancelled: CancellationException) {
         throw cancelled
-    } catch (error: Exception) {\n        val message = "$label লোড হয়নি: " + (error.message ?: "অজানা সমস্যা")\n        _refreshError.value = listOfNotNull(_refreshError.value, message).joinToString(" • ")\n        current\n    }
+    } catch (error: Exception) {
+        val message = "$label লোড হয়নি: " + (error.message ?: "অজানা সমস্যা")
+        _refreshError.value = listOfNotNull(_refreshError.value, message).joinToString(" • ")
+        current
+    }
 
     fun runTask(successMessage: String, block: suspend () -> Unit): Job = viewModelScope.launch {
         try {
