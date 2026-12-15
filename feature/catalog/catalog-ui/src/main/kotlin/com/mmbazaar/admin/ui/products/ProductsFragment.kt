@@ -131,7 +131,8 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                     }
                 )
             },
-            sourceForProduct = catalogViewModel::productSource
+            sourceForProduct = catalogViewModel::productSource,
+            onDetails = { product -> ProductDetailsBottomSheet.newInstance(product.id).show(parentFragmentManager, "productDetails") }
         )
 
         val gridColumns = (resources.configuration.screenWidthDp / 190).coerceIn(2, 4)
@@ -453,7 +454,8 @@ class ProductAdapter(
     private val onEdit: (Product) -> Unit,
     private val onDelete: (Product) -> Unit,
     private val onImageClick: (Product) -> Unit,
-    private val sourceForProduct: (Product) -> CatalogProductSource
+    private val sourceForProduct: (Product) -> CatalogProductSource,
+    private val onDetails: (Product) -> Unit
 ) : ListAdapter<Product, ProductAdapter.VH>(Diff) {
 
     inner class VH(
@@ -507,9 +509,9 @@ class ProductAdapter(
             btnStockMinus.alpha = if (item.stock > 0) 1f else 0.45f
 
             // ছবিতে ক্লিক করলে ফুলস্ক্রিন ভিউয়ার খুলবে
-            ivProduct.setOnClickListener {
-                onImageClick(item)
-            }
+            ivProduct.setOnClickListener { onDetails(item) }
+            tvProdTitle.setOnClickListener { onDetails(item) }
+            tvProdPriceStock.setOnClickListener { onDetails(item) }
 
             btnStockMinus.setOnClickListener {
                 onStockChange(item, -1)
