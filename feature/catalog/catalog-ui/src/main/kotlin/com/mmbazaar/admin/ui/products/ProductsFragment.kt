@@ -50,6 +50,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
 
     private val catalogViewModel: CatalogViewModel by activityViewModels()
     private var categoryAuditJob: Job? = null
+    private var pendingCategoryReviewCount: Int = 0
 
     companion object {
         fun newInstance(onlyOwn: Boolean) = ProductsFragment().apply {
@@ -201,6 +202,17 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
             }.show()
         }
 
+        binding.btnProductNotifications.setOnClickListener {
+            showProductNotifications()
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            pendingCategoryReviewCount = runCatching {
+                catalogViewModel.fetchCategoryReviews().size
+            }.getOrDefault(0)
+            updateProductNotificationBadge()
+        }
+
         binding.btnProductFilter.setOnClickListener { anchor ->
             PopupMenu(requireContext(), anchor).apply {
                 menu.add("All products").setOnMenuItemClickListener { binding.chipAll.isChecked = true; true }
@@ -248,6 +260,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                     val inStockCount = allProducts.count { it.stock > 10 }
                     val lowStockCount = allProducts.count { it.stock in 1..10 }
                     val outStockCount = allProducts.count { it.stock <= 0 }
+                    updateProductNotificationBadge(lowStockCount, outStockCount)
                     binding.chipAll.text = "All (${allProducts.size})"
                     binding.chipInStock.text = "✓ In Stock (${inStockCount})"
                     binding.chipLowStock.text = "⚠ Low Stock (${lowStockCount})"
@@ -332,6 +345,78 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                     binding.btnCategoryAiAudit.text = "🖼️ সব পণ্যের AI ক্যাটাগরি যাচাই"
                 }
             }
+        }
+    }
+
+    private fun updateProductNotificationBadge(
+        lowStockCount: Int = catalogViewModel.products.value.count { it.stock in 1..10 },
+        outStockCount: Int = catalogViewModel.products.value.count { it.stock <= 0 }
+    ) {
+        val total = lowStockCount + outStockCount + pendingCategoryReviewCount
+        binding.tvProductNotificationBadge.apply {
+            visibility = if (total > 0) View.VISIBLE else View.GONE
+            text = if (total > 99) "99+" else total.toString()
+            contentDescription = "$totalটি প্রোডাক্ট নোটিফিকেশন"
+        }
+    }
+
+    private fun showProductNotifications() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val allProducts = catalogViewModel.products.value
+            val lowStockCount = allProducts.count { it.stock in 1..10 }
+            val outStockCount = allProducts.count { it.stock <= 0 }
+            pendingCategoryReviewCount = runCatching {
+                catalogViewModel.fetchCategoryReviews().size
+            }.getOrDefault(pendingCategoryReviewCount)
+            updateProductNotificationBadge(lowStockCount, outStockCount)
+
+            val labels = mutableListOf<String>()
+            val actions = mutableListOf<() -> Unit>()
+
+            if (lowStockCount > 0) {
+                labels += "কম স্টক: $lowStockCountটি পণ্য"
+                actions += {
+                    binding.chipLowStock.isChecked = true
+                    binding.scrollProductsContent.post {
+                        binding.scrollProductsContent.smoothScrollTo(
+                            0, binding.tvProductsCount.top
+                        )
+                    }
+                }
+            }
+            if (outStockCount > 0) {
+                labels += "স্টক শেষ: $outStockCountটি পণ্য"
+                actions += {
+                    binding.chipOut.isChecked = true
+                    binding.scrollProductsContent.post {
+                        binding.scrollProductsContent.smoothScrollTo(
+                            0, binding.tvProductsCount.top
+                        )
+                    }
+                }
+            }
+            if (pendingCategoryReviewCount > 0) {
+                labels += "ক্যাটাগরি রিভিউ: $pendingCategoryReviewCountটি পণ্য"
+                actions += { showCategoryReviewQueue() }
+            }
+
+            if (!isAdded) return@launch
+            if (labels.isEmpty()) {
+                AlertDialog.Builder(requireContext())
+                    .setTitle("প্রোডাক্ট নোটিফিকেশন")
+                    .setMessage("এই মুহূর্তে কোনো প্রোডাক্ট নোটিফিকেশন নেই।")
+                    .setPositiveButton("ঠিক আছে", null)
+                    .show()
+                return@launch
+            }
+
+            AlertDialog.Builder(requireContext())
+                .setTitle("প্রোডাক্ট নোটিফিকেশন")
+                .setItems(labels.toTypedArray()) { _, which ->
+                    actions.getOrNull(which)?.invoke()
+                }
+                .setNegativeButton("বন্ধ", null)
+                .show()
         }
     }
 
