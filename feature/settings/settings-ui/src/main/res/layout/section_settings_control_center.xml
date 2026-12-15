@@ -86,105 +86,83 @@
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="06  ·  স্টোর অটোমেশন ও কাস্টমার এক্সপেরিয়েন্স"
-            android:textColor="@color/text_main"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="10dp"
-            android:text="দৈনন্দিন অপারেশন সহজ করা এবং checkout অভিজ্ঞতা নিয়ন্ত্রণ"
-            android:textColor="@color/text_muted"
-            android:textSize="11sp" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="7dp">
-            <com.google.android.material.card.MaterialCardView
-    android:layout_width="0dp"
-    android:layout_height="wrap_content"
-    android:layout_weight="1"
-    android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="18dp"
-    app:cardElevation="2dp"
-                    app:rippleColor="#1F0F766E"
-                    android:clickable="true"
-                    android:focusable="true"
-    app:strokeColor="#DCE7EF"
-    app:strokeWidth="1dp"
-                    android:id="@+id/featureStoreHours">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="140dp"
-        android:orientation="vertical"
-        android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="🕒"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="06  ·  স্টোর অটোমেশন ও কাস্টমার এক্সপেরিয়েন্স"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="স্টোর সময়সূচি"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
+            android:text="দৈনন্দিন অপারেশন সহজ করা এবং checkout অভিজ্ঞতা নিয়ন্ত্রণ"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:text="খোলা ও বন্ধের সময়, ছুটির দিন"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:text="🕒"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
-            android:text="লোকাল সেটআপ"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
+            android:text="স্টোর সময়সূচি"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -200,66 +178,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureDeliveryCalculator">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🧮"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="🧮"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="ডেলিভারি ক্যালকুলেটর"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="এলাকা ও অর্ডার অনুযায়ী চার্জ যাচাই"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="লোকাল হিসাব"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -282,66 +277,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureDeliveryZones">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="📍"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="📍"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="ডেলিভারি জোন"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="এলাকাভিত্তিক চার্জ ও কভারেজ"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="ডেটা লাগতে পারে"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -357,66 +369,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureAnnouncements">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="📢"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="📢"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="ঘোষণা ও প্রমোশন"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="ব্যানার, নোটিশ ও ক্যাম্পেইন"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="বিদ্যমান সিস্টেম"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -439,66 +468,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureNotifications">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🔔"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="🔔"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="নোটিফিকেশন কন্ট্রোল"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="অর্ডার ও স্টক অ্যালার্ট পছন্দ"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="পারমিশন লাগতে পারে"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -514,66 +560,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureCheckout">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🛒"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="🛒"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="Checkout কাস্টমাইজ"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="গেস্ট checkout ও ফর্ম অপশন"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="বিদ্যমান টগলস"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -589,105 +652,83 @@
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="07  ·  বিজনেস ইন্টেলিজেন্স"
-            android:textColor="@color/text_main"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="10dp"
-            android:text="অর্ডার, বিক্রি, স্টক এবং কাস্টমার ডেটা থেকে সিদ্ধান্ত"
-            android:textColor="@color/text_muted"
-            android:textSize="10sp" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="7dp">
-            <com.google.android.material.card.MaterialCardView
-    android:layout_width="0dp"
-    android:layout_height="wrap_content"
-    android:layout_weight="1"
-    android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="18dp"
-    app:cardElevation="2dp"
-                    app:rippleColor="#1F0F766E"
-                    android:clickable="true"
-                    android:focusable="true"
-    app:strokeColor="#DCE7EF"
-    app:strokeWidth="1dp"
-                    android:id="@+id/featureSales">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="140dp"
-        android:orientation="vertical"
-        android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="📈"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="07  ·  বিজনেস ইন্টেলিজেন্স"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Sales Intelligence"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
+            android:text="অর্ডার, বিক্রি, স্টক এবং কাস্টমার ডেটা থেকে সিদ্ধান্ত"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:text="দৈনিক/সাপ্তাহিক বিক্রির সারাংশ"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:text="📈"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
-            android:text="বিদ্যমান ডেটা"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
+            android:text="Sales Intelligence"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -703,66 +744,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureLowStock">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="📦"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="📦"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="Low Stock Alert"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="কম স্টক পণ্যের সতর্কতা"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="স্টক ডেটা"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -785,66 +843,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureOrderIntel">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🧾"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="🧾"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="Order Intelligence"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="পেন্ডিং, ক্যানসেল ও ডেলিভারি ট্রেন্ড"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="অর্ডার ডেটা"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -860,66 +935,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureCustomerInsights">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="👥"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="👥"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="Customer Insights"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="নতুন ও repeat কাস্টমারের সারাংশ"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="কাস্টমার ডেটা"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -942,66 +1034,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureProfitExpense">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="💰"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="💰"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="Profit &amp; Expense"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="আয়, খরচ ও আনুমানিক লাভ"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="অতিরিক্ত ডেটা"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
         </LinearLayout>
@@ -1017,105 +1126,83 @@
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="08  ·  অ্যাডমিন প্রোডাক্টিভিটি"
-            android:textColor="@color/text_main"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="10dp"
-            android:text="কম ধাপে বেশি কাজ, রিপোর্ট এবং দ্রুত অ্যাক্সেস"
-            android:textColor="@color/text_muted"
-            android:textSize="10sp" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="7dp">
-            <com.google.android.material.card.MaterialCardView
-    android:layout_width="0dp"
-    android:layout_height="wrap_content"
-    android:layout_weight="1"
-    android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="18dp"
-    app:cardElevation="2dp"
-                    app:rippleColor="#1F0F766E"
-                    android:clickable="true"
-                    android:focusable="true"
-    app:strokeColor="#DCE7EF"
-    app:strokeWidth="1dp"
-                    android:id="@+id/featureQuickActions">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="140dp"
-        android:orientation="vertical"
-        android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="⚡"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="08  ·  অ্যাডমিন প্রোডাক্টিভিটি"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Quick Action Center"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
+            android:text="কম ধাপে বেশি কাজ, রিপোর্ট এবং দ্রুত অ্যাক্সেস"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:text="গুরুত্বপূর্ণ অ্যাডমিন কাজের শর্টকাট"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:text="⚡"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
-            android:text="লোকাল UI"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
+            android:text="Quick Action Center"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -1131,66 +1218,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureGlobalSearch">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🔎"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="🔎"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="Global Search"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="অর্ডার, পণ্য ও কাস্টমার একসাথে খোঁজা"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="ডেটা কোয়েরি"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -1213,66 +1317,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureReportExport">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="📊"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="📊"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="Report Export"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="CSV/PDF রিপোর্ট তৈরি ও শেয়ার"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="লোকাল ফাইল"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -1288,66 +1409,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureInvoice">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🧾"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="🧾"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="Invoice &amp; Receipt"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="প্রিন্ট/শেয়ার উপযোগী রসিদ"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="লোকাল PDF"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -1370,66 +1508,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureAdminGuide">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🎓"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="🎓"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="Admin Guide"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="স্ক্রিনভিত্তিক সহায়তা ও টিপস"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="লোকাল কনটেন্ট"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
         </LinearLayout>
@@ -1445,105 +1600,83 @@
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="09  ·  সিকিউরিটি ও নির্ভরযোগ্যতা"
-            android:textColor="@color/text_main"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="10dp"
-            android:text="অ্যাক্সেস নিয়ন্ত্রণ, অ্যাক্টিভিটি ট্র্যাকিং ও সিস্টেম অবস্থা"
-            android:textColor="@color/text_muted"
-            android:textSize="10sp" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="7dp">
-            <com.google.android.material.card.MaterialCardView
-    android:layout_width="0dp"
-    android:layout_height="wrap_content"
-    android:layout_weight="1"
-    android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="18dp"
-    app:cardElevation="2dp"
-                    app:rippleColor="#1F0F766E"
-                    android:clickable="true"
-                    android:focusable="true"
-    app:strokeColor="#DCE7EF"
-    app:strokeWidth="1dp"
-                    android:id="@+id/featureBiometric">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="140dp"
-        android:orientation="vertical"
-        android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="🔐"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="09  ·  সিকিউরিটি ও নির্ভরযোগ্যতা"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Biometric Lock"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
+            android:text="অ্যাক্সেস নিয়ন্ত্রণ, অ্যাক্টিভিটি ট্র্যাকিং ও সিস্টেম অবস্থা"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:text="ফিঙ্গারপ্রিন্ট/ডিভাইস অথেনটিকেশন"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:text="🔐"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
-            android:text="Android API"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
+            android:text="Biometric Lock"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -1559,66 +1692,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureRoles">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🛡️"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="🛡️"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="Admin Roles"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="ভূমিকা অনুযায়ী অনুমতি"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="Backend লাগতে পারে"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -1641,66 +1791,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureActivity">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🕘"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="🕘"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="Activity History"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="কে কখন কী পরিবর্তন করেছে"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="লগ ডেটা"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -1716,66 +1883,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureSyncHealth">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🔄"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="🔄"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="Sync Health Monitor"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="সর্বশেষ sync ও ব্যর্থতার অবস্থা"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="বিদ্যমান sync"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -1798,66 +1982,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureOffline">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="📴"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="📴"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="Offline Cache Status"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="নেট ছাড়াই সংরক্ষিত তথ্য দেখা"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="লোকাল ক্যাশ"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
         </LinearLayout>
@@ -1873,105 +2074,83 @@
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="10  ·  ডেটা, ইনভেন্টরি ও গ্রোথ"
-            android:textColor="@color/text_main"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:layout_marginBottom="10dp"
-            android:text="ব্যাকআপ, স্টক নীতি এবং ওয়েবসাইটের discoverability"
-            android:textColor="@color/text_muted"
-            android:textSize="10sp" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="7dp">
-            <com.google.android.material.card.MaterialCardView
-    android:layout_width="0dp"
-    android:layout_height="wrap_content"
-    android:layout_weight="1"
-    android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="18dp"
-    app:cardElevation="2dp"
-                    app:rippleColor="#1F0F766E"
-                    android:clickable="true"
-                    android:focusable="true"
-    app:strokeColor="#DCE7EF"
-    app:strokeWidth="1dp"
-                    android:id="@+id/featureBackup">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="140dp"
-        android:orientation="vertical"
-        android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="💾"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="10  ·  ডেটা, ইনভেন্টরি ও গ্রোথ"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Backup Export"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
+            android:text="ব্যাকআপ, স্টক নীতি এবং ওয়েবসাইটের discoverability"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:text="লোকাল সেটিংসের কপি শেয়ার"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:text="💾"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
-            android:text="লোকাল ফাইল"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
+            android:text="Backup Export"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -1987,66 +2166,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureInventoryRules">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="📋"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="📋"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="Inventory Rules"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="স্টক সীমা ও সতর্কতার নিয়ম"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="স্টক ডেটা"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -2069,66 +2265,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureSeo">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🌐"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="🌐"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="SEO &amp; Social"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="Meta title, description ও social preview"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="ওয়েব কনফিগ"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -2144,66 +2357,83 @@
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureChangeHistory">
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="140dp"
+        android:minHeight="154dp"
         android:orientation="vertical"
         android:padding="13dp">
-        <TextView
-            android:layout_width="wrap_content"
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🧰"
-            android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="🧰"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
             android:text="Change History"
             android:textColor="@color/text_main"
             android:textSize="13sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:text="সেটিংস পরিবর্তনের আগের মান দেখা"
             android:textColor="@color/text_muted"
             android:textSize="10sp"
             android:lineSpacingExtra="2dp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="9dp"
             android:background="@drawable/bg_order_count_pill"
-            android:paddingStart="7dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="7dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="8dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="4dp"
             android:text="লগ স্টোরেজ"
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
-            android:textStyle="bold" />
-            <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="9dp"
-            android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -2218,75 +2448,83 @@
         app:cardElevation="1dp"
         app:strokeColor="#DCE7EF"
         app:strokeWidth="1dp">
+            <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="154dp"
+        android:orientation="vertical"
+        android:padding="13dp">
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="13dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
                 android:text="11  ·  Appearance, Support &amp; Website"
-                android:textColor="@color/text_main"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:layout_marginBottom="10dp"
-                android:text="অ্যাডমিন অভিজ্ঞতা, কাস্টমার সাপোর্ট ও ওয়েবসাইট কন্ট্রোল"
-                android:textColor="@color/text_muted"
-                android:textSize="10sp" />
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginBottom="7dp">
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="6dp"
-                    app:cardBackgroundColor="#F7F9FC"
-                    app:cardCornerRadius="18dp"
-                    app:cardElevation="2dp"
-                    app:rippleColor="#1F0F766E"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:strokeColor="#DCE7EF"
-                    app:strokeWidth="1dp"
-                    android:id="@+id/featureDarkMode">
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="140dp"
-                        android:orientation="vertical"
-                        android:padding="13dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌙" android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Dark Mode" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="অ্যাডমিন অ্যাপের light/dark theme" android:textColor="@color/text_muted" android:textSize="11sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="লোকাল UI" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
-                            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
+            android:text="অ্যাডমিন অভিজ্ঞতা, কাস্টমার সাপোর্ট ও ওয়েবসাইট কন্ট্রোল"
+            android:textColor="@color/text_main"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:text="🌙"
+            android:textColor="@color/text_muted"
+            android:textSize="10sp"
+            android:lineSpacingExtra="2dp" />
+
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
+            android:layout_marginTop="9dp"
+            android:background="@drawable/bg_order_count_pill"
+            android:paddingStart="8dp"
             android:paddingTop="4dp"
-            android:paddingEnd="9dp"
+            android:paddingEnd="8dp"
             android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:text="Dark Mode"
+            android:textColor="@color/palette_navy"
+            android:textSize="9sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
@@ -2301,36 +2539,83 @@
                     app:strokeColor="#DCE7EF"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureDashboard">
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="140dp"
-                        android:orientation="vertical"
-                        android:padding="13dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🧩" android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Custom Dashboard" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="নিজের প্রয়োজনমতো উইজেট সাজানো" android:textColor="@color/text_muted" android:textSize="10sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="লোকাল UI" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
-                            <TextView
+                        <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="154dp"
+        android:orientation="vertical"
+        android:padding="13dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="🧩"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
+            android:text="Custom Dashboard"
+            android:textColor="@color/text_main"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:text="নিজের প্রয়োজনমতো উইজেট সাজানো"
+            android:textColor="@color/text_muted"
+            android:textSize="10sp"
+            android:lineSpacingExtra="2dp" />
+
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
+            android:layout_marginTop="9dp"
+            android:background="@drawable/bg_order_count_pill"
+            android:paddingStart="8dp"
             android:paddingTop="4dp"
-            android:paddingEnd="9dp"
+            android:paddingEnd="8dp"
             android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:text="লোকাল UI"
+            android:textColor="@color/palette_navy"
+            android:textSize="9sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
             <LinearLayout
@@ -2352,31 +2637,83 @@
                     app:strokeColor="#DCE7EF"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureSupport">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="140dp" android:orientation="vertical" android:padding="13dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎧" android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Customer Support" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="যোগাযোগ, FAQ ও সাপোর্ট চ্যানেল" android:textColor="@color/text_muted" android:textSize="10sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="সেটআপ প্রয়োজন" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
-                            <TextView
+                        <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="154dp"
+        android:orientation="vertical"
+        android:padding="13dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="🎧"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
+            android:text="Customer Support"
+            android:textColor="@color/text_main"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:text="যোগাযোগ, FAQ ও সাপোর্ট চ্যানেল"
+            android:textColor="@color/text_muted"
+            android:textSize="10sp"
+            android:lineSpacingExtra="2dp" />
+
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
+            android:layout_marginTop="9dp"
+            android:background="@drawable/bg_order_count_pill"
+            android:paddingStart="8dp"
             android:paddingTop="4dp"
-            android:paddingEnd="9dp"
+            android:paddingEnd="8dp"
             android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:text="সেটআপ প্রয়োজন"
+            android:textColor="@color/palette_navy"
+            android:textSize="9sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
@@ -2391,31 +2728,83 @@
                     app:strokeColor="#DCE7EF"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureWebsite">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="140dp" android:orientation="vertical" android:padding="13dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌐" android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Website Control Center" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="ওয়েবসাইটের ফিচার ও কনটেন্ট নিয়ন্ত্রণ" android:textColor="@color/text_muted" android:textSize="10sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="বিদ্যমান সিস্টেম" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
-                            <TextView
+                        <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="154dp"
+        android:orientation="vertical"
+        android:padding="13dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="🌐"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
+            android:text="Website Control Center"
+            android:textColor="@color/text_main"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:text="ওয়েবসাইটের ফিচার ও কনটেন্ট নিয়ন্ত্রণ"
+            android:textColor="@color/text_muted"
+            android:textSize="10sp"
+            android:lineSpacingExtra="2dp" />
+
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
+            android:layout_marginTop="9dp"
+            android:background="@drawable/bg_order_count_pill"
+            android:paddingStart="8dp"
             android:paddingTop="4dp"
-            android:paddingEnd="9dp"
+            android:paddingEnd="8dp"
             android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:text="বিদ্যমান সিস্টেম"
+            android:textColor="@color/palette_navy"
+            android:textSize="9sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
             <LinearLayout
@@ -2436,31 +2825,83 @@
                     app:strokeColor="#DCE7EF"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureNotificationInbox">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="140dp" android:orientation="vertical" android:padding="13dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📥" android:textSize="22sp"
-            android:gravity="center"
-            android:background="@drawable/bg_settings_feature_icon"
-            android:minWidth="46dp"
-            android:minHeight="46dp"
-            android:padding="10dp" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Activity Inbox" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="সব অ্যাডমিন অ্যালার্ট এক জায়গায়" android:textColor="@color/text_muted" android:textSize="10sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="নোটিফিকেশন সেটআপ" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
-                            <TextView
+                        <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="154dp"
+        android:orientation="vertical"
+        android:padding="13dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_settings_feature_icon"
+                android:gravity="center"
+                android:text="📥"
+                android:textSize="21sp" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/bg_settings_tile_action"
+                android:gravity="center"
+                android:text="↗"
+                android:textColor="@color/palette_emerald"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:minHeight="19dp"
+            android:text="Activity Inbox"
+            android:textColor="@color/text_main"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:maxLines="2"
+            android:ellipsize="end" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:minHeight="30dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:text="সব অ্যাডমিন অ্যালার্ট এক জায়গায়"
+            android:textColor="@color/text_muted"
+            android:textSize="10sp"
+            android:lineSpacingExtra="2dp" />
+
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_settings_tile_action"
-            android:paddingStart="9dp"
+            android:layout_marginTop="9dp"
+            android:background="@drawable/bg_order_count_pill"
+            android:paddingStart="8dp"
             android:paddingTop="4dp"
-            android:paddingEnd="9dp"
+            android:paddingEnd="8dp"
             android:paddingBottom="4dp"
-            android:text="খুলুন  ›"
-            android:textColor="@color/palette_emerald"
-            android:textSize="10sp"
-            android:textStyle="bold" />
-</LinearLayout>
+            android:text="নোটিফিকেশন সেটআপ"
+            android:textColor="@color/palette_navy"
+            android:textSize="9sp"
+            android:textStyle="bold"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
                 <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
             </LinearLayout>
