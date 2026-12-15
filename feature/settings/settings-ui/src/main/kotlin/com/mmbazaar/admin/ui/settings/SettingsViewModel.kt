@@ -37,7 +37,8 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     private val repository = repositories.settingsRepository
     private val controlCenterRepository: SettingsControlCenterRepository =
         repositories.settingsControlCenterRepository
-    private var controlCenterSnapshot = SettingsControlCenterSnapshot()\n    private val controlCenterRefreshStarted = AtomicBoolean(false)
+    private var controlCenterSnapshot = SettingsControlCenterSnapshot()
+    private val controlCenterRefreshStarted = AtomicBoolean(false)
 
     private val _settings = MutableStateFlow(GlobalSettings())
     val settings: StateFlow<GlobalSettings> = _settings.asStateFlow()
@@ -51,7 +52,15 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     private val _messages = MutableSharedFlow<SettingsUiMessage>(extraBufferCapacity = 8)
     val messages: SharedFlow<SettingsUiMessage> = _messages
 
-    init {\n        viewModelScope.launch {\n            val cached = withContext(Dispatchers.IO) { controlCenterRepository.readCachedSnapshot() }\n            if (!controlCenterRefreshStarted.get()) {\n                controlCenterSnapshot = cached\n                _controlCenterData.value = cached.toUiData().copy(settings = _settings.value)\n            }\n        }\n    }\n\n    fun showMessage(message: String, isError: Boolean = false) {
+    init {
+        viewModelScope.launch {
+            val cached = withContext(Dispatchers.IO) { controlCenterRepository.readCachedSnapshot() }
+            if (!controlCenterRefreshStarted.get()) {
+                controlCenterSnapshot = cached
+                _controlCenterData.value = cached.toUiData().copy(settings = _settings.value)
+            }
+        }
+    }\n\n    fun showMessage(message: String, isError: Boolean = false) {
         _messages.tryEmit(SettingsUiMessage(message, isError))
     }
 
