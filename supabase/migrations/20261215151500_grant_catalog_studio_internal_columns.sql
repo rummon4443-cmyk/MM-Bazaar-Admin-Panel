@@ -1,1 +1,0 @@
-grant select (owner_id, show_sku) on public.catalog_studio_catalogs to authenticated;
