@@ -1,43 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@android:color/transparent">
 
-    <!-- ================= FIXED SLIM CURVED HEADER & SEARCH ================= -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginStart="9dp"
+        android:layout_marginTop="7dp"
+        android:layout_marginEnd="9dp"
         app:cardBackgroundColor="@color/palette_navy"
+        app:cardCornerRadius="15dp"
         app:cardElevation="2dp"
-        app:strokeColor="#66FFFFFF"
-        app:strokeWidth="1dp"
-        app:shapeAppearanceOverlay="@style/ShapeAppearance.MMBazaar.SlimBottomCurve">
+        app:strokeColor="#336FFFFFFF"
+        app:strokeWidth="1dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="12dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="10dp">
+            android:paddingStart="10dp"
+            android:paddingTop="7dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="36dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:layout_marginBottom="6dp">
+                android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnBackProducts"
                     style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="38dp"
-                    android:layout_height="36dp"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
                     android:layout_marginEnd="6dp"
                     android:minWidth="0dp"
                     android:minHeight="0dp"
@@ -47,66 +47,75 @@
                     android:contentDescription="আগের পেজে ফিরুন"
                     android:text="‹"
                     android:textColor="@color/palette_ivory"
-                    android:textSize="22sp"
+                    android:textSize="21sp"
                     android:visibility="gone"
                     app:strokeColor="#66FFFFFF"
-                    app:cornerRadius="9dp" />
+                    app:cornerRadius="8dp" />
 
-                <TextView
-                    android:id="@+id/tvProdHeader"
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginEnd="6dp"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:text="🛍️ প্রোডাক্ট ক্যাটালগ"
-                    android:textColor="@color/header_title"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvProdHeader"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="প্রোডাক্ট ক্যাটালগ"
+                        android:textColor="@color/header_title"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="পণ্য, মূল্য ও ইনভেন্টরি পরিচালনা"
+                        android:textColor="#C8D5E3"
+                        android:textSize="9sp" />
+                </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnExportCatalog"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:minHeight="36dp"
-                    android:layout_marginEnd="6dp"
-                    android:ellipsize="end"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="5dp"
+                    android:minHeight="32dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:maxLines="1"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp"
-                    android:text="🖼️ ক্যাটালগ"
+                    android:paddingStart="7dp"
+                    android:paddingEnd="7dp"
+                    android:text="ক্যাটালগ"
                     android:textColor="@color/palette_ivory"
-                    android:textSize="12sp"
-                    app:strokeColor="#66FFFFFF" />
+                    android:textSize="9sp"
+                    app:strokeColor="#66FFFFFF"
+                    app:cornerRadius="8dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAddProduct"
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:minHeight="36dp"
-                    android:ellipsize="end"
+                    android:layout_height="32dp"
+                    android:minHeight="32dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:maxLines="1"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"
+                    android:paddingStart="9dp"
+                    android:paddingEnd="9dp"
                     android:text="+ নতুন"
                     android:textColor="@color/palette_charcoal"
-                    android:textSize="12sp"
+                    android:textSize="10sp"
                     app:backgroundTint="@color/palette_gold"
-                    app:cornerRadius="10dp" />
-
+                    app:cornerRadius="8dp" />
             </LinearLayout>
 
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/MMBazaarTextInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="নাম, ব্র্যান্ড, ক্যাটাগরি বা দাম..."
+                android:layout_marginTop="6dp"
+                android:hint="পণ্যের নাম, ব্র্যান্ড, ক্যাটাগরি বা দাম"
                 app:boxCollapsedPaddingTop="0dp"
                 app:endIconMode="clear_text"
                 app:startIconDrawable="@android:drawable/ic_menu_search">
@@ -114,74 +123,70 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etProdSearch"
                     android:layout_width="match_parent"
-                    android:layout_height="46dp"
-                    android:minHeight="46dp"
+                    android:layout_height="40dp"
+                    android:minHeight="40dp"
                     android:gravity="center_vertical"
                     android:paddingStart="4dp"
-                    android:paddingEnd="8dp"
+                    android:paddingEnd="7dp"
                     android:singleLine="true"
-                    android:textSize="13sp" />
-
+                    android:textSize="11sp" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="38dp"
-                android:layout_marginTop="6dp"
+                android:layout_height="32dp"
+                android:layout_marginTop="5dp"
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCategoryReview"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="36dp"
+                    android:layout_height="30dp"
                     android:layout_weight="1"
                     android:layout_marginEnd="4dp"
+                    android:minHeight="30dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:paddingStart="4dp"
-                    android:paddingEnd="4dp"
-                    android:text="🧠 ক্যাটাগরি রিভিউ"
-                    android:textSize="10sp"
+                    android:paddingStart="3dp"
+                    android:paddingEnd="3dp"
+                    android:text="ক্যাটাগরি রিভিউ"
+                    android:textSize="9sp"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:textColor="@color/palette_ivory"
                     app:strokeColor="#66FFFFFF"
-                    app:cornerRadius="9dp" />
+                    app:cornerRadius="8dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCategoryAiAudit"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="36dp"
+                    android:layout_height="30dp"
                     android:layout_weight="1"
                     android:layout_marginStart="4dp"
+                    android:minHeight="30dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:paddingStart="4dp"
-                    android:paddingEnd="4dp"
-                    android:text="🖼️ AI ক্যাটাগরি অডিট"
-                    android:textSize="10sp"
+                    android:paddingStart="3dp"
+                    android:paddingEnd="3dp"
+                    android:text="AI ক্যাটাগরি অডিট"
+                    android:textSize="9sp"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:textColor="@color/palette_ivory"
                     app:strokeColor="#66FFFFFF"
-                    app:cornerRadius="9dp" />
+                    app:cornerRadius="8dp" />
             </LinearLayout>
-
         </LinearLayout>
-
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- ================= HORIZONTAL PRODUCT FILTERS ================= -->
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="6dp"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:fillViewport="false"
+        android:layout_marginTop="4dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
         android:overScrollMode="never"
         android:scrollbars="none">
 
@@ -189,7 +194,7 @@
             android:id="@+id/chipGroupProdFilter"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:chipSpacingHorizontal="6dp"
+            app:chipSpacingHorizontal="4dp"
             app:chipSpacingVertical="0dp"
             app:selectionRequired="true"
             app:singleLine="true"
@@ -199,40 +204,36 @@
                 android:id="@+id/chipAll"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
-                android:layout_height="34dp"
+                android:layout_height="30dp"
                 android:checked="true"
                 android:text="সব পণ্য"
-                android:textSize="12sp" />
+                android:textSize="10sp" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipOut"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
-                android:layout_height="34dp"
+                android:layout_height="30dp"
                 android:text="স্টক শেষ"
-                android:textSize="12sp" />
+                android:textSize="10sp" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipOwn"
                 style="@style/Widget.Material3.Chip.Filter"
                 android:layout_width="wrap_content"
-                android:layout_height="34dp"
+                android:layout_height="30dp"
                 android:text="নিজস্ব পণ্য"
-                android:textSize="12sp" />
-
+                android:textSize="10sp" />
         </com.google.android.material.chip.ChipGroup>
-
     </HorizontalScrollView>
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="28dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:paddingTop="2dp"
-        android:paddingBottom="4dp">
+        android:paddingEnd="12dp">
 
         <TextView
             android:id="@+id/tvProductsCount"
@@ -240,19 +241,18 @@
             android:layout_height="wrap_content"
             android:text="পণ্য লোড হচ্ছে..."
             android:textColor="@color/text_muted"
-            android:textSize="12sp"
+            android:textSize="10sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- ================= PRODUCT GRID CONTAINER ================= -->
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipeRefreshProd"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="4dp">
+        android:paddingStart="5dp"
+        android:paddingEnd="5dp"
+        android:paddingBottom="2dp">
 
         <FrameLayout
             android:layout_width="match_parent"
@@ -265,9 +265,9 @@
                 android:clipToPadding="false"
                 android:overScrollMode="never"
                 android:paddingStart="1dp"
-                android:paddingTop="2dp"
+                android:paddingTop="1dp"
                 android:paddingEnd="1dp"
-                android:paddingBottom="10dp"
+                android:paddingBottom="6dp"
                 android:scrollbars="none" />
 
             <TextView
@@ -275,13 +275,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:gravity="center"
-                android:padding="28dp"
+                android:padding="24dp"
                 android:text="কোনো পণ্য পাওয়া যায়নি"
                 android:textColor="@color/text_muted"
-                android:textSize="14sp"
+                android:textSize="13sp"
                 android:visibility="gone" />
         </FrameLayout>
-
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
-
 </LinearLayout>
