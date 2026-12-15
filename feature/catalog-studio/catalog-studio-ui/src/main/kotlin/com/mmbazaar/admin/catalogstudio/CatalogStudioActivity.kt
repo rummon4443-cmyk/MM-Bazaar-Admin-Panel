@@ -190,7 +190,7 @@ class CatalogStudioActivity:AppCompatActivity(){
   }
   showPage(0,firstPage)
  }
- private fun exportPdf(c:StudioCatalog){lifecycleScope.launch{runCatching{
+ private fun exportPdf(c:StudioCatalog){runTask("PDF তৈরি হচ্ছে…","PDF তৈরি হয়নি"){
   val items=repo.items(c.id);val doc=PdfDocument()
   val heading=Paint(3).apply{color=navy;textSize=22f;typeface=Typeface.DEFAULT_BOLD};val body=Paint(3).apply{color=0xFF26364B.toInt();textSize=11f}
   var index=0;var pageNo=1
@@ -211,14 +211,14 @@ class CatalogStudioActivity:AppCompatActivity(){
    page.canvas.drawText("Page $pageNo",500f,820f,body);doc.finishPage(page);pageNo++
   }
   val file=File(cacheDir,"catalog_${c.id.take(8)}.pdf");FileOutputStream(file).use{doc.writeTo(it)};doc.close();repo.logExport(c.id,"pdf",file.name);share(file,"application/pdf",c.title)
- }.onFailure{toast("PDF তৈরি হয়নি: ${it.message}",true)}}}
- private fun exportCsv(c:StudioCatalog){lifecycleScope.launch{runCatching{
+ }
+ private fun exportCsv(c:StudioCatalog){runTask("CSV তৈরি হচ্ছে…","CSV তৈরি হয়নি"){
   val items=repo.items(c.id);val file=File(cacheDir,"catalog_${c.id.take(8)}.csv")
   FileOutputStream(file).bufferedWriter(Charsets.UTF_8).use{out->
    out.write("\uFEFF");out.appendLine((if(c.mode=="business")listOf("Product","Selling Price","Purchase Price","Stock","Product ID")else listOf("Product","Price","Old Price","Description","Product ID")).joinToString(","){quote(it)})
    items.forEach{item->val r=item.snapshot;val fields=if(c.mode=="business"){val b=repo.business(c.id,item.productId);listOf(r.v("title"),r.v("price"),b.first,b.second,item.productId)}else listOf(r.v("title"),r.v("price"),r.v("old_price"),r.v("description"),item.productId);out.appendLine(fields.joinToString(","){quote(it)})}
   };repo.logExport(c.id,"csv",file.name);share(file,"text/csv",c.title)
- }.onFailure{toast("CSV তৈরি হয়নি: ${it.message}",true)}}}
+ }
  private fun share(file:File,mime:String,title:String){val uri:Uri=FileProvider.getUriForFile(this,"$packageName.fileprovider",file);startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type=mime;putExtra(Intent.EXTRA_STREAM,uri);putExtra(Intent.EXTRA_SUBJECT,title);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},"ক্যাটালগ শেয়ার করুন"))}
 
  private fun editCatalog(c:StudioCatalog){
@@ -260,30 +260,37 @@ class CatalogStudioActivity:AppCompatActivity(){
   })
  }
  private fun previewCatalog(c:StudioCatalog){
-  lifecycleScope.launch{runCatching{repo.items(c.id)}.onSuccess{items->
-   val body=LinearLayout(this@CatalogStudioActivity).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(14),dp(12),dp(14),dp(12))}
-   body.addView(TextView(this@CatalogStudioActivity).apply{text=c.title;textSize=22f;typeface=Typeface.DEFAULT_BOLD;setTextColor(templateAccent(c.template))})
-   if(c.description.isNotBlank())body.addView(TextView(this@CatalogStudioActivity).apply{text=c.description;setTextColor(0xFF64748B.toInt())})
+  runTask("প্রিভিউ লোড হচ্ছে…","প্রিভিউ লোড হয়নি"){
+   val items=repo.items(c.id)
+   val body=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(16),dp(16),dp(24))}
+   body.addView(TextView(this).apply{text=c.title;textSize=24f;typeface=Typeface.DEFAULT_BOLD;setTextColor(templateAccent(c.template))})
+   if(c.description.isNotBlank())body.addView(TextView(this).apply{text=c.description;textSize=14f;setTextColor(0xFF64748B.toInt());setPadding(0,dp(6),0,dp(14))})
    items.forEachIndexed{index,item->
-    val card=MaterialCardView(this@CatalogStudioActivity).apply{radius=dp(12).toFloat();cardElevation=dp(1).toFloat();setCardBackgroundColor(-1)}
-    val line=LinearLayout(this@CatalogStudioActivity).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(12),dp(10),dp(12),dp(10))}
-    line.addView(TextView(this@CatalogStudioActivity).apply{text=(index+1).toString()+". "+item.snapshot.v("title");textSize=15f;typeface=Typeface.DEFAULT_BOLD;setTextColor(navy)})
-    if(c.showPrices)line.addView(TextView(this@CatalogStudioActivity).apply{text="৳"+item.snapshot.v("price");setTextColor(0xFF168253.toInt())})
-    if(c.showDescriptions&&item.snapshot.v("description").isNotBlank())line.addView(TextView(this@CatalogStudioActivity).apply{text=item.snapshot.v("description");textSize=12f;setTextColor(0xFF64748B.toInt())})
-    card.addView(line);body.addView(card,margin(0,dp(6),0,0))
+    val card=MaterialCardView(this).apply{radius=dp(14).toFloat();cardElevation=dp(1).toFloat();setCardBackgroundColor(-1)}
+    val line=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(14),dp(12),dp(14),dp(12))}
+    line.addView(TextView(this).apply{text=(index+1).toString()+". "+item.snapshot.v("title");textSize=16f;typeface=Typeface.DEFAULT_BOLD;setTextColor(navy)})
+    if(c.showPrices)line.addView(TextView(this).apply{text="৳"+item.snapshot.v("price");setTextColor(0xFF168253.toInt())})
+    if(c.showDescriptions&&item.snapshot.v("description").isNotBlank())line.addView(TextView(this).apply{text=item.snapshot.v("description");textSize=12f;setTextColor(0xFF64748B.toInt())})
+    card.addView(line);body.addView(card,margin(0,0,0,dp(8)))
    }
-   AlertDialog.Builder(this@CatalogStudioActivity).setTitle("লাইভ প্রিভিউ • "+c.template.replace('_',' '))
-    .setView(ScrollView(this@CatalogStudioActivity).apply{addView(body)}).setPositiveButton("বন্ধ",null).show()
-  }.onFailure{toast("প্রিভিউ লোড হয়নি: "+it.message,true)}}
+   pageDialog("লাইভ প্রিভিউ • "+c.template.replace('_',' '),body)
+  }
  }
  private fun showExportHistory(c:StudioCatalog){
-  lifecycleScope.launch{runCatching{repo.exports(c.id)}.onSuccess{rows->
-   val message=if(rows.isEmpty())"এখনো কোনো export history নেই।" else rows.joinToString("\n\n"){it.format.uppercase()+" • "+it.status+"\n"+it.fileUri+"\n"+it.createdAt}
-   AlertDialog.Builder(this@CatalogStudioActivity).setTitle("Export History").setMessage(message).setPositiveButton("বন্ধ",null).show()
-  }.onFailure{toast("History লোড হয়নি: "+it.message,true)}}
+  runTask("Export History লোড হচ্ছে…","History লোড হয়নি"){
+   val rows=repo.exports(c.id)
+   val body=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(16),dp(16),dp(24))}
+   if(rows.isEmpty())body.addView(TextView(this).apply{text="এখনো কোনো export history নেই।";setTextColor(0xFF64748B.toInt())})
+   rows.forEach{row->
+    val card=MaterialCardView(this).apply{radius=dp(12).toFloat();cardElevation=dp(1).toFloat();setCardBackgroundColor(-1)}
+    val info=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(14),dp(12),dp(14),dp(12))}
+    info.addView(TextView(this@CatalogStudioActivity).apply{text=row.format.uppercase()+" • "+row.status.uppercase();typeface=Typeface.DEFAULT_BOLD;setTextColor(navy)})
+    info.addView(TextView(this@CatalogStudioActivity).apply{text=row.fileUri+"\n"+row.createdAt;textSize=12f;setTextColor(0xFF64748B.toInt())})
+    card.addView(info);body.addView(card,margin(0,0,0,dp(8)))
+   }
+   pageDialog("Export History",body)
+  }
  }
-
-
  private fun templateAccent(template:String):Int=when(template){
   "modern_minimal"->0xFF2563EB.toInt()
   "fashion_collection"->0xFFDB2777.toInt()
@@ -296,7 +303,7 @@ class CatalogStudioActivity:AppCompatActivity(){
   runCatching{URL(url).openConnection().apply{connectTimeout=8000;readTimeout=8000}.getInputStream().use{BitmapFactory.decodeStream(it)}}.getOrNull()
  }
  private fun exportImages(c:StudioCatalog,format:String){
-  lifecycleScope.launch{runCatching{
+  runTask(if(format=="png")"PNG তৈরি হচ্ছে…" else "JPG তৈরি হচ্ছে…","Image export হয়নি"){
    val items=repo.items(c.id);require(items.isNotEmpty()){"ক্যাটালগে কোনো পণ্য নেই"}
    val files=items.chunked(4).mapIndexed{pageIndex,chunk->
     val bitmap=Bitmap.createBitmap(1080,1350,Bitmap.Config.ARGB_8888);val canvas=Canvas(bitmap);canvas.drawColor(-1)
@@ -327,10 +334,10 @@ class CatalogStudioActivity:AppCompatActivity(){
     else Intent(Intent.ACTION_SEND_MULTIPLE).apply{type=mime;putParcelableArrayListExtra(Intent.EXTRA_STREAM,uris)}
    intent.putExtra(Intent.EXTRA_SUBJECT,c.title);intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
    startActivity(Intent.createChooser(intent,"ক্যাটালগ শেয়ার করুন"))
-  }.onFailure{toast("Image export হয়নি: "+it.message,true)}}
+  }
  }
  private fun exportXlsx(c:StudioCatalog){
-  lifecycleScope.launch{runCatching{
+  runTask("XLSX তৈরি হচ্ছে…","XLSX তৈরি হয়নি"){
    val items=repo.items(c.id);val rows=mutableListOf<List<String>>()
    rows.add(if(c.mode=="business")listOf("Product","Selling Price","Purchase Price","Stock","SKU","Product ID") else listOf("Product","Price","Old Price","Description","Product ID"))
    items.forEach{item->
@@ -358,7 +365,7 @@ class CatalogStudioActivity:AppCompatActivity(){
    }
    repo.logExport(c.id,"xlsx",file.name)
    share(file,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",c.title)
-  }.onFailure{toast("XLSX তৈরি হয়নি: "+it.message,true)}}
+  }
  }
  private fun xml(value:String)=value.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;").replace("'","&apos;")
 
