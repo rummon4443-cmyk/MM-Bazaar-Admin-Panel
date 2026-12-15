@@ -82,9 +82,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <include
-                android:id="@+id/settingsFeatureHub"
-                layout="@layout/section_settings_control_center" />
+
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -754,6 +752,10 @@
                 android:text="পরিবর্তনগুলো কার্যকর করতে নিচের Save Settings বাটন চাপুন।"
                 android:textColor="#475569"
                 android:textSize="10sp" />
+
+            <include
+                android:id="@+id/settingsFeatureHub"
+                layout="@layout/section_settings_control_center" />
 
         </LinearLayout>
     </ScrollView>
