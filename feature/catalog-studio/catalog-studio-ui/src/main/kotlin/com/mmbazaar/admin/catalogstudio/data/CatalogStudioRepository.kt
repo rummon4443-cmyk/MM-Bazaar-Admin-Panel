@@ -16,13 +16,16 @@ data class StudioBusinessItem(val productId:String,val sku:String,val purchasePr
 
 class CatalogStudioRepository(private val client:SupabaseClient) {
  private val json=client.json
- suspend fun products():List<StudioProduct>{
-  val all=mutableListOf<JsonObject>();var offset=0
-  while(true){
-   val page=json.parseToJsonElement(client.get("products?select=id,title,price,old_price,purchase_price,stock,image_url,description,supplier_id&is_active=eq.true&order=title.asc","$offset-${offset+499}")).jsonArray.map{it.jsonObject}
-   all.addAll(page);offset+=page.size;if(page.size<500)break
+ suspend fun products(offset:Int=0,limit:Int=100):List<StudioProduct>{
+  require(offset>=0 && limit in 1..200) { "অবৈধ product page request" }
+  val end=offset+limit-1
+  val page=json.parseToJsonElement(client.get(
+   "products?select=id,title,price,old_price,purchase_price,stock,image_url,description,supplier_id&is_active=eq.true&order=title.asc",
+   "$offset-$end"
+  )).jsonArray
+  return page.map{it.jsonObject}.map{r->
+   StudioProduct(r.s("id"),r.s("title"),r.n("price"),r.n("old_price"),r.n("purchase_price"),r.i("stock"),r.s("image_url"),r.s("description"),r.s("supplier_id"))
   }
-  return all.map{r->StudioProduct(r.s("id"),r.s("title"),r.n("price"),r.n("old_price"),r.n("purchase_price"),r.i("stock"),r.s("image_url"),r.s("description"),r.s("supplier_id"))}
  }
  suspend fun catalogs():List<StudioCatalog> = json.parseToJsonElement(client.get("catalog_studio_catalogs?select=id,title,description,mode,template,status,public_slug,show_prices,show_stock,show_sku,show_descriptions,show_whatsapp,whatsapp_phone,contact_name,contact_phone,contact_website&order=updated_at.desc")).jsonArray.map{
   val r=it.jsonObject
