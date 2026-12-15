@@ -77,8 +77,9 @@ class CatalogStudioActivity:AppCompatActivity(){
   }
   val content=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(22),dp(20),dp(22),dp(20))}
   content.addView(ProgressBar(this),LinearLayout.LayoutParams(dp(28),dp(28)))
-  loadingText=TextView(this).apply{text=message;textSize=14f;setTextColor(navy);setPadding(dp(14),0,0,0)}
-  content.addView(loadingText,LinearLayout.LayoutParams(0,-2,1f))
+  val label=TextView(this).apply{text=message;textSize=14f;setTextColor(navy);setPadding(dp(14),0,0,0)}
+  loadingText=label
+  content.addView(label,LinearLayout.LayoutParams(0,-2,1f))
   panel.addView(content)
   dialog.setContentView(panel);dialog.setCancelable(false);dialog.setCanceledOnTouchOutside(false)
   dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
