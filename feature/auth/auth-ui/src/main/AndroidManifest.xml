@@ -3,7 +3,7 @@
     <application>
         <activity
             android:name="com.mmbazaar.admin.ui.LoginActivity"
-            android:exported="true"
+            android:exported="false"
             android:theme="@style/Theme.MMBazaarAdmin">
             <intent-filter>
                 <action android:name="com.mmbazaar.admin.action.LOGIN" />
