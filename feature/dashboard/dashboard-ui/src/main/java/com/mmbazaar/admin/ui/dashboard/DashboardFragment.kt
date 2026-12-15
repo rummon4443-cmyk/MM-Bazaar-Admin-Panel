@@ -70,6 +70,8 @@ import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.mapNotNull
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -290,6 +292,17 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                             )
                         }
                     }
+                }
+                launch {
+                    activitySectionViewModel.error.filterNotNull().distinctUntilChanged().collect { error ->
+                        navigator?.showMessage("Activity log লোড হয়নি: $error", true)
+                    }
+                }
+                launch {
+                    recentExpensesSectionViewModel.uiState.mapNotNull { it.error }
+                        .distinctUntilChanged().collect { error ->
+                            navigator?.showMessage("Expenses লোড হয়নি: $error", true)
+                        }
                 }
                 launch {
                     recentExpensesSectionViewModel.hasMore.collect {
