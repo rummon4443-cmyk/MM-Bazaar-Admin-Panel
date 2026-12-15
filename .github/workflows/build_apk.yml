@@ -1,4 +1,5 @@
 name: Build MM Bazaar Admin APK
+# Product-screen crash fix validation build
 
 # APK builds are manual, or explicitly requested by a one-time [build-apk] commit on main.
 on:
