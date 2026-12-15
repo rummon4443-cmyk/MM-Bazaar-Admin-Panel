@@ -1,7 +1,6 @@
 package com.mmbazaar.admin.catalogstudio
 
 import android.app.Dialog
-import android.app.ProgressDialog
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -41,7 +40,8 @@ class CatalogStudioActivity:AppCompatActivity(){
  private lateinit var root:LinearLayout
  private lateinit var list:LinearLayout
  private var data:List<StudioCatalog> = emptyList()
- private var loadingDialog:ProgressDialog?=null
+ private var loadingDialog:Dialog?=null
+ private var loadingText:TextView?=null
  private var taskRunning=false
  private val navy=0xFF102A56.toInt()
  private val storefrontBase="https://mm-bazaar-catalog.pages.dev"
@@ -62,6 +62,7 @@ class CatalogStudioActivity:AppCompatActivity(){
   body.addView(TextView(this).apply{text="সংরক্ষিত ক্যাটালগ";textSize=18f;typeface=Typeface.DEFAULT_BOLD;setTextColor(navy)},margin(0,0,0,8))
   list=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL};body.addView(list);setContentView(root);refresh()
  }
+ override fun onDestroy(){hideLoading();super.onDestroy()}
  private fun shareCatalogLink(c:StudioCatalog){
   val url="$storefrontBase/${Uri.encode(c.slug)}"
   val intent=Intent(Intent.ACTION_SEND).apply{type="text/plain";putExtra(Intent.EXTRA_SUBJECT,c.title);putExtra(Intent.EXTRA_TEXT,c.title+"\n"+url)}
@@ -69,11 +70,23 @@ class CatalogStudioActivity:AppCompatActivity(){
  }
  private fun showLoading(message:String){
   if(isFinishing||isDestroyed)return
-  if(loadingDialog==null)loadingDialog=ProgressDialog(this).apply{setProgressStyle(ProgressDialog.STYLE_SPINNER);setCancelable(false)}
-  loadingDialog?.setMessage(message)
-  if(loadingDialog?.isShowing!=true)loadingDialog?.show()
+  if(loadingDialog?.isShowing==true){loadingText?.text=message;return}
+  val dialog=Dialog(this)
+  val panel=MaterialCardView(this).apply{
+   radius=dp(16).toFloat();cardElevation=dp(8).toFloat();setCardBackgroundColor(-1)
+  }
+  val content=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(22),dp(20),dp(22),dp(20))}
+  content.addView(ProgressBar(this),LinearLayout.LayoutParams(dp(28),dp(28)))
+  loadingText=TextView(this).apply{text=message;textSize=14f;setTextColor(navy);setPadding(dp(14),0,0,0)}
+  content.addView(loadingText,LinearLayout.LayoutParams(0,-2,1f))
+  panel.addView(content)
+  dialog.setContentView(panel);dialog.setCancelable(false);dialog.setCanceledOnTouchOutside(false)
+  dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+  dialog.show()
+  dialog.window?.setLayout(dp(300),WindowManager.LayoutParams.WRAP_CONTENT)
+  loadingDialog=dialog
  }
- private fun hideLoading(){runCatching{loadingDialog?.dismiss()};loadingDialog=null}
+ private fun hideLoading(){runCatching{loadingDialog?.dismiss()};loadingDialog=null;loadingText=null}
  private fun refresh()=runTask("ক্যাটালগ লোড হচ্ছে…","ক্যাটালগ লোড হয়নি"){data=repo.catalogs();render()}
  private fun runTask(message:String,errorPrefix:String,task:suspend()->Unit){
   if(taskRunning)return
@@ -105,6 +118,7 @@ class CatalogStudioActivity:AppCompatActivity(){
   dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
   dialog.show()
   dialog.window?.setLayout(WindowManager.LayoutParams.MATCH_PARENT,WindowManager.LayoutParams.MATCH_PARENT)
+  dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
   return dialog
  }
  private fun render(){
