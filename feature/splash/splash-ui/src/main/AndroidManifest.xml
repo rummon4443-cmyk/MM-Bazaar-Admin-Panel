@@ -4,7 +4,7 @@
         <activity
             android:name="com.mmbazaar.admin.ui.SplashActivity"
             android:exported="true"
-            android:theme="@style/Theme.MMBazaarAdmin">
+            android:theme="@style/Theme.MMBazaar.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
