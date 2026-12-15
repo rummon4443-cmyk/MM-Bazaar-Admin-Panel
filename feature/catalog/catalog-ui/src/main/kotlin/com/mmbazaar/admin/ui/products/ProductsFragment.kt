@@ -11,6 +11,7 @@ import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.PopupMenu
+import android.content.res.ColorStateList
 import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -209,15 +210,34 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
             }.show()
         }
 
-        binding.chipGroupProdFilter.setOnCheckedStateChangeListener {
-                _, ids ->
+        fun styleStatusChips(selectedId: Int) {
+            val chipStyles = listOf(
+                binding.chipAll to (Color.rgb(234, 241, 255) to Color.rgb(49, 89, 145)),
+                binding.chipInStock to (Color.rgb(229, 245, 238) to Color.rgb(19, 122, 85)),
+                binding.chipLowStock to (Color.rgb(255, 243, 223) to Color.rgb(165, 104, 16)),
+                binding.chipOut to (Color.rgb(252, 234, 236) to Color.rgb(180, 35, 58))
+            )
+            chipStyles.forEach { (chip, palette) ->
+                val selected = chip.id == selectedId
+                chip.chipBackgroundColor = ColorStateList.valueOf(
+                    if (selected) Color.rgb(11, 59, 130) else palette.first
+                )
+                chip.setTextColor(
+                    if (selected) Color.WHITE else palette.second
+                )
+            }
+        }
 
-            catalogViewModel.productFilter.value = when (ids.firstOrNull()) {
+        binding.chipGroupProdFilter.setOnCheckedStateChangeListener { _, ids ->
+            val selectedId = ids.firstOrNull() ?: CatalogR.id.chipAll
+            styleStatusChips(selectedId)
+            catalogViewModel.productFilter.value = when (selectedId) {
                 CatalogR.id.chipOut -> ProductFilter.OUT_OF_STOCK
                 CatalogR.id.chipOwn -> ProductFilter.OWN
                 else -> ProductFilter.ALL
             }
         }
+        styleStatusChips(binding.chipGroupProdFilter.checkedChipId)
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(
