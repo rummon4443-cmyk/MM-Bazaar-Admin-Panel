@@ -222,9 +222,9 @@ class CatalogStudioActivity:AppCompatActivity(){
  private fun share(file:File,mime:String,title:String){val uri:Uri=FileProvider.getUriForFile(this,"$packageName.fileprovider",file);startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type=mime;putExtra(Intent.EXTRA_STREAM,uri);putExtra(Intent.EXTRA_SUBJECT,title);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},"ক্যাটালগ শেয়ার করুন"))}
 
  private fun editCatalog(c:StudioCatalog){
-  val form=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(18),dp(8),dp(18),dp(4))}
-  val title=EditText(this).apply{setText(c.title);hint="ক্যাটালগের নাম"}
-  val desc=EditText(this).apply{setText(c.description);hint="বিবরণ";minLines=2}
+  val form=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(18),dp(18),dp(18),dp(24))}
+  val title=EditText(this).apply{setText(c.title);hint="ক্যাটালগের নাম";setSingleLine(true)}
+  val desc=EditText(this).apply{setText(c.description);hint="বিবরণ";minLines=3}
   val templates=listOf("premium_gold","modern_minimal","fashion_collection","wholesale","simple_list")
   val spinner=Spinner(this).apply{adapter=ArrayAdapter(this@CatalogStudioActivity,android.R.layout.simple_spinner_dropdown_item,listOf("Premium Gold","Modern Minimal","Fashion Collection","Wholesale","Simple List"));setSelection(templates.indexOf(c.template).coerceAtLeast(0))}
   val showPrice=CheckBox(this).apply{text="দাম দেখান";isChecked=c.showPrices}
@@ -232,23 +232,32 @@ class CatalogStudioActivity:AppCompatActivity(){
   val showSku=CheckBox(this).apply{text="SKU দেখান";isChecked=c.showSku}
   val showDesc=CheckBox(this).apply{text="বিবরণ দেখান";isChecked=c.showDescriptions}
   val showWa=CheckBox(this).apply{text="WhatsApp বাটন দেখান";isChecked=c.showWhatsapp}
-  val wa=EditText(this).apply{setText(c.whatsappPhone);hint="WhatsApp নম্বর"}
+  val wa=EditText(this).apply{setText(c.whatsappPhone);hint="WhatsApp নম্বর";inputType=3}
   val contact=EditText(this).apply{setText(c.contactName);hint="যোগাযোগের নাম"}
-  val phone=EditText(this).apply{setText(c.contactPhone);hint="ফোন নম্বর"}
-  val website=EditText(this).apply{setText(c.contactWebsite);hint="ওয়েবসাইট"}
-  listOf<View>(title,desc,TextView(this).apply{text="টেমপ্লেট";setTextColor(navy)},spinner).forEach{form.addView(it)}
-  if(c.mode=="marketing"){listOf(showPrice,showStock,showSku,showDesc,showWa,wa,contact,phone,website).forEach{form.addView(it)}}
-  else form.addView(TextView(this).apply{text="Business-এর অভ্যন্তরীণ মূল্য ও স্টক গোপন থাকবে।";setTextColor(navy)})
-  val dialog=AlertDialog.Builder(this).setTitle("ক্যাটালগ সম্পাদনা").setView(ScrollView(this).apply{addView(form)}).setNegativeButton("বাতিল",null).setPositiveButton("সংরক্ষণ",null).create()
-  dialog.setOnShowListener{dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
-   if(title.text.toString().isBlank()){title.error="নাম লিখুন";return@setOnClickListener}
-   dialog.dismiss()
-   lifecycleScope.launch{runCatching{repo.updateCatalog(c,title.text.toString(),desc.text.toString(),templates[spinner.selectedItemPosition],
-    c.mode=="marketing"&&showPrice.isChecked,c.mode=="marketing"&&showStock.isChecked,c.mode=="marketing"&&showSku.isChecked,
-    showDesc.isChecked,showWa.isChecked,wa.text.toString(),contact.text.toString(),phone.text.toString(),website.text.toString())}
-    .onSuccess{toast("ক্যাটালগ আপডেট হয়েছে");refresh()}.onFailure{toast("আপডেট হয়নি: "+it.message,true)}}
-  }}
-  dialog.show()
+  val phone=EditText(this).apply{setText(c.contactPhone);hint="ফোন নম্বর";inputType=3}
+  val website=EditText(this).apply{setText(c.contactWebsite);hint="ওয়েবসাইট";inputType=17}
+  form.addView(TextView(this).apply{text="ক্যাটালগের নাম";setTextColor(navy);textSize=13f});form.addView(title,margin(0,4,0,14))
+  form.addView(TextView(this).apply{text="বিবরণ";setTextColor(navy);textSize=13f});form.addView(desc,margin(0,4,0,14))
+  form.addView(TextView(this).apply{text="ডিজাইন টেমপ্লেট";setTextColor(navy);textSize=13f});form.addView(spinner,margin(0,4,0,14))
+  if(c.mode=="marketing"){
+   form.addView(TextView(this).apply{text="ক্যাটালগে কী দেখাবেন";textSize=16f;typeface=Typeface.DEFAULT_BOLD;setTextColor(navy)})
+   listOf(showPrice,showStock,showSku,showDesc,showWa).forEach{form.addView(it)}
+   form.addView(TextView(this).apply{text="যোগাযোগের তথ্য";textSize=16f;typeface=Typeface.DEFAULT_BOLD;setTextColor(navy);setPadding(0,dp(14),0,dp(6))})
+   listOf(wa,contact,phone,website).forEach{form.addView(it,margin(0,4,0,8))}
+  }else{
+   form.addView(TextView(this).apply{text="Business Catalog-এর ক্রয়মূল্য, স্টক ও SKU পাবলিক পেজে প্রকাশ করা হবে না।";setTextColor(0xFF64748B.toInt());setPadding(0,dp(12),0,0)})
+  }
+  pageDialog("ক্যাটালগ সম্পাদনা",form,"সংরক্ষণ",onPrimary={
+   if(title.text.toString().isBlank()){title.error="নাম লিখুন";return@pageDialog false}
+   runTask("ক্যাটালগ সংরক্ষণ হচ্ছে…","আপডেট হয়নি"){
+    repo.updateCatalog(c,title.text.toString(),desc.text.toString(),templates[spinner.selectedItemPosition],
+     c.mode=="marketing"&&showPrice.isChecked,c.mode=="marketing"&&showStock.isChecked,c.mode=="marketing"&&showSku.isChecked,
+     showDesc.isChecked,showWa.isChecked,wa.text.toString(),contact.text.toString(),phone.text.toString(),website.text.toString())
+    toast("ক্যাটালগ আপডেট হয়েছে")
+    data=repo.catalogs();render()
+   }
+   true
+  })
  }
  private fun previewCatalog(c:StudioCatalog){
   lifecycleScope.launch{runCatching{repo.items(c.id)}.onSuccess{items->
