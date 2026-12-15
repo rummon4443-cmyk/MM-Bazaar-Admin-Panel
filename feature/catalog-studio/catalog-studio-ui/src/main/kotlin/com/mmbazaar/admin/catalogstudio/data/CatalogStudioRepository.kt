@@ -12,6 +12,7 @@ data class StudioCatalog(
 )
 data class StudioItem(val productId:String,val snapshot:JsonObject)
 data class StudioExport(val id:String,val format:String,val status:String,val fileUri:String,val createdAt:String)
+data class StudioBusinessItem(val productId:String,val sku:String,val purchasePrice:String,val sellingPrice:String,val stock:String,val supplierId:String,val note:String)
 
 class CatalogStudioRepository(private val client:SupabaseClient) {
  private val json=client.json
@@ -98,6 +99,18 @@ class CatalogStudioRepository(private val client:SupabaseClient) {
     client.post("catalog_studio_business_items",copies.toString(),returnRepresentation=false)
    }
   }
+ }
+ suspend fun businessItems(id:String):List<StudioBusinessItem> = json.parseToJsonElement(client.get("catalog_studio_business_items?select=product_id,sku,purchase_price,selling_price,stock,supplier_id,internal_note&catalog_id=eq.$id&order=product_id.asc")).jsonArray.map{
+  val r=it.jsonObject;StudioBusinessItem(r.s("product_id"),r.s("sku"),r.s("purchase_price"),r.s("selling_price"),r.s("stock"),r.s("supplier_id"),r.s("internal_note"))
+ }
+ suspend fun updateBusinessItem(catalogId:String,item:StudioBusinessItem,sku:String,purchasePrice:String,sellingPrice:String,stock:String,supplierId:String,note:String){
+  require(purchasePrice.toDoubleOrNull()!=null&&purchasePrice.toDouble()>=0){"সঠিক ক্রয়মূল্য দিন"}
+  require(sellingPrice.toDoubleOrNull()!=null&&sellingPrice.toDouble()>=0){"সঠিক বিক্রয়মূল্য দিন"}
+  require(stock.toIntOrNull()!=null&&stock.toInt()>=0){"সঠিক স্টক সংখ্যা দিন"}
+  client.patch("catalog_studio_business_items?catalog_id=eq.$catalogId&product_id=eq.${item.productId}",buildJsonObject{
+   put("sku",sku.trim());put("purchase_price",purchasePrice.toDouble());put("selling_price",sellingPrice.toDouble())
+   put("stock",stock.toInt());put("supplier_id",supplierId.trim().ifBlank{null as String?});put("internal_note",note)
+  }.toString(),returnRepresentation=false)
  }
  suspend fun exports(id:String):List<StudioExport> = json.parseToJsonElement(client.get("catalog_studio_exports?select=id,format,status,file_uri,created_at&catalog_id=eq.$id&order=created_at.desc&limit=50")).jsonArray.map{
   val r=it.jsonObject;StudioExport(r.s("id"),r.s("format"),r.s("status"),r.s("file_uri"),r.s("created_at"))
