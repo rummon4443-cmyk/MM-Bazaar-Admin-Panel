@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_mm_splash_login"
+    android:background="@color/palette_navy"
     tools:context=".ui.SplashActivity">
 
     <View
@@ -61,17 +61,6 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="@drawable/bg_glass_card">
-
-            <ImageView
-                android:id="@+id/ivLogo"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_gravity="center"
-                android:adjustViewBounds="true"
-                android:contentDescription="MM Bazaar original logo"
-                android:padding="2dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_mm_bazaar_logo" />
         </FrameLayout>
     </androidx.cardview.widget.CardView>
 
