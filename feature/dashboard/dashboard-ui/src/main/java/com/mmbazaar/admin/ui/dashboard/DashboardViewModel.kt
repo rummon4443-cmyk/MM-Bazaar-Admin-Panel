@@ -12,6 +12,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 
 data class DashboardSectionLoadState(val isLoading: Boolean = false, val error: String? = null)
 
@@ -52,7 +55,9 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
         DashboardStatsMapper.map(o, u, c, f)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, DashboardStats())
 
-    private val loaded = mutableSetOf<String>()
+    private val loaded = ConcurrentHashMap.newKeySet<String>()
+    private val refreshMutex = Mutex()
+    private val refreshRequested = AtomicBoolean(false)
 
     init {
         viewModelScope.launch {
@@ -65,19 +70,28 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
     fun ensureLoaded(): Job? = if (loaded.containsAll(ALL_SECTIONS)) null else refreshAll()
 
     fun refreshAll(): Job = viewModelScope.launch {
-        if (_isRefreshing.value) return@launch
-        _isRefreshing.value = true
+        refreshRequested.set(true)
+        if (!refreshMutex.tryLock()) return@launch
+
         try {
-            coroutineScope {
-                launch { load("orders", _ordersState, { repo.fetchOrders() }) { _orders.value = it } }
-                launch { load("products", _productsState, { repo.fetchProducts() }) { _products.value = it } }
-                launch { load("suppliers", _suppliersState, { repo.fetchSuppliers() }) { _suppliers.value = it } }
-                launch { load("users", _usersState, { repo.fetchUsers() }) { _users.value = it } }
-                launch { load("chats", _chatsState, { repo.fetchChats() }) { _chats.value = it } }
-                launch { load("finance", _financeState, { repo.fetchFinancialSummary() }) { _finance.value = it } }
-            }
+            _isRefreshing.value = true
+            do {
+                // Requests arriving during a fetch are coalesced into one follow-up refresh.
+                refreshRequested.set(false)
+                coroutineScope {
+                    launch { load("orders", _ordersState, { repo.fetchOrders() }) { _orders.value = it } }
+                    launch { load("products", _productsState, { repo.fetchProducts() }) { _products.value = it } }
+                    launch { load("suppliers", _suppliersState, { repo.fetchSuppliers() }) { _suppliers.value = it } }
+                    launch { load("users", _usersState, { repo.fetchUsers() }) { _users.value = it } }
+                    launch { load("chats", _chatsState, { repo.fetchChats() }) { _chats.value = it } }
+                    launch { load("finance", _financeState, { repo.fetchFinancialSummary() }) { _finance.value = it } }
+                }
+            } while (refreshRequested.get())
         } finally {
             _isRefreshing.value = false
+            refreshMutex.unlock()
+            // Close the race where a request arrives as the active refresh releases the lock.
+            if (refreshRequested.get()) refreshAll()
         }
     }
 
