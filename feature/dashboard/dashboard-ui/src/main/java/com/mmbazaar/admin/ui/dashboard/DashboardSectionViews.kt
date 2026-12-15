@@ -8,14 +8,8 @@ import com.mmbazaar.admin.feature.dashboard.sections.metrics.R as MetricsR
 import com.mmbazaar.admin.feature.dashboard.sections.executive.R as ExecutiveR
 import com.mmbazaar.admin.feature.dashboard.sections.analytics.R as AnalyticsR
 import com.mmbazaar.admin.feature.dashboard.sections.alerts.R as AlertsR
-import com.mmbazaar.admin.feature.dashboard.sections.inventory.R as InventoryR
-import com.mmbazaar.admin.feature.dashboard.sections.customers.R as CustomersR
-import com.mmbazaar.admin.feature.dashboard.sections.finance.R as FinanceR
-import com.mmbazaar.admin.feature.dashboard.sections.livereport.R as LiveReportR
-import com.mmbazaar.admin.feature.dashboard.sections.insights.R as InsightsR
 import com.mmbazaar.admin.feature.dashboard.sections.activity.R as ActivityR
 import com.mmbazaar.admin.feature.dashboard.sections.reportcenter.R as ReportCenterR
-import com.mmbazaar.admin.feature.dashboard.sections.expensesummary.R as ExpenseSummaryR
 import com.mmbazaar.admin.feature.dashboard.sections.recentexpenses.R as RecentExpensesR
 import com.mmbazaar.admin.feature.dashboard.sections.metrics.databinding.ItemDashboardStatSectionBinding
 
