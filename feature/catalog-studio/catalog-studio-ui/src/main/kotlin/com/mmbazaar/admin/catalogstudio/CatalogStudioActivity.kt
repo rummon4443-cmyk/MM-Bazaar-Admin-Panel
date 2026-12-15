@@ -81,7 +81,7 @@ class CatalogStudioActivity:AppCompatActivity(){
    finally{hideLoading()}
   }
  }
- private fun pageDialog(title:String,content:View,primaryText:String?=null,dismissOnPrimary:Boolean=true,onPrimary:(()->Unit)?=null,onClose:(()->Unit)?=null):Dialog{
+ private fun pageDialog(title:String,content:View,primaryText:String?=null,onPrimary:(()->Boolean)?=null,onClose:(()->Unit)?=null):Dialog{
   val dialog=Dialog(this)
   val page=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setBackgroundColor(0xFFF4F6FA.toInt())}
   val header=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(18),dp(16),dp(12),dp(16));setBackgroundColor(navy)}
@@ -93,7 +93,7 @@ class CatalogStudioActivity:AppCompatActivity(){
   if(primaryText!=null&&onPrimary!=null){
    val footer=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.END;setPadding(dp(12),dp(10),dp(12),dp(10));setBackgroundColor(-1)}
    footer.addView(MaterialButton(this).apply{text="বন্ধ";setOnClickListener{dialog.dismiss()}},LinearLayout.LayoutParams(0,-2,1f))
-   footer.addView(MaterialButton(this).apply{text=primaryText;setBackgroundColor(navy);setTextColor(-1);setOnClickListener{if(dismissOnPrimary)dialog.dismiss();onPrimary()}},LinearLayout.LayoutParams(0,-2,1f))
+   footer.addView(MaterialButton(this).apply{text=primaryText;setBackgroundColor(navy);setTextColor(-1);setOnClickListener{if(onPrimary())dialog.dismiss()}},LinearLayout.LayoutParams(0,-2,1f))
    page.addView(footer)
   }
   dialog.setContentView(page)
@@ -138,7 +138,7 @@ class CatalogStudioActivity:AppCompatActivity(){
   val spinner=Spinner(this).apply{adapter=ArrayAdapter(this@CatalogStudioActivity,android.R.layout.simple_spinner_dropdown_item,listOf("Premium Gold","Modern Minimal","Fashion Collection","Wholesale","Simple List"))}
   form.addView(name);form.addView(desc);form.addView(TextView(this).apply{text="ক্যাটালগের ধরন";setTextColor(navy)});form.addView(modes);form.addView(TextView(this).apply{text="ডিজাইন টেমপ্লেট";setTextColor(navy)});form.addView(spinner)
   pageDialog("নতুন ক্যাটালগ",form,"পণ্য বাছাই",onPrimary={
-   val title=name.text.toString().trim();if(title.isBlank()){name.error="নাম লিখুন";return@pageDialog}
+   val title=name.text.toString().trim();if(title.isBlank()){name.error="নাম লিখুন";return@pageDialog false}
    val mode=if(modes.findViewById<RadioButton>(modes.checkedRadioButtonId)?.tag=="business")"business" else "marketing"
    val template=listOf("premium_gold","modern_minimal","fashion_collection","wholesale","simple_list")[spinner.selectedItemPosition]
    val description=desc.text.toString()
@@ -146,6 +146,7 @@ class CatalogStudioActivity:AppCompatActivity(){
     val products=repo.products(offset=0,limit=100)
     if(products.isEmpty())toast("কোনো সক্রিয় পণ্য নেই",true)else choose(title,description,mode,template,products)
    }
+   true
   })
  }
  private fun choose(title:String,desc:String,mode:String,template:String,firstPage:List<StudioProduct>){
@@ -177,13 +178,14 @@ class CatalogStudioActivity:AppCompatActivity(){
     },margin(0,dp(14),0,0))
    }
    pageDialog("পণ্য নির্বাচন",content,"ক্যাটালগ তৈরি",onPrimary={
-    if(selected.isEmpty()){toast("অন্তত একটি পণ্য নির্বাচন করুন",true);return@pageDialog}
+    if(selected.isEmpty()){toast("অন্তত একটি পণ্য নির্বাচন করুন",true);return@pageDialog false}
     val chosen=selected.values.toList()
     runTask("ক্যাটালগ তৈরি হচ্ছে…","ক্যাটালগ তৈরি হয়নি"){
      repo.create(title,desc,mode,template,chosen)
      toast("ক্যাটালগ তৈরি হয়েছে")
      data=repo.catalogs();render()
     }
+    true
    })
   }
   showPage(0,firstPage)
