@@ -3,6 +3,9 @@ package com.mmbazaar.admin.ui.settings
 import com.mmbazaar.admin.ui.AdminToast
 import android.app.AlertDialog
 import android.os.Bundle
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -43,6 +46,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentSettingsBinding.bind(view)
+        setupAccordionSections()
         setupSectionNavigation()
         setupSettingsSearch()
         setupLivePreview()
@@ -168,18 +172,112 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             binding.etPolPrivacy.text.toString() == s.policy_privacy
     }
 
+    private val accordionBodies = mutableMapOf<Int, View>()
+
+    private fun setupAccordionSections() {
+        val cards = listOf(
+            binding.sectionStoreProfile,
+            binding.sectionPaymentConfig,
+            binding.sectionDeliveryPricing,
+            binding.sectionSystemControls,
+            binding.sectionStorePolicies
+        )
+        cards.forEach { card ->
+            val content = card.getChildAt(0) as? LinearLayout ?: return@forEach
+            if (content.childCount < 3) return@forEach
+
+            val title = content.getChildAt(0) as? TextView ?: return@forEach
+            val subtitle = content.getChildAt(1) as? TextView ?: return@forEach
+            content.removeView(title)
+            content.removeView(subtitle)
+
+            val header = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                isClickable = true
+                isFocusable = true
+                background = GradientDrawable().apply {
+                    setColor(Color.rgb(242, 246, 250))
+                    cornerRadius = dp(11).toFloat()
+                    setStroke(dp(1), Color.rgb(220, 231, 239))
+                }
+                foreground = requireContext().getDrawable(android.R.drawable.list_selector_background)
+                setPadding(dp(11), dp(9), dp(10), dp(9))
+            }
+            val textColumn = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            title.textSize = 15f
+            subtitle.textSize = 10f
+            subtitle.setTextColor(Color.rgb(82, 97, 116))
+            subtitle.setPadding(0, dp(3), 0, 0)
+            textColumn.addView(title)
+            textColumn.addView(subtitle)
+
+            val arrow = TextView(requireContext()).apply {
+                text = "⌄"
+                textSize = 23f
+                setTextColor(Color.rgb(15, 118, 110))
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(dp(30), dp(30))
+            }
+            header.addView(textColumn)
+            header.addView(arrow)
+
+            val body = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(2), dp(12), dp(2), dp(2))
+            }
+            while (content.childCount > 0) {
+                val child = content.getChildAt(0)
+                content.removeViewAt(0)
+                body.addView(child)
+            }
+            content.addView(header, 0)
+            content.addView(body)
+            accordionBodies[card.id] = body
+            body.visibility = View.GONE
+            header.setOnClickListener {
+                val expand = body.visibility != View.VISIBLE
+                body.visibility = if (expand) View.VISIBLE else View.GONE
+                arrow.text = if (expand) "⌃" else "⌄"
+                card.cardElevation = dp(if (expand) 3 else 1).toFloat()
+            }
+        }
+    }
+
+    private fun expandSection(section: View) {
+        val body = accordionBodies[section.id] ?: return
+        if (body.visibility != View.VISIBLE) {
+            body.visibility = View.VISIBLE
+            val content = (section as? ViewGroup)?.getChildAt(0) as? LinearLayout
+            val header = content?.getChildAt(0) as? LinearLayout
+            (header?.getChildAt(1) as? TextView)?.text = "⌃"
+        }
+    }
+
+    private fun collapseSection(section: View) {
+        val body = accordionBodies[section.id] ?: return
+        body.visibility = View.GONE
+        val content = (section as? ViewGroup)?.getChildAt(0) as? LinearLayout
+        val header = content?.getChildAt(0) as? LinearLayout
+        (header?.getChildAt(1) as? TextView)?.text = "⌄"
+    }
+
     private fun setupSectionNavigation() {
-        binding.btnNavStore.setOnClickListener { scrollToSection(binding.sectionStoreProfile) }
-        binding.btnNavPayment.setOnClickListener { scrollToSection(binding.sectionPaymentConfig) }
-        binding.btnNavDelivery.setOnClickListener { scrollToSection(binding.sectionDeliveryPricing) }
-        binding.btnNavSystem.setOnClickListener { scrollToSection(binding.sectionSystemControls) }
-        binding.btnNavPolicies.setOnClickListener { scrollToSection(binding.sectionStorePolicies) }
+        binding.btnNavStore.setOnClickListener { expandSection(binding.sectionStoreProfile); scrollToSection(binding.sectionStoreProfile) }
+        binding.btnNavPayment.setOnClickListener { expandSection(binding.sectionPaymentConfig); scrollToSection(binding.sectionPaymentConfig) }
+        binding.btnNavDelivery.setOnClickListener { expandSection(binding.sectionDeliveryPricing); scrollToSection(binding.sectionDeliveryPricing) }
+        binding.btnNavSystem.setOnClickListener { expandSection(binding.sectionSystemControls); scrollToSection(binding.sectionSystemControls) }
+        binding.btnNavPolicies.setOnClickListener { expandSection(binding.sectionStorePolicies); scrollToSection(binding.sectionStorePolicies) }
         binding.btnNavFeatures.setOnClickListener { scrollToSection(binding.settingsFeatureHub.root) }
     }
 
     private fun scrollToSection(section: View) {
         binding.settingsScrollView.post {
-            binding.settingsScrollView.smoothScrollTo(0, section.top)
+            val y = section.top - dp(8)
+            binding.settingsScrollView.smoothScrollTo(0, y.coerceAtLeast(0))
         }
     }
 
@@ -203,7 +301,10 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             sections.forEach { pair ->
                 val section = pair.first
                 val keywords = pair.second
-                section.visibility = if (query.isBlank() || keywords.any { it.contains(query) }) View.VISIBLE else View.GONE
+                val matches = query.isBlank() || keywords.any { it.contains(query) }
+                section.visibility = if (matches) View.VISIBLE else View.GONE
+                if (query.isNotBlank() && matches) expandSection(section)
+                if (query.isBlank()) collapseSection(section)
             }
         }
     }
