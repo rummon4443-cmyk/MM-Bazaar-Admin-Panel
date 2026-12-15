@@ -19,6 +19,7 @@ import com.mmbazaar.admin.feature.shell.databinding.ActivityMainBinding
 import com.mmbazaar.admin.util.AdminUtils
 import com.mmbazaar.admin.ui.dashboard.DashboardFragment
 import com.mmbazaar.admin.data.remote.SupabaseClient
+import com.mmbazaar.admin.data.remote.SupabaseClientProvider
 import com.mmbazaar.admin.ui.auth.AuthViewModel
 import com.mmbazaar.admin.ui.orders.OrdersViewModel
 import com.mmbazaar.admin.ui.products.CatalogViewModel
@@ -60,16 +61,36 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.i("MMAdminStartup", "MainActivity: verifying server session before opening admin UI")
+
+        lifecycleScope.launch {
+            authViewModel.verifySessionOrLogin(null, null)
+                .onSuccess { (verifiedName, verifiedRole) ->
+                    viewModel.adminName.value = verifiedName
+                    viewModel.adminRole.value = verifiedRole
+                    initializeMainUi()
+                }
+                .onFailure { error ->
+                    Log.w("MMAdminStartup", "MainActivity blocked: session or admin role verification failed", error)
+                    startActivity(
+                        Intent().setClassName(packageName, "com.mmbazaar.admin.ui.LoginActivity").apply {
+                            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                    )
+                    finish()
+                }
+        }
+    }
+
+    private fun initializeMainUi() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        realtimeClient = SupabaseClient(applicationContext)
+        realtimeClient = (application as? SupabaseClientProvider)?.supabaseClient
+            ?: throw IllegalStateException("Application did not provide the shared SupabaseClient")
 
-        Log.i("MMAdminStartup", "MainActivity onCreate: begin")
+        Log.i("MMAdminStartup", "MainActivity: verified session accepted; initializing admin UI")
         try {
             setupBottomNavCurvedShape()
-            viewModel.adminName.value = intent.getStringExtra("ADMIN_NAME") ?: "Super Admin"
-            val role = AdminRole.from(intent.getStringExtra("ADMIN_ROLE") ?: "admin")
-            viewModel.adminRole.value = role
         } catch (error: Exception) {
             Log.e("MMAdminStartup", "MainActivity view initialization failed", error)
             AdminUtils.showFeedback(binding.root, "অ্যাপ শুরু করা যায়নি: " + (error.localizedMessage ?: "unknown error"), true)
@@ -132,8 +153,14 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
         updateCustomNavSelection(ShellR.id.nav_dash)
         binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_dash
         Log.i("MMAdminStartup", "Initial Dashboard transaction requested")
-        realtimeClient.connectRealtime(lifecycleScope) { }
-        Log.i("MMAdminStartup", "Realtime transport started")
+        lifecycleScope.launch {
+            runCatching { realtimeClient.connectRealtime(lifecycleScope) { } }
+                .onSuccess { Log.i("MMAdminStartup", "Authenticated Realtime transport started") }
+                .onFailure { error ->
+                    Log.e("MMAdminStartup", "Realtime connection failed", error)
+                    showMessage("লাইভ আপডেট সংযোগ করা যায়নি", true)
+                }
+        }
 
         // Global toast/snackbar
         lifecycleScope.launch {
