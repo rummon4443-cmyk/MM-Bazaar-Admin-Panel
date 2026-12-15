@@ -80,13 +80,13 @@ class SupabaseOperationsRepository(
         require(offset >= 0) { "offset must not be negative" }
         require(limit in 1..100) { "limit must be between 1 and 100" }
         return json.decodeFromString(
-            client.get("activity_logs?select=*&order=at.desc", "$offset-${offset + limit - 1}")
+            client.get("activity_logs?select=*&order=at.desc,id.desc", "$offset-${offset + limit - 1}")
         )
     }
 
     override suspend fun fetchLogs(): List<ActivityLog> =
         json.decodeFromString(
-            client.get("activity_logs?select=*&order=at.desc&limit=60")
+            client.get("activity_logs?select=*&order=at.desc,id.desc&limit=60")
         )
 
     override suspend fun logActivity(action: String) {
