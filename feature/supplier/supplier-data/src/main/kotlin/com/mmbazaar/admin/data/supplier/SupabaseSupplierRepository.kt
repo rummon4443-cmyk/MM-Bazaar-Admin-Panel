@@ -88,6 +88,10 @@ class SupabaseSupplierRepository(
         otherDeductions: Double,
         note: String
     ) {
+        require(supplierId.isNotBlank() && orderId.isNotBlank()) { "সাপ্লায়ার ও অর্ডার নির্বাচন করুন" }
+        require(listOf(collected, productCost, deliveryCost, otherDeductions).all { it.isFinite() && it >= 0.0 }) {
+            "COD হিসাবের পরিমাণগুলো সঠিক হতে হবে"
+        }
         client.rpc(
             "admin_record_supplier_cod",
             buildJsonObject {
@@ -110,6 +114,9 @@ class SupabaseSupplierRepository(
         orderId: String,
         reason: String
     ) {
+        require(supplierId.isNotBlank()) { "সাপ্লায়ার নির্বাচন করুন" }
+        require(deltaAmount.isFinite() && deltaAmount != 0.0) { "সমন্বয়ের পরিমাণ সঠিক নয়" }
+        require(reason.isNotBlank()) { "সমন্বয়ের কারণ লিখুন" }
         client.rpc(
             "admin_record_supplier_adjustment",
             buildJsonObject {
@@ -130,6 +137,9 @@ class SupabaseSupplierRepository(
         transactionRef: String,
         note: String
     ) {
+        require(supplierId.isNotBlank()) { "সাপ্লায়ার নির্বাচন করুন" }
+        require(amount.isFinite() && amount > 0.0) { "জমার পরিমাণ শূন্যের বেশি হতে হবে" }
+        require(method.isNotBlank()) { "পেমেন্ট পদ্ধতি নির্বাচন করুন" }
         client.rpc(
             "admin_record_supplier_remittance",
             buildJsonObject {
@@ -144,7 +154,7 @@ class SupabaseSupplierRepository(
     }
 
     override suspend fun paySupplier(supplier: Supplier, amount: Double, note: String) {
-        if (amount <= 0 || amount > SupplierBalancePolicy.dueAmount(supplier.total_bill, supplier.total_paid)) {
+        if (!amount.isFinite() || amount <= 0 || amount > SupplierBalancePolicy.dueAmount(supplier.total_bill, supplier.total_paid)) {
             throw Exception("বাকির চেয়ে বেশি পেমেন্ট করা যাবে না")
         }
         val history = supplier.payment_history +
