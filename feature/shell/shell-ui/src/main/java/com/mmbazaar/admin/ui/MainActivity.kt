@@ -10,6 +10,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.whenResumed
 import com.google.android.material.snackbar.Snackbar
 import android.graphics.Color
 import com.mmbazaar.admin.feature.shell.R as ShellR
@@ -111,8 +112,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
                 return@setOnItemSelectedListener false
             }
             updateCustomNavSelection(item.itemId)
-            supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-            val frag = when (item.itemId) {
+            val destination = when (item.itemId) {
                 ShellR.id.nav_dash -> DashboardFragment()
                 ShellR.id.nav_orders -> OrdersFragment()
                 ShellR.id.nav_products -> ProductsFragment.newInstance(false)
@@ -120,18 +120,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
                 ShellR.id.nav_settings -> SettingsFragment()
                 else -> return@setOnItemSelectedListener false
             }
-            try {
-                Log.i("MMAdminStartup", "Opening fragment: ${frag::class.java.simpleName}")
-                supportFragmentManager.beginTransaction()
-                    .setReorderingAllowed(true)
-                    .replace(ShellR.id.fragmentContainer, frag)
-                    .commit()
-                Log.i("MMAdminStartup", "Fragment transaction queued: ${frag::class.java.simpleName}")
-            } catch (error: Exception) {
-                Log.e("MMAdminStartup", "Fragment open failed: ${frag::class.java.simpleName}", error)
-                AdminUtils.showFeedback(binding.root, "পেজ খুলতে সমস্যা হয়েছে: " + (error.localizedMessage ?: "unknown error"), true)
-                return@setOnItemSelectedListener false
-            }
+            navigateTo(destination, clearBackStack = true)
             true
         }
         binding.bottomNavHost.navDashboardButton.setOnClickListener {
@@ -228,12 +217,53 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
         }
     }
 
+    private fun navigateTo(
+        fragment: androidx.fragment.app.Fragment,
+        backStackName: String? = null,
+        clearBackStack: Boolean = false
+    ) {
+        if (isFinishing || isDestroyed) return
+        val fragmentManager = supportFragmentManager
+        if (fragmentManager.isStateSaved) {
+            lifecycleScope.launch {
+                lifecycle.whenResumed {
+                    navigateTo(fragment, backStackName, clearBackStack)
+                }
+            }
+            return
+        }
+
+        try {
+            if (clearBackStack) {
+                fragmentManager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+            }
+            fragmentManager.beginTransaction()
+                .setReorderingAllowed(true)
+                .replace(ShellR.id.fragmentContainer, fragment)
+                .apply { if (backStackName != null) addToBackStack(backStackName) }
+                .commit()
+        } catch (error: IllegalStateException) {
+            Log.w("MMAdminNavigation", "Navigation deferred because FragmentManager state changed", error)
+            lifecycleScope.launch {
+                lifecycle.whenResumed {
+                    navigateTo(fragment, backStackName, clearBackStack)
+                }
+            }
+        } catch (error: Exception) {
+            Log.e("MMAdminNavigation", "Unable to open ${fragment::class.java.simpleName}", error)
+            if (::binding.isInitialized) {
+                AdminUtils.showFeedback(
+                    binding.root,
+                    "পেজ খুলতে সমস্যা হয়েছে: ${error.localizedMessage ?: "unknown error"}",
+                    true
+                )
+            }
+        }
+    }
+
     override fun openOrders(backStackName: String) {
         if (!viewModel.isSectionAllowed("orders")) return
-        supportFragmentManager.beginTransaction()
-            .replace(ShellR.id.fragmentContainer, OrdersFragment())
-            .addToBackStack(backStackName)
-            .commit()
+        navigateTo(OrdersFragment(), backStackName)
     }
 
     override fun openOrdersWithFilter(status: String, backStackName: String) {
@@ -257,34 +287,22 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
 
     override fun openProducts(backStackName: String) {
         if (!viewModel.isSectionAllowed("products")) return
-        supportFragmentManager.beginTransaction()
-            .replace(ShellR.id.fragmentContainer, ProductsFragment.newInstance(false))
-            .addToBackStack(backStackName)
-            .commit()
+        navigateTo(ProductsFragment.newInstance(false), backStackName)
     }
 
     override fun openOwnProducts(backStackName: String) {
         if (!viewModel.isSectionAllowed("ownproducts")) return
-        supportFragmentManager.beginTransaction()
-            .replace(ShellR.id.fragmentContainer, ProductsFragment.newInstance(true))
-            .addToBackStack(backStackName)
-            .commit()
+        navigateTo(ProductsFragment.newInstance(true), backStackName)
     }
 
     override fun openSupplierDashboard(supplierId: String, backStackName: String) {
         if (!viewModel.isSectionAllowed("dropship")) return
-        supportFragmentManager.beginTransaction()
-            .replace(ShellR.id.fragmentContainer, SupplierDashboardFragment.newInstance(supplierId))
-            .addToBackStack(backStackName)
-            .commit()
+        navigateTo(SupplierDashboardFragment.newInstance(supplierId), backStackName)
     }
 
     override fun openFinance(backStackName: String) {
         if (!viewModel.isSectionAllowed("finance")) return
-        supportFragmentManager.beginTransaction()
-            .replace(ShellR.id.fragmentContainer, FinanceFragment())
-            .addToBackStack(backStackName)
-            .commit()
+        navigateTo(FinanceFragment(), backStackName)
     }
 
     override fun openManagement(key: String, backStackName: String) {
@@ -295,10 +313,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             key == "staff" || key == "activity" -> OperationsListFragment.newInstance(key)
             else -> return
         }
-        supportFragmentManager.beginTransaction()
-            .replace(ShellR.id.fragmentContainer, destination)
-            .addToBackStack(backStackName)
-            .commit()
+        navigateTo(destination, backStackName)
     }
 
     override fun openSection(key: String) {
@@ -318,11 +333,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
 
     private fun openLocalSection(fragment: androidx.fragment.app.Fragment, key: String) {
         if (!viewModel.isSectionAllowed(key)) return
-        supportFragmentManager.beginTransaction()
-            .setReorderingAllowed(true)
-            .replace(ShellR.id.fragmentContainer, fragment)
-            .addToBackStack("section-$key")
-            .commit()
+        navigateTo(fragment, "section-$key")
     }
 
     override fun openMessages() {
@@ -335,10 +346,15 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     }
 
     override fun doLogout() {
+        if (isFinishing || isDestroyed) return
         lifecycleScope.launch {
-            realtimeClient.disconnectRealtime()
-            authViewModel.signOut()
-            startActivity(Intent().setClassName(packageName, "com.mmbazaar.admin.ui.LoginActivity"))
+            runCatching { authViewModel.signOut() }
+                .onFailure { Log.e("MMAdminLogout", "Remote/local sign-out reported an error", it) }
+            startActivity(
+                Intent().setClassName(packageName, "com.mmbazaar.admin.ui.LoginActivity").apply {
+                    addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            )
             finish()
         }
     }
