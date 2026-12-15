@@ -1,5 +1,6 @@
 package com.mmbazaar.admin.catalogstudio
 
+import android.app.Dialog
 import android.app.ProgressDialog
 import android.content.Intent
 import android.graphics.Bitmap
@@ -12,6 +13,7 @@ import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
+import android.view.WindowManager
 import android.view.View
 import android.widget.*
 import androidx.appcompat.app.AlertDialog
@@ -71,14 +73,35 @@ class CatalogStudioActivity:AppCompatActivity(){
   if(loadingDialog?.isShowing!=true)loadingDialog?.show()
  }
  private fun hideLoading(){runCatching{loadingDialog?.dismiss()};loadingDialog=null}
- private fun refresh(){
+ private fun refresh()=runTask("ক্যাটালগ লোড হচ্ছে…","ক্যাটালগ লোড হয়নি"){data=repo.catalogs();render()}
+ private fun runTask(message:String,errorPrefix:String,task:suspend()->Unit){
   lifecycleScope.launch{
-   showLoading("ক্যাটালগ লোড হচ্ছে…")
-   runCatching{repo.catalogs()}
-    .onSuccess{data=it;render()}
-    .onFailure{toast("ক্যাটালগ লোড হয়নি: ${it.message}",true)}
-   hideLoading()
+   showLoading(message)
+   try{task()}catch(t:Throwable){if(t !is kotlinx.coroutines.CancellationException)toast("$errorPrefix: ${t.message?: "অজানা সমস্যা"}",true)}
+   finally{hideLoading()}
   }
+ }
+ private fun pageDialog(title:String,content:View,primaryText:String?=null,onPrimary:(()->Unit)?=null,onClose:(()->Unit)?=null):Dialog{
+  val dialog=Dialog(this)
+  val page=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setBackgroundColor(0xFFF4F6FA.toInt())}
+  val header=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(18),dp(16),dp(12),dp(16));setBackgroundColor(navy)}
+  header.addView(TextView(this).apply{text=title;textSize=18f;typeface=Typeface.DEFAULT_BOLD;setTextColor(-1)},LinearLayout.LayoutParams(0,-2,1f))
+  header.addView(MaterialButton(this).apply{text="✕";minWidth=dp(44);setOnClickListener{onClose?.invoke();dialog.dismiss()} })
+  page.addView(header)
+  val scroll=ScrollView(this).apply{fillViewport=true;addView(content)}
+  page.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+  if(primaryText!=null&&onPrimary!=null){
+   val footer=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.END;setPadding(dp(12),dp(10),dp(12),dp(10));setBackgroundColor(-1)}
+   footer.addView(MaterialButton(this).apply{text="বন্ধ";setOnClickListener{dialog.dismiss()}},LinearLayout.LayoutParams(0,-2,1f))
+   footer.addView(MaterialButton(this).apply{text=primaryText;setBackgroundColor(navy);setTextColor(-1);setOnClickListener{onPrimary()}},LinearLayout.LayoutParams(0,-2,1f))
+   page.addView(footer)
+  }
+  dialog.setContentView(page)
+  dialog.window?.setLayout(WindowManager.LayoutParams.MATCH_PARENT,WindowManager.LayoutParams.MATCH_PARENT)
+  dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+  dialog.show()
+  dialog.window?.setLayout(WindowManager.LayoutParams.MATCH_PARENT,WindowManager.LayoutParams.MATCH_PARENT)
+  return dialog
  }
  private fun render(){
   root.findViewWithTag<TextView>("stats").text="মোট ${data.size} • Published ${data.count{it.status=="published"}} • Business ${data.count{it.mode=="business"}} • Draft ${data.count{it.status=="draft"}}"
