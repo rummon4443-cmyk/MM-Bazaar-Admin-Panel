@@ -8,11 +8,13 @@ import com.mmbazaar.admin.domain.dashboard.DashboardStatsMapper
 import com.mmbazaar.admin.domain.dashboard.DashboardRepositoryProvider
 import com.mmbazaar.admin.domain.dashboard.DashboardRealtimeEventsProvider
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -24,9 +26,9 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
     private val events = (app as? DashboardRealtimeEventsProvider)?.dashboardRealtimeEvents?.events
         ?: error("Application must provide DashboardRealtimeEvents")
 
-    private val _orders = MutableStateFlow(repo.readCachedOrders())
+    private val _orders = MutableStateFlow<List<Order>>(emptyList())
     val orders: StateFlow<List<Order>> = _orders.asStateFlow()
-    private val _products = MutableStateFlow(repo.readCachedProducts())
+    private val _products = MutableStateFlow<List<Product>>(emptyList())
     val products: StateFlow<List<Product>> = _products.asStateFlow()
     private val _suppliers = MutableStateFlow<List<Supplier>>(emptyList())
     val suppliers: StateFlow<List<Supplier>> = _suppliers.asStateFlow()
@@ -60,6 +62,20 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
     private val refreshRequested = AtomicBoolean(false)
 
     init {
+        // SharedPreferences reads and JSON decoding can be expensive for large catalogues.
+        // Read cached projections off the main thread and never overwrite a successful network load.
+        viewModelScope.launch(Dispatchers.IO) {
+            val cachedOrders = runCatching { repo.readCachedOrders() }.getOrDefault(emptyList())
+            val cachedProducts = runCatching { repo.readCachedProducts() }.getOrDefault(emptyList())
+            withContext(Dispatchers.Main.immediate) {
+                if ("orders" !in loaded && _orders.value.isEmpty() && cachedOrders.isNotEmpty()) {
+                    _orders.value = cachedOrders
+                }
+                if ("products" !in loaded && _products.value.isEmpty() && cachedProducts.isNotEmpty()) {
+                    _products.value = cachedProducts
+                }
+            }
+        }
         viewModelScope.launch {
             events.debounce(250).collectLatest {
                 if (it in REFRESH_TABLES) refreshAll().join()
