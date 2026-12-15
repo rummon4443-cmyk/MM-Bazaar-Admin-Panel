@@ -54,6 +54,8 @@ class SupabaseFinanceRepository(
         )
 
     override suspend fun addExpense(title: String, amount: Double) {
+        require(title.isNotBlank()) { "খরচের বিবরণ লিখুন" }
+        require(amount.isFinite() && amount > 0.0) { "খরচের পরিমাণ শূন্যের বেশি হতে হবে" }
         val body = buildJsonObject {
             put("title", title)
             put("amount", amount)
