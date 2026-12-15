@@ -117,15 +117,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureStoreHours">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -167,7 +170,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -175,15 +192,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureDeliveryCalculator">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -225,7 +245,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -240,15 +274,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureDeliveryZones">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -290,7 +327,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -298,15 +349,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureAnnouncements">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -348,7 +402,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -363,15 +431,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureNotifications">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -413,7 +484,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -421,15 +506,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureCheckout">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -471,7 +559,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -518,15 +620,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureSales">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -568,7 +673,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -576,15 +695,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureLowStock">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -626,7 +748,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -641,15 +777,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureOrderIntel">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -691,7 +830,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -699,15 +852,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureCustomerInsights">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -749,7 +905,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -764,15 +934,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureProfitExpense">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -814,7 +987,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
         </LinearLayout>
@@ -861,15 +1048,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureQuickActions">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -911,7 +1101,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -919,15 +1123,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureGlobalSearch">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -969,7 +1176,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -984,15 +1205,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureReportExport">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -1034,7 +1258,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -1042,15 +1280,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureInvoice">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -1092,7 +1333,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -1107,15 +1362,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureAdminGuide">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -1157,7 +1415,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
         </LinearLayout>
@@ -1204,15 +1476,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureBiometric">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -1254,7 +1529,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -1262,15 +1551,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureRoles">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -1312,7 +1604,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -1327,15 +1633,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureActivity">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -1377,7 +1686,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -1385,15 +1708,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureSyncHealth">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -1435,7 +1761,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -1450,15 +1790,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureOffline">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -1500,7 +1843,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
         </LinearLayout>
@@ -1547,15 +1904,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureBackup">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -1597,7 +1957,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -1605,15 +1979,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureInventoryRules">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -1655,7 +2032,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -1670,15 +2061,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureSeo">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -1720,7 +2114,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView
     android:layout_width="0dp"
@@ -1728,15 +2136,18 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="#F7F9FC"
-    app:cardCornerRadius="17dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
     app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureChangeHistory">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="128dp"
+        android:minHeight="140dp"
         android:orientation="vertical"
         android:padding="13dp">
         <TextView
@@ -1778,7 +2189,21 @@
             android:textColor="@color/palette_navy"
             android:textSize="9sp"
             android:textStyle="bold" />
-    </LinearLayout>
+            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
 </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
 
@@ -1824,15 +2249,18 @@
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
                     app:cardBackgroundColor="#F7F9FC"
-                    app:cardCornerRadius="17dp"
-                    app:cardElevation="1dp"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
                     app:strokeColor="#DCE7EF"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureDarkMode">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:minHeight="128dp"
+                        android:minHeight="140dp"
                         android:orientation="vertical"
                         android:padding="13dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌙" android:textSize="22sp"
@@ -1844,22 +2272,39 @@
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Dark Mode" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="অ্যাডমিন অ্যাপের light/dark theme" android:textColor="@color/text_muted" android:textSize="11sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="লোকাল UI" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
-                    </LinearLayout>
+                            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     app:cardBackgroundColor="#F7F9FC"
-                    app:cardCornerRadius="17dp"
-                    app:cardElevation="1dp"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
                     app:strokeColor="#DCE7EF"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureDashboard">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:minHeight="128dp"
+                        android:minHeight="140dp"
                         android:orientation="vertical"
                         android:padding="13dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🧩" android:textSize="22sp"
@@ -1871,7 +2316,21 @@
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Custom Dashboard" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="নিজের প্রয়োজনমতো উইজেট সাজানো" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="লোকাল UI" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
-                    </LinearLayout>
+                            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
             <LinearLayout
@@ -1885,12 +2344,15 @@
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
                     app:cardBackgroundColor="#F7F9FC"
-                    app:cardCornerRadius="17dp"
-                    app:cardElevation="1dp"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
                     app:strokeColor="#DCE7EF"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureSupport">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="128dp" android:orientation="vertical" android:padding="13dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="140dp" android:orientation="vertical" android:padding="13dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎧" android:textSize="22sp"
             android:gravity="center"
             android:background="@drawable/bg_settings_feature_icon"
@@ -1900,19 +2362,36 @@
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Customer Support" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="যোগাযোগ, FAQ ও সাপোর্ট চ্যানেল" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="সেটআপ প্রয়োজন" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
-                    </LinearLayout>
+                            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     app:cardBackgroundColor="#F7F9FC"
-                    app:cardCornerRadius="17dp"
-                    app:cardElevation="1dp"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
                     app:strokeColor="#DCE7EF"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureWebsite">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="128dp" android:orientation="vertical" android:padding="13dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="140dp" android:orientation="vertical" android:padding="13dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌐" android:textSize="22sp"
             android:gravity="center"
             android:background="@drawable/bg_settings_feature_icon"
@@ -1922,7 +2401,21 @@
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Website Control Center" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="ওয়েবসাইটের ফিচার ও কনটেন্ট নিয়ন্ত্রণ" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="বিদ্যমান সিস্টেম" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
-                    </LinearLayout>
+                            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
             <LinearLayout
@@ -1935,12 +2428,15 @@
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
                     app:cardBackgroundColor="#F7F9FC"
-                    app:cardCornerRadius="17dp"
-                    app:cardElevation="1dp"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="2dp"
+                    app:rippleColor="#1F0F766E"
+                    android:clickable="true"
+                    android:focusable="true"
                     app:strokeColor="#DCE7EF"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureNotificationInbox">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="128dp" android:orientation="vertical" android:padding="13dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="140dp" android:orientation="vertical" android:padding="13dp">
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📥" android:textSize="22sp"
             android:gravity="center"
             android:background="@drawable/bg_settings_feature_icon"
@@ -1950,7 +2446,21 @@
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Activity Inbox" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="সব অ্যাডমিন অ্যালার্ট এক জায়গায়" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="নোটিফিকেশন সেটআপ" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
-                    </LinearLayout>
+                            <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_settings_tile_action"
+            android:paddingStart="9dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="4dp"
+            android:text="খুলুন  ›"
+            android:textColor="@color/palette_emerald"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+</LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
                 <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
             </LinearLayout>
