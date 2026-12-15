@@ -58,9 +58,12 @@ class CatalogStudioActivity:AppCompatActivity(){
    box.addView(TextView(this).apply{text=c.title;textSize=17f;typeface=Typeface.DEFAULT_BOLD;setTextColor(navy)})
    box.addView(TextView(this).apply{text="${c.mode.uppercase()} • ${c.template.replace('_',' ')} • ${c.status.uppercase()}";textSize=11f;setTextColor(0xFF64748B.toInt());setPadding(0,dp(4),0,dp(8))})
    val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
-   row.addView(action("PDF"){exportPdf(c)},weight());row.addView(action("CSV"){exportCsv(c)},weight())
+   row.addView(action("Preview"){previewCatalog(c)},weight());row.addView(action("Edit"){editCatalog(c)},weight());row.addView(action("History"){showExportHistory(c)},weight())
+   val exportRow=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
+   exportRow.addView(action("PDF"){exportPdf(c)},weight());exportRow.addView(action("CSV"){exportCsv(c)},weight())
    if(c.mode=="marketing")row.addView(action(if(c.status=="published")"Unpublish" else "Publish"){lifecycleScope.launch{runCatching{repo.publish(c,c.status!="published")}.onSuccess{refresh()}.onFailure{toast(it.message?:"Publish failed",true)}}},weight())
    box.addView(row)
+   box.addView(exportRow)
    val row2=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
    row2.addView(action("Duplicate"){lifecycleScope.launch{runCatching{repo.duplicate(c)}.onSuccess{refresh()}.onFailure{toast(it.message?:"Copy failed",true)}}},weight())
    row2.addView(action("Delete"){AlertDialog.Builder(this@CatalogStudioActivity).setTitle("ক্যাটালগ মুছবেন?").setMessage(c.title).setNegativeButton("বাতিল",null).setPositiveButton("মুছুন"){_,_->lifecycleScope.launch{runCatching{repo.delete(c.id)}.onSuccess{refresh()}.onFailure{toast(it.message?:"Delete failed",true)}}}.show()},weight())
@@ -113,6 +116,60 @@ class CatalogStudioActivity:AppCompatActivity(){
   };repo.logExport(c.id,"csv",file.name);share(file,"text/csv",c.title)
  }.onFailure{toast("CSV তৈরি হয়নি: ${it.message}",true)}}}
  private fun share(file:File,mime:String,title:String){val uri:Uri=FileProvider.getUriForFile(this,"$packageName.fileprovider",file);startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type=mime;putExtra(Intent.EXTRA_STREAM,uri);putExtra(Intent.EXTRA_SUBJECT,title);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},"ক্যাটালগ শেয়ার করুন"))}
+
+ private fun editCatalog(c:StudioCatalog){
+  val form=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(18),dp(8),dp(18),dp(4))}
+  val title=EditText(this).apply{setText(c.title);hint="ক্যাটালগের নাম"}
+  val desc=EditText(this).apply{setText(c.description);hint="বিবরণ";minLines=2}
+  val templates=listOf("premium_gold","modern_minimal","fashion_collection","wholesale","simple_list")
+  val spinner=Spinner(this).apply{adapter=ArrayAdapter(this@CatalogStudioActivity,android.R.layout.simple_spinner_dropdown_item,listOf("Premium Gold","Modern Minimal","Fashion Collection","Wholesale","Simple List"));setSelection(templates.indexOf(c.template).coerceAtLeast(0))}
+  val showPrice=CheckBox(this).apply{text="দাম দেখান";isChecked=c.showPrices}
+  val showStock=CheckBox(this).apply{text="স্টক দেখান";isChecked=c.showStock}
+  val showSku=CheckBox(this).apply{text="SKU দেখান";isChecked=c.showSku}
+  val showDesc=CheckBox(this).apply{text="বিবরণ দেখান";isChecked=c.showDescriptions}
+  val showWa=CheckBox(this).apply{text="WhatsApp বাটন দেখান";isChecked=c.showWhatsapp}
+  val wa=EditText(this).apply{setText(c.whatsappPhone);hint="WhatsApp নম্বর"}
+  val contact=EditText(this).apply{setText(c.contactName);hint="যোগাযোগের নাম"}
+  val phone=EditText(this).apply{setText(c.contactPhone);hint="ফোন নম্বর"}
+  val website=EditText(this).apply{setText(c.contactWebsite);hint="ওয়েবসাইট"}
+  listOf<View>(title,desc,TextView(this).apply{text="টেমপ্লেট";setTextColor(navy)},spinner).forEach{form.addView(it)}
+  if(c.mode=="marketing"){listOf(showPrice,showStock,showSku,showDesc,showWa,wa,contact,phone,website).forEach{form.addView(it)}}
+  else form.addView(TextView(this).apply{text="Business-এর অভ্যন্তরীণ মূল্য ও স্টক গোপন থাকবে।";setTextColor(navy)})
+  val dialog=AlertDialog.Builder(this).setTitle("ক্যাটালগ সম্পাদনা").setView(ScrollView(this).apply{addView(form)}).setNegativeButton("বাতিল",null).setPositiveButton("সংরক্ষণ",null).create()
+  dialog.setOnShowListener{dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
+   if(title.text.toString().isBlank()){title.error="নাম লিখুন";return@setOnClickListener}
+   dialog.dismiss()
+   lifecycleScope.launch{runCatching{repo.updateCatalog(c,title.text.toString(),desc.text.toString(),templates[spinner.selectedItemPosition],
+    c.mode=="marketing"&&showPrice.isChecked,c.mode=="marketing"&&showStock.isChecked,c.mode=="marketing"&&showSku.isChecked,
+    showDesc.isChecked,showWa.isChecked,wa.text.toString(),contact.text.toString(),phone.text.toString(),website.text.toString())}
+    .onSuccess{toast("ক্যাটালগ আপডেট হয়েছে");refresh()}.onFailure{toast("আপডেট হয়নি: "+it.message,true)}}
+  }}
+  dialog.show()
+ }
+ private fun previewCatalog(c:StudioCatalog){
+  lifecycleScope.launch{runCatching{repo.items(c.id)}.onSuccess{items->
+   val body=LinearLayout(this@CatalogStudioActivity).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(14),dp(12),dp(14),dp(12))}
+   body.addView(TextView(this@CatalogStudioActivity).apply{text=c.title;textSize=22f;typeface=Typeface.DEFAULT_BOLD;setTextColor(navy)})
+   if(c.description.isNotBlank())body.addView(TextView(this@CatalogStudioActivity).apply{text=c.description;setTextColor(0xFF64748B.toInt())})
+   items.forEachIndexed{index,item->
+    val card=MaterialCardView(this@CatalogStudioActivity).apply{radius=dp(12).toFloat();cardElevation=dp(1).toFloat();setCardBackgroundColor(-1)}
+    val line=LinearLayout(this@CatalogStudioActivity).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(12),dp(10),dp(12),dp(10))}
+    line.addView(TextView(this@CatalogStudioActivity).apply{text=(index+1).toString()+". "+item.snapshot.v("title");textSize=15f;typeface=Typeface.DEFAULT_BOLD;setTextColor(navy)})
+    if(c.showPrices)line.addView(TextView(this@CatalogStudioActivity).apply{text="৳"+item.snapshot.v("price");setTextColor(0xFF168253.toInt())})
+    if(c.showDescriptions&&item.snapshot.v("description").isNotBlank())line.addView(TextView(this@CatalogStudioActivity).apply{text=item.snapshot.v("description");textSize=12f;setTextColor(0xFF64748B.toInt())})
+    card.addView(line);body.addView(card,margin(0,dp(6),0,0))
+   }
+   AlertDialog.Builder(this@CatalogStudioActivity).setTitle("লাইভ প্রিভিউ • "+c.template.replace('_',' '))
+    .setView(ScrollView(this@CatalogStudioActivity).apply{addView(body)}).setPositiveButton("বন্ধ",null).show()
+  }.onFailure{toast("প্রিভিউ লোড হয়নি: "+it.message,true)}}
+ }
+ private fun showExportHistory(c:StudioCatalog){
+  lifecycleScope.launch{runCatching{repo.exports(c.id)}.onSuccess{rows->
+   val message=if(rows.isEmpty())"এখনো কোনো export history নেই।" else rows.joinToString("\n\n"){it.format.uppercase()+" • "+it.status+"\n"+it.fileUri+"\n"+it.createdAt}
+   AlertDialog.Builder(this@CatalogStudioActivity).setTitle("Export History").setMessage(message).setPositiveButton("বন্ধ",null).show()
+  }.onFailure{toast("History লোড হয়নি: "+it.message,true)}}
+ }
+
  private fun action(t:String,click:()->Unit)=MaterialButton(this).apply{text=t;textSize=10f;minHeight=dp(36);setPadding(dp(3),0,dp(3),0);setOnClickListener{click()}}
  private fun toast(t:String,e:Boolean=false)=Toast.makeText(this,t,if(e)Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
