@@ -19,9 +19,9 @@
             android:layout_width="38dp"
             android:layout_height="38dp"
             android:gravity="center"
-            android:text="▣"
+            android:text="🛍️"
             android:textColor="#FFFFFF"
-            android:textSize="25sp" />
+            android:textSize="23sp" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -64,6 +64,29 @@
             android:textSize="22sp"
             app:strokeColor="#6686B7"
             app:cornerRadius="10dp" />
+
+        <FrameLayout
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="3dp">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="♧"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp" />
+            <TextView
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:layout_gravity="top|end"
+                android:background="#D92D45"
+                android:gravity="center"
+                android:text="3"
+                android:textColor="#FFFFFF"
+                android:textSize="8sp"
+                android:textStyle="bold" />
+        </FrameLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnMoreProducts"
@@ -161,9 +184,8 @@
                 android:checked="true"
                 android:text="All (0)"
                 android:textSize="11sp"
-                app:chipBackgroundColor="#0B3B82"
                 app:chipStrokeWidth="0dp"
-                android:textColor="#FFFFFF" />
+                />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipInStock"
@@ -172,7 +194,6 @@
                 android:layout_height="36dp"
                 android:text="✓ In Stock (0)"
                 android:textSize="11sp"
-                app:chipBackgroundColor="#E5F5EE"
                 app:chipStrokeWidth="0dp" />
 
             <com.google.android.material.chip.Chip
@@ -182,7 +203,6 @@
                 android:layout_height="36dp"
                 android:text="⚠ Low Stock (0)"
                 android:textSize="11sp"
-                app:chipBackgroundColor="#FFF3DF"
                 app:chipStrokeWidth="0dp" />
 
             <com.google.android.material.chip.Chip
@@ -192,7 +212,6 @@
                 android:layout_height="36dp"
                 android:text="⊗ Out of Stock (0)"
                 android:textSize="11sp"
-                app:chipBackgroundColor="#FCEAEC"
                 app:chipStrokeWidth="0dp" />
 
             <com.google.android.material.chip.Chip
