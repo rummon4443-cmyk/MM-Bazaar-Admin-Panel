@@ -22,7 +22,7 @@
             android:contentDescription="MM Bazaar brand logo"
             android:padding="2dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_mm_bazaar_logo"
+            android:src="@drawable/ic_logo_placeholder"
             android:background="@drawable/bg_header_logo" />
 
         <LinearLayout
