@@ -7,6 +7,123 @@ import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.TimeUnit
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
+import org.json.JSONObject
+import java.nio.ByteBuffer
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+/**
+ * Stores Supabase credentials encrypted with an AES-GCM key held by Android Keystore.
+ * Legacy plaintext session values are migrated once and removed.
+ */
+private class SecureSessionStore(context: Context) {
+    private val prefs = context.applicationContext.getSharedPreferences("mm_sb_prefs", Context.MODE_PRIVATE)
+    private val keyAlias = "mm_bazaar_supabase_session_v1"
+    private val legacyKeys = arrayOf("access_token", "refresh_token", "uid", "email", "expires_at")
+
+    @Synchronized
+    fun getString(name: String): String? = readSession().optString(name).takeIf { it.isNotEmpty() }
+
+    @Synchronized
+    fun getLong(name: String, fallback: Long = 0L): Long =
+        if (readSession().has(name)) readSession().optLong(name, fallback) else fallback
+
+    @Synchronized
+    fun saveSession(
+        accessToken: String,
+        refreshToken: String,
+        uid: String,
+        email: String,
+        expiresAt: Long
+    ) {
+        val session = JSONObject()
+            .put("access_token", accessToken)
+            .put("refresh_token", refreshToken)
+            .put("uid", uid)
+            .put("email", email)
+            .put("expires_at", expiresAt)
+        writeSession(session)
+    }
+
+    @Synchronized
+    fun clear() {
+        prefs.edit().remove("encrypted_session").remove(*legacyKeys).commit()
+    }
+
+    private fun readSession(): JSONObject {
+        val encrypted = prefs.getString("encrypted_session", null)
+        if (encrypted.isNullOrBlank()) {
+            val legacy = JSONObject()
+            legacyKeys.forEach { key ->
+                when (key) {
+                    "expires_at" -> if (prefs.contains(key)) legacy.put(key, prefs.getLong(key, 0L))
+                    else -> prefs.getString(key, null)?.let { legacy.put(key, it) }
+                }
+            }
+            if (legacy.length() > 0) {
+                writeSession(legacy)
+                prefs.edit().remove(*legacyKeys).commit()
+            }
+            return legacy
+        }
+
+        return try {
+            val packed = Base64.decode(encrypted, Base64.NO_WRAP)
+            require(packed.size > 12) { "Invalid encrypted session" }
+            val iv = packed.copyOfRange(0, 12)
+            val ciphertext = packed.copyOfRange(12, packed.size)
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(128, iv))
+            JSONObject(String(cipher.doFinal(ciphertext), Charsets.UTF_8))
+        } catch (_: Exception) {
+            clear()
+            JSONObject()
+        }
+    }
+
+    private fun writeSession(session: JSONObject) {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
+        val ciphertext = cipher.doFinal(session.toString().toByteArray(Charsets.UTF_8))
+        val packed = ByteBuffer.allocate(cipher.iv.size + ciphertext.size)
+            .put(cipher.iv)
+            .put(ciphertext)
+            .array()
+        check(prefs.edit().putString("encrypted_session", Base64.encodeToString(packed, Base64.NO_WRAP)).commit()) {
+            "Could not persist encrypted session"
+        }
+    }
+
+    private fun getOrCreateKey(): SecretKey {
+        val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (keyStore.getKey(keyAlias, null) as? SecretKey)?.let { return it }
+
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        generator.init(
+            KeyGenParameterSpec.Builder(
+                keyAlias,
+                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+            )
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setRandomizedEncryptionRequired(true)
+                .build()
+        )
+        return generator.generateKey()
+    }
+}
+
+interface SupabaseClientProvider {
+    val supabaseClient: SupabaseClient
+}
 
 class SupabaseClient(context: Context) {
     companion object {
@@ -21,17 +138,19 @@ class SupabaseClient(context: Context) {
         encodeDefaults = true
     }
 
-    private val prefs = context.applicationContext.getSharedPreferences("mm_sb_prefs", Context.MODE_PRIVATE)
+    private val sessionStore = SecureSessionStore(context)
     private val cachePrefs = context.applicationContext.getSharedPreferences("mm_sb_cache", Context.MODE_PRIVATE)
+    private val refreshMutex = Mutex()
     private val http = OkHttpClient.Builder().connectTimeout(25, TimeUnit.SECONDS).readTimeout(35, TimeUnit.SECONDS).build()
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
 
     private var webSocket: WebSocket? = null
     private var heartbeatJob: Job? = null
 
-    val currentUserId: String? get() = prefs.getString("uid", null)
-    val currentUserEmail: String? get() = prefs.getString("email", null)
-    private val accessToken: String? get() = prefs.getString("access_token", null)
+    val currentUserId: String? get() = sessionStore.getString("uid")
+    val currentUserEmail: String? get() = sessionStore.getString("email")
+    private val accessToken: String? get() = sessionStore.getString("access_token")
+    private val refreshToken: String? get() = sessionStore.getString("refresh_token")
 
     fun saveCache(key: String, rawJson: String) { cachePrefs.edit().putString(key, rawJson).apply() }
     fun readCache(key: String): String? = cachePrefs.getString(key, null)
@@ -51,10 +170,13 @@ class SupabaseClient(context: Context) {
             val userObj = obj["user"]?.jsonObject
             val uid = userObj?.get("id")?.jsonPrimitive?.content ?: throw Exception("UID পাওয়া যায়নি")
             val mail = userObj["email"]?.jsonPrimitive?.contentOrNull ?: email
-            prefs.edit()
-                .putString("access_token", access).putString("refresh_token", refresh)
-                .putString("uid", uid).putString("email", mail)
-                .putLong("expires_at", (System.currentTimeMillis() / 1000L) + expIn).apply()
+            sessionStore.saveSession(
+                accessToken = access,
+                refreshToken = refresh,
+                uid = uid,
+                email = mail,
+                expiresAt = (System.currentTimeMillis() / 1000L) + expIn
+            )
             uid to mail
         }
     }
@@ -94,34 +216,61 @@ class SupabaseClient(context: Context) {
                     .post("".toRequestBody(jsonMedia)).build()).execute().close()
             }
         }
-        prefs.edit().clear().apply()
+        sessionStore.clear()
     }
 
-    private fun ensureValidTokenSync(): String {
-        val tok = accessToken ?: return SUPABASE_KEY
-        val exp = prefs.getLong("expires_at", 0L)
-        if ((System.currentTimeMillis() / 1000L) < (exp - 60L)) return tok
-        val ref = prefs.getString("refresh_token", null) ?: return tok
-        return runCatching {
-            val payload = buildJsonObject { put("refresh_token", ref) }.toString()
-            val req = Request.Builder().url("$SUPABASE_URL/auth/v1/token?grant_type=refresh_token")
-                .addHeader("apikey", SUPABASE_KEY).addHeader("Content-Type", "application/json")
-                .post(payload.toRequestBody(jsonMedia)).build()
-            http.newCall(req).execute().use { res ->
-                if (!res.isSuccessful) return@runCatching tok
-                val obj = json.parseToJsonElement(res.body?.string() ?: "{}").jsonObject
-                val newAcc = obj["access_token"]?.jsonPrimitive?.content ?: return@runCatching tok
-                val newRef = obj["refresh_token"]?.jsonPrimitive?.content ?: ref
-                val expIn = obj["expires_in"]?.jsonPrimitive?.longOrNull ?: 3600L
-                prefs.edit().putString("access_token", newAcc).putString("refresh_token", newRef)
-                    .putLong("expires_at", (System.currentTimeMillis() / 1000L) + expIn).apply()
-                newAcc
+    private suspend fun ensureValidToken(): String = refreshMutex.withLock {
+        val token = accessToken ?: throw IllegalStateException("লগইন সেশন পাওয়া যায়নি")
+        val expiresAt = sessionStore.getLong("expires_at")
+        val now = System.currentTimeMillis() / 1000L
+        if (now < expiresAt - 60L) return@withLock token
+
+        val refresh = refreshToken
+        if (refresh.isNullOrBlank()) {
+            sessionStore.clear()
+            throw IllegalStateException("সেশন শেষ হয়েছে। আবার লগইন করুন")
+        }
+
+        val payload = buildJsonObject { put("refresh_token", refresh) }.toString()
+        val request = Request.Builder()
+            .url("$SUPABASE_URL/auth/v1/token?grant_type=refresh_token")
+            .addHeader("apikey", SUPABASE_KEY)
+            .addHeader("Content-Type", "application/json")
+            .post(payload.toRequestBody(jsonMedia))
+            .build()
+
+        http.newCall(request).execute().use { response ->
+            val body = response.body?.string() ?: "{}"
+            if (!response.isSuccessful) {
+                if (response.code == 400 || response.code == 401 || response.code == 403) {
+                    sessionStore.clear()
+                    throw IllegalStateException("সেশন মেয়াদ শেষ। আবার লগইন করুন")
+                }
+                throw IllegalStateException("সেশন রিফ্রেশ করা যায়নি (HTTP ${response.code})")
             }
-        }.getOrDefault(tok)
+
+            val obj = json.parseToJsonElement(body).jsonObject
+            val newAccess = obj["access_token"]?.jsonPrimitive?.contentOrNull
+                ?: throw IllegalStateException("রিফ্রেশ সার্ভার থেকে বৈধ টোকেন পাওয়া যায়নি")
+            val newRefresh = obj["refresh_token"]?.jsonPrimitive?.contentOrNull ?: refresh
+            val expiresIn = obj["expires_in"]?.jsonPrimitive?.longOrNull ?: 3600L
+            val uid = currentUserId ?: run {
+                sessionStore.clear()
+                throw IllegalStateException("সেশন পরিচয় পাওয়া যায়নি। আবার লগইন করুন")
+            }
+            sessionStore.saveSession(
+                accessToken = newAccess,
+                refreshToken = newRefresh,
+                uid = uid,
+                email = currentUserEmail.orEmpty(),
+                expiresAt = (System.currentTimeMillis() / 1000L) + expiresIn
+            )
+            newAccess
+        }
     }
 
     suspend fun get(path: String, range: String? = null): String = withContext(Dispatchers.IO) {
-        val tok = ensureValidTokenSync()
+        val tok = ensureValidToken()
         val builder = Request.Builder().url("$SUPABASE_URL/rest/v1/$path")
             .addHeader("apikey", SUPABASE_KEY).addHeader("Authorization", "Bearer $tok")
         if (range != null) builder.addHeader("Range", range)
@@ -134,7 +283,7 @@ class SupabaseClient(context: Context) {
     }
 
     suspend fun post(path: String, jsonBody: String, upsert: Boolean = false, returnRepresentation: Boolean = true): String = withContext(Dispatchers.IO) {
-        val tok = ensureValidTokenSync()
+        val tok = ensureValidToken()
         val returnMode = if (returnRepresentation) "return=representation" else "return=minimal"
         val prefer = if (upsert) "resolution=merge-duplicates,$returnMode" else returnMode
         val req = Request.Builder().url("$SUPABASE_URL/rest/v1/$path")
@@ -148,7 +297,7 @@ class SupabaseClient(context: Context) {
     }
 
     suspend fun patch(path: String, jsonBody: String, returnRepresentation: Boolean = true): String = withContext(Dispatchers.IO) {
-        val tok = ensureValidTokenSync()
+        val tok = ensureValidToken()
         val req = Request.Builder().url("$SUPABASE_URL/rest/v1/$path")
             .addHeader("apikey", SUPABASE_KEY).addHeader("Authorization", "Bearer $tok")
             .addHeader("Prefer", if (returnRepresentation) "return=representation" else "return=minimal").patch(jsonBody.toRequestBody(jsonMedia)).build()
@@ -160,7 +309,7 @@ class SupabaseClient(context: Context) {
     }
 
     suspend fun delete(path: String) = withContext(Dispatchers.IO) {
-        val tok = ensureValidTokenSync()
+        val tok = ensureValidToken()
         val req = Request.Builder().url("$SUPABASE_URL/rest/v1/$path")
             .addHeader("apikey", SUPABASE_KEY).addHeader("Authorization", "Bearer $tok").delete().build()
         http.newCall(req).execute().use { res ->
@@ -170,7 +319,7 @@ class SupabaseClient(context: Context) {
     }
 
     suspend fun rpc(fnName: String, paramsJson: String): String = withContext(Dispatchers.IO) {
-        val tok = ensureValidTokenSync()
+        val tok = ensureValidToken()
         val req = Request.Builder().url("$SUPABASE_URL/rest/v1/rpc/$fnName")
             .addHeader("apikey", SUPABASE_KEY).addHeader("Authorization", "Bearer $tok")
             .post(paramsJson.toRequestBody(jsonMedia)).build()
@@ -182,7 +331,7 @@ class SupabaseClient(context: Context) {
     }
 
     suspend fun invokeFunction(name: String, jsonBody: String): String = withContext(Dispatchers.IO) {
-        val tok = ensureValidTokenSync()
+        val tok = ensureValidToken()
         val longHttp = http.newBuilder()
             .readTimeout(120, TimeUnit.SECONDS)
             .callTimeout(140, TimeUnit.SECONDS)
