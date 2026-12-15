@@ -31,13 +31,6 @@
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowBackground">@color/bg_main</item>
     </style>
-    <style name="Theme.MMBazaar.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/palette_navy</item>
-        <!-- Use the original MM Bazaar logo for the Android 12+ system splash. -->
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo_medallion</item>
-        <item name="windowSplashScreenAnimationDuration">0</item>
-        <item name="postSplashScreenTheme">@style/Theme.MMBazaarAdmin</item>
-    </style>
     <style name="ThemeOverlay.MMBazaar.Header" parent="ThemeOverlay.Material3">
         <item name="colorControlNormal">@color/header_icon</item>
         <item name="colorControlHighlight">@color/header_ripple</item>
