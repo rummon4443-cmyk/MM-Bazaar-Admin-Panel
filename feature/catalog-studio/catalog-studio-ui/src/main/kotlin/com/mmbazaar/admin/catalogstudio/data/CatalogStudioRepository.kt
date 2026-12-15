@@ -36,7 +36,7 @@ class CatalogStudioRepository(private val client:SupabaseClient) {
   val id=row.s("id")
   val items=buildJsonArray{products.forEachIndexed{index,p->add(buildJsonObject{
    put("catalog_id",id);put("product_id",p.id);put("sort_order",index)
-   put("product_snapshot",buildJsonObject{put("id",p.id);put("title",p.title);put("price",p.price);put("old_price",p.oldPrice);put("image_url",p.imageUrl);put("description",p.description)})
+   put("product_snapshot",buildJsonObject{put("id",p.id);put("title",p.title);put("price",p.price);put("old_price",p.oldPrice);put("image_url",p.imageUrl);put("description",p.description);put("stock",p.stock)})
   })}}
   client.post("catalog_studio_items",items.toString(),returnRepresentation=false)
   if(mode=="business")insertBusinessItems(id,products)
