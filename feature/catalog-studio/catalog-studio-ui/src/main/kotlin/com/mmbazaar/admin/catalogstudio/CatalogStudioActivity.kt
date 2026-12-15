@@ -74,7 +74,8 @@ class CatalogStudioActivity:AppCompatActivity(){
    box.addView(row)
    box.addView(exportRow)
    val row2=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
-   if(c.mode=="business")row2.addView(action("Items"){editBusinessItems(c)},weight())\n   row2.addView(action("Duplicate"){lifecycleScope.launch{runCatching{repo.duplicate(c)}.onSuccess{refresh()}.onFailure{toast(it.message?:"Copy failed",true)}}},weight())
+   if(c.mode=="business")row2.addView(action("Items"){editBusinessItems(c)},weight())
+   row2.addView(action("Duplicate"){lifecycleScope.launch{runCatching{repo.duplicate(c)}.onSuccess{refresh()}.onFailure{toast(it.message?:"Copy failed",true)}}},weight())
    row2.addView(action("Delete"){AlertDialog.Builder(this@CatalogStudioActivity).setTitle("ক্যাটালগ মুছবেন?").setMessage(c.title).setNegativeButton("বাতিল",null).setPositiveButton("মুছুন"){_,_->lifecycleScope.launch{runCatching{repo.delete(c.id)}.onSuccess{refresh()}.onFailure{toast(it.message?:"Delete failed",true)}}}.show()},weight())
    if(c.status=="published"&&c.slug.isNotBlank())row2.addView(TextView(this).apply{text="Slug: ${c.slug}";textSize=10f;setTextColor(0xFF168253.toInt());gravity=Gravity.CENTER_VERTICAL},LinearLayout.LayoutParams(0,-2,1f))
    box.addView(row2);card.addView(box);list.addView(card,margin(0,0,0,12))
