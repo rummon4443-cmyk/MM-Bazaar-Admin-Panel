@@ -115,7 +115,9 @@ class MarketingManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             marketingViewModel.refresh().join()
-            marketingViewModel.showMsg("তালিকা আপডেট হয়েছে")
+            val error = marketingViewModel.refreshError.value
+            if (error == null) marketingViewModel.showMsg("তালিকা আপডেট হয়েছে")
+            else marketingViewModel.showMsg(error, true)
             refreshing = false
             _binding?.swipeRefreshList?.isRefreshing = false
             _binding?.btnSecRefresh?.isEnabled = true
