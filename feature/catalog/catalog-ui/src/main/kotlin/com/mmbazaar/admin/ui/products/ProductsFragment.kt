@@ -565,6 +565,7 @@ class ProductAdapter(
             tvProductStatus.text = status.first
             tvProductStatus.setBackgroundColor(status.second)
             tvProductStatus.setTextColor(status.third)
+            // Cache the nullable cross-module property to make Kotlin smart-casting safe.
             val oldPrice = item.old_price
             if (oldPrice != null && oldPrice > item.price && oldPrice > 0) {
                 tvProdOldPrice.visibility = View.VISIBLE
