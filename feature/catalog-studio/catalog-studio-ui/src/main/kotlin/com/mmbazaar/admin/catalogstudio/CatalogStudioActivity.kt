@@ -1,5 +1,6 @@
 package com.mmbazaar.admin.catalogstudio
 
+import android.app.ProgressDialog
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -38,6 +39,7 @@ class CatalogStudioActivity:AppCompatActivity(){
  private lateinit var root:LinearLayout
  private lateinit var list:LinearLayout
  private var data:List<StudioCatalog> = emptyList()
+ private var loadingDialog:ProgressDialog?=null
  private val navy=0xFF102A56.toInt()
  private val storefrontBase="https://mm-bazaar-catalog.pages.dev"
  override fun onCreate(savedInstanceState:Bundle?){
@@ -62,7 +64,22 @@ class CatalogStudioActivity:AppCompatActivity(){
   val intent=Intent(Intent.ACTION_SEND).apply{type="text/plain";putExtra(Intent.EXTRA_SUBJECT,c.title);putExtra(Intent.EXTRA_TEXT,c.title+"\n"+url)}
   startActivity(Intent.createChooser(intent,"ক্যাটালগ লিংক শেয়ার করুন"))
  }
- private fun refresh(){lifecycleScope.launch{runCatching{repo.catalogs()}.onSuccess{data=it;render()}.onFailure{toast("ক্যাটালগ লোড হয়নি: ${it.message}",true)}}}
+ private fun showLoading(message:String){
+  if(isFinishing||isDestroyed)return
+  if(loadingDialog==null)loadingDialog=ProgressDialog(this).apply{setProgressStyle(ProgressDialog.STYLE_SPINNER);setCancelable(false)}
+  loadingDialog?.setMessage(message)
+  if(loadingDialog?.isShowing!=true)loadingDialog?.show()
+ }
+ private fun hideLoading(){runCatching{loadingDialog?.dismiss()};loadingDialog=null}
+ private fun refresh(){
+  lifecycleScope.launch{
+   showLoading("ক্যাটালগ লোড হচ্ছে…")
+   runCatching{repo.catalogs()}
+    .onSuccess{data=it;render()}
+    .onFailure{toast("ক্যাটালগ লোড হয়নি: ${it.message}",true)}
+   hideLoading()
+  }
+ }
  private fun render(){
   root.findViewWithTag<TextView>("stats").text="মোট ${data.size} • Published ${data.count{it.status=="published"}} • Business ${data.count{it.mode=="business"}} • Draft ${data.count{it.status=="draft"}}"
   list.removeAllViews()
@@ -103,14 +120,57 @@ class CatalogStudioActivity:AppCompatActivity(){
    val mode=if(modes.findViewById<RadioButton>(modes.checkedRadioButtonId)?.tag=="business")"business" else "marketing"
    val template=listOf("premium_gold","modern_minimal","fashion_collection","wholesale","simple_list")[spinner.selectedItemPosition]
    val description=desc.text.toString();dialog.dismiss()
-   lifecycleScope.launch{runCatching{repo.products()}.onSuccess{products->if(products.isEmpty())toast("কোনো সক্রিয় পণ্য নেই",true)else choose(title,description,mode,template,products)}.onFailure{toast("পণ্য লোড হয়নি: ${it.message}",true)}}
+   lifecycleScope.launch{
+    showLoading("প্রথম ১০০টি পণ্য লোড হচ্ছে…")
+    runCatching{repo.products(offset=0,limit=100)}
+     .onSuccess{products->if(products.isEmpty())toast("কোনো সক্রিয় পণ্য নেই",true)else choose(title,description,mode,template,products)}
+     .onFailure{toast("পণ্য লোড হয়নি: ${it.message}",true)}
+    hideLoading()
+   }
   }};dialog.show()
  }
- private fun choose(title:String,desc:String,mode:String,template:String,products:List<StudioProduct>){
-  val checked=BooleanArray(products.size){true}
-  AlertDialog.Builder(this).setTitle("পণ্য নির্বাচন • ${products.size}টি")
-   .setMultiChoiceItems(products.map{"${it.title} • ৳${it.price.toInt()}"}.toTypedArray(),checked){_,i,on->checked[i]=on}
-   .setNegativeButton("বাতিল",null).setPositiveButton("ক্যাটালগ তৈরি"){_,_->lifecycleScope.launch{runCatching{repo.create(title,desc,mode,template,products.filterIndexed{i,_->checked[i]})}.onSuccess{toast("ক্যাটালগ তৈরি হয়েছে");refresh()}.onFailure{toast(it.message?:"Create failed",true)}}}.show()
+ private fun choose(title:String,desc:String,mode:String,template:String,firstPage:List<StudioProduct>){
+  val selected=linkedMapOf<String,StudioProduct>()
+  fun showPage(offset:Int,products:List<StudioProduct>){
+   val checked=BooleanArray(products.size){selected.containsKey(products[it].id)}
+   val labels=products.map{"${it.title} • ৳${it.price.toInt()}"}.toTypedArray()
+   val dialog=AlertDialog.Builder(this)
+    .setTitle("পণ্য নির্বাচন • ${offset+1}-${offset+products.size}")
+    .setMultiChoiceItems(labels,checked){_,index,isChecked->
+     val product=products[index]
+     if(isChecked)selected[product.id]=product else selected.remove(product.id)
+    }
+    .setNegativeButton("বাতিল",null)
+    .setNeutralButton("পরের ১০০",null)
+    .setPositiveButton("ক্যাটালগ তৈরি (${selected.size})",null)
+    .create()
+   dialog.setOnShowListener{
+    dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener{
+     dialog.dismiss()
+     lifecycleScope.launch{
+      showLoading("পরের ১০০টি পণ্য লোড হচ্ছে…")
+      runCatching{repo.products(offset=offset+100,limit=100)}
+       .onSuccess{next->if(next.isEmpty())toast("আর কোনো পণ্য নেই",true)else showPage(offset+100,next)}
+       .onFailure{toast("পরের পণ্যগুলো লোড হয়নি: ${it.message}",true)}
+      hideLoading()
+     }
+    }
+    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
+     if(selected.isEmpty()){toast("অন্তত একটি পণ্য নির্বাচন করুন",true);return@setOnClickListener}
+     val chosen=selected.values.toList()
+     dialog.dismiss()
+     lifecycleScope.launch{
+      showLoading("ক্যাটালগ তৈরি হচ্ছে…")
+      runCatching{repo.create(title,desc,mode,template,chosen)}
+       .onSuccess{toast("ক্যাটালগ তৈরি হয়েছে");refresh()}
+       .onFailure{toast(it.message?:"Create failed",true)}
+      hideLoading()
+     }
+    }
+   }
+   dialog.show()
+  }
+  showPage(0,firstPage)
  }
  private fun exportPdf(c:StudioCatalog){lifecycleScope.launch{runCatching{
   val items=repo.items(c.id);val doc=PdfDocument()
