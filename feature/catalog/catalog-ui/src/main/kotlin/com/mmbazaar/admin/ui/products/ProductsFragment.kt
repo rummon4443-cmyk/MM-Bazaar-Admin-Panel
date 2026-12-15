@@ -209,6 +209,11 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                 catalogViewModel.filteredProducts.collect { products ->
                     adapter.submitList(products)
                     binding.tvProductsCount.text = "মোট ${products.size} টি পণ্য"
+                    val allProducts = catalogViewModel.products.value
+                    binding.tvMetricTotal.text = allProducts.size.toString()
+                    binding.tvMetricStock.text = allProducts.count { it.stock > 0 }.toString()
+                    binding.tvMetricLow.text = allProducts.count { it.stock in 1..10 }.toString()
+                    binding.tvMetricOut.text = allProducts.count { it.stock <= 0 }.toString()
                     binding.tvProductsEmpty.visibility = if (products.isEmpty()) View.VISIBLE else View.GONE
                     binding.rvProducts.visibility = if (products.isEmpty()) View.GONE else View.VISIBLE
                     binding.tvProductsEmpty.text = when {
