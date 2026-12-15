@@ -59,7 +59,7 @@ jobs:
           :feature:customer:customer-ui:testDebugUnitTest
           :feature:settings:settings-domain:test
           :feature:settings:settings-data:testDebugUnitTest
-          :feature:settings:settings-ui:testDebugUnitTest
+          :feature:feature:settings:settings-ui:testDebugUnitTest
           :feature:dashboard:dashboard-ui:testDebugUnitTest
           :feature:orders:orders-ui:testDebugUnitTest
           :feature:catalog:catalog-ui:testDebugUnitTest
