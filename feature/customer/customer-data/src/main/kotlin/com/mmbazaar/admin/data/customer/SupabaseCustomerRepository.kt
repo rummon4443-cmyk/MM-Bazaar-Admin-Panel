@@ -87,7 +87,7 @@ class SupabaseCustomerRepository(
         val remaining = json.decodeFromString<List<Review>>(
             client.get("reviews?select=rating&product_id=eq.$productId")
         )
-        val average = if (remaining.isEmpty()) 0.0 else remaining.sumOf { it.rating } / remaining.size
+        val average = if (remaining.isEmpty()) 0.0 else remaining.sumOf { it.rating.toDouble() } / remaining.size
         client.patch(
             "products?id=eq.$productId",
             buildJsonObject {
@@ -112,15 +112,8 @@ class SupabaseCustomerRepository(
 
     override suspend fun sendAdminChat(chatId: String, text: String) {
         val now = customerNowIso()
-        client.patch(
-            "chats?id=eq.$chatId",
-            buildJsonObject {
-                put("last_message", text)
-                put("updated_at", now)
-                put("unread_for_user", true)
-                put("unread_for_admin", false)
-            }.toString()
-        )
+        // Persist the message first. If this insert fails, do not update the
+        // thread preview to a message that does not exist.
         client.post(
             "chat_messages",
             buildJsonObject {
@@ -128,6 +121,15 @@ class SupabaseCustomerRepository(
                 put("sender_id", "admin")
                 put("text", text)
                 put("timestamp", now)
+            }.toString()
+        )
+        client.patch(
+            "chats?id=eq.$chatId",
+            buildJsonObject {
+                put("last_message", text)
+                put("updated_at", now)
+                put("unread_for_user", true)
+                put("unread_for_admin", false)
             }.toString()
         )
     }
