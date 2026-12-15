@@ -17,4 +17,4 @@ Independent Android feature module: `:feature:catalog-studio:catalog-studio-ui`.
 
 The Supabase `catalog_studio_public_view` remains the public data endpoint for published Marketing catalogs. It is protected by the anonymous-only RLS policy and returns curated Marketing snapshots only.
 
-A hosted customer-facing storefront website and public share URL still require a hosting target/domain and deployment configuration. The Android module does not silently assume or configure a production domain.
+The customer-facing Marketing storefront is deployed on Cloudflare Pages:\n\n- Base URL: `https://mm-bazaar-catalog.pages.dev`\n- Published catalog route: `https://mm-bazaar-catalog.pages.dev/{public_slug}`\n- Static source: `storefront/`\n- Data source: the curated `catalog_studio_public_view` Supabase view, queried with the public publishable key. No service-role key or Business table access is included.\n\nA custom domain can be attached later without changing catalog slugs. The current Pages deployment is a Direct Upload deployment; pushing new storefront assets to `main` does not by itself redeploy them until a deployment workflow/API credential is configured.
