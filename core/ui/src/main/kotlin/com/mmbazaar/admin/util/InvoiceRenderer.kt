@@ -148,12 +148,6 @@ object InvoiceRenderer {
             lineTo(230f, 253f); lineTo(25f, 230f); close()
         }
         c.drawPath(topPath, goldBand)
-        runCatching {
-            BitmapFactory.decodeResource(context.resources, R.drawable.ic_mm_logo)?.let { logo ->
-                drawImageFit(c, logo, Rect(66, 42, 252, 218), crop = false)
-                logo.recycle()
-            }
-        }
         val brand = textPaint(69f, GOLD_LIGHT, true).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.create("serif", Typeface.BOLD) }
         c.drawText("MM BAZAAR", 565f, 112f, brand)
         val subtitle = textPaint(31f, WHITE, true).apply { textAlign = Paint.Align.CENTER }
