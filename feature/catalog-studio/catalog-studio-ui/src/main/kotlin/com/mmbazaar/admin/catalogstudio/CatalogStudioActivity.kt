@@ -38,7 +38,8 @@ class CatalogStudioActivity:AppCompatActivity(){
  private lateinit var root:LinearLayout
  private lateinit var list:LinearLayout
  private var data:List<StudioCatalog> = emptyList()
- private val navy=0xFF102A56.toInt()\n private val storefrontBase="https://mm-bazaar-catalog.pages.dev"
+ private val navy=0xFF102A56.toInt()
+ private val storefrontBase="https://mm-bazaar-catalog.pages.dev"
  override fun onCreate(savedInstanceState:Bundle?){
   super.onCreate(savedInstanceState)
   repo=CatalogStudioRepository((application as SupabaseClientProvider).supabaseClient)
@@ -58,7 +59,7 @@ class CatalogStudioActivity:AppCompatActivity(){
  }
  private fun shareCatalogLink(c:StudioCatalog){
   val url="$storefrontBase/${Uri.encode(c.slug)}"
-  val intent=Intent(Intent.ACTION_SEND).apply{type="text/plain";putExtra(Intent.EXTRA_SUBJECT,c.title);putExtra(Intent.EXTRA_TEXT,c.title+"\\n"+url)}
+  val intent=Intent(Intent.ACTION_SEND).apply{type="text/plain";putExtra(Intent.EXTRA_SUBJECT,c.title);putExtra(Intent.EXTRA_TEXT,c.title+"\n"+url)}
   startActivity(Intent.createChooser(intent,"ক্যাটালগ লিংক শেয়ার করুন"))
  }
  private fun refresh(){lifecycleScope.launch{runCatching{repo.catalogs()}.onSuccess{data=it;render()}.onFailure{toast("ক্যাটালগ লোড হয়নি: ${it.message}",true)}}}
