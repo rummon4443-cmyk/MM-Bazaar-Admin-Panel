@@ -34,7 +34,7 @@ private class SecureSessionStore(context: Context) {
 
     @Synchronized
     fun getLong(name: String, fallback: Long = 0L): Long =
-        if (readSession().has(name)) readSession().optLong(name, fallback) else fallback
+        readSession().optLong(name, fallback)
 
     @Synchronized
     fun saveSession(
@@ -65,9 +65,10 @@ private class SecureSessionStore(context: Context) {
         if (encrypted.isNullOrBlank()) {
             val legacy = JSONObject()
             legacyKeys.forEach { key ->
-                when (key) {
-                    "expires_at" -> if (prefs.contains(key)) legacy.put(key, prefs.getLong(key, 0L))
-                    else -> prefs.getString(key, null)?.let { legacy.put(key, it) }
+                if (key == "expires_at") {
+                    if (prefs.contains(key)) legacy.put(key, prefs.getLong(key, 0L))
+                } else {
+                    prefs.getString(key, null)?.let { legacy.put(key, it) }
                 }
             }
             if (legacy.length() > 0) {
@@ -169,7 +170,9 @@ class SupabaseClient(context: Context) {
             val obj = json.parseToJsonElement(body).jsonObject
             if (!res.isSuccessful) throw Exception(extractErr(obj, "লগইন ব্যর্থ"))
             val access = obj["access_token"]?.jsonPrimitive?.content ?: throw Exception("টোকেন পাওয়া যায়নি")
-            val refresh = obj["refresh_token"]?.jsonPrimitive?.content.orEmpty()
+            val refresh = obj["refresh_token"]?.jsonPrimitive?.contentOrNull
+                ?.takeIf { it.isNotBlank() }
+                ?: throw Exception("রিফ্রেশ টোকেন পাওয়া যায়নি")
             val expIn = obj["expires_in"]?.jsonPrimitive?.longOrNull ?: 3600L
             val userObj = obj["user"]?.jsonObject
             val uid = userObj?.get("id")?.jsonPrimitive?.content ?: throw Exception("UID পাওয়া যায়নি")
@@ -256,7 +259,12 @@ class SupabaseClient(context: Context) {
             val obj = json.parseToJsonElement(body).jsonObject
             val newAccess = obj["access_token"]?.jsonPrimitive?.contentOrNull
                 ?: throw IllegalStateException("রিফ্রেশ সার্ভার থেকে বৈধ টোকেন পাওয়া যায়নি")
-            val newRefresh = obj["refresh_token"]?.jsonPrimitive?.contentOrNull ?: refresh
+            val newRefresh = obj["refresh_token"]?.jsonPrimitive?.contentOrNull
+                ?.takeIf { it.isNotBlank() }
+                ?: run {
+                    sessionStore.clear()
+                    throw IllegalStateException("রিফ্রেশ টোকেন নবায়ন করা যায়নি। আবার লগইন করুন")
+                }
             val expiresIn = obj["expires_in"]?.jsonPrimitive?.longOrNull ?: 3600L
             val uid = currentUserId ?: run {
                 sessionStore.clear()
