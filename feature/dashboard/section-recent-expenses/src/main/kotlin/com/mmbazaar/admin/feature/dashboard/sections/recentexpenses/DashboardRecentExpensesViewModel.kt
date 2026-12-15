@@ -77,6 +77,10 @@ class DashboardRecentExpensesViewModel(app: Application) : AndroidViewModel(app)
                 throw cancelled
             } catch (error: Exception) {
                 _uiState.value = DashboardRecentExpensesUiState(error = error.message ?: "Unable to load expenses")
+            } finally {
+                if (_uiState.value.isLoading) {
+                    _uiState.value = _uiState.value.copy(isLoading = false)
+                }
             }
         }
     }
