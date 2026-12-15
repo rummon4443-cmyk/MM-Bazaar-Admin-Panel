@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
-        app:cardBackgroundColor="@color/surface_soft"
+        app:cardBackgroundColor="#F7F9FC"
         app:cardCornerRadius="16dp"
         app:cardElevation="1dp"
         app:strokeColor="#DCE7EF"
@@ -116,7 +116,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -132,7 +132,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🕒"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -169,7 +174,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -185,7 +190,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🧮"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -229,7 +239,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -245,7 +255,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="📍"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -282,7 +297,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -298,7 +313,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="📢"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -342,7 +362,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -358,7 +378,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🔔"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -395,7 +420,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -411,7 +436,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🛒"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -487,7 +517,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -503,7 +533,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="📈"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -540,7 +575,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -556,7 +591,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="📦"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -600,7 +640,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -616,7 +656,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🧾"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -653,7 +698,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -669,7 +714,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="👥"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -713,7 +763,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -729,7 +779,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="💰"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -805,7 +860,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -821,7 +876,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="⚡"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -858,7 +918,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -874,7 +934,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🔎"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -918,7 +983,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -934,7 +999,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="📊"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -971,7 +1041,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -987,7 +1057,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🧾"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -1031,7 +1106,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -1047,7 +1122,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🎓"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -1123,7 +1203,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -1139,7 +1219,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🔐"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -1176,7 +1261,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -1192,7 +1277,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🛡️"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -1236,7 +1326,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -1252,7 +1342,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🕘"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -1289,7 +1384,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -1305,7 +1400,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🔄"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -1349,7 +1449,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -1365,7 +1465,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="📴"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -1441,7 +1546,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -1457,7 +1562,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="💾"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -1494,7 +1604,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -1510,7 +1620,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="📋"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -1554,7 +1669,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -1570,7 +1685,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🌐"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -1607,7 +1727,7 @@
     android:layout_height="wrap_content"
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
-    app:cardBackgroundColor="@color/surface_soft"
+    app:cardBackgroundColor="#F7F9FC"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
     app:strokeColor="#DCE7EF"
@@ -1623,7 +1743,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🧰"
-            android:textSize="22sp" />
+            android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -1698,7 +1823,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
-                    app:cardBackgroundColor="@color/surface_soft"
+                    app:cardBackgroundColor="#F7F9FC"
                     app:cardCornerRadius="17dp"
                     app:cardElevation="1dp"
                     app:strokeColor="#DCE7EF"
@@ -1710,7 +1835,12 @@
                         android:minHeight="128dp"
                         android:orientation="vertical"
                         android:padding="13dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌙" android:textSize="22sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌙" android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Dark Mode" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="অ্যাডমিন অ্যাপের light/dark theme" android:textColor="@color/text_muted" android:textSize="11sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="লোকাল UI" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
@@ -1720,7 +1850,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@color/surface_soft"
+                    app:cardBackgroundColor="#F7F9FC"
                     app:cardCornerRadius="17dp"
                     app:cardElevation="1dp"
                     app:strokeColor="#DCE7EF"
@@ -1732,7 +1862,12 @@
                         android:minHeight="128dp"
                         android:orientation="vertical"
                         android:padding="13dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🧩" android:textSize="22sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🧩" android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Custom Dashboard" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="নিজের প্রয়োজনমতো উইজেট সাজানো" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="লোকাল UI" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
@@ -1749,14 +1884,19 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
-                    app:cardBackgroundColor="@color/surface_soft"
+                    app:cardBackgroundColor="#F7F9FC"
                     app:cardCornerRadius="17dp"
                     app:cardElevation="1dp"
                     app:strokeColor="#DCE7EF"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureSupport">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="128dp" android:orientation="vertical" android:padding="13dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎧" android:textSize="22sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎧" android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Customer Support" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="যোগাযোগ, FAQ ও সাপোর্ট চ্যানেল" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="সেটআপ প্রয়োজন" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
@@ -1766,14 +1906,19 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@color/surface_soft"
+                    app:cardBackgroundColor="#F7F9FC"
                     app:cardCornerRadius="17dp"
                     app:cardElevation="1dp"
                     app:strokeColor="#DCE7EF"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureWebsite">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="128dp" android:orientation="vertical" android:padding="13dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌐" android:textSize="22sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌐" android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Website Control Center" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="ওয়েবসাইটের ফিচার ও কনটেন্ট নিয়ন্ত্রণ" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="বিদ্যমান সিস্টেম" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
@@ -1789,14 +1934,19 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
-                    app:cardBackgroundColor="@color/surface_soft"
+                    app:cardBackgroundColor="#F7F9FC"
                     app:cardCornerRadius="17dp"
                     app:cardElevation="1dp"
                     app:strokeColor="#DCE7EF"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureNotificationInbox">
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="128dp" android:orientation="vertical" android:padding="13dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📥" android:textSize="22sp" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📥" android:textSize="22sp"
+            android:gravity="center"
+            android:background="@drawable/bg_settings_feature_icon"
+            android:minWidth="46dp"
+            android:minHeight="46dp"
+            android:padding="10dp" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Activity Inbox" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="সব অ্যাডমিন অ্যালার্ট এক জায়গায়" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="নোটিফিকেশন সেটআপ" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
