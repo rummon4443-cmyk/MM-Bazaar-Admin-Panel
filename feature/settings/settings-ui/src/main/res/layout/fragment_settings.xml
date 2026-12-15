@@ -15,7 +15,7 @@
         android:fillViewport="false"
         android:overScrollMode="ifContentScrolls"
         android:paddingStart="16dp"
-        android:paddingTop="12dp"
+        android:paddingTop="8dp"
         android:paddingEnd="16dp"
         android:paddingBottom="18dp"
         android:scrollbars="vertical">
@@ -29,10 +29,10 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="9dp"
                 app:cardBackgroundColor="@color/palette_navy"
-                app:cardCornerRadius="24dp"
-                app:cardElevation="4dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="2dp"
                 app:strokeColor="@color/palette_gold"
                 app:strokeWidth="1dp">
 
@@ -40,7 +40,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:paddingStart="12dp"
+                    android:paddingTop="9dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="9dp">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -59,25 +62,25 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="5dp"
                         android:text="গ্লোবাল সেটিংস"
                         android:textColor="@color/header_title"
-                        android:textSize="24sp"
+                        android:textSize="20sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp"
-                        android:lineSpacingExtra="3dp"
+                        android:layout_marginTop="3dp"
+                        android:lineSpacingExtra="1dp"
                         android:text="আপনার স্টোর, পেমেন্ট, ডেলিভারি এবং ওয়েবসাইটের গুরুত্বপূর্ণ কনফিগারেশন এক জায়গা থেকে পরিচালনা করুন।"
                         android:textColor="#FFEAE5F5"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
 
                     <View
-                        android:layout_width="46dp"
-                        android:layout_height="3dp"
-                        android:layout_marginTop="15dp"
+                        android:layout_width="34dp"
+                        android:layout_height="2dp"
+                        android:layout_marginTop="7dp"
                         android:background="@color/palette_gold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -119,11 +122,16 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:hint="সেটিংস খুঁজুন (যেমন: পেমেন্ট, ডেলিভারি)">
+                        android:layout_height="46dp"
+                        android:hint="সেটিংস খুঁজুন">
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etSettingsSearch"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_height="match_parent"
+                            android:minHeight="0dp"
+                            android:paddingTop="4dp"
+                            android:paddingBottom="4dp"
+                            android:textSize="12sp"
                             android:imeOptions="actionSearch"
                             android:inputType="text"
                             android:singleLine="true" />
