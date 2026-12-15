@@ -1,7 +1,11 @@
 package com.mmbazaar.admin.catalogstudio
 
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
@@ -18,11 +22,16 @@ import com.google.android.material.card.MaterialCardView
 import com.mmbazaar.admin.catalogstudio.data.*
 import com.mmbazaar.admin.data.remote.SupabaseClientProvider
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import java.io.File
 import java.io.FileOutputStream
+import java.net.URL
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 class CatalogStudioActivity:AppCompatActivity(){
  private lateinit var repo:CatalogStudioRepository
@@ -60,7 +69,7 @@ class CatalogStudioActivity:AppCompatActivity(){
    val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
    row.addView(action("Preview"){previewCatalog(c)},weight());row.addView(action("Edit"){editCatalog(c)},weight());row.addView(action("History"){showExportHistory(c)},weight())
    val exportRow=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
-   exportRow.addView(action("PDF"){exportPdf(c)},weight());exportRow.addView(action("CSV"){exportCsv(c)},weight())
+   exportRow.addView(action("PDF"){exportPdf(c)},weight());exportRow.addView(action("CSV"){exportCsv(c)},weight());exportRow.addView(action("XLSX"){exportXlsx(c)},weight());exportRow.addView(action("PNG"){exportImages(c,"png")},weight());exportRow.addView(action("JPG"){exportImages(c,"jpg")},weight())
    if(c.mode=="marketing")row.addView(action(if(c.status=="published")"Unpublish" else "Publish"){lifecycleScope.launch{runCatching{repo.publish(c,c.status!="published")}.onSuccess{refresh()}.onFailure{toast(it.message?:"Publish failed",true)}}},weight())
    box.addView(row)
    box.addView(exportRow)
@@ -169,6 +178,78 @@ class CatalogStudioActivity:AppCompatActivity(){
    AlertDialog.Builder(this@CatalogStudioActivity).setTitle("Export History").setMessage(message).setPositiveButton("বন্ধ",null).show()
   }.onFailure{toast("History লোড হয়নি: "+it.message,true)}}
  }
+
+
+ private suspend fun productBitmap(url:String):Bitmap?=withContext(Dispatchers.IO){
+  if(!url.startsWith("https://"))return@withContext null
+  runCatching{URL(url).openConnection().apply{connectTimeout=8000;readTimeout=8000}.getInputStream().use{BitmapFactory.decodeStream(it)}}.getOrNull()
+ }
+ private fun exportImages(c:StudioCatalog,format:String){
+  lifecycleScope.launch{runCatching{
+   val items=repo.items(c.id);require(items.isNotEmpty()){"ক্যাটালগে কোনো পণ্য নেই"}
+   val files=items.chunked(4).mapIndexed{pageIndex,chunk->
+    val bitmap=Bitmap.createBitmap(1080,1350,Bitmap.Config.ARGB_8888);val canvas=Canvas(bitmap);canvas.drawColor(-1)
+    val title=Paint(3).apply{color=navy;textSize=42f;typeface=Typeface.DEFAULT_BOLD}
+    val text=Paint(3).apply{color=0xFF26364B.toInt();textSize=28f}
+    val muted=Paint(3).apply{color=0xFF64748B.toInt();textSize=22f}
+    val accent=Paint(3).apply{color=0xFFD4AF63.toInt()}
+    canvas.drawRect(0f,0f,1080f,16f,accent);canvas.drawText(c.title.take(34),48f,78f,title)
+    canvas.drawText("MM BAZAAR  •  "+(pageIndex+1)+"/"+((items.size+3)/4),48f,118f,muted)
+    chunk.forEachIndexed{idx,item->
+     val x=48f+(idx%2)*510f;val y=160f+(idx/2)*560f
+     val photo=productBitmap(item.snapshot.v("image_url"))
+     if(photo!=null)canvas.drawBitmap(photo,null,RectF(x,y,x+470f,y+390f),Paint(3))
+     else{canvas.drawRoundRect(x,y,x+470f,y+390f,18f,18f,Paint(3).apply{color=0xFFF0F2F5.toInt()});canvas.drawText("MM BAZAAR",x+145f,y+205f,muted)}
+     canvas.drawText(item.snapshot.v("title").take(30),x,y+430f,text)
+     if(c.showPrices)canvas.drawText("৳"+item.snapshot.v("price"),x,y+475f,muted)
+     if(c.showDescriptions)canvas.drawText(item.snapshot.v("description").take(42),x,y+515f,muted)
+     photo?.recycle()
+    }
+    val file=File(cacheDir,"catalog_"+c.id.take(8)+"_"+(pageIndex+1)+"."+format)
+    FileOutputStream(file).use{if(format=="png")bitmap.compress(Bitmap.CompressFormat.PNG,100,it)else bitmap.compress(Bitmap.CompressFormat.JPEG,92,it)}
+    bitmap.recycle();file
+   }
+   repo.logExport(c.id,format,files.joinToString(";"){it.name})
+   val uris=ArrayList(files.map{FileProvider.getUriForFile(this@CatalogStudioActivity,"$packageName.fileprovider",it)})
+   val mime=if(format=="png")"image/png" else "image/jpeg"
+   val intent=if(uris.size==1)Intent(Intent.ACTION_SEND).apply{type=mime;putExtra(Intent.EXTRA_STREAM,uris.first())}
+    else Intent(Intent.ACTION_SEND_MULTIPLE).apply{type=mime;putParcelableArrayListExtra(Intent.EXTRA_STREAM,uris)}
+   intent.putExtra(Intent.EXTRA_SUBJECT,c.title);intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+   startActivity(Intent.createChooser(intent,"ক্যাটালগ শেয়ার করুন"))
+  }.onFailure{toast("Image export হয়নি: "+it.message,true)}}
+ }
+ private fun exportXlsx(c:StudioCatalog){
+  lifecycleScope.launch{runCatching{
+   val items=repo.items(c.id);val rows=mutableListOf<List<String>>()
+   rows.add(if(c.mode=="business")listOf("Product","Selling Price","Purchase Price","Stock","SKU","Product ID") else listOf("Product","Price","Old Price","Description","Product ID"))
+   items.forEach{item->
+    val r=item.snapshot
+    rows.add(if(c.mode=="business"){val b=repo.business(c.id,item.productId);listOf(r.v("title"),r.v("price"),b.first,b.second,"MM-"+item.productId.takeLast(8).uppercase(),item.productId)}
+     else listOf(r.v("title"),r.v("price"),r.v("old_price"),r.v("description"),item.productId))
+   }
+   val file=File(cacheDir,"catalog_"+c.id.take(8)+".xlsx")
+   ZipOutputStream(FileOutputStream(file)).use{zip->
+    fun entry(name:String,value:String){zip.putNextEntry(ZipEntry(name));zip.write(value.toByteArray(Charsets.UTF_8));zip.closeEntry()}
+    entry("[Content_Types].xml","""<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>""")
+    entry("_rels/.rels","""<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>""")
+    entry("xl/workbook.xml","""<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Catalog" sheetId="1" r:id="rId1"/></sheets></workbook>""")
+    entry("xl/_rels/workbook.xml.rels","""<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>""")
+    val sheet=buildString{
+     append("""<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>""")
+     rows.forEachIndexed{ri,row->append("<row r=\""+(ri+1)+"\">");row.forEachIndexed{ci,value->
+      var n=ci;var col=""
+      do{col=('A'.code+n%26).toChar()+col;n=n/26-1}while(n>=0)
+      append("<c r=\""+col+(ri+1)+"\" t=\"inlineStr\"><is><t xml:space=\"preserve\">"+xml(value)+"</t></is></c>")
+     };append("</row>")}
+     append("</sheetData></worksheet>")
+    }
+    entry("xl/worksheets/sheet1.xml",sheet)
+   }
+   repo.logExport(c.id,"xlsx",file.name)
+   share(file,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",c.title)
+  }.onFailure{toast("XLSX তৈরি হয়নি: "+it.message,true)}}
+ }
+ private fun xml(value:String)=value.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;").replace("'","&apos;")
 
  private fun action(t:String,click:()->Unit)=MaterialButton(this).apply{text=t;textSize=10f;minHeight=dp(36);setPadding(dp(3),0,dp(3),0);setOnClickListener{click()}}
  private fun toast(t:String,e:Boolean=false)=Toast.makeText(this,t,if(e)Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
