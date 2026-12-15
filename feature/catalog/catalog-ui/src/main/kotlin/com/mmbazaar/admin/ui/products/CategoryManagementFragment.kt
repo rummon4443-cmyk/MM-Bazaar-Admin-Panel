@@ -2,6 +2,14 @@ package com.mmbazaar.admin.ui.products
 
 import com.mmbazaar.admin.ui.AdminToast
 import android.app.AlertDialog
+import android.app.Dialog
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.WindowManager
+import android.widget.ScrollView
+import android.widget.TextView
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -90,41 +98,152 @@ class CategoryManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
     }
 
     private fun showCategoryDialog(category: Category?) {
+        val dialog = Dialog(requireContext())
+        val page = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.rgb(247, 248, 250))
+        }
+
+        val header = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(20), dp(18), dp(20), dp(18))
+            setBackgroundColor(Color.WHITE)
+        }
+        val close = TextView(requireContext()).apply {
+            text = "‹"
+            textSize = 34f
+            setTextColor(Color.rgb(32, 39, 49))
+            gravity = Gravity.CENTER
+            setOnClickListener { dialog.dismiss() }
+        }
+        header.addView(close, LinearLayout.LayoutParams(dp(42), dp(44)))
+        val heading = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
+        heading.addView(TextView(requireContext()).apply {
+            text = if (category == null) "নতুন ক্যাটাগরি" else "ক্যাটাগরি এডিট"
+            textSize = 20f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(Color.rgb(25, 32, 42))
+        })
+        heading.addView(TextView(requireContext()).apply {
+            text = "ক্যাটাগরির তথ্য ও প্রদর্শনের ক্রম নির্ধারণ করুন"
+            textSize = 12f
+            setTextColor(Color.rgb(112, 120, 132))
+        })
+        header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
+        page.addView(header, LinearLayout.LayoutParams(-1, -2))
+
+        val scroll = ScrollView(requireContext())
+        val form = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(22), dp(20), dp(24))
+        }
+        val intro = TextView(requireContext()).apply {
+            text = "ক্যাটাগরি সেটআপ"
+            textSize = 16f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(Color.rgb(35, 44, 57))
+        }
+        form.addView(intro)
+        form.addView(TextView(requireContext()).apply {
+            text = "সঠিক নাম ব্যবহার করুন, যাতে পণ্যগুলো সহজে খুঁজে পাওয়া যায়।"
+            textSize = 13f
+            setTextColor(Color.rgb(112, 120, 132))
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5); bottomMargin = dp(22) })
+
+        fun fieldLabel(label: String) {
+            form.addView(TextView(requireContext()).apply {
+                text = label
+                textSize = 14f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(Color.rgb(54, 63, 76))
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14); bottomMargin = dp(7) })
+        }
+        fun fieldBackground() = GradientDrawable().apply {
+            setColor(Color.WHITE)
+            cornerRadius = dp(12).toFloat()
+            setStroke(dp(1), Color.rgb(222, 226, 232))
+        }
+
+        fieldLabel("ক্যাটাগরির নাম *")
         val name = EditText(requireContext()).apply {
-            hint = "ক্যাটাগরির নাম *"
+            hint = "যেমন: ইলেকট্রনিক্স"
             setText(category?.name.orEmpty())
             setSingleLine(true)
+            textSize = 15f
+            setPadding(dp(14), 0, dp(14), 0)
+            background = fieldBackground()
+            setTextColor(Color.rgb(35, 44, 57))
         }
+        form.addView(name, LinearLayout.LayoutParams(-1, dp(54)))
+
+        fieldLabel("সাজানোর ক্রম")
         val order = EditText(requireContext()).apply {
-            hint = "সাজানোর ক্রম"
+            hint = "১"
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             setText((category?.sort_order ?: 1).toString())
             setSingleLine(true)
+            textSize = 15f
+            setPadding(dp(14), 0, dp(14), 0)
+            background = fieldBackground()
+            setTextColor(Color.rgb(35, 44, 57))
         }
+        form.addView(order, LinearLayout.LayoutParams(-1, dp(54)))
+        form.addView(TextView(requireContext()).apply {
+            text = "কম নম্বরের ক্যাটাগরি তালিকায় আগে দেখানো হবে।"
+            textSize = 12f
+            setTextColor(Color.rgb(112, 120, 132))
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) })
+
         val active = CheckBox(requireContext()).apply {
-            text = "ক্যাটাগরি সক্রিয়"
+            text = "ক্যাটাগরি সক্রিয় রাখুন"
+            textSize = 14f
+            setTextColor(Color.rgb(54, 63, 76))
             isChecked = category?.is_active ?: true
+            buttonTintList = android.content.res.ColorStateList.valueOf(Color.rgb(22, 163, 104))
         }
-        val container = LinearLayout(requireContext()).apply {
+        val statusCard = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(8), dp(18), dp(4))
-            addView(name, LinearLayout.LayoutParams(-1, dp(52)))
-            addView(order, LinearLayout.LayoutParams(-1, dp(52)))
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = fieldBackground()
             addView(active)
+            addView(TextView(requireContext()).apply {
+                text = "নিষ্ক্রিয় করলে এই ক্যাটাগরি নতুন পণ্য বাছাইয়ের তালিকায় দেখানো হবে না।"
+                textSize = 12f
+                setTextColor(Color.rgb(112, 120, 132))
+                setPadding(dp(34), 0, 0, 0)
+            })
         }
-        val dialog = AlertDialog.Builder(requireContext())
-            .setTitle(if (category == null) "নতুন ক্যাটাগরি" else "ক্যাটাগরি এডিট")
-            .setView(container)
-            .setNegativeButton("বাতিল", null)
-            .setPositiveButton("সেভ", null)
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+        form.addView(statusCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24) })
+        scroll.addView(form)
+        page.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        val footer = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(20), dp(12), dp(20), dp(16))
+            setBackgroundColor(Color.WHITE)
+        }
+        val cancel = MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = "বাতিল"
+            isAllCaps = false
+            setOnClickListener { dialog.dismiss() }
+        }
+        val save = MaterialButton(requireContext()).apply {
+            text = if (category == null) "ক্যাটাগরি তৈরি করুন" else "পরিবর্তন সেভ করুন"
+            isAllCaps = false
+            setOnClickListener {
                 val categoryName = name.text.toString().trim()
                 val sortOrder = order.text.toString().toIntOrNull()
                 when {
-                    categoryName.isBlank() -> name.error = "ক্যাটাগরির নাম লিখুন"
-                    sortOrder == null || sortOrder < 0 -> order.error = "শূন্য বা তার বেশি সংখ্যা দিন"
+                    categoryName.isBlank() -> {
+                        name.error = "ক্যাটাগরির নাম লিখুন"
+                        name.requestFocus()
+                    }
+                    sortOrder == null || sortOrder < 0 -> {
+                        order.error = "শূন্য বা তার বেশি সংখ্যা দিন"
+                        order.requestFocus()
+                    }
                     else -> {
                         dialog.dismiss()
                         viewModel.runTask(
@@ -137,7 +256,19 @@ class CategoryManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
                 }
             }
         }
+        footer.addView(cancel, LinearLayout.LayoutParams(0, dp(50), 1f).apply { marginEnd = dp(10) })
+        footer.addView(save, LinearLayout.LayoutParams(0, dp(50), 1.5f))
+        page.addView(footer, LinearLayout.LayoutParams(-1, -2))
+
+        dialog.setContentView(page)
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout(-1, -1)
+            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+            setWindowAnimations(android.R.style.Animation_Activity)
+        }
         dialog.show()
+        dialog.window?.setLayout(-1, -1)
     }
 
     private fun confirmDelete(category: Category) {
