@@ -1,5 +1,5 @@
 name: Build MM Bazaar Admin APK
-# Final branded admin APK build
+# Final branded admin APK build [build-apk]
 
 # APK builds are manual, or explicitly requested by a one-time [build-apk] commit on main.
 on:
