@@ -81,7 +81,7 @@ class CatalogStudioActivity:AppCompatActivity(){
    finally{hideLoading()}
   }
  }
- private fun pageDialog(title:String,content:View,primaryText:String?=null,onPrimary:(()->Unit)?=null,onClose:(()->Unit)?=null):Dialog{
+ private fun pageDialog(title:String,content:View,primaryText:String?=null,dismissOnPrimary:Boolean=true,onPrimary:(()->Unit)?=null,onClose:(()->Unit)?=null):Dialog{
   val dialog=Dialog(this)
   val page=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setBackgroundColor(0xFFF4F6FA.toInt())}
   val header=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(18),dp(16),dp(12),dp(16));setBackgroundColor(navy)}
@@ -93,7 +93,7 @@ class CatalogStudioActivity:AppCompatActivity(){
   if(primaryText!=null&&onPrimary!=null){
    val footer=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.END;setPadding(dp(12),dp(10),dp(12),dp(10));setBackgroundColor(-1)}
    footer.addView(MaterialButton(this).apply{text="বন্ধ";setOnClickListener{dialog.dismiss()}},LinearLayout.LayoutParams(0,-2,1f))
-   footer.addView(MaterialButton(this).apply{text=primaryText;setBackgroundColor(navy);setTextColor(-1);setOnClickListener{onPrimary()}},LinearLayout.LayoutParams(0,-2,1f))
+   footer.addView(MaterialButton(this).apply{text=primaryText;setBackgroundColor(navy);setTextColor(-1);setOnClickListener{if(dismissOnPrimary)dialog.dismiss();onPrimary()}},LinearLayout.LayoutParams(0,-2,1f))
    page.addView(footer)
   }
   dialog.setContentView(page)
@@ -137,7 +137,7 @@ class CatalogStudioActivity:AppCompatActivity(){
   }
   val spinner=Spinner(this).apply{adapter=ArrayAdapter(this@CatalogStudioActivity,android.R.layout.simple_spinner_dropdown_item,listOf("Premium Gold","Modern Minimal","Fashion Collection","Wholesale","Simple List"))}
   form.addView(name);form.addView(desc);form.addView(TextView(this).apply{text="ক্যাটালগের ধরন";setTextColor(navy)});form.addView(modes);form.addView(TextView(this).apply{text="ডিজাইন টেমপ্লেট";setTextColor(navy)});form.addView(spinner)
-  pageDialog("নতুন ক্যাটালগ",form,"পণ্য বাছাই",{
+  pageDialog("নতুন ক্যাটালগ",form,"পণ্য বাছাই",onPrimary={
    val title=name.text.toString().trim();if(title.isBlank()){name.error="নাম লিখুন";return@pageDialog}
    val mode=if(modes.findViewById<RadioButton>(modes.checkedRadioButtonId)?.tag=="business")"business" else "marketing"
    val template=listOf("premium_gold","modern_minimal","fashion_collection","wholesale","simple_list")[spinner.selectedItemPosition]
@@ -151,43 +151,40 @@ class CatalogStudioActivity:AppCompatActivity(){
  private fun choose(title:String,desc:String,mode:String,template:String,firstPage:List<StudioProduct>){
   val selected=linkedMapOf<String,StudioProduct>()
   fun showPage(offset:Int,products:List<StudioProduct>){
-   val checked=BooleanArray(products.size){selected.containsKey(products[it].id)}
-   val labels=products.map{"${it.title} • ৳${it.price.toInt()}"}.toTypedArray()
-   val dialog=AlertDialog.Builder(this)
-    .setTitle("পণ্য নির্বাচন • ${offset+1}-${offset+products.size}")
-    .setMultiChoiceItems(labels,checked){_,index,isChecked->
-     val product=products[index]
-     if(isChecked)selected[product.id]=product else selected.remove(product.id)
-    }
-    .setNegativeButton("বাতিল",null)
-    .setNeutralButton("পরের ১০০",null)
-    .setPositiveButton("ক্যাটালগ তৈরি (${selected.size})",null)
-    .create()
-   dialog.setOnShowListener{
-    dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener{
-     dialog.dismiss()
-     lifecycleScope.launch{
-      showLoading("পরের ১০০টি পণ্য লোড হচ্ছে…")
-      runCatching{repo.products(offset=offset+100,limit=100)}
-       .onSuccess{next->if(next.isEmpty())toast("আর কোনো পণ্য নেই",true)else showPage(offset+100,next)}
-       .onFailure{toast("পরের পণ্যগুলো লোড হয়নি: ${it.message}",true)}
-      hideLoading()
+   val content=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(16),dp(16),dp(24))}
+   content.addView(TextView(this).apply{text="পণ্য নির্বাচন • ${offset+1}-${offset+products.size}";textSize=18f;typeface=Typeface.DEFAULT_BOLD;setTextColor(navy)})
+   val selectedCount=TextView(this).apply{text="নির্বাচিত: ${selected.size}টি পণ্য";textSize=13f;setTextColor(0xFF64748B.toInt());setPadding(0,dp(6),0,dp(12))}
+   content.addView(selectedCount)
+   products.forEach{product->
+    content.addView(CheckBox(this).apply{
+     text="${product.title} • ৳${product.price.toInt()}"
+     isChecked=selected.containsKey(product.id)
+     setOnCheckedChangeListener{_,checked->
+      if(checked)selected[product.id]=product else selected.remove(product.id)
+      selectedCount.text="নির্বাচিত: ${selected.size}টি পণ্য"
      }
-    }
-    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
-     if(selected.isEmpty()){toast("অন্তত একটি পণ্য নির্বাচন করুন",true);return@setOnClickListener}
-     val chosen=selected.values.toList()
-     dialog.dismiss()
-     lifecycleScope.launch{
-      showLoading("ক্যাটালগ তৈরি হচ্ছে…")
-      runCatching{repo.create(title,desc,mode,template,chosen)}
-       .onSuccess{toast("ক্যাটালগ তৈরি হয়েছে");refresh()}
-       .onFailure{toast(it.message?:"Create failed",true)}
-      hideLoading()
-     }
-    }
+    })
    }
-   dialog.show()
+   if(products.size==100){
+    content.addView(MaterialButton(this).apply{
+     text="পরের ১০০টি পণ্য"
+     setOnClickListener{
+      runTask("পরের ১০০টি পণ্য লোড হচ্ছে…","পণ্য লোড হয়নি"){
+       val next=repo.products(offset=offset+100,limit=100)
+       if(next.isEmpty())toast("আর কোনো পণ্য নেই",true)else showPage(offset+100,next)
+      }
+     }
+    },margin(0,dp(14),0,0))
+   }
+   pageDialog("পণ্য নির্বাচন",content,"ক্যাটালগ তৈরি",onPrimary={
+    if(selected.isEmpty()){toast("অন্তত একটি পণ্য নির্বাচন করুন",true);return@pageDialog}
+    val chosen=selected.values.toList()
+    runTask("ক্যাটালগ তৈরি হচ্ছে…","ক্যাটালগ তৈরি হয়নি"){
+     repo.create(title,desc,mode,template,chosen)
+     toast("ক্যাটালগ তৈরি হয়েছে")
+     data=repo.catalogs();render()
+    }
+   })
   }
   showPage(0,firstPage)
  }
