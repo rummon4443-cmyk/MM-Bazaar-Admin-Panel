@@ -63,6 +63,7 @@ class DashboardRecentExpensesViewModel(app: Application) : AndroidViewModel(app)
     suspend fun refreshExpenses() {
         pagingMutex.withLock {
             _isLoadingMore.value = false
+            _hasMore.value = false
             _uiState.value = DashboardRecentExpensesUiState(isLoading = true)
             offset = 0
             try {
