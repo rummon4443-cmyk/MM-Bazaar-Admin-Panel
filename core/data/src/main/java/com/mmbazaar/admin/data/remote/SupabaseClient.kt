@@ -227,16 +227,22 @@ class SupabaseClient(context: Context) {
     }
 
     private suspend fun ensureValidToken(): String = refreshMutex.withLock {
-        val token = accessToken ?: throw IllegalStateException("লগইন সেশন পাওয়া যায়নি")
+        val token = accessToken?.takeIf { it.isNotBlank() } ?: run {
+            sessionStore.clear()
+            throw IllegalStateException("লগইন সেশন পাওয়া যায়নি")
+        }
+        val refresh = refreshToken?.takeIf { it.isNotBlank() } ?: run {
+            sessionStore.clear()
+            throw IllegalStateException("সেশন অসম্পূর্ণ। আবার লগইন করুন")
+        }
+        if (currentUserId.isNullOrBlank()) {
+            sessionStore.clear()
+            throw IllegalStateException("সেশন পরিচয় পাওয়া যায়নি। আবার লগইন করুন")
+        }
+
         val expiresAt = sessionStore.getLong("expires_at")
         val now = System.currentTimeMillis() / 1000L
         if (now < expiresAt - 60L) return@withLock token
-
-        val refresh = refreshToken
-        if (refresh.isNullOrBlank()) {
-            sessionStore.clear()
-            throw IllegalStateException("সেশন শেষ হয়েছে। আবার লগইন করুন")
-        }
 
         val payload = buildJsonObject { put("refresh_token", refresh) }.toString()
         val request = Request.Builder()
