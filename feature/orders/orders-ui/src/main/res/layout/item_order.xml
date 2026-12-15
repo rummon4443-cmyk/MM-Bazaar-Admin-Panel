@@ -4,13 +4,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="7dp"
-    android:layout_marginTop="6dp"
-    android:layout_marginEnd="7dp"
-    android:layout_marginBottom="8dp"
+    android:layout_marginStart="4dp"
+    android:layout_marginTop="3dp"
+    android:layout_marginEnd="4dp"
+    android:layout_marginBottom="3dp"
     app:cardBackgroundColor="@color/bg_card"
-    app:cardCornerRadius="16dp"
-    app:cardElevation="2dp"
+    app:cardCornerRadius="11dp"
+    app:cardElevation="1dp"
     app:strokeColor="@color/border_subtle"
     app:strokeWidth="1dp">
 
@@ -18,22 +18,64 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="15dp">
+        android:paddingStart="9dp"
+        android:paddingTop="7dp"
+        android:paddingEnd="9dp"
+        android:paddingBottom="6dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="top"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <CheckBox
+                android:id="@+id/cbOrderSelect"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:buttonTint="@color/palette_navy"
+                android:contentDescription="অর্ডার নির্বাচন করুন"
+                android:padding="0dp" />
+
+            <TextView
+                android:id="@+id/tvOrderIdAmount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/text_main"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvOrderStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_order_status_pill"
+                android:paddingStart="7dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="7dp"
+                android:paddingBottom="3dp"
+                android:textColor="@android:color/white"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <com.google.android.material.card.MaterialCardView
-                android:layout_width="92dp"
-                android:layout_height="104dp"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginStart="2dp"
                 app:cardBackgroundColor="@color/surface_soft"
-                app:cardCornerRadius="13dp"
+                app:cardCornerRadius="8dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
-
                 <ImageView
                     android:id="@+id/ivOrderThumb"
                     android:layout_width="match_parent"
@@ -45,109 +87,98 @@
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="11dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <CheckBox
-                        android:id="@+id/cbOrderSelect"
-                        android:layout_width="32dp"
-                        android:layout_height="36dp"
-                        android:buttonTint="@color/palette_navy"
-                        android:contentDescription="অর্ডার নির্বাচন করুন"
-                        android:padding="0dp" />
-
-                    <TextView
-                        android:id="@+id/tvOrderIdAmount"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:textColor="@color/text_main"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tvOrderStatus"
-                        android:background="@drawable/bg_order_status_pill"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:paddingStart="9dp"
-                        android:paddingTop="5dp"
-                        android:paddingEnd="9dp"
-                        android:paddingBottom="5dp"
-                        android:textColor="@android:color/white"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvCustomerInfo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="9dp"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textColor="@color/text_main"
-                    android:textSize="14sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvCustomerPhone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="1dp"
                     android:textColor="@color/emerald_primary"
-                    android:textSize="12sp"
+                    android:textSize="10sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvOrderAddress"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
                     android:ellipsize="end"
-                    android:maxLines="2"
+                    android:maxLines="1"
                     android:textColor="@color/text_muted"
-                    android:textSize="11sp" />
+                    android:textSize="9sp" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvOrderTotal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:textColor="@color/palette_navy"
+                android:textSize="14sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/tvOrderDatePayment"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:textColor="@color/text_muted"
-            android:textSize="11sp"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvItemsSummary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingStart="6dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="6dp"
+            android:paddingBottom="3dp"
+            android:background="@color/surface_soft"
+            android:textColor="@color/text_main"
+            android:textSize="9sp"
             android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="3dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvOrderQuantity"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_muted"
+                android:textSize="9sp" />
 
             <TextView
                 android:id="@+id/tvOrderSource"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_order_count_pill"
-                android:paddingStart="9dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="9dp"
-                android:paddingBottom="4dp"
+                android:layout_marginStart="8dp"
                 android:text="Source: App"
                 android:textColor="@color/palette_navy"
-                android:textSize="10sp"
+                android:textSize="9sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -160,189 +191,147 @@
                 android:maxLines="1"
                 android:text="Supplier: যাচাই হচ্ছে"
                 android:textColor="@color/text_muted"
-                android:textSize="10sp"
-                android:textStyle="bold" />
+                android:textSize="8sp" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/tvSupplierSync"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:visibility="gone"
             android:text="Supplier sync: অপেক্ষমাণ"
             android:textColor="@color/text_muted"
-            android:textSize="10sp" />
+            android:textSize="9sp" />
 
         <TextView
             android:id="@+id/tvOrderCost"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:visibility="gone"
             android:textColor="@color/emerald_primary"
-            android:textSize="11sp"
+            android:textSize="9sp"
             android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvItemsSummary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="11dp"
-            android:background="@color/surface_soft"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:minLines="1"
-            android:padding="9dp"
-            android:textColor="@color/text_main"
-            android:textSize="11sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="9dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/tvOrderQuantity"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textColor="@color/text_muted"
-                android:textSize="11sp" />
-
-            <TextView
-                android:id="@+id/tvOrderTotal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/palette_navy"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-        </LinearLayout>
 
         <TextView
             android:id="@+id/tvFraudAlert"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="3dp"
             android:background="@color/palette_rose"
-            android:padding="8dp"
+            android:padding="5dp"
             android:text="⚠️ ফ্রড সন্দেহ: গ্রাহক আগে ২+ বার অর্ডার বাতিল করেছেন!"
             android:textColor="@color/status_danger"
-            android:textSize="11sp"
+            android:textSize="9sp"
             android:textStyle="bold"
             android:visibility="gone" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnOrdDetails"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:layout_marginTop="10dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:minHeight="40dp"
-            android:text="অর্ডারের বিস্তারিত দেখুন"
-            android:textSize="12sp"
-            app:cornerRadius="11dp" />
-
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="42dp"
+            android:layout_height="32dp"
             android:layout_marginTop="4dp"
             android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOrdDetails"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="30dp"
+                android:layout_weight="1.15"
+                android:minWidth="0dp"
+                android:minHeight="30dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="1dp"
+                android:text="বিস্তারিত"
+                android:textSize="9sp"
+                app:cornerRadius="7dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnOrdBill"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="40dp"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
+                android:layout_height="30dp"
+                android:layout_marginStart="3dp"
+                android:layout_weight="0.8"
+                android:minWidth="0dp"
+                android:minHeight="30dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:minWidth="0dp"
-                android:minHeight="40dp"
-                android:paddingHorizontal="2dp"
-                android:text="🧾 বিল"
-                android:textSize="11sp"
-                app:cornerRadius="10dp" />
+                android:paddingHorizontal="1dp"
+                android:text="বিল"
+                android:textSize="9sp"
+                app:cornerRadius="7dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnOrdConfirm"
                 style="@style/Widget.Material3.Button"
                 android:layout_width="0dp"
-                android:layout_height="38dp"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
+                android:layout_height="30dp"
+                android:layout_marginStart="3dp"
+                android:layout_weight="1.15"
+                android:minWidth="0dp"
+                android:minHeight="30dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:minWidth="0dp"
-                android:minHeight="38dp"
-                android:paddingHorizontal="2dp"
-                android:text="✓ কনফার্ম"
+                android:paddingHorizontal="1dp"
+                android:text="কনফার্ম"
                 android:textColor="@android:color/white"
-                android:textSize="11sp"
+                android:textSize="9sp"
                 app:backgroundTint="@color/emerald_primary"
-                app:cornerRadius="10dp" />
+                app:cornerRadius="7dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnOrdSupplier"
                 style="@style/Widget.Material3.Button"
                 android:layout_width="0dp"
-                android:layout_height="38dp"
+                android:layout_height="30dp"
+                android:layout_marginStart="3dp"
                 android:layout_weight="1"
+                android:minWidth="0dp"
+                android:minHeight="30dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:minWidth="0dp"
-                android:minHeight="38dp"
-                android:paddingHorizontal="2dp"
+                android:paddingHorizontal="1dp"
                 android:text="সাপ্লায়ার"
                 android:textColor="@android:color/white"
-                android:textSize="11sp"
+                android:textSize="8sp"
                 app:backgroundTint="@color/palette_navy"
-                app:cornerRadius="10dp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="42dp"
-            android:layout_marginTop="1dp"
-            android:orientation="horizontal">
+                app:cornerRadius="7dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnOrdCourier"
                 style="@style/Widget.Material3.Button"
                 android:layout_width="0dp"
-                android:layout_height="38dp"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
+                android:layout_height="30dp"
+                android:layout_marginStart="3dp"
+                android:layout_weight="0.95"
+                android:minWidth="0dp"
+                android:minHeight="30dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:minWidth="0dp"
-                android:minHeight="38dp"
-                android:paddingHorizontal="2dp"
-                android:text="🚚 কুরিয়ার"
+                android:paddingHorizontal="1dp"
+                android:text="কুরিয়ার"
                 android:textColor="@color/palette_navy"
-                android:textSize="11sp"
+                android:textSize="8sp"
                 app:backgroundTint="@color/palette_gold"
-                app:cornerRadius="10dp" />
+                app:cornerRadius="7dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnOrdCancel"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="38dp"
+                android:layout_height="30dp"
+                android:layout_marginStart="3dp"
                 android:layout_weight="1"
+                android:minWidth="0dp"
+                android:minHeight="30dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:minWidth="0dp"
-                android:minHeight="38dp"
-                android:paddingHorizontal="2dp"
-                android:text="অর্ডার বাতিল"
+                android:paddingHorizontal="1dp"
+                android:text="বাতিল"
                 android:textColor="@color/status_danger"
-                android:textSize="11sp"
-                app:cornerRadius="10dp"
+                android:textSize="8sp"
+                app:cornerRadius="7dp"
                 app:strokeColor="@color/status_danger" />
         </LinearLayout>
     </LinearLayout>
