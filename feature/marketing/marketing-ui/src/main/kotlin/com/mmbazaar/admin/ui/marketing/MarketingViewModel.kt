@@ -15,6 +15,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.serialization.json.JsonObject
 
 class MarketingViewModel(app: Application) : AndroidViewModel(app) {
@@ -29,8 +32,20 @@ class MarketingViewModel(app: Application) : AndroidViewModel(app) {
     val coupons: StateFlow<List<Coupon>> = _coupons.asStateFlow()
     private val _bundles = MutableStateFlow<List<BundleOffer>>(emptyList())
     val bundles: StateFlow<List<BundleOffer>> = _bundles.asStateFlow()
-    private val _products = MutableStateFlow<List<Product>>(repository.readCachedProducts())
+    private val _products = MutableStateFlow<List<Product>>(emptyList())
     val products: StateFlow<List<Product>> = _products.asStateFlow()
+    private val hasLoadedProducts = AtomicBoolean(false)
+    private val _refreshError = MutableStateFlow<String?>(null)
+    val refreshError: StateFlow<String?> = _refreshError.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val cached = withContext(Dispatchers.IO) { repository.readCachedProducts() }
+            if (!hasLoadedProducts.get() && _products.value.isEmpty() && cached.isNotEmpty()) {
+                _products.value = cached
+            }
+        }
+    }
     private val _settings = MutableStateFlow(GlobalSettings())
     val settings: StateFlow<GlobalSettings> = _settings.asStateFlow()
     private val _toastEvent = MutableSharedFlow<Pair<String, Boolean>>(extraBufferCapacity = 4)
@@ -39,13 +54,14 @@ class MarketingViewModel(app: Application) : AndroidViewModel(app) {
     fun showMsg(message: String, isError: Boolean = false) { _toastEvent.tryEmit(message to isError) }
 
     fun refresh(): Job = viewModelScope.launch {
+        _refreshError.value = null
         coroutineScope {
-            val b = async { safeFetch(_banners.value) { repository.fetchBanners() } }
-            val a = async { safeFetch(_ads.value) { repository.fetchAds() } }
-            val c = async { safeFetch(_coupons.value) { repository.fetchCoupons() } }
-            val u = async { safeFetch(_bundles.value) { repository.fetchBundles() } }
-            val p = async { safeFetch(_products.value) { repository.fetchProducts() } }
-            val s = async { safeFetch(_settings.value) { repository.fetchSettings() } }
+            val b = async { safeFetch(_banners.value, "ব্যানার") { repository.fetchBanners() } }
+            val a = async { safeFetch(_ads.value, "বিজ্ঞাপন") { repository.fetchAds() } }
+            val c = async { safeFetch(_coupons.value, "কুপন") { repository.fetchCoupons() } }
+            val u = async { safeFetch(_bundles.value, "বান্ডেল") { repository.fetchBundles() } }
+            val p = async { safeFetch(_products.value, "প্রোডাক্ট") { repository.fetchProducts().also { hasLoadedProducts.set(true) } } }
+            val s = async { safeFetch(_settings.value, "সেটিংস") { repository.fetchSettings() } }
             _banners.value = b.await()
             _ads.value = a.await()
             _coupons.value = c.await()
@@ -59,7 +75,7 @@ class MarketingViewModel(app: Application) : AndroidViewModel(app) {
         block()
     } catch (cancelled: CancellationException) {
         throw cancelled
-    } catch (_: Exception) { current }
+    } catch (error: Exception) {\n        val message = "$label লোড হয়নি: " + (error.message ?: "অজানা সমস্যা")\n        _refreshError.value = listOfNotNull(_refreshError.value, message).joinToString(" • ")\n        current\n    }
 
     fun runTask(successMessage: String, block: suspend () -> Unit): Job = viewModelScope.launch {
         try {
