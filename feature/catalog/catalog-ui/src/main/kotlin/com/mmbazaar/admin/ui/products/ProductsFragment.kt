@@ -70,7 +70,6 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
             binding.btnBackProducts.visibility = View.VISIBLE
             binding.btnBackProducts.setOnClickListener { parentFragmentManager.popBackStack() }
             binding.chipGroupProdFilter.visibility = View.GONE
-            binding.btnCategoryReview.visibility = View.GONE
             binding.btnCategoryAiAudit.visibility = View.GONE
             binding.etProdSearch.hint = "নিজস্ব পণ্যে খুঁজুন..."
             binding.btnAddProduct.text = "+ নতুন নিজস্ব পণ্য"
@@ -164,10 +163,6 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                 .show(parentFragmentManager, "prodForm")
         }
 
-        binding.btnCategoryReview.setOnClickListener {
-            showCategoryReviewQueue()
-        }
-
         binding.btnCategoryAiAudit.setOnClickListener {
             AlertDialog.Builder(requireContext())
                 .setTitle("সব পণ্যের ছবি দিয়ে AI ক্যাটাগরি যাচাই")
@@ -193,6 +188,28 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                 it?.toString().orEmpty()
         }
 
+        binding.btnMoreProducts.setOnClickListener { anchor ->
+            PopupMenu(requireContext(), anchor).apply {
+                menu.add("Category review").setOnMenuItemClickListener {
+                    showCategoryReviewQueue()
+                    true
+                }
+                menu.add("Refresh products").setOnMenuItemClickListener {
+                    catalogViewModel.refreshCatalogTable("products")
+                    true
+                }
+            }.show()
+        }
+
+        binding.btnProductFilter.setOnClickListener { anchor ->
+            PopupMenu(requireContext(), anchor).apply {
+                menu.add("All products").setOnMenuItemClickListener { binding.chipAll.isChecked = true; true }
+                menu.add("In stock").setOnMenuItemClickListener { binding.chipInStock.isChecked = true; true }
+                menu.add("Low stock").setOnMenuItemClickListener { binding.chipLowStock.isChecked = true; true }
+                menu.add("Out of stock").setOnMenuItemClickListener { binding.chipOut.isChecked = true; true }
+            }.show()
+        }
+
         binding.chipGroupProdFilter.setOnCheckedStateChangeListener {
                 _, ids ->
 
@@ -208,7 +225,6 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                 Lifecycle.State.STARTED
             ) {
                 catalogViewModel.filteredProducts.collect { products ->
-                    adapter.submitList(products)
                     val allProducts = catalogViewModel.products.value
                     val inStockCount = allProducts.count { it.stock > 10 }
                     val lowStockCount = allProducts.count { it.stock in 1..10 }
