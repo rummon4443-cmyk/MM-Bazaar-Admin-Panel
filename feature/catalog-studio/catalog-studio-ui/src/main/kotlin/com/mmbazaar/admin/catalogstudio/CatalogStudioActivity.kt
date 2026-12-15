@@ -116,13 +116,13 @@ class CatalogStudioActivity:AppCompatActivity(){
    row.addView(action("Preview"){previewCatalog(c)},weight());row.addView(action("Edit"){editCatalog(c)},weight());row.addView(action("History"){showExportHistory(c)},weight())
    val exportRow=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
    exportRow.addView(action("PDF"){exportPdf(c)},weight());exportRow.addView(action("CSV"){exportCsv(c)},weight());exportRow.addView(action("XLSX"){exportXlsx(c)},weight());exportRow.addView(action("PNG"){exportImages(c,"png")},weight());exportRow.addView(action("JPG"){exportImages(c,"jpg")},weight())
-   if(c.mode=="marketing")row.addView(action(if(c.status=="published")"Unpublish" else "Publish"){lifecycleScope.launch{runCatching{repo.publish(c,c.status!="published")}.onSuccess{refresh()}.onFailure{toast(it.message?:"Publish failed",true)}}},weight())
+   if(c.mode=="marketing")row.addView(action(if(c.status=="published")"Unpublish" else "Publish"){runTask(if(c.status=="published")"Unpublish হচ্ছে…" else "Publish হচ্ছে…","Publish failed"){repo.publish(c,c.status!="published");data=repo.catalogs();render()}},weight())
    box.addView(row)
    box.addView(exportRow)
    val row2=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
    if(c.mode=="business")row2.addView(action("Items"){editBusinessItems(c)},weight())
-   row2.addView(action("Duplicate"){lifecycleScope.launch{runCatching{repo.duplicate(c)}.onSuccess{refresh()}.onFailure{toast(it.message?:"Copy failed",true)}}},weight())
-   row2.addView(action("Delete"){AlertDialog.Builder(this@CatalogStudioActivity).setTitle("ক্যাটালগ মুছবেন?").setMessage(c.title).setNegativeButton("বাতিল",null).setPositiveButton("মুছুন"){_,_->lifecycleScope.launch{runCatching{repo.delete(c.id)}.onSuccess{refresh()}.onFailure{toast(it.message?:"Delete failed",true)}}}.show()},weight())
+   row2.addView(action("Duplicate"){runTask("ক্যাটালগ কপি হচ্ছে…","Copy failed"){repo.duplicate(c);data=repo.catalogs();render()}},weight())
+   row2.addView(action("Delete"){AlertDialog.Builder(this@CatalogStudioActivity).setTitle("ক্যাটালগ মুছবেন?").setMessage(c.title).setNegativeButton("বাতিল",null).setPositiveButton("মুছুন"){_,_->runTask("ক্যাটালগ মুছে ফেলা হচ্ছে…","Delete failed"){repo.delete(c.id);data=repo.catalogs();render()}}.show()},weight())
    if(c.mode=="marketing"&&c.status=="published"&&c.slug.isNotBlank())row2.addView(action("Share Link"){shareCatalogLink(c)},weight())
    box.addView(row2);card.addView(box);list.addView(card,margin(0,0,0,12))
   }
@@ -211,6 +211,7 @@ class CatalogStudioActivity:AppCompatActivity(){
    page.canvas.drawText("Page $pageNo",500f,820f,body);doc.finishPage(page);pageNo++
   }
   val file=File(cacheDir,"catalog_${c.id.take(8)}.pdf");FileOutputStream(file).use{doc.writeTo(it)};doc.close();repo.logExport(c.id,"pdf",file.name);share(file,"application/pdf",c.title)
+  }
  }
  private fun exportCsv(c:StudioCatalog){runTask("CSV তৈরি হচ্ছে…","CSV তৈরি হয়নি"){
   val items=repo.items(c.id);val file=File(cacheDir,"catalog_${c.id.take(8)}.csv")
@@ -218,6 +219,7 @@ class CatalogStudioActivity:AppCompatActivity(){
    out.write("\uFEFF");out.appendLine((if(c.mode=="business")listOf("Product","Selling Price","Purchase Price","Stock","Product ID")else listOf("Product","Price","Old Price","Description","Product ID")).joinToString(","){quote(it)})
    items.forEach{item->val r=item.snapshot;val fields=if(c.mode=="business"){val b=repo.business(c.id,item.productId);listOf(r.v("title"),r.v("price"),b.first,b.second,item.productId)}else listOf(r.v("title"),r.v("price"),r.v("old_price"),r.v("description"),item.productId);out.appendLine(fields.joinToString(","){quote(it)})}
   };repo.logExport(c.id,"csv",file.name);share(file,"text/csv",c.title)
+  }
  }
  private fun share(file:File,mime:String,title:String){val uri:Uri=FileProvider.getUriForFile(this,"$packageName.fileprovider",file);startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type=mime;putExtra(Intent.EXTRA_STREAM,uri);putExtra(Intent.EXTRA_SUBJECT,title);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},"ক্যাটালগ শেয়ার করুন"))}
 
@@ -371,29 +373,41 @@ class CatalogStudioActivity:AppCompatActivity(){
 
 
  private fun editBusinessItems(c:StudioCatalog){
-  lifecycleScope.launch{runCatching{repo.businessItems(c.id)}.onSuccess{items->
-   if(items.isEmpty()){toast("এই Business Catalog-এ কোনো item নেই");return@onSuccess}
-   AlertDialog.Builder(this@CatalogStudioActivity).setTitle("Business Items")
-    .setItems(items.map{it.productId+" • "+it.sku+" • Stock "+it.stock}.toTypedArray()){_,which->editBusinessItem(c,items[which])}
-    .setNegativeButton("বন্ধ",null).show()
-  }.onFailure{toast("Items লোড হয়নি: "+it.message,true)}}
+  runTask("Business Items লোড হচ্ছে…","Items লোড হয়নি"){
+   val items=repo.businessItems(c.id)
+   val body=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(16),dp(16),dp(24))}
+   if(items.isEmpty())body.addView(TextView(this).apply{text="এই Business Catalog-এ কোনো item নেই";setTextColor(0xFF64748B.toInt())})
+   items.forEach{item->
+    val button=MaterialButton(this).apply{text=item.sku+" • Stock "+item.stock;isAllCaps=false;setOnClickListener{editBusinessItem(c,item)}}
+    body.addView(button,margin(0,0,0,dp(8)))
+   }
+   pageDialog("Business Items",body)
+  }
  }
  private fun editBusinessItem(c:StudioCatalog,item:StudioBusinessItem){
-  val form=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(18),dp(8),dp(18),dp(4))}
-  fun input(value:String,hintText:String)=EditText(this).apply{setText(value);hint=hintText;setSingleLine(true)}
+  val form=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(18),dp(18),dp(18),dp(24))}
+  fun input(value:String,hintText:String,inputTypeValue:Int=android.text.InputType.TYPE_CLASS_TEXT)=EditText(this).apply{setText(value);hint=hintText;setSingleLine(true);inputType=inputTypeValue}
   val sku=input(item.sku,"SKU")
-  val purchase=input(item.purchasePrice,"ক্রয়মূল্য")
-  val selling=input(item.sellingPrice,"বিক্রয়মূল্য")
-  val stock=input(item.stock,"স্টক")
+  val purchase=input(item.purchasePrice,"ক্রয়মূল্য",android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL)
+  val selling=input(item.sellingPrice,"বিক্রয়মূল্য",android.text.InputType.TYPE_CLASS_NUMBER or android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL)
+  val stock=input(item.stock,"স্টক",android.text.InputType.TYPE_CLASS_NUMBER)
   val supplier=input(item.supplierId,"Supplier ID")
-  val note=EditText(this).apply{setText(item.note);hint="Internal note";minLines=2}
-  listOf<View>(sku,purchase,selling,stock,supplier,note).forEach{form.addView(it)}
-  AlertDialog.Builder(this).setTitle("Business Item Edit").setView(form).setNegativeButton("বাতিল",null)
-   .setPositiveButton("সংরক্ষণ"){_,_->lifecycleScope.launch{runCatching{
+  val note=EditText(this).apply{setText(item.note);hint="Internal note";minLines=3}
+  form.addView(TextView(this).apply{text="SKU";setTextColor(navy)});form.addView(sku,margin(0,4,0,12))
+  form.addView(TextView(this).apply{text="ক্রয়মূল্য";setTextColor(navy)});form.addView(purchase,margin(0,4,0,12))
+  form.addView(TextView(this).apply{text="বিক্রয়মূল্য";setTextColor(navy)});form.addView(selling,margin(0,4,0,12))
+  form.addView(TextView(this).apply{text="স্টক";setTextColor(navy)});form.addView(stock,margin(0,4,0,12))
+  form.addView(TextView(this).apply{text="Supplier ID";setTextColor(navy)});form.addView(supplier,margin(0,4,0,12))
+  form.addView(TextView(this).apply{text="Internal Note";setTextColor(navy)});form.addView(note,margin(0,4,0,12))
+  pageDialog("Business Item Edit",form,"সংরক্ষণ",onPrimary={
+   runTask("Business Item সংরক্ষণ হচ্ছে…","আপডেট হয়নি"){
     repo.updateBusinessItem(c.id,item,sku.text.toString(),purchase.text.toString(),selling.text.toString(),stock.text.toString(),supplier.text.toString(),note.text.toString())
-   }.onSuccess{toast("Business item আপডেট হয়েছে");editBusinessItems(c)}.onFailure{toast("আপডেট হয়নি: "+it.message,true)}}}.show()
+    toast("Business item আপডেট হয়েছে")
+    editBusinessItems(c)
+   }
+   true
+  })
  }
-
  private fun action(t:String,click:()->Unit)=MaterialButton(this).apply{text=t;textSize=10f;minHeight=dp(36);setPadding(dp(3),0,dp(3),0);setOnClickListener{click()}}
  private fun toast(t:String,e:Boolean=false)=Toast.makeText(this,t,if(e)Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show()
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
