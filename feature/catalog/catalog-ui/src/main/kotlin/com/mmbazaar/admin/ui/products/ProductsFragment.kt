@@ -137,7 +137,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
 
         val gridColumns = 2
         binding.rvProducts.layoutManager = GridLayoutManager(requireContext(), gridColumns)
-        binding.rvProducts.setHasFixedSize(true)
+        binding.rvProducts.setHasFixedSize(false)
 
         binding.rvProducts.adapter = adapter
 
