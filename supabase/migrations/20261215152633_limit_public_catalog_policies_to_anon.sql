@@ -1,0 +1,4 @@
+drop policy if exists catalog_studio_public_published on public.catalog_studio_catalogs;
+create policy catalog_studio_public_published on public.catalog_studio_catalogs for select to anon using (mode='marketing' and status='published' and (expires_at is null or expires_at>now()));
+drop policy if exists catalog_studio_items_public_published on public.catalog_studio_items;
+create policy catalog_studio_items_public_published on public.catalog_studio_items for select to anon using (exists(select 1 from public.catalog_studio_catalogs c where c.id=catalog_id and c.mode='marketing' and c.status='published' and (c.expires_at is null or c.expires_at>now())));

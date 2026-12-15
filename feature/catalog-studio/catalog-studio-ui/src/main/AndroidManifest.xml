@@ -1,0 +1,1 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"><application><activity android:name=".CatalogStudioActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/></application></manifest>

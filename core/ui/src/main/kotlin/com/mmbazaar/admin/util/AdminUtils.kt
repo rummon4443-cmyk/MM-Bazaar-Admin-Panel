@@ -2,19 +2,14 @@ package com.mmbazaar.admin.util
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.*
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.widget.EditText
 import com.google.android.material.snackbar.Snackbar
 import android.net.Uri
-import androidx.core.content.FileProvider
 import com.mmbazaar.admin.presentation.R
 import com.mmbazaar.admin.data.model.Order
-import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.search.AdminSearchText
-import java.io.File
-import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -79,36 +74,4 @@ object AdminUtils {
         InvoiceRenderer.share(context, order, hotline)
     }
 
-    fun shareCatalogImages(context: Context, products: List<Product>) {
-        if (products.isEmpty()) return
-        val pages = products.chunked(10)
-        val files = mutableListOf<File>()
-        val titleP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#D4AF63"); textSize = 36f; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
-        val txtP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#172B4D"); textSize = 23f }
-        val subP = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#64748B"); textSize = 18f }
-        pages.forEachIndexed { pageIdx, chunk ->
-            val bitmap = Bitmap.createBitmap(800, 1200, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap); canvas.drawColor(Color.WHITE)
-            canvas.drawText("MM BAZAAR - ক্যাটালগ (${pageIdx + 1}/${pages.size})", 400f, 70f, titleP)
-            var y = 140f
-            chunk.forEachIndexed { idx, p ->
-                canvas.drawText("${pageIdx * 10 + idx + 1}. ${p.title.take(34)}", 40f, y, txtP)
-                canvas.drawText("৳${p.price.toInt()}", 660f, y, txtP)
-                canvas.drawText("স্টক: ${p.stock} | সাইজ: ${p.sizes.joinToString(",").ifBlank { "নেই" }}", 60f, y + 30f, subP)
-                y += 95f
-            }
-            val file = File(context.cacheDir, "Catalog_Page_${pageIdx + 1}.png")
-            FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-            files.add(file)
-        }
-        shareImageFiles(context, files, "MM BAZAAR প্রোডাক্ট ক্যাটালগ")
-    }
-
-    private fun shareImageFiles(context: Context, files: List<File>, text: String) {
-        val uris = ArrayList(files.map { FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", it) })
-        val intent = if (uris.size == 1) Intent(Intent.ACTION_SEND).apply { type = "image/png"; putExtra(Intent.EXTRA_STREAM, uris.first()); putExtra(Intent.EXTRA_TEXT, text) }
-        else Intent(Intent.ACTION_SEND_MULTIPLE).apply { type = "image/png"; putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris); putExtra(Intent.EXTRA_TEXT, text) }
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        context.startActivity(Intent.createChooser(intent, "শেয়ার করুন"))
-    }
 }
