@@ -369,7 +369,7 @@ class SupabaseClient(context: Context) {
 
     suspend fun connectRealtime(scope: CoroutineScope, onTableEvent: (String) -> Unit) {
         disconnectRealtime()
-        val sessionToken = ensureValidToken()
+        val sessionToken = withContext(Dispatchers.IO) { ensureValidToken() }
         val wsUrl = SUPABASE_URL.replace("https://", "wss://") + "/realtime/v1/websocket?apikey=$SUPABASE_KEY&vsn=1.0.0"
         val req = Request.Builder().url(wsUrl).build()
         webSocket = http.newWebSocket(req, object : WebSocketListener() {
