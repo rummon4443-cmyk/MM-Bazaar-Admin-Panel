@@ -35,7 +35,7 @@
                     android:layout_height="match_parent"
                     android:contentDescription="MM Bazaar Logo"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/ic_mm_bazaar_logo" />
+                    android:src="@drawable/ic_logo_placeholder" />
             </FrameLayout>
             <LinearLayout
                 android:layout_width="0dp"
