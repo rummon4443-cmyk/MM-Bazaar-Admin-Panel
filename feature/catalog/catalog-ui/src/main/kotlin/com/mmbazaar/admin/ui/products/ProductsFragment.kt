@@ -133,6 +133,18 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                 )
             },
             sourceForProduct = catalogViewModel::productSource,
+            sourceLabelForProduct = { product ->
+                when (catalogViewModel.productSource(product)) {
+                    CatalogProductSource.OWN -> "MM BAZAAR প্রোডাক্ট"
+                    CatalogProductSource.SUPPLIER, CatalogProductSource.SYNCED -> {
+                        val supplierName = catalogViewModel.suppliers.value
+                            .firstOrNull { it.id == product.supplier_id }?.name
+                            ?.trim().orEmpty()
+                        if (supplierName.isNotBlank()) "$supplierName প্রোডাক্ট"
+                        else "সাপ্লায়ার প্রোডাক্ট"
+                    }
+                }
+            },
             onDetails = { product -> ProductDetailsBottomSheet.newInstance(product.id).show(parentFragmentManager, "productDetails") }
         )
 
@@ -595,6 +607,7 @@ class ProductAdapter(
     private val onDelete: (Product) -> Unit,
     private val onImageClick: (Product) -> Unit,
     private val sourceForProduct: (Product) -> CatalogProductSource,
+    private val sourceLabelForProduct: (Product) -> String,
     private val onDetails: (Product) -> Unit
 ) : ListAdapter<Product, ProductAdapter.VH>(Diff) {
 
@@ -631,7 +644,7 @@ class ProductAdapter(
 
             tvProdTitle.text = item.title
             val source = sourceForProduct(item)
-            tvProductSource.text = source.label
+            tvProductSource.text = sourceLabelForProduct(item)
             tvProductSource.setTextColor(
                 when (source) {
                     CatalogProductSource.OWN -> Color.rgb(23, 107, 80)
