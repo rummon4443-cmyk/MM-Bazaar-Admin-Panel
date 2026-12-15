@@ -48,7 +48,7 @@
                 android:layout_marginBottom="2dp"
                 android:contentDescription="MM Bazaar original logo"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_mm_logo" />
+                android:src="@drawable/ic_mm_bazaar_logo" />
 
             <TextView
                 android:layout_width="wrap_content"
