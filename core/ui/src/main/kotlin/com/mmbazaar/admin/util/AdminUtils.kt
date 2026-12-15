@@ -2,19 +2,14 @@ package com.mmbazaar.admin.util
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.*
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.widget.EditText
 import com.google.android.material.snackbar.Snackbar
 import android.net.Uri
-import androidx.core.content.FileProvider
 import com.mmbazaar.admin.presentation.R
 import com.mmbazaar.admin.data.model.Order
-import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.search.AdminSearchText
-import java.io.File
-import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.*
 
