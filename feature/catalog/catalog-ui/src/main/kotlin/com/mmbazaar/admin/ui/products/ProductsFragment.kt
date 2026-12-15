@@ -78,7 +78,6 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
         } else {
             binding.btnBackProducts.visibility = View.GONE
             binding.chipGroupProdFilter.visibility = View.VISIBLE
-            binding.btnCategoryReview.visibility = View.GONE
             binding.btnCategoryAiAudit.visibility = View.VISIBLE
             catalogViewModel.productFilter.value = ProductFilter.ALL
             binding.chipAll.isChecked = true
