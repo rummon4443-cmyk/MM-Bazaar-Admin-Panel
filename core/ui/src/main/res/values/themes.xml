@@ -34,7 +34,7 @@
     <style name="Theme.MMBazaar.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/palette_navy</item>
         <!-- Use the original MM Bazaar logo for the Android 12+ system splash. -->
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_logo_placeholder</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo_medallion</item>
         <item name="windowSplashScreenAnimationDuration">0</item>
         <item name="postSplashScreenTheme">@style/Theme.MMBazaarAdmin</item>
     </style>
