@@ -70,7 +70,7 @@ class CatalogStudioActivity:AppCompatActivity(){
  }
  private fun wizard(){
   val form=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(18),dp(8),dp(18),dp(4))}
-  val name=EditText(this).apply{hint="ক্যাটালগের নাম";singleLine=true}
+  val name=EditText(this).apply{hint="ক্যাটালগের নাম";setSingleLine(true)}
   val desc=EditText(this).apply{hint="বিবরণ";minLines=2}
   val modes=RadioGroup(this).apply{orientation=RadioGroup.VERTICAL
    addView(RadioButton(this@CatalogStudioActivity).apply{id=View.generateViewId();text="Marketing Catalog";isChecked=true})
