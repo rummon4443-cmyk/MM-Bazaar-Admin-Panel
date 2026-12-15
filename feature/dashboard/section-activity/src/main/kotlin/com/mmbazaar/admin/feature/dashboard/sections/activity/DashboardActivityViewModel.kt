@@ -7,13 +7,14 @@ import com.mmbazaar.admin.data.model.ActivityLog
 import com.mmbazaar.admin.domain.dashboard.DashboardRepositoryProvider
 import com.mmbazaar.admin.domain.dashboard.DashboardRealtimeEventsProvider
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 data class DashboardActivityUiState(
     val isLoading: Boolean = false,
@@ -44,7 +45,7 @@ class DashboardActivityViewModel(app: Application) : AndroidViewModel(app) {
 
     private var loaded = false
     private var offset = 0
-    private var pageJob: Job? = null
+    private val pagingMutex = Mutex()
 
     init {
         viewModelScope.launch {
@@ -64,52 +65,55 @@ class DashboardActivityViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     suspend fun refreshActivityLogs() {
-        pageJob?.cancel()
-        pageJob = null
-        _isLoading.value = true
-        _error.value = null
-        _hasMore.value = false
-        _isLoadingMore.value = false
-        _uiState.value = DashboardActivityUiState(isLoading = true)
-        offset = 0
-        try {
-            val page = repository.fetchActivityLogsPage(0, PAGE_SIZE + 1)
-            val visible = page.take(PAGE_SIZE)
-            _activityLogs.value = visible
-            offset = visible.size
-            _hasMore.value = page.size > PAGE_SIZE
-            loaded = true
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            _error.value = error.message ?: "Activity log load failed"
-        } finally {
-            _isLoading.value = false
-            bindProgress(_isLoading.value, _error.value, _hasMore.value, _isLoadingMore.value)
-        }
-    }
-
-    fun loadMoreActivityLogs() {
-        if (_isLoadingMore.value || !_hasMore.value) return
-        viewModelScope.launch {
-            _isLoadingMore.value = true
-            bindProgress(_isLoading.value, _error.value, _hasMore.value, true)
+        pagingMutex.withLock {
+            _isLoading.value = true
+            _error.value = null
+            _hasMore.value = false
+            _isLoadingMore.value = false
+            _uiState.value = DashboardActivityUiState(isLoading = true)
+            offset = 0
             try {
-                val page = repository.fetchActivityLogsPage(offset, PAGE_SIZE + 1)
+                val page = repository.fetchActivityLogsPage(0, PAGE_SIZE + 1)
                 val visible = page.take(PAGE_SIZE)
-                _activityLogs.value = _activityLogs.value + visible
-                offset += visible.size
+                _activityLogs.value = visible
+                offset = visible.size
                 _hasMore.value = page.size > PAGE_SIZE
-                _error.value = null
+                loaded = true
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
                 _error.value = error.message ?: "Activity log load failed"
             } finally {
-                _isLoadingMore.value = false
-                bindProgress(_isLoading.value, _error.value, _hasMore.value, false)
+                _isLoading.value = false
+                bindProgress(_isLoading.value, _error.value, _hasMore.value, _isLoadingMore.value)
             }
-        }.also { pageJob = it }
+        }
+    }
+
+    fun loadMoreActivityLogs() {
+        if (_isLoading.value || _isLoadingMore.value || !_hasMore.value) return
+        viewModelScope.launch {
+            pagingMutex.withLock {
+                if (_isLoading.value || _isLoadingMore.value || !_hasMore.value) return@withLock
+                _isLoadingMore.value = true
+                bindProgress(_isLoading.value, _error.value, _hasMore.value, true)
+                try {
+                    val page = repository.fetchActivityLogsPage(offset, PAGE_SIZE + 1)
+                    val visible = page.take(PAGE_SIZE)
+                    _activityLogs.value = _activityLogs.value + visible
+                    offset += visible.size
+                    _hasMore.value = page.size > PAGE_SIZE
+                    _error.value = null
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    _error.value = error.message ?: "Activity log load failed"
+                } finally {
+                    _isLoadingMore.value = false
+                    bindProgress(_isLoading.value, _error.value, _hasMore.value, false)
+                }
+            }
+        }
     }
 
     companion object {
