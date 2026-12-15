@@ -2,6 +2,19 @@
 
 Independent Android feature module: `:feature:catalog-studio:catalog-studio-ui`. It owns its repository and UI and does not depend on the existing Product-management UI or ViewModel.
 
-Marketing snapshots contain customer-safe product fields. Business records store purchase price, SKU, stock, and supplier references in a separate RLS-protected table. The public database view exposes published Marketing catalogs only.
+## Available workflows
 
-Initial scope: catalog creation, product selection, five template choices, saved catalog dashboard, publish/draft, duplicate/delete, PDF and CSV export, and export-history writes. Rich visual previews, image-based PDF/PNG layouts, XLSX, and a hosted storefront website remain follow-on work. The public view is a data endpoint, not a website.
+- Separate Marketing and Business catalogs with product selection and five visual template choices.
+- Saved catalog dashboard with draft/published status, duplicate and delete actions.
+- Catalog metadata and Marketing display/contact settings can be edited after creation.
+- Live in-app product preview.
+- Marketing PDF export with product images, CSV, XLSX, and paginated PNG/JPG image exports.
+- Export history is recorded in `catalog_studio_exports` and can be reviewed per catalog.
+- Business item editor for SKU, purchase/selling price, stock, supplier reference and internal note. Business duplication copies the internal item records too.
+- Business data remains in its separate RLS-protected table. It is never exposed through the public Marketing view.
+
+## Public access
+
+The Supabase `catalog_studio_public_view` remains the public data endpoint for published Marketing catalogs. It is protected by the anonymous-only RLS policy and returns curated Marketing snapshots only.
+
+A hosted customer-facing storefront website and public share URL still require a hosting target/domain and deployment configuration. The Android module does not silently assume or configure a production domain.
