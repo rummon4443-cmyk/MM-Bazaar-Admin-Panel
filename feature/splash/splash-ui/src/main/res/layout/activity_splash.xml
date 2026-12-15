@@ -43,34 +43,25 @@
 
     <androidx.cardview.widget.CardView
         android:id="@+id/glassCard"
-        android:layout_width="282dp"
-        android:layout_height="282dp"
-        android:background="@drawable/bg_glass_card"
+        android:layout_width="184dp"
+        android:layout_height="184dp"
         android:translationZ="8dp"
-        app:cardBackgroundColor="@color/glass_card_bg"
-        app:cardCornerRadius="42dp"
-        app:cardElevation="18dp"
-        app:contentPadding="10dp"
+        app:cardBackgroundColor="@color/palette_navy"
+        app:cardCornerRadius="92dp"
+        app:cardElevation="16dp"
+        app:cardUseCompatPadding="true"
+        app:contentPadding="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.34">
+        app:layout_constraintVertical_bias="0.40">
 
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@drawable/bg_glass_card">
-
-            <ImageView
-                android:id="@+id/ivSplashLogo"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:contentDescription="MM Bazaar logo"
-                android:padding="18dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_logo_placeholder" />
-        </FrameLayout>
+            android:background="@drawable/splash_logo_medallion"
+            android:contentDescription="MM Bazaar circular logo" />
     </androidx.cardview.widget.CardView>
 
     <TextView
