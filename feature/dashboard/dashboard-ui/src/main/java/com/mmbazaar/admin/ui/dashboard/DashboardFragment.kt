@@ -39,11 +39,9 @@ import com.mmbazaar.admin.feature.dashboard.sections.alerts.DashboardAlertsViewM
 import com.mmbazaar.admin.feature.dashboard.sections.inventory.DashboardInventoryViewModel
 import com.mmbazaar.admin.feature.dashboard.sections.customers.DashboardCustomersViewModel
 import com.mmbazaar.admin.feature.dashboard.sections.finance.DashboardFinanceViewModel
-import com.mmbazaar.admin.feature.dashboard.sections.livereport.DashboardLiveReportViewModel
 import com.mmbazaar.admin.feature.dashboard.sections.insights.DashboardInsightsViewModel
 import com.mmbazaar.admin.feature.dashboard.sections.activity.DashboardActivityViewModel
 import com.mmbazaar.admin.feature.dashboard.sections.reportcenter.DashboardReportCenterViewModel
-import com.mmbazaar.admin.feature.dashboard.sections.expensesummary.DashboardExpenseSummaryViewModel
 import com.mmbazaar.admin.feature.dashboard.sections.recentexpenses.DashboardRecentExpensesViewModel
 import com.mmbazaar.admin.feature.dashboard.sections.search.R as SearchR
 import com.mmbazaar.admin.feature.dashboard.sections.businessheader.R as BusinessHeaderR
@@ -51,14 +49,8 @@ import com.mmbazaar.admin.feature.dashboard.sections.metrics.R as MetricsR
 import com.mmbazaar.admin.feature.dashboard.sections.executive.R as ExecutiveR
 import com.mmbazaar.admin.feature.dashboard.sections.analytics.R as AnalyticsR
 import com.mmbazaar.admin.feature.dashboard.sections.alerts.R as AlertsR
-import com.mmbazaar.admin.feature.dashboard.sections.inventory.R as InventoryR
-import com.mmbazaar.admin.feature.dashboard.sections.customers.R as CustomersR
-import com.mmbazaar.admin.feature.dashboard.sections.finance.R as FinanceR
-import com.mmbazaar.admin.feature.dashboard.sections.livereport.R as LiveReportR
-import com.mmbazaar.admin.feature.dashboard.sections.insights.R as InsightsR
 import com.mmbazaar.admin.feature.dashboard.sections.activity.R as ActivityR
 import com.mmbazaar.admin.feature.dashboard.sections.reportcenter.R as ReportCenterR
-import com.mmbazaar.admin.feature.dashboard.sections.expensesummary.R as ExpenseSummaryR
 import com.mmbazaar.admin.feature.dashboard.sections.recentexpenses.R as RecentExpensesR
 import com.mmbazaar.admin.feature.dashboard.sections.search.SearchSectionAdapter
 import com.mmbazaar.admin.feature.dashboard.sections.businessheader.BusinessHeaderSectionAdapter
@@ -66,14 +58,8 @@ import com.mmbazaar.admin.feature.dashboard.sections.metrics.MetricsSectionAdapt
 import com.mmbazaar.admin.feature.dashboard.sections.executive.ExecutiveSectionAdapter
 import com.mmbazaar.admin.feature.dashboard.sections.analytics.AnalyticsSectionAdapter
 import com.mmbazaar.admin.feature.dashboard.sections.alerts.AlertsSectionAdapter
-import com.mmbazaar.admin.feature.dashboard.sections.inventory.InventorySectionAdapter
-import com.mmbazaar.admin.feature.dashboard.sections.customers.CustomersSectionAdapter
-import com.mmbazaar.admin.feature.dashboard.sections.finance.FinanceSectionAdapter
-import com.mmbazaar.admin.feature.dashboard.sections.livereport.LiveReportSectionAdapter
-import com.mmbazaar.admin.feature.dashboard.sections.insights.InsightsSectionAdapter
 import com.mmbazaar.admin.feature.dashboard.sections.activity.ActivitySectionAdapter
 import com.mmbazaar.admin.feature.dashboard.sections.reportcenter.ReportCenterSectionAdapter
-import com.mmbazaar.admin.feature.dashboard.sections.expensesummary.ExpenseSummarySectionAdapter
 import com.mmbazaar.admin.feature.dashboard.sections.recentexpenses.RecentExpensesSectionAdapter
 import com.mmbazaar.admin.data.model.Expense
 import com.mmbazaar.admin.data.model.Order
@@ -103,11 +89,9 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     private val inventorySectionViewModel: DashboardInventoryViewModel by activityViewModels()
     private val customersSectionViewModel: DashboardCustomersViewModel by activityViewModels()
     private val financeSectionViewModel: DashboardFinanceViewModel by activityViewModels()
-    private val liveReportSectionViewModel: DashboardLiveReportViewModel by activityViewModels()
     private val insightsSectionViewModel: DashboardInsightsViewModel by activityViewModels()
     private val activitySectionViewModel: DashboardActivityViewModel by activityViewModels()
     private val reportCenterSectionViewModel: DashboardReportCenterViewModel by activityViewModels()
-    private val expenseSummarySectionViewModel: DashboardExpenseSummaryViewModel by activityViewModels()
     private val recentExpensesSectionViewModel: DashboardRecentExpensesViewModel by activityViewModels()
     private val headerAnimators = mutableListOf<Animator>()
     private var chartRangeDays: Int? = 30
@@ -136,34 +120,40 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentDashboardBinding.bind(view)
- val sectionLayouts = listOf(
- SearchR.layout.section_search, BusinessHeaderR.layout.section_business_header,
- MetricsR.layout.section_metrics, ExecutiveR.layout.section_executive,
- AnalyticsR.layout.section_analytics, AlertsR.layout.section_alerts,
- InventoryR.layout.section_inventory, CustomersR.layout.section_customers,
- FinanceR.layout.section_finance, LiveReportR.layout.section_live_report,
- InsightsR.layout.section_insights, ActivityR.layout.section_activity,
- ReportCenterR.layout.section_report_center, ExpenseSummaryR.layout.section_expense_summary,
- RecentExpensesR.layout.section_recent_expenses, DashboardR.layout.section_dashboard_intelligence
- )
- // Keep legacy roots inflated for their existing bindings, but show consolidated sections only.
- binding.rvDashboardSections.layoutManager = LinearLayoutManager(requireContext())
- val inflater = LayoutInflater.from(requireContext())
- val sectionRoots = sectionLayouts.map { inflater.inflate(it, binding.rvDashboardSections, false) }
- _sections = DashboardSectionViews(sectionRoots)
- val sectionAdapters: List<RecyclerView.Adapter<out RecyclerView.ViewHolder>> = listOf(
- BusinessHeaderSectionAdapter(sectionRoots[1]),
- SearchSectionAdapter(sectionRoots[0]),
- AnalyticsSectionAdapter(sectionRoots[4]),
- MetricsSectionAdapter(sectionRoots[2]),
- ExecutiveSectionAdapter(sectionRoots[3]),
- AlertsSectionAdapter(sectionRoots[5]),
- DashboardSingleViewAdapter(sectionRoots[15]),
- RecentExpensesSectionAdapter(sectionRoots[14]),
- ActivitySectionAdapter(sectionRoots[11]),
- ReportCenterSectionAdapter(sectionRoots[12])
- )
- binding.rvDashboardSections.apply { adapter = ConcatAdapter(sectionAdapters); setHasFixedSize(false) }
+        val sectionLayouts = listOf(
+            SearchR.layout.section_search,
+            BusinessHeaderR.layout.section_business_header,
+            MetricsR.layout.section_metrics,
+            ExecutiveR.layout.section_executive,
+            AnalyticsR.layout.section_analytics,
+            AlertsR.layout.section_alerts,
+            DashboardR.layout.section_dashboard_intelligence,
+            RecentExpensesR.layout.section_recent_expenses,
+            ActivityR.layout.section_activity,
+            ReportCenterR.layout.section_report_center
+        )
+        binding.rvDashboardSections.layoutManager = LinearLayoutManager(requireContext())
+        val inflater = LayoutInflater.from(requireContext())
+        val sectionRoots = sectionLayouts.map { layout ->
+            inflater.inflate(layout, binding.rvDashboardSections, false)
+        }
+        _sections = DashboardSectionViews(sectionRoots)
+        val sectionAdapters: List<RecyclerView.Adapter<out RecyclerView.ViewHolder>> = listOf(
+            BusinessHeaderSectionAdapter(sectionRoots[1]),
+            SearchSectionAdapter(sectionRoots[0]),
+            AnalyticsSectionAdapter(sectionRoots[4]),
+            MetricsSectionAdapter(sectionRoots[2]),
+            ExecutiveSectionAdapter(sectionRoots[3]),
+            AlertsSectionAdapter(sectionRoots[5]),
+            DashboardSingleViewAdapter(sectionRoots[6]),
+            RecentExpensesSectionAdapter(sectionRoots[7]),
+            ActivitySectionAdapter(sectionRoots[8]),
+            ReportCenterSectionAdapter(sectionRoots[9])
+        )
+        binding.rvDashboardSections.apply {
+            adapter = ConcatAdapter(sectionAdapters)
+            setHasFixedSize(false)
+        }
         runDashboardSafely("header setup") {
             binding.dashboardHeader.headerCard.setBackgroundResource(DashboardR.drawable.bg_dashboard_header)
             binding.dashboardHeader.tvAdminBadge.text = "♛  ${navigator?.adminRoleLabel ?: "Admin"}"
@@ -305,19 +295,12 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                         sections.statUsers.tvStatValue.text = s.totalCustomers.toString()
                         sections.statBlocked.tvStatValue.text = s.blockedCustomers.toString()
 
-                        sections.tvOtherCostTotal.text = "৳${s.otherExpensesTotal.toInt()}"
-                        expenseSummarySectionViewModel.bindSummary(s.otherExpensesTotal, recentExpensesSectionViewModel.expenses.value.size)
                         val todayOrders = dashboardViewModel.orders.value.filter {
                             it.created_at.startsWith(AdminUtils.todayLocalDate())
                         }
-                        val delivered = s.todayOrders
                         val processing = todayOrders.count {
                             it.status !in listOf("delivered", "completed", "cancelled", "refunded")
                         }
-                        sections.tvTodayOrders.text = s.todayOrders.toString()
-                        sections.tvTodayDelivered.text = delivered.toString()
-                        sections.tvTodayProcessing.text = processing.toString()
-                        updateLiveReport(s.todayOrders, s.todaySales)
                         updateSmartAlerts()
                         updateBusinessInsight()
                         updateExecutiveOverview()
@@ -329,7 +312,6 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 launch {
                     recentExpensesSectionViewModel.expenses.collect { expenses ->
                         recentExpensesSectionViewModel.bindPaging(recentExpensesSectionViewModel.uiState.value.isLoading, recentExpensesSectionViewModel.uiState.value.error, recentExpensesSectionViewModel.hasMore.value, recentExpensesSectionViewModel.isLoadingMore.value)
-                        expenseSummarySectionViewModel.bindSummary(expenses.sumOf { expense -> expense.amount }, expenses.size)
                         expAdapter.submitList(expenses.sortedByDescending { it.created_at })
                         sections.tvExpensesEmpty.visibility = if (expenses.isEmpty()) View.VISIBLE else View.GONE
                         sections.rvExpenses.visibility = if (expenses.isEmpty()) View.GONE else View.VISIBLE
@@ -683,7 +665,6 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             supplierDue = stats.supplierDue,
             otherExpenses = stats.otherExpensesTotal
         )
-        sections.tvBusinessInsight.text = insightsSectionViewModel.uiState.value.message
         sections.tvIntelInsight.text = insightsSectionViewModel.uiState.value.message
     }
 
@@ -706,7 +687,6 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
 
         private fun updateInventoryIntelligence() {
         inventorySectionViewModel.bind(dashboardViewModel.products.value)
-        sections.tvInventorySummary.text = inventorySectionViewModel.uiState.value.summary
         sections.tvIntelInventory.text = inventorySectionViewModel.uiState.value.summary
     }
 
@@ -717,13 +697,11 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
             knownCustomerCount = stats.totalCustomers,
             blockedCount = stats.blockedCustomers
         )
-        sections.tvCustomerSummary.text = customersSectionViewModel.uiState.value.summary
         sections.tvIntelCustomers.text = customersSectionViewModel.uiState.value.summary
     }
 
         private fun updateFinancialIntelligence() {
         financeSectionViewModel.bind(dashboardViewModel.dashboardStats.value)
-        sections.tvFinancialSummary.text = financeSectionViewModel.uiState.value.summary
         sections.tvIntelFinance.text = financeSectionViewModel.uiState.value.summary
     }
 
@@ -909,24 +887,7 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         }
     }
 
-    private fun updateLiveReport(todayOrders: Int, todaySales: Double) {
-        val orders = dashboardViewModel.orders.value
-        val processing = orders.count {
-            it.created_at.startsWith(AdminUtils.todayLocalDate()) &&
-                it.status !in listOf("delivered", "completed", "cancelled", "refunded")
-        }
-        liveReportSectionViewModel.bind(
-            todayOrders = todayOrders,
-            todaySales = todaySales,
-            orders = orders,
-            products = dashboardViewModel.products.value,
-            users = dashboardViewModel.users.value,
-            processing = processing
-        )
-        sections.tvLiveReport.text = liveReportSectionViewModel.uiState.value.message
-    }
-
-        private fun updateChart(orders: List<Order>) {
+private fun updateChart(orders: List<Order>) {
         val today = AdminUtils.todayLocalDate()
         val parser = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }
         val todayDate = runCatching { parser.parse(today) }.getOrNull()
