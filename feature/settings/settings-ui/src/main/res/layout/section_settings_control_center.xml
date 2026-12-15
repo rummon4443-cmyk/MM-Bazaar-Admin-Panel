@@ -11,8 +11,8 @@
         android:layout_marginBottom="12dp"
         app:cardBackgroundColor="@color/surface_soft"
         app:cardCornerRadius="16dp"
-        app:cardElevation="0dp"
-        app:strokeColor="@color/border_subtle"
+        app:cardElevation="1dp"
+        app:strokeColor="#DCE7EF"
         app:strokeWidth="1dp">
         <LinearLayout
             android:layout_width="match_parent"
@@ -84,7 +84,7 @@
     app:cardBackgroundColor="@color/bg_card"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
-    app:strokeColor="@color/border_subtle"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp">
     <LinearLayout
         android:layout_width="match_parent"
@@ -105,7 +105,7 @@
             android:layout_marginBottom="10dp"
             android:text="দৈনন্দিন অপারেশন সহজ করা এবং checkout অভিজ্ঞতা নিয়ন্ত্রণ"
             android:textColor="@color/text_muted"
-            android:textSize="10sp" />
+            android:textSize="11sp" />
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -117,29 +117,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureStoreHours">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🕒"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="স্টোর সময়সূচি"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -170,29 +170,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureDeliveryCalculator">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🧮"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="ডেলিভারি ক্যালকুলেটর"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -230,29 +230,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureDeliveryZones">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="📍"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="ডেলিভারি জোন"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -283,29 +283,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureAnnouncements">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="📢"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="ঘোষণা ও প্রমোশন"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -343,29 +343,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureNotifications">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🔔"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="নোটিফিকেশন কন্ট্রোল"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -396,29 +396,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureCheckout">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🛒"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Checkout কাস্টমাইজ"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -455,7 +455,7 @@
     app:cardBackgroundColor="@color/bg_card"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
-    app:strokeColor="@color/border_subtle"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp">
     <LinearLayout
         android:layout_width="match_parent"
@@ -488,29 +488,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureSales">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="📈"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Sales Intelligence"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -541,29 +541,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureLowStock">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="📦"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Low Stock Alert"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -601,29 +601,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureOrderIntel">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🧾"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Order Intelligence"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -654,29 +654,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureCustomerInsights">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="👥"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Customer Insights"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -714,29 +714,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureProfitExpense">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="💰"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Profit &amp; Expense"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -773,7 +773,7 @@
     app:cardBackgroundColor="@color/bg_card"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
-    app:strokeColor="@color/border_subtle"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp">
     <LinearLayout
         android:layout_width="match_parent"
@@ -806,29 +806,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureQuickActions">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="⚡"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Quick Action Center"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -859,29 +859,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureGlobalSearch">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🔎"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Global Search"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -919,29 +919,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureReportExport">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="📊"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Report Export"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -972,29 +972,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureInvoice">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🧾"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Invoice &amp; Receipt"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -1032,29 +1032,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureAdminGuide">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🎓"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Admin Guide"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -1091,7 +1091,7 @@
     app:cardBackgroundColor="@color/bg_card"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
-    app:strokeColor="@color/border_subtle"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp">
     <LinearLayout
         android:layout_width="match_parent"
@@ -1124,29 +1124,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureBiometric">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🔐"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Biometric Lock"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -1177,29 +1177,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureRoles">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🛡️"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Admin Roles"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -1237,29 +1237,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureActivity">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🕘"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Activity History"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -1290,29 +1290,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureSyncHealth">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🔄"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Sync Health Monitor"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -1350,29 +1350,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureOffline">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="📴"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Offline Cache Status"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -1409,7 +1409,7 @@
     app:cardBackgroundColor="@color/bg_card"
     app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
-    app:strokeColor="@color/border_subtle"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp">
     <LinearLayout
         android:layout_width="match_parent"
@@ -1442,29 +1442,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureBackup">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="💾"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Backup Export"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -1495,29 +1495,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureInventoryRules">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="📋"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Inventory Rules"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -1555,29 +1555,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="6dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureSeo">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🌐"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="SEO &amp; Social"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -1608,29 +1608,29 @@
     android:layout_weight="1"
     android:layout_marginEnd="0dp"
     app:cardBackgroundColor="@color/surface_soft"
-    app:cardCornerRadius="13dp"
-    app:cardElevation="0dp"
-    app:strokeColor="@color/border_subtle"
+    app:cardCornerRadius="17dp"
+    app:cardElevation="1dp"
+    app:strokeColor="#DCE7EF"
     app:strokeWidth="1dp"
                     android:id="@+id/featureChangeHistory">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="112dp"
+        android:minHeight="128dp"
         android:orientation="vertical"
-        android:padding="11dp">
+        android:padding="13dp">
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="🧰"
-            android:textSize="19sp" />
+            android:textSize="22sp" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Change History"
             android:textColor="@color/text_main"
-            android:textSize="12sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
         <TextView
             android:layout_width="match_parent"
@@ -1666,7 +1666,7 @@
         app:cardBackgroundColor="@color/bg_card"
         app:cardCornerRadius="17dp"
         app:cardElevation="1dp"
-        app:strokeColor="@color/border_subtle"
+        app:strokeColor="#DCE7EF"
         app:strokeWidth="1dp">
         <LinearLayout
             android:layout_width="match_parent"
@@ -1699,20 +1699,20 @@
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
                     app:cardBackgroundColor="@color/surface_soft"
-                    app:cardCornerRadius="13dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/border_subtle"
+                    app:cardCornerRadius="17dp"
+                    app:cardElevation="1dp"
+                    app:strokeColor="#DCE7EF"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureDarkMode">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:minHeight="112dp"
+                        android:minHeight="128dp"
                         android:orientation="vertical"
-                        android:padding="11dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌙" android:textSize="19sp" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Dark Mode" android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="অ্যাডমিন অ্যাপের light/dark theme" android:textColor="@color/text_muted" android:textSize="10sp" />
+                        android:padding="13dp">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌙" android:textSize="22sp" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Dark Mode" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="অ্যাডমিন অ্যাপের light/dark theme" android:textColor="@color/text_muted" android:textSize="11sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="লোকাল UI" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -1721,19 +1721,19 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     app:cardBackgroundColor="@color/surface_soft"
-                    app:cardCornerRadius="13dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/border_subtle"
+                    app:cardCornerRadius="17dp"
+                    app:cardElevation="1dp"
+                    app:strokeColor="#DCE7EF"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureDashboard">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:minHeight="112dp"
+                        android:minHeight="128dp"
                         android:orientation="vertical"
-                        android:padding="11dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🧩" android:textSize="19sp" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Custom Dashboard" android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
+                        android:padding="13dp">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🧩" android:textSize="22sp" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Custom Dashboard" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="নিজের প্রয়োজনমতো উইজেট সাজানো" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="লোকাল UI" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
                     </LinearLayout>
@@ -1750,14 +1750,14 @@
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
                     app:cardBackgroundColor="@color/surface_soft"
-                    app:cardCornerRadius="13dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/border_subtle"
+                    app:cardCornerRadius="17dp"
+                    app:cardElevation="1dp"
+                    app:strokeColor="#DCE7EF"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureSupport">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="112dp" android:orientation="vertical" android:padding="11dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎧" android:textSize="19sp" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Customer Support" android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="128dp" android:orientation="vertical" android:padding="13dp">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎧" android:textSize="22sp" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Customer Support" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="যোগাযোগ, FAQ ও সাপোর্ট চ্যানেল" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="সেটআপ প্রয়োজন" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
                     </LinearLayout>
@@ -1767,14 +1767,14 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     app:cardBackgroundColor="@color/surface_soft"
-                    app:cardCornerRadius="13dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/border_subtle"
+                    app:cardCornerRadius="17dp"
+                    app:cardElevation="1dp"
+                    app:strokeColor="#DCE7EF"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureWebsite">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="112dp" android:orientation="vertical" android:padding="11dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌐" android:textSize="19sp" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Website Control Center" android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="128dp" android:orientation="vertical" android:padding="13dp">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌐" android:textSize="22sp" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Website Control Center" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="ওয়েবসাইটের ফিচার ও কনটেন্ট নিয়ন্ত্রণ" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="বিদ্যমান সিস্টেম" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
                     </LinearLayout>
@@ -1790,14 +1790,14 @@
                     android:layout_weight="1"
                     android:layout_marginEnd="6dp"
                     app:cardBackgroundColor="@color/surface_soft"
-                    app:cardCornerRadius="13dp"
-                    app:cardElevation="0dp"
-                    app:strokeColor="@color/border_subtle"
+                    app:cardCornerRadius="17dp"
+                    app:cardElevation="1dp"
+                    app:strokeColor="#DCE7EF"
                     app:strokeWidth="1dp"
                     android:id="@+id/featureNotificationInbox">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="112dp" android:orientation="vertical" android:padding="11dp">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📥" android:textSize="19sp" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Activity Inbox" android:textColor="@color/text_main" android:textSize="12sp" android:textStyle="bold" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="128dp" android:orientation="vertical" android:padding="13dp">
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📥" android:textSize="22sp" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="Activity Inbox" android:textColor="@color/text_main" android:textSize="13sp" android:textStyle="bold" />
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="সব অ্যাডমিন অ্যালার্ট এক জায়গায়" android:textColor="@color/text_muted" android:textSize="10sp" />
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:background="@drawable/bg_order_count_pill" android:paddingStart="7dp" android:paddingEnd="7dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:text="নোটিফিকেশন সেটআপ" android:textColor="@color/palette_navy" android:textSize="9sp" android:textStyle="bold" />
                     </LinearLayout>
