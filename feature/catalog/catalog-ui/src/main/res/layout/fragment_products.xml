@@ -353,7 +353,7 @@
             app:cornerRadius="11dp" />
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnExportCatalog"
+            android:id="@+id/btnOpenCatalogStudio"
             android:layout_width="0dp"
             android:layout_height="40dp"
             android:layout_weight="0.75"
@@ -361,7 +361,7 @@
             android:minHeight="40dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="⇩ Export"
+            android:text="▦ Catalog Studio"
             android:textSize="10sp"
             android:textColor="#FFFFFF"
             app:backgroundTint="#0F766E"
