@@ -191,7 +191,14 @@ class CatalogStudioActivity:AppCompatActivity(){
  }
 
 
- private fun templateAccent(template:String):Int=when(template){\n  "modern_minimal"->0xFF2563EB.toInt()\n  "fashion_collection"->0xFFDB2777.toInt()\n  "wholesale"->0xFF0F766E.toInt()\n  "simple_list"->0xFF64748B.toInt()\n  else->0xFFD4AF63.toInt()\n }\n private suspend fun productBitmap(url:String):Bitmap?=withContext(Dispatchers.IO){
+ private fun templateAccent(template:String):Int=when(template){
+  "modern_minimal"->0xFF2563EB.toInt()
+  "fashion_collection"->0xFFDB2777.toInt()
+  "wholesale"->0xFF0F766E.toInt()
+  "simple_list"->0xFF64748B.toInt()
+  else->0xFFD4AF63.toInt()
+ }
+ private suspend fun productBitmap(url:String):Bitmap?=withContext(Dispatchers.IO){
   if(!url.startsWith("https://"))return@withContext null
   runCatching{URL(url).openConnection().apply{connectTimeout=8000;readTimeout=8000}.getInputStream().use{BitmapFactory.decodeStream(it)}}.getOrNull()
  }
