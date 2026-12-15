@@ -68,6 +68,8 @@ import com.mmbazaar.admin.feature.dashboard.databinding.FragmentDashboardBinding
 import com.mmbazaar.admin.ui.AdminNavigator
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -255,8 +257,40 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    dashboardViewModel.isRefreshing.collect {
-                        binding.swipeRefreshDash.isRefreshing = it
+                    combine(
+                        dashboardViewModel.isRefreshing,
+                        activitySectionViewModel.isLoading,
+                        recentExpensesSectionViewModel.uiState
+                    ) { dashboardLoading, activityLoading, expenseState ->
+                        dashboardLoading || activityLoading || expenseState.isLoading
+                    }.distinctUntilChanged().collect { isRefreshing ->
+                        binding.swipeRefreshDash.isRefreshing = isRefreshing
+                    }
+                }
+                launch {
+                    combine(
+                        dashboardViewModel.ordersState,
+                        dashboardViewModel.productsState,
+                        dashboardViewModel.suppliersState,
+                        dashboardViewModel.usersState,
+                        dashboardViewModel.chatsState,
+                        dashboardViewModel.financeState
+                    ) { orders, products, suppliers, users, chats, finance ->
+                        listOf(
+                            "Orders" to orders.error,
+                            "Products" to products.error,
+                            "Suppliers" to suppliers.error,
+                            "Customers" to users.error,
+                            "Chats" to chats.error,
+                            "Finance" to finance.error
+                        ).mapNotNull { (section, error) -> error?.let { section } }
+                    }.distinctUntilChanged().collect { failedSections ->
+                        if (failedSections.isNotEmpty()) {
+                            navigator?.showMessage(
+                                "ড্যাশবোর্ডের এই তথ্যগুলো লোড হয়নি: ${failedSections.joinToString()}। আবার Refresh করুন।",
+                                true
+                            )
+                        }
                     }
                 }
                 launch {
