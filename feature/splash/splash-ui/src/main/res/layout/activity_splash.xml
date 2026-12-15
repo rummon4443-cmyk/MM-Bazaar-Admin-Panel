@@ -61,6 +61,15 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="@drawable/bg_glass_card">
+
+            <ImageView
+                android:id="@+id/ivSplashLogo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="MM Bazaar logo"
+                android:padding="18dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_logo_placeholder" />
         </FrameLayout>
     </androidx.cardview.widget.CardView>
 
