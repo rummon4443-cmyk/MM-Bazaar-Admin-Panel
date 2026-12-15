@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.PopupMenu
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.app.AlertDialog
 import android.widget.ScrollView
@@ -81,7 +82,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
             binding.btnCategoryAiAudit.visibility = View.GONE
             binding.etProdSearch.hint = "নিজস্ব পণ্যে খুঁজুন..."
             binding.btnAddProduct.text = "+ নতুন নিজস্ব পণ্য"
-            binding.btnExportCatalog.text = "🖼️ নিজস্ব ক্যাটালগ"
+            binding.btnOpenCatalogStudio.text = "ক্যাটালগ স্টুডিও"
             catalogViewModel.productFilter.value = ProductFilter.OWN
         } else {
             binding.btnBackProducts.visibility = View.GONE
@@ -196,11 +197,14 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                 .show()
         }
 
-        binding.btnExportCatalog.setOnClickListener {
-            AdminUtils.shareCatalogImages(
-                requireContext(),
-                catalogViewModel.filteredProducts.value
-            )
+        binding.btnOpenCatalogStudio.setOnClickListener {
+            runCatching {
+                requireContext().startActivity(
+                    Intent().setClassName(requireContext(), "com.mmbazaar.admin.catalogstudio.CatalogStudioActivity")
+                )
+            }.onFailure {
+                AdminToast.show(binding.root, "Catalog Studio চালু করা যায়নি: ${it.message}", true)
+            }
         }
 
         binding.etProdSearch.setText(
