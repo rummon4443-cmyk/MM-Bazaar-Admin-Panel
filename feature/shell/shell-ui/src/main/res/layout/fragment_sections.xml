@@ -17,7 +17,7 @@
         app:cardBackgroundColor="@color/palette_navy"
         app:cardCornerRadius="22dp"
         app:cardElevation="3dp"
-        app:strokeColor="#335FFFFFF"
+        app:strokeColor="#33FFFFFF"
         app:strokeWidth="1dp">
         <LinearLayout
             android:layout_width="match_parent"
