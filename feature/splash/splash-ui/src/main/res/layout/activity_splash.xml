@@ -71,7 +71,7 @@
                 android:contentDescription="MM Bazaar original logo"
                 android:padding="2dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_mm_logo" />
+                android:src="@drawable/ic_mm_bazaar_logo" />
         </FrameLayout>
     </androidx.cardview.widget.CardView>
 
