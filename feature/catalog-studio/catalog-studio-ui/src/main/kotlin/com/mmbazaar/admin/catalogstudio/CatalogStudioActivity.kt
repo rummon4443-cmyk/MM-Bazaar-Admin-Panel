@@ -38,7 +38,7 @@ class CatalogStudioActivity:AppCompatActivity(){
  private lateinit var root:LinearLayout
  private lateinit var list:LinearLayout
  private var data:List<StudioCatalog> = emptyList()
- private val navy=0xFF102A56.toInt()
+ private val navy=0xFF102A56.toInt()\n private val storefrontBase="https://mm-bazaar-catalog.pages.dev"
  override fun onCreate(savedInstanceState:Bundle?){
   super.onCreate(savedInstanceState)
   repo=CatalogStudioRepository((application as SupabaseClientProvider).supabaseClient)
@@ -55,6 +55,11 @@ class CatalogStudioActivity:AppCompatActivity(){
   body.addView(MaterialButton(this).apply{text="+ নতুন ক্যাটালগ";setBackgroundColor(navy);setTextColor(-1);setOnClickListener{wizard()}},margin(0,0,0,14))
   body.addView(TextView(this).apply{text="সংরক্ষিত ক্যাটালগ";textSize=18f;typeface=Typeface.DEFAULT_BOLD;setTextColor(navy)},margin(0,0,0,8))
   list=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL};body.addView(list);setContentView(root);refresh()
+ }
+ private fun shareCatalogLink(c:StudioCatalog){
+  val url="$storefrontBase/${Uri.encode(c.slug)}"
+  val intent=Intent(Intent.ACTION_SEND).apply{type="text/plain";putExtra(Intent.EXTRA_SUBJECT,c.title);putExtra(Intent.EXTRA_TEXT,c.title+"\\n"+url)}
+  startActivity(Intent.createChooser(intent,"ক্যাটালগ লিংক শেয়ার করুন"))
  }
  private fun refresh(){lifecycleScope.launch{runCatching{repo.catalogs()}.onSuccess{data=it;render()}.onFailure{toast("ক্যাটালগ লোড হয়নি: ${it.message}",true)}}}
  private fun render(){
@@ -77,7 +82,7 @@ class CatalogStudioActivity:AppCompatActivity(){
    if(c.mode=="business")row2.addView(action("Items"){editBusinessItems(c)},weight())
    row2.addView(action("Duplicate"){lifecycleScope.launch{runCatching{repo.duplicate(c)}.onSuccess{refresh()}.onFailure{toast(it.message?:"Copy failed",true)}}},weight())
    row2.addView(action("Delete"){AlertDialog.Builder(this@CatalogStudioActivity).setTitle("ক্যাটালগ মুছবেন?").setMessage(c.title).setNegativeButton("বাতিল",null).setPositiveButton("মুছুন"){_,_->lifecycleScope.launch{runCatching{repo.delete(c.id)}.onSuccess{refresh()}.onFailure{toast(it.message?:"Delete failed",true)}}}.show()},weight())
-   if(c.status=="published"&&c.slug.isNotBlank())row2.addView(TextView(this).apply{text="Slug: ${c.slug}";textSize=10f;setTextColor(0xFF168253.toInt());gravity=Gravity.CENTER_VERTICAL},LinearLayout.LayoutParams(0,-2,1f))
+   if(c.mode=="marketing"&&c.status=="published"&&c.slug.isNotBlank())row2.addView(action("Share Link"){shareCatalogLink(c)},weight())
    box.addView(row2);card.addView(box);list.addView(card,margin(0,0,0,12))
   }
  }
