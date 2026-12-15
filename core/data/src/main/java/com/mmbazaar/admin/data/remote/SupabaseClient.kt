@@ -214,16 +214,18 @@ class SupabaseClient(context: Context) {
     }
 
     suspend fun signOut() = withContext(Dispatchers.IO) {
-        disconnectRealtime()
-        val tok = accessToken
-        if (!tok.isNullOrBlank()) {
-            runCatching {
-                http.newCall(Request.Builder().url("$SUPABASE_URL/auth/v1/logout")
-                    .addHeader("apikey", SUPABASE_KEY).addHeader("Authorization", "Bearer $tok")
-                    .post("".toRequestBody(jsonMedia)).build()).execute().close()
+        refreshMutex.withLock {
+            disconnectRealtime()
+            val tok = accessToken
+            if (!tok.isNullOrBlank()) {
+                runCatching {
+                    http.newCall(Request.Builder().url("$SUPABASE_URL/auth/v1/logout")
+                        .addHeader("apikey", SUPABASE_KEY).addHeader("Authorization", "Bearer $tok")
+                        .post("".toRequestBody(jsonMedia)).build()).execute().close()
+                }
             }
+            sessionStore.clear()
         }
-        sessionStore.clear()
     }
 
     private suspend fun ensureValidToken(): String = refreshMutex.withLock {
