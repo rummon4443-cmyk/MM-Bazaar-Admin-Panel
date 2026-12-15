@@ -25,7 +25,7 @@ class SupabaseFinanceRepository(
         require(offset >= 0) { "offset must not be negative" }
         require(limit in 1..100) { "limit must be between 1 and 100" }
         val raw = client.get(
-            "expenses?select=*&order=created_at.desc",
+            "expenses?select=*&order=created_at.desc,id.desc",
             "$offset-${offset + limit - 1}"
         )
         return json.decodeFromString(raw)
@@ -37,7 +37,7 @@ class SupabaseFinanceRepository(
         var offset = 0
         while (true) {
             val raw = client.get(
-                "expenses?select=*&order=created_at.desc",
+                "expenses?select=*&order=created_at.desc,id.desc",
                 "$offset-${offset + pageSize - 1}"
             )
             val page = json.decodeFromString<List<Expense>>(raw)
