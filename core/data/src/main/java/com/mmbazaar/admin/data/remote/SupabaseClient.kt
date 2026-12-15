@@ -359,8 +359,9 @@ class SupabaseClient(context: Context) {
         }
     }
 
-    fun connectRealtime(scope: CoroutineScope, onTableEvent: (String) -> Unit) {
+    suspend fun connectRealtime(scope: CoroutineScope, onTableEvent: (String) -> Unit) {
         disconnectRealtime()
+        val sessionToken = ensureValidToken()
         val wsUrl = SUPABASE_URL.replace("https://", "wss://") + "/realtime/v1/websocket?apikey=$SUPABASE_KEY&vsn=1.0.0"
         val req = Request.Builder().url(wsUrl).build()
         webSocket = http.newWebSocket(req, object : WebSocketListener() {
@@ -374,7 +375,7 @@ class SupabaseClient(context: Context) {
                                 add(buildJsonObject { put("event", "*"); put("schema", "public") })
                             })
                         })
-                        accessToken?.let { put("access_token", it) }
+                        put("access_token", sessionToken)
                     })
                     put("ref", "1")
                 }.toString()
@@ -382,8 +383,25 @@ class SupabaseClient(context: Context) {
                 heartbeatJob?.cancel()
                 heartbeatJob = scope.launch(Dispatchers.IO) {
                     var ref = 2
+                    var lastToken = sessionToken
                     while (isActive) {
                         delay(25_000)
+                        val latestToken = runCatching { ensureValidToken() }.getOrElse {
+                            ws.close(4001, "authentication expired")
+                            return@launch
+                        }
+                        if (latestToken != lastToken) {
+                            ws.send(
+                                buildJsonObject {
+                                    put("topic", "realtime:public")
+                                    put("event", "access_token")
+                                    put("payload", buildJsonObject { put("access_token", latestToken) })
+                                    put("ref", ref.toString())
+                                }.toString()
+                            )
+                            lastToken = latestToken
+                            ref++
+                        }
                         ws.send("""{"topic":"phoenix","event":"heartbeat","payload":{},"ref":"${ref++}"}""")
                     }
                 }
