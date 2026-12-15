@@ -27,6 +27,9 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import java.io.ByteArrayOutputStream
@@ -43,11 +46,27 @@ class CatalogViewModel(app: Application) : AndroidViewModel(app) {
         (app as? CatalogRepositoryProvider)?.catalogRepository
             ?: error("Application must provide CatalogRepository")
 
-    private val _products = MutableStateFlow(repository.readCachedProducts())
+    private val _products = MutableStateFlow<List<Product>>(emptyList())
     val products: StateFlow<List<Product>> = _products.asStateFlow()
-
-    private val _categories = MutableStateFlow(repository.readCachedCategories())
+    private val _categories = MutableStateFlow<List<Category>>(emptyList())
     val categories: StateFlow<List<Category>> = _categories.asStateFlow()
+    private val refreshMutex = Mutex()
+    private val hasLoadedProducts = AtomicBoolean(false)
+    private val hasLoadedCategories = AtomicBoolean(false)
+
+    init {
+        viewModelScope.launch {
+            val cached = withContext(Dispatchers.IO) {
+                repository.readCachedProducts() to repository.readCachedCategories()
+            }
+            if (!hasLoadedProducts.get() && _products.value.isEmpty() && cached.first.isNotEmpty()) {
+                _products.value = cached.first
+            }
+            if (!hasLoadedCategories.get() && _categories.value.isEmpty() && cached.second.isNotEmpty()) {
+                _categories.value = cached.second
+            }
+        }
+    }
 
     private val _suppliers = MutableStateFlow<List<Supplier>>(emptyList())
     val suppliers: StateFlow<List<Supplier>> = _suppliers.asStateFlow()
@@ -79,19 +98,19 @@ class CatalogViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun refreshCatalogData() = viewModelScope.launch {
-        val productsRequest = async { safeFetch { repository.fetchProducts() } }
-        val categoriesRequest = async { safeFetch { repository.fetchCategories() } }
+        val productsRequest = async { safeFetch { refreshMutex.withLock { repository.fetchProducts().also { hasLoadedProducts.set(true) } } } }
+        val categoriesRequest = async { safeFetch { refreshMutex.withLock { repository.fetchCategories().also { hasLoadedCategories.set(true) } } } }
         val suppliersRequest = async { safeFetch { repository.fetchSuppliers() } }
-        productsRequest.await().onSuccess { _products.value = it }
-        categoriesRequest.await().onSuccess { _categories.value = it }
-        suppliersRequest.await().onSuccess { _suppliers.value = it }
+        productsRequest.await().onSuccess { _products.value = it }.onFailure { showMsg("প্রোডাক্ট লোড হয়নি: " + (it.message ?: "অজানা সমস্যা"), true) }
+        categoriesRequest.await().onSuccess { _categories.value = it }.onFailure { showMsg("ক্যাটাগরি লোড হয়নি: " + (it.message ?: "অজানা সমস্যা"), true) }
+        suppliersRequest.await().onSuccess { _suppliers.value = it }.onFailure { showMsg("সাপ্লায়ার লোড হয়নি: " + (it.message ?: "অজানা সমস্যা"), true) }
     }
 
     fun refreshCatalogTable(table: String) = viewModelScope.launch {
         when (table) {
-            "products" -> safeFetch { repository.fetchProducts() }.onSuccess { _products.value = it }
-            "categories" -> safeFetch { repository.fetchCategories() }.onSuccess { _categories.value = it }
-            "suppliers" -> safeFetch { repository.fetchSuppliers() }.onSuccess { _suppliers.value = it }
+            "products" -> safeFetch { refreshMutex.withLock { repository.fetchProducts().also { hasLoadedProducts.set(true) } } }.onSuccess { _products.value = it }.onFailure { showMsg("প্রোডাক্ট রিফ্রেশ ব্যর্থ: " + (it.message ?: "অজানা সমস্যা"), true) }
+            "categories" -> safeFetch { refreshMutex.withLock { repository.fetchCategories().also { hasLoadedCategories.set(true) } } }.onSuccess { _categories.value = it }.onFailure { showMsg("ক্যাটাগরি রিফ্রেশ ব্যর্থ: " + (it.message ?: "অজানা সমস্যা"), true) }
+            "suppliers" -> safeFetch { repository.fetchSuppliers() }.onSuccess { _suppliers.value = it }.onFailure { showMsg("সাপ্লায়ার রিফ্রেশ ব্যর্থ: " + (it.message ?: "অজানা সমস্যা"), true) }
         }
     }
 
