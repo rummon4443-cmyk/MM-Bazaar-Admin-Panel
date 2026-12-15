@@ -295,12 +295,6 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                         sections.statUsers.tvStatValue.text = s.totalCustomers.toString()
                         sections.statBlocked.tvStatValue.text = s.blockedCustomers.toString()
 
-                        val todayOrders = dashboardViewModel.orders.value.filter {
-                            it.created_at.startsWith(AdminUtils.todayLocalDate())
-                        }
-                        val processing = todayOrders.count {
-                            it.status !in listOf("delivered", "completed", "cancelled", "refunded")
-                        }
                         updateSmartAlerts()
                         updateBusinessInsight()
                         updateExecutiveOverview()
