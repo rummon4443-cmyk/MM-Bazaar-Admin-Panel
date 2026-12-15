@@ -56,11 +56,12 @@ class SplashActivity : AppCompatActivity() {
         // Animation শুরু
         playAnimations()
 
-        // ২.৫ সেকেন্ড পর LoginActivity-তে যাওয়া
+        // অপ্রয়োজনীয় অপেক্ষা বাদ: সর্বোচ্চ ৫০০ms-এর মধ্যে Login screen
         handler.postDelayed({
             startActivity(Intent().setClassName(packageName, "com.mmbazaar.admin.ui.LoginActivity"))
+            overridePendingTransition(0, 0)
             finish()
-        }, 2500)
+        }, 500)
     }
 
     private fun playAnimations() {
@@ -95,7 +96,7 @@ class SplashActivity : AppCompatActivity() {
             // Fade In
             binding.glassCard.animate()
                 .alpha(1f)
-                .setDuration(500)
+                .setDuration(220)
                 .start()
 
             // Spring Scale X
@@ -130,7 +131,7 @@ class SplashActivity : AppCompatActivity() {
             runningSpringAnimations.add(springY)
             springY.start()
 
-        }, 300)
+        }, 40)
 
         // ২. App Name Animation
         handler.postDelayed({
@@ -142,10 +143,10 @@ class SplashActivity : AppCompatActivity() {
             binding.tvAppName.animate()
                 .alpha(1f)
                 .translationY(0f)
-                .setDuration(800)
+                .setDuration(220)
                 .start()
 
-        }, 600)
+        }, 100)
 
         // ৩. Admin Panel Animation
         handler.postDelayed({
@@ -160,7 +161,7 @@ class SplashActivity : AppCompatActivity() {
                 .setDuration(800)
                 .start()
 
-        }, 900)
+        }, 150)
 
         // ৪. Tagline Animation
         handler.postDelayed({
@@ -173,7 +174,7 @@ class SplashActivity : AppCompatActivity() {
                 .setDuration(800)
                 .start()
 
-        }, 1200)
+        }, 200)
 
         // ৫. Progress Bar এবং Version Animation
         handler.postDelayed({
@@ -188,7 +189,7 @@ class SplashActivity : AppCompatActivity() {
                 .setDuration(800)
                 .start()
 
-        }, 1500)
+        }, 250)
     }
 
     // বাবলগুলোর Smooth Animation
