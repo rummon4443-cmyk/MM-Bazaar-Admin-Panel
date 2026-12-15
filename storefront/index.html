@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="MM Bazaar থেকে পণ্যের ক্যাটালগ দেখুন।">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MM Bazaar Catalog">
+  <meta property="og:description" content="পণ্যের ক্যাটালগ দেখুন">
+  <meta property="og:image" content="/og-cover.svg">
+  <title>MM Bazaar Catalog</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="MM Bazaar home">
+      <span class="brand-mark">MM</span><span>MM BAZAAR</span>
+    </a>
+    <span class="topbar-note">PRODUCT CATALOG</span>
+  </header>
+  <main id="app" class="page-shell" aria-live="polite">
+    <section class="state-card loading-card">
+      <span class="loader" aria-hidden="true"></span>
+      <p>ক্যাটালগ লোড হচ্ছে...</p>
+    </section>
+  </main>
+  <footer class="footer">
+    <span>© <span id="year"></span> MM Bazaar</span>
+    <span>Catalog powered by MM Bazaar</span>
+  </footer>
+</body>
+</html>
