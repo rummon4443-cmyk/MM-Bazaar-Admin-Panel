@@ -33,7 +33,9 @@
     </style>
     <style name="Theme.MMBazaar.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/palette_navy</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_logo_placeholder</item>
+        <!-- Android 12+ requires a system splash window. Keep it visually quiet so the designed SplashActivity is the only branded splash. -->
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_system_icon</item>
+        <item name="windowSplashScreenAnimationDuration">0</item>
         <item name="postSplashScreenTheme">@style/Theme.MMBazaarAdmin</item>
     </style>
     <style name="ThemeOverlay.MMBazaar.Header" parent="ThemeOverlay.Material3">
