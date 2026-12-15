@@ -119,9 +119,7 @@
                 android:text="সব"
                 android:textAllCaps="false"
                 android:textSize="11sp"
-                app:cornerRadius="19dp"
-                app:insetTop="0dp"
-                app:insetBottom="0dp" />
+                app:cornerRadius="19dp" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFilterCatalog"
                 style="@style/Widget.Material3.Button.OutlinedButton"
@@ -132,9 +130,7 @@
                 android:text="ক্যাটালগ"
                 android:textAllCaps="false"
                 android:textSize="11sp"
-                app:cornerRadius="19dp"
-                app:insetTop="0dp"
-                app:insetBottom="0dp" />
+                app:cornerRadius="19dp" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFilterMarketing"
                 style="@style/Widget.Material3.Button.OutlinedButton"
@@ -145,9 +141,7 @@
                 android:text="মার্কেটিং"
                 android:textAllCaps="false"
                 android:textSize="11sp"
-                app:cornerRadius="19dp"
-                app:insetTop="0dp"
-                app:insetBottom="0dp" />
+                app:cornerRadius="19dp" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFilterCustomers"
                 style="@style/Widget.Material3.Button.OutlinedButton"
@@ -158,9 +152,7 @@
                 android:text="কাস্টমার"
                 android:textAllCaps="false"
                 android:textSize="11sp"
-                app:cornerRadius="19dp"
-                app:insetTop="0dp"
-                app:insetBottom="0dp" />
+                app:cornerRadius="19dp" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFilterOperations"
                 style="@style/Widget.Material3.Button.OutlinedButton"
@@ -171,9 +163,7 @@
                 android:text="অপারেশন"
                 android:textAllCaps="false"
                 android:textSize="11sp"
-                app:cornerRadius="19dp"
-                app:insetTop="0dp"
-                app:insetBottom="0dp" />
+                app:cornerRadius="19dp" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFilterAdmin"
                 style="@style/Widget.Material3.Button.OutlinedButton"
@@ -183,9 +173,7 @@
                 android:text="অ্যাডমিন"
                 android:textAllCaps="false"
                 android:textSize="11sp"
-                app:cornerRadius="19dp"
-                app:insetTop="0dp"
-                app:insetBottom="0dp" />
+                app:cornerRadius="19dp" />
         </LinearLayout>
     </HorizontalScrollView>
 
