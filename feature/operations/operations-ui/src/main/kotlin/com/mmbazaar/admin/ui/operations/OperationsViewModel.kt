@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** Staff and activity-history state, queries and commands owned by Operations. */
 class OperationsViewModel(app: Application) : AndroidViewModel(app) {
@@ -36,6 +38,8 @@ class OperationsViewModel(app: Application) : AndroidViewModel(app) {
 
     private var staffLoaded = false
     private var activityLogsLoaded = false
+    private val staffRefreshMutex = Mutex()
+    private val activityRefreshMutex = Mutex()
 
     private val _toastEvent = MutableSharedFlow<Pair<String, Boolean>>(extraBufferCapacity = 1)
     val toastEvent = _toastEvent.asSharedFlow()
@@ -46,7 +50,9 @@ class OperationsViewModel(app: Application) : AndroidViewModel(app) {
                 .filter { it == "staff" }
                 .collectLatest {
                     delay(200)
-                    runCatching { refreshStaff() }
+                    runCatching { refreshStaff() }.onFailure { error ->
+                        _toastEvent.emit(("স্টাফ তথ্য রিফ্রেশ ব্যর্থ: " + (error.message ?: "অজানা সমস্যা")) to true)
+                    }
                 }
         }
         viewModelScope.launch {
@@ -54,7 +60,9 @@ class OperationsViewModel(app: Application) : AndroidViewModel(app) {
                 .filter { it == "activity_logs" }
                 .collectLatest {
                     delay(200)
-                    runCatching { refreshActivityLogs() }
+                    runCatching { refreshActivityLogs() }.onFailure { error ->
+                        _toastEvent.emit(("Activity log রিফ্রেশ ব্যর্থ: " + (error.message ?: "অজানা সমস্যা")) to true)
+                    }
                 }
         }
     }
@@ -63,7 +71,7 @@ class OperationsViewModel(app: Application) : AndroidViewModel(app) {
         if (!staffLoaded) refreshStaff()
     }
 
-    suspend fun refreshStaff() {
+    suspend fun refreshStaff() = staffRefreshMutex.withLock {
         _staff.value = repository.fetchStaff()
         staffLoaded = true
     }
@@ -72,7 +80,7 @@ class OperationsViewModel(app: Application) : AndroidViewModel(app) {
         if (!activityLogsLoaded) refreshActivityLogs()
     }
 
-    suspend fun refreshActivityLogs() {
+    suspend fun refreshActivityLogs() = activityRefreshMutex.withLock {
         _activityLogs.value = repository.fetchLogs()
         activityLogsLoaded = true
     }
