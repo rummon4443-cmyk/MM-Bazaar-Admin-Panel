@@ -33,7 +33,7 @@
     </style>
     <style name="Theme.MMBazaar.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/palette_navy</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_mm_logo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_logo_placeholder</item>
         <item name="postSplashScreenTheme">@style/Theme.MMBazaarAdmin</item>
     </style>
     <style name="ThemeOverlay.MMBazaar.Header" parent="ThemeOverlay.Material3">
