@@ -137,20 +137,16 @@ class CatalogStudioActivity:AppCompatActivity(){
   }
   val spinner=Spinner(this).apply{adapter=ArrayAdapter(this@CatalogStudioActivity,android.R.layout.simple_spinner_dropdown_item,listOf("Premium Gold","Modern Minimal","Fashion Collection","Wholesale","Simple List"))}
   form.addView(name);form.addView(desc);form.addView(TextView(this).apply{text="ক্যাটালগের ধরন";setTextColor(navy)});form.addView(modes);form.addView(TextView(this).apply{text="ডিজাইন টেমপ্লেট";setTextColor(navy)});form.addView(spinner)
-  val dialog=AlertDialog.Builder(this).setTitle("নতুন ক্যাটালগ").setView(form).setNegativeButton("বাতিল",null).setPositiveButton("পণ্য বাছাই",null).create()
-  dialog.setOnShowListener{dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener{
-   val title=name.text.toString().trim();if(title.isBlank()){name.error="নাম লিখুন";return@setOnClickListener}
+  pageDialog("নতুন ক্যাটালগ",form,"পণ্য বাছাই",{
+   val title=name.text.toString().trim();if(title.isBlank()){name.error="নাম লিখুন";return@pageDialog}
    val mode=if(modes.findViewById<RadioButton>(modes.checkedRadioButtonId)?.tag=="business")"business" else "marketing"
    val template=listOf("premium_gold","modern_minimal","fashion_collection","wholesale","simple_list")[spinner.selectedItemPosition]
-   val description=desc.text.toString();dialog.dismiss()
-   lifecycleScope.launch{
-    showLoading("প্রথম ১০০টি পণ্য লোড হচ্ছে…")
-    runCatching{repo.products(offset=0,limit=100)}
-     .onSuccess{products->if(products.isEmpty())toast("কোনো সক্রিয় পণ্য নেই",true)else choose(title,description,mode,template,products)}
-     .onFailure{toast("পণ্য লোড হয়নি: ${it.message}",true)}
-    hideLoading()
+   val description=desc.text.toString()
+   runTask("প্রথম ১০০টি পণ্য লোড হচ্ছে…","পণ্য লোড হয়নি"){
+    val products=repo.products(offset=0,limit=100)
+    if(products.isEmpty())toast("কোনো সক্রিয় পণ্য নেই",true)else choose(title,description,mode,template,products)
    }
-  }};dialog.show()
+  })
  }
  private fun choose(title:String,desc:String,mode:String,template:String,firstPage:List<StudioProduct>){
   val selected=linkedMapOf<String,StudioProduct>()
