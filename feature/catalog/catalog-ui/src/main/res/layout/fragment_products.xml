@@ -22,8 +22,8 @@
             android:contentDescription="MM Bazaar brand logo"
             android:padding="2dp"
             android:scaleType="fitCenter"
-            android:src="@com.mmbazaar.admin.presentation:drawable/ic_mm_logo"
-            android:background="@com.mmbazaar.admin.presentation:drawable/bg_header_logo" />
+            android:src="@drawable/ic_mm_logo"
+            android:background="@drawable/bg_header_logo" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -88,7 +88,7 @@
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:layout_gravity="top|end"
-                android:background="@com.mmbazaar.admin.presentation:drawable/bg_unread_badge"
+                android:background="@drawable/bg_unread_badge"
                 android:gravity="center"
                 android:text="0"
                 android:textColor="#FFFFFF"
