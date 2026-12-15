@@ -31,11 +31,11 @@ class SupabaseAuthRepository(
             client.get("users?select=*&id=eq.$uid")
         )
         val user = users.firstOrNull()
-        if (user != null && user.role == "admin") {
-            if (user.is_blocked) {
-                client.signOut()
-                throw Exception("এই অ্যাকাউন্টটি ব্লক করা হয়েছে")
-            }
+        if (user?.is_blocked == true) {
+            client.signOut()
+            throw Exception("এই অ্যাকাউন্টটি ব্লক করা হয়েছে")
+        }
+        if (user?.role == "admin") {
             return@runCatching user.name.ifBlank { "Super Admin" } to AdminRole.ADMIN
         }
 
