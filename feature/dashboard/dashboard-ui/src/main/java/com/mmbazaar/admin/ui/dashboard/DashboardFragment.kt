@@ -269,21 +269,19 @@ class DashboardFragment : Fragment(DashboardR.layout.fragment_dashboard) {
                 }
                 launch {
                     combine(
-                        dashboardViewModel.ordersState,
-                        dashboardViewModel.productsState,
-                        dashboardViewModel.suppliersState,
-                        dashboardViewModel.usersState,
-                        dashboardViewModel.chatsState,
-                        dashboardViewModel.financeState
-                    ) { orders, products, suppliers, users, chats, finance ->
                         listOf(
-                            "Orders" to orders.error,
-                            "Products" to products.error,
-                            "Suppliers" to suppliers.error,
-                            "Customers" to users.error,
-                            "Chats" to chats.error,
-                            "Finance" to finance.error
-                        ).mapNotNull { (section, error) -> error?.let { section } }
+                            dashboardViewModel.ordersState,
+                            dashboardViewModel.productsState,
+                            dashboardViewModel.suppliersState,
+                            dashboardViewModel.usersState,
+                            dashboardViewModel.chatsState,
+                            dashboardViewModel.financeState
+                        )
+                    ) { states ->
+                        val sectionNames = listOf("Orders", "Products", "Suppliers", "Customers", "Chats", "Finance")
+                        states.mapIndexedNotNull { index, state ->
+                            if (state.error != null) sectionNames[index] else null
+                        }
                     }.distinctUntilChanged().collect { failedSections ->
                         if (failedSections.isNotEmpty()) {
                             navigator?.showMessage(
