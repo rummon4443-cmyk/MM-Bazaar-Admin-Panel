@@ -4,6 +4,7 @@ import android.app.Application
 import android.util.Log
 import com.google.android.material.color.DynamicColors
 import com.mmbazaar.admin.data.remote.SupabaseClient
+import com.mmbazaar.admin.data.remote.SupabaseClientProvider
 import com.mmbazaar.admin.data.remote.RealtimeTableEvents
 import com.mmbazaar.admin.data.dashboard.FeatureDashboardRepository
 import com.mmbazaar.admin.domain.dashboard.DashboardRepository
