@@ -35,6 +35,10 @@ class SupabaseInventoryRepository(
         invoiceRef: String,
         note: String
     ) {
+        require(productId.isNotBlank()) { "পণ্য নির্বাচন করুন" }
+        require(quantity > 0) { "ক্রয়ের পরিমাণ শূন্যের বেশি হতে হবে" }
+        require(unitCost.isFinite() && unitCost > 0.0) { "একক ক্রয়মূল্য সঠিক নয়" }
+        require(vendorName.isNotBlank()) { "সরবরাহকারীর নাম লিখুন" }
         client.rpc(
             "admin_record_own_product_purchase",
             buildJsonObject {
@@ -53,6 +57,9 @@ class SupabaseInventoryRepository(
         quantityDelta: Int,
         reason: String
     ) {
+        require(productId.isNotBlank()) { "পণ্য নির্বাচন করুন" }
+        require(quantityDelta != 0) { "স্টক পরিবর্তনের পরিমাণ শূন্য হতে পারবে না" }
+        require(reason.isNotBlank()) { "স্টক পরিবর্তনের কারণ লিখুন" }
         client.rpc(
             "admin_adjust_own_product_stock",
             buildJsonObject {
