@@ -20,13 +20,22 @@ class SupabaseAuthRepository(
         email: String?,
         pass: String?
     ): Result<Pair<String, AdminRole>> = runCatching {
-        if (!email.isNullOrBlank() && !pass.isNullOrBlank()) client.signIn(email, pass)
+        if (email.isNullOrBlank() != pass.isNullOrBlank()) {
+            throw Exception("ইমেইল ও পাসওয়ার্ড দুটোই দিতে হবে")
+        }
+        if (!email.isNullOrBlank() && !pass.isNullOrBlank()) {
+            client.signIn(email, pass)
+        }
         val uid = client.currentUserId ?: throw Exception("সেশন নেই")
         val users = json.decodeFromString<List<AppUser>>(
             client.get("users?select=*&id=eq.$uid")
         )
         val user = users.firstOrNull()
         if (user != null && user.role == "admin") {
+            if (user.is_blocked) {
+                client.signOut()
+                throw Exception("এই অ্যাকাউন্টটি ব্লক করা হয়েছে")
+            }
             return@runCatching user.name.ifBlank { "Super Admin" } to AdminRole.ADMIN
         }
 
@@ -39,7 +48,16 @@ class SupabaseAuthRepository(
                 client.signOut()
                 throw Exception("আপনার স্টাফ অ্যাকাউন্ট ব্লক করা হয়েছে")
             }
-            return@runCatching staff.name.ifBlank { "Staff" } to AdminRole.from(staff.role)
+            val verifiedRole = when (staff.role.trim().lowercase()) {
+                "manager" -> AdminRole.MANAGER
+                "order_manager" -> AdminRole.ORDER_MANAGER
+                "product_manager" -> AdminRole.PRODUCT_MANAGER
+                else -> {
+                    client.signOut()
+                    throw Exception("আপনার স্টাফ রোলটি বৈধ নয়")
+                }
+            }
+            return@runCatching staff.name.ifBlank { "Staff" } to verifiedRole
         }
 
         client.signOut()
