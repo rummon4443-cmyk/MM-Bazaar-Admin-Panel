@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 /** Shell-only admin identity, role authorization and user feedback state. */
 class AdminSessionViewModel : ViewModel() {
     val adminName = MutableStateFlow("Admin")
-    val adminRole = MutableStateFlow(AdminRole.ADMIN)
+    val adminRole = MutableStateFlow(AdminRole.MANAGER)
     val toastEvent = MutableSharedFlow<Pair<String, Boolean>>(extraBufferCapacity = 8)
 
     fun isSectionAllowed(key: String) = AdminAccessPolicy.isAllowed(adminRole.value, key)
