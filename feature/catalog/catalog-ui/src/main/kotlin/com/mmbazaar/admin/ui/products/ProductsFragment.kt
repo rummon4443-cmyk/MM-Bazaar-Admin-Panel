@@ -374,7 +374,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
         binding.tvProductNotificationBadge.apply {
             visibility = if (total > 0) View.VISIBLE else View.GONE
             text = if (total > 99) "99+" else total.toString()
-            contentDescription = "$totalটি প্রোডাক্ট নোটিফিকেশন"
+            contentDescription = "${total}টি প্রোডাক্ট নোটিফিকেশন"
         }
     }
 
@@ -392,7 +392,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
             val actions = mutableListOf<() -> Unit>()
 
             if (lowStockCount > 0) {
-                labels += "কম স্টক: $lowStockCountটি পণ্য"
+                labels += "কম স্টক: ${lowStockCount}টি পণ্য"
                 actions += {
                     binding.chipLowStock.isChecked = true
                     binding.scrollProductsContent.post {
@@ -403,7 +403,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                 }
             }
             if (outStockCount > 0) {
-                labels += "স্টক শেষ: $outStockCountটি পণ্য"
+                labels += "স্টক শেষ: ${outStockCount}টি পণ্য"
                 actions += {
                     binding.chipOut.isChecked = true
                     binding.scrollProductsContent.post {
@@ -414,7 +414,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                 }
             }
             if (pendingCategoryReviewCount > 0) {
-                labels += "ক্যাটাগরি রিভিউ: $pendingCategoryReviewCountটি পণ্য"
+                labels += "ক্যাটাগরি রিভিউ: ${pendingCategoryReviewCount}টি পণ্য"
                 actions += { showCategoryReviewQueue() }
             }
 
