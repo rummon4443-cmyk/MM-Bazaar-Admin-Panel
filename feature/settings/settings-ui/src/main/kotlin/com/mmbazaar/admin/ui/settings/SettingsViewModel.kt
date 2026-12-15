@@ -60,7 +60,9 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
                 _controlCenterData.value = cached.toUiData().copy(settings = _settings.value)
             }
         }
-    }\n\n    fun showMessage(message: String, isError: Boolean = false) {
+    }
+
+    fun showMessage(message: String, isError: Boolean = false) {
         _messages.tryEmit(SettingsUiMessage(message, isError))
     }
 
@@ -93,6 +95,7 @@ class SettingsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun refreshControlCenter() {
+        controlCenterRefreshStarted.set(true)
         viewModelScope.launch {
             _controlCenterData.value = _controlCenterData.value.copy(isRefreshing = true)
             try {
