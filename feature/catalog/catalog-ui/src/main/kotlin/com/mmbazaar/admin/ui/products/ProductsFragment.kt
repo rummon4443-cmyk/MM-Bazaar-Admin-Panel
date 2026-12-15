@@ -565,11 +565,12 @@ class ProductAdapter(
             tvProductStatus.text = status.first
             tvProductStatus.setBackgroundColor(status.second)
             tvProductStatus.setTextColor(status.third)
-            if (item.old_price != null && item.old_price > item.price && item.old_price > 0) {
+            val oldPrice = item.old_price
+            if (oldPrice != null && oldPrice > item.price && oldPrice > 0) {
                 tvProdOldPrice.visibility = View.VISIBLE
-                tvProdOldPrice.text = "৳${item.old_price.toInt()}"
+                tvProdOldPrice.text = "৳${oldPrice.toInt()}"
                 tvProdOldPrice.paintFlags = tvProdOldPrice.paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
-                val discount = (((item.old_price - item.price) / item.old_price) * 100).toInt()
+                val discount = (((oldPrice - item.price) / oldPrice) * 100).toInt()
                 tvProdDiscount.visibility = View.VISIBLE
                 tvProdDiscount.text = "-${discount}%"
             } else {
