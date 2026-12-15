@@ -20,6 +20,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.mmbazaar.admin.data.model.Product
 import kotlinx.coroutines.launch
+import com.mmbazaar.admin.ui.media.ImageViewer
 
 class ProductDetailsBottomSheet : BottomSheetDialogFragment() {
     private val vm: CatalogViewModel by activityViewModels()
@@ -100,6 +101,12 @@ class ProductDetailsBottomSheet : BottomSheetDialogFragment() {
             contentDescription = p.title
             load(p.image_url.takeIf { it.isNotBlank() }) { crossfade(true) }
             setBackgroundColor(Color.rgb(239, 243, 248))
+        }
+        image.isClickable = true
+        image.isFocusable = true
+        image.setOnClickListener {
+            val imageUrl = currentProduct?.image_url.orEmpty()
+            if (imageUrl.isNotBlank()) ImageViewer(requireContext()).show(imageUrl)
         }
         heroRow.addView(image, LinearLayout.LayoutParams(dp(122), dp(138)))
         val summary = LinearLayout(requireContext()).apply {
@@ -336,12 +343,22 @@ class ProductDetailsBottomSheet : BottomSheetDialogFragment() {
     override fun onStart() {
         super.onStart()
         val sheet = dialog as? BottomSheetDialog ?: return
-        val height = (resources.displayMetrics.heightPixels * 0.94f).toInt()
-        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        sheet.behavior.skipCollapsed = true
-        sheet.behavior.peekHeight = height
+        sheet.window?.setLayout(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
+        sheet.behavior.apply {
+            state = BottomSheetBehavior.STATE_EXPANDED
+            skipCollapsed = true
+            isDraggable = false
+            peekHeight = resources.displayMetrics.heightPixels
+        }
         sheet.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.let {
-            it.layoutParams = it.layoutParams.apply { this.height = height }
+            it.setBackgroundColor(Color.rgb(247, 249, 252))
+            it.layoutParams = it.layoutParams.apply {
+                width = ViewGroup.LayoutParams.MATCH_PARENT
+                height = ViewGroup.LayoutParams.MATCH_PARENT
+            }
             it.requestLayout()
         }
     }
