@@ -59,7 +59,12 @@ class MMBazaarAdminApp : Application(),
     OperationsRealtimeEventsProvider,
     OrdersRepositoryProvider,
     SettingsRepositoryProvider,
-    SupplierRepositoryProvider {
+    SupplierRepositoryProvider,
+    SupabaseClientProvider {
+    override val supabaseClient: SupabaseClient by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        SupabaseClient(applicationContext)
+    }
+
     override val operationsRealtimeEvents: OperationsRealtimeEvents by lazy {
         object : OperationsRealtimeEvents {
             override val events = RealtimeTableEvents.events
@@ -94,31 +99,31 @@ class MMBazaarAdminApp : Application(),
     }
 
     override val authRepository: AuthRepository by lazy {
-        SupabaseAuthRepository(SupabaseClient(this))
+        SupabaseAuthRepository(supabaseClient)
     }
 
     override val inventoryRepository: InventoryRepository by lazy {
-        SupabaseInventoryRepository(SupabaseClient(this), catalogRepository)
+        SupabaseInventoryRepository(supabaseClient, catalogRepository)
     }
 
     override val catalogRepository: CatalogRepository by lazy {
-        SupabaseCatalogRepository(SupabaseClient(this), supplierRepository)
+        SupabaseCatalogRepository(supabaseClient, supplierRepository)
     }
 
     override val supplierRepository: SupplierRepository by lazy {
-        SupabaseSupplierRepository(SupabaseClient(this))
+        SupabaseSupplierRepository(supabaseClient)
     }
 
     override val ordersRepository: OrdersRepository by lazy {
-        SupabaseOrdersRepository(SupabaseClient(this))
+        SupabaseOrdersRepository(supabaseClient)
     }
 
     override val financeRepository: FinanceRepository by lazy {
-        SupabaseFinanceRepository(SupabaseClient(this))
+        SupabaseFinanceRepository(supabaseClient)
     }
 
     override val customerRepository: CustomerRepository by lazy {
-        SupabaseCustomerRepository(SupabaseClient(this))
+        SupabaseCustomerRepository(supabaseClient)
     }
 
     override val settingsControlCenterRepository: SettingsControlCenterRepository by lazy {
@@ -126,15 +131,15 @@ class MMBazaarAdminApp : Application(),
     }
 
     override val settingsRepository: SettingsRepository by lazy {
-        SupabaseSettingsRepository(SupabaseClient(this))
+        SupabaseSettingsRepository(supabaseClient)
     }
 
     override val operationsRepository: OperationsRepository by lazy {
-        SupabaseOperationsRepository(SupabaseClient(this))
+        SupabaseOperationsRepository(supabaseClient)
     }
 
     override val marketingRepository: MarketingRepository by lazy {
-        SupabaseMarketingRepository(SupabaseClient(this), catalogRepository, settingsRepository)
+        SupabaseMarketingRepository(supabaseClient, catalogRepository, settingsRepository)
     }
 
     override fun onCreate() {
