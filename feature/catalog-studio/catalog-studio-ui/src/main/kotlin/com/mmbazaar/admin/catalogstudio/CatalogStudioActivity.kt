@@ -112,7 +112,17 @@ class CatalogStudioActivity:AppCompatActivity(){
   while(index<items.size||(items.isEmpty()&&pageNo==1)){
    val page=doc.startPage(PdfDocument.PageInfo.Builder(595,842,pageNo).create());page.canvas.drawColor(-1)
    page.canvas.drawText("MM BAZAAR",38f,42f,body);page.canvas.drawText(c.title.take(42),38f,78f,heading)
-   var y=125f;repeat(24){if(index<items.size){val r=items[index++].snapshot;val title=r["title"]?.jsonPrimitive?.content.orEmpty();val price=r["price"]?.jsonPrimitive?.content.orEmpty();page.canvas.drawText("$index. ${title.take(48)}",40f,y,body);if(c.mode=="marketing")page.canvas.drawText("৳$price",490f,y,body);y+=27f}}
+   var slot=0
+   while(index<items.size&&slot<4){
+    val item=items[index++];val snap=item.snapshot;val x=40f+(slot%2)*270f;val y=140f+(slot/2)*330f
+    val photo=productBitmap(snap.v("image_url"))
+    if(photo!=null)page.canvas.drawBitmap(photo,null,RectF(x,y,x+235f,y+205f),Paint(3))
+    else page.canvas.drawRoundRect(x,y,x+235f,y+205f,12f,12f,Paint(3).apply{color=0xFFF0F2F5.toInt()})
+    page.canvas.drawText(snap.v("title").take(27),x,y+232f,body)
+    if(c.showPrices)page.canvas.drawText("৳"+snap.v("price"),x,y+260f,body)
+    if(c.showDescriptions)page.canvas.drawText(snap.v("description").take(34),x,y+286f,body)
+    photo?.recycle();slot++
+   }
    page.canvas.drawText("Page $pageNo",500f,820f,body);doc.finishPage(page);pageNo++
   }
   val file=File(cacheDir,"catalog_${c.id.take(8)}.pdf");FileOutputStream(file).use{doc.writeTo(it)};doc.close();repo.logExport(c.id,"pdf",file.name);share(file,"application/pdf",c.title)
