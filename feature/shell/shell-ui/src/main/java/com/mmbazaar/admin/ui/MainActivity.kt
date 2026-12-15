@@ -102,9 +102,10 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             try {
                 Log.i("MMAdminStartup", "Opening fragment: ${frag::class.java.simpleName}")
                 supportFragmentManager.beginTransaction()
+                    .setReorderingAllowed(true)
                     .replace(ShellR.id.fragmentContainer, frag)
-                    .commitNow()
-                Log.i("MMAdminStartup", "Fragment opened: ${frag::class.java.simpleName}")
+                    .commit()
+                Log.i("MMAdminStartup", "Fragment transaction queued: ${frag::class.java.simpleName}")
             } catch (error: Exception) {
                 Log.e("MMAdminStartup", "Fragment open failed: ${frag::class.java.simpleName}", error)
                 AdminUtils.showFeedback(binding.root, "পেজ খুলতে সমস্যা হয়েছে: " + (error.localizedMessage ?: "unknown error"), true)
