@@ -157,6 +157,11 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
         val gridColumns = 2
         binding.rvProducts.layoutManager = GridLayoutManager(requireContext(), gridColumns)
         binding.rvProducts.setHasFixedSize(false)
+        // Keep a small recycled-view cache. The product list can be large and each row
+        // contains a remote image; an unbounded cache can exhaust the device heap.
+        binding.rvProducts.setItemViewCacheSize(6)
+        binding.rvProducts.recycledViewPool.setMaxRecycledViews(0, 12)
+        binding.rvProducts.isNestedScrollingEnabled = true
 
         binding.rvProducts.adapter = adapter
 
@@ -742,7 +747,10 @@ class ProductAdapter(
         with(holder.b) {
 
             ivProduct.load(item.image_url.takeIf { it.isNotBlank() }) {
-                crossfade(true)
+                // Product cards are thumbnails, not full-screen photos. Avoid decoding
+                // unnecessarily large source images while scrolling a dense grid.
+                crossfade(false)
+                size(320, 320)
                 placeholder(CoreR.drawable.ic_logo_placeholder)
                 error(CoreR.drawable.ic_logo_placeholder)
             }
