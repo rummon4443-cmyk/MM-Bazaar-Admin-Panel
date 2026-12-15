@@ -7,13 +7,14 @@ import com.mmbazaar.admin.data.model.Expense
 import com.mmbazaar.admin.domain.dashboard.DashboardRepositoryProvider
 import com.mmbazaar.admin.domain.dashboard.DashboardRealtimeEventsProvider
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 data class DashboardRecentExpensesUiState(
     val isLoading: Boolean = false,
@@ -40,7 +41,7 @@ class DashboardRecentExpensesViewModel(app: Application) : AndroidViewModel(app)
 
     private var loaded = false
     private var offset = 0
-    private var pageJob: Job? = null
+    private val pagingMutex = Mutex()
 
     init {
         viewModelScope.launch {
@@ -60,48 +61,50 @@ class DashboardRecentExpensesViewModel(app: Application) : AndroidViewModel(app)
     }
 
     suspend fun refreshExpenses() {
-        pageJob?.cancel()
-        pageJob = null
-        offset = 0
-        _hasMore.value = false
-        _isLoadingMore.value = false
-        _uiState.value = DashboardRecentExpensesUiState(isLoading = true)
-        try {
-            val page = repository.fetchExpensesPage(0, PAGE_SIZE + 1)
-            val visible = page.take(PAGE_SIZE)
-            _expenses.value = visible
-            offset = visible.size
-            _hasMore.value = page.size > PAGE_SIZE
-            loaded = true
-            _uiState.value = DashboardRecentExpensesUiState(hasMore = _hasMore.value)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            _uiState.value = DashboardRecentExpensesUiState(error = error.message ?: "Unable to load expenses")
-        }
-    }
-
-    fun loadMoreExpenses() {
-        if (_isLoadingMore.value || !_hasMore.value) return
-        viewModelScope.launch {
-            _isLoadingMore.value = true
-            bindPaging(_uiState.value.isLoading, _uiState.value.error, _hasMore.value, true)
+        pagingMutex.withLock {
+            _isLoadingMore.value = false
+            _uiState.value = DashboardRecentExpensesUiState(isLoading = true)
+            offset = 0
             try {
-                val page = repository.fetchExpensesPage(offset, PAGE_SIZE + 1)
+                val page = repository.fetchExpensesPage(0, PAGE_SIZE + 1)
                 val visible = page.take(PAGE_SIZE)
-                _expenses.value = _expenses.value + visible
-                offset += visible.size
+                _expenses.value = visible
+                offset = visible.size
                 _hasMore.value = page.size > PAGE_SIZE
+                loaded = true
                 _uiState.value = DashboardRecentExpensesUiState(hasMore = _hasMore.value)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                _uiState.value = _uiState.value.copy(error = error.message ?: "Unable to load more expenses")
-            } finally {
-                _isLoadingMore.value = false
-                bindPaging(_uiState.value.isLoading, _uiState.value.error, _hasMore.value, false)
+                _uiState.value = DashboardRecentExpensesUiState(error = error.message ?: "Unable to load expenses")
             }
-        }.also { pageJob = it }
+        }
+    }
+
+    fun loadMoreExpenses() {
+        if (_uiState.value.isLoading || _isLoadingMore.value || !_hasMore.value) return
+        viewModelScope.launch {
+            pagingMutex.withLock {
+                if (_uiState.value.isLoading || _isLoadingMore.value || !_hasMore.value) return@withLock
+                _isLoadingMore.value = true
+                bindPaging(_uiState.value.isLoading, _uiState.value.error, _hasMore.value, true)
+                try {
+                    val page = repository.fetchExpensesPage(offset, PAGE_SIZE + 1)
+                    val visible = page.take(PAGE_SIZE)
+                    _expenses.value = _expenses.value + visible
+                    offset += visible.size
+                    _hasMore.value = page.size > PAGE_SIZE
+                    _uiState.value = DashboardRecentExpensesUiState(hasMore = _hasMore.value)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    _uiState.value = _uiState.value.copy(error = error.message ?: "Unable to load more expenses")
+                } finally {
+                    _isLoadingMore.value = false
+                    bindPaging(_uiState.value.isLoading, _uiState.value.error, _hasMore.value, false)
+                }
+            }
+        }
     }
 
     companion object {
