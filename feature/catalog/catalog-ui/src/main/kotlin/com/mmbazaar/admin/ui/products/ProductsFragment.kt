@@ -10,6 +10,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.PopupMenu
 import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -65,7 +66,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
         val onlyOwn = arguments?.getBoolean("OWN") ?: false
 
         if (onlyOwn) {
-            binding.tvProdHeader.text = "🏠 নিজস্ব পণ্য"
+            binding.tvProdHeader.text = "MM Bazaar Admin"
             binding.btnBackProducts.visibility = View.VISIBLE
             binding.btnBackProducts.setOnClickListener { parentFragmentManager.popBackStack() }
             binding.chipGroupProdFilter.visibility = View.GONE
@@ -78,7 +79,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
         } else {
             binding.btnBackProducts.visibility = View.GONE
             binding.chipGroupProdFilter.visibility = View.VISIBLE
-            binding.btnCategoryReview.visibility = View.VISIBLE
+            binding.btnCategoryReview.visibility = View.GONE
             binding.btnCategoryAiAudit.visibility = View.VISIBLE
             catalogViewModel.productFilter.value = ProductFilter.ALL
             binding.chipAll.isChecked = true
@@ -135,7 +136,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
             onDetails = { product -> ProductDetailsBottomSheet.newInstance(product.id).show(parentFragmentManager, "productDetails") }
         )
 
-        val gridColumns = (resources.configuration.screenWidthDp / 190).coerceIn(2, 4)
+        val gridColumns = 2
         binding.rvProducts.layoutManager = GridLayoutManager(requireContext(), gridColumns)
         binding.rvProducts.setHasFixedSize(true)
 
@@ -208,18 +209,32 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
             ) {
                 catalogViewModel.filteredProducts.collect { products ->
                     adapter.submitList(products)
-                    binding.tvProductsCount.text = "মোট ${products.size} টি পণ্য"
                     val allProducts = catalogViewModel.products.value
+                    val inStockCount = allProducts.count { it.stock > 10 }
+                    val lowStockCount = allProducts.count { it.stock in 1..10 }
+                    val outStockCount = allProducts.count { it.stock <= 0 }
+                    binding.chipAll.text = "All (${allProducts.size})"
+                    binding.chipInStock.text = "✓ In Stock (${inStockCount})"
+                    binding.chipLowStock.text = "⚠ Low Stock (${lowStockCount})"
+                    binding.chipOut.text = "⊗ Out of Stock (${outStockCount})"
                     binding.tvMetricTotal.text = allProducts.size.toString()
-                    binding.tvMetricStock.text = allProducts.count { it.stock > 0 }.toString()
-                    binding.tvMetricLow.text = allProducts.count { it.stock in 1..10 }.toString()
-                    binding.tvMetricOut.text = allProducts.count { it.stock <= 0 }.toString()
-                    binding.tvProductsEmpty.visibility = if (products.isEmpty()) View.VISIBLE else View.GONE
-                    binding.rvProducts.visibility = if (products.isEmpty()) View.GONE else View.VISIBLE
+                    binding.tvMetricStock.text = inStockCount.toString()
+                    binding.tvMetricLow.text = lowStockCount.toString()
+                    binding.tvMetricSales.text = "—"
+                    val selectedId = binding.chipGroupProdFilter.checkedChipId
+                    val visibleProducts = when (selectedId) {
+                        CatalogR.id.chipInStock -> products.filter { it.stock > 10 }
+                        CatalogR.id.chipLowStock -> products.filter { it.stock in 1..10 }
+                        else -> products
+                    }
+                    adapter.submitList(visibleProducts)
+                    binding.tvProductsCount.text = "Products (${visibleProducts.size})"
+                    binding.tvProductsEmpty.visibility = if (visibleProducts.isEmpty()) View.VISIBLE else View.GONE
+                    binding.rvProducts.visibility = if (visibleProducts.isEmpty()) View.GONE else View.VISIBLE
                     binding.tvProductsEmpty.text = when {
-                        catalogViewModel.productSearchQuery.value.isNotBlank() -> "আপনার খোঁজার সঙ্গে মেলে এমন পণ্য পাওয়া যায়নি"
-                        onlyOwn -> "এখনো কোনো নিজস্ব পণ্য যোগ করা হয়নি"
-                        else -> "কোনো পণ্য পাওয়া যায়নি"
+                        catalogViewModel.productSearchQuery.value.isNotBlank() -> "No products match your search"
+                        onlyOwn -> "No own products have been added yet"
+                        else -> "No products found"
                     }
                 }
             }
@@ -504,27 +519,32 @@ class ProductAdapter(
                     CatalogProductSource.SYNCED -> Color.rgb(45, 91, 150)
                 }
             )
-            tvProdPriceStock.text = "৳${item.price.toInt()}  •  স্টক: ${item.stock}"
-            tvProdPriceStock.setTextColor(
-                if (item.stock <= 0) Color.rgb(180, 55, 55)
-                else Color.rgb(23, 107, 80)
-            )
-            tvStockLabel.text = item.stock.toString()
-            btnStockMinus.isEnabled = item.stock > 0
-            btnStockMinus.alpha = if (item.stock > 0) 1f else 0.45f
+            tvProdPriceStock.text = "৳${item.price.toInt()}"
+            tvProdPriceStock.setTextColor(Color.rgb(11, 59, 130))
+            tvStockLabel.text = "▣ Stock: ${item.stock}"
+            val status = when {
+                item.stock <= 0 -> Triple("⊗ Out of Stock", Color.rgb(252, 234, 236), Color.rgb(180, 35, 58))
+                item.stock <= 10 -> Triple("⚠ Low Stock", Color.rgb(255, 243, 223), Color.rgb(181, 111, 13))
+                else -> Triple("✓ In Stock", Color.rgb(221, 244, 233), Color.rgb(19, 122, 85))
+            }
+            tvProductStatus.text = status.first
+            tvProductStatus.setBackgroundColor(status.second)
+            tvProductStatus.setTextColor(status.third)
+            if (item.old_price != null && item.old_price > item.price && item.old_price > 0) {
+                tvProdOldPrice.visibility = View.VISIBLE
+                tvProdOldPrice.text = "৳${item.old_price.toInt()}"
+                tvProdOldPrice.paintFlags = tvProdOldPrice.paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
+                val discount = (((item.old_price - item.price) / item.old_price) * 100).toInt()
+                tvProdDiscount.visibility = View.VISIBLE
+                tvProdDiscount.text = "-${discount}%"
+            } else {
+                tvProdOldPrice.visibility = View.GONE
+                tvProdDiscount.visibility = View.GONE
+            }
 
-            // ছবিতে ক্লিক করলে ফুলস্ক্রিন ভিউয়ার খুলবে
             ivProduct.setOnClickListener { onDetails(item) }
             tvProdTitle.setOnClickListener { onDetails(item) }
             tvProdPriceStock.setOnClickListener { onDetails(item) }
-
-            btnStockMinus.setOnClickListener {
-                onStockChange(item, -1)
-            }
-
-            btnStockPlus.setOnClickListener {
-                onStockChange(item, +1)
-            }
 
             btnEditProd.setOnClickListener {
                 onEdit(item)
