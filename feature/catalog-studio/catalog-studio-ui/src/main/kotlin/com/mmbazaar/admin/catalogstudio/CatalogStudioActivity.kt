@@ -169,7 +169,7 @@ class CatalogStudioActivity:AppCompatActivity(){
  private fun previewCatalog(c:StudioCatalog){
   lifecycleScope.launch{runCatching{repo.items(c.id)}.onSuccess{items->
    val body=LinearLayout(this@CatalogStudioActivity).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(14),dp(12),dp(14),dp(12))}
-   body.addView(TextView(this@CatalogStudioActivity).apply{text=c.title;textSize=22f;typeface=Typeface.DEFAULT_BOLD;setTextColor(navy)})
+   body.addView(TextView(this@CatalogStudioActivity).apply{text=c.title;textSize=22f;typeface=Typeface.DEFAULT_BOLD;setTextColor(templateAccent(c.template))})
    if(c.description.isNotBlank())body.addView(TextView(this@CatalogStudioActivity).apply{text=c.description;setTextColor(0xFF64748B.toInt())})
    items.forEachIndexed{index,item->
     val card=MaterialCardView(this@CatalogStudioActivity).apply{radius=dp(12).toFloat();cardElevation=dp(1).toFloat();setCardBackgroundColor(-1)}
@@ -191,7 +191,7 @@ class CatalogStudioActivity:AppCompatActivity(){
  }
 
 
- private suspend fun productBitmap(url:String):Bitmap?=withContext(Dispatchers.IO){
+ private fun templateAccent(template:String):Int=when(template){\n  "modern_minimal"->0xFF2563EB.toInt()\n  "fashion_collection"->0xFFDB2777.toInt()\n  "wholesale"->0xFF0F766E.toInt()\n  "simple_list"->0xFF64748B.toInt()\n  else->0xFFD4AF63.toInt()\n }\n private suspend fun productBitmap(url:String):Bitmap?=withContext(Dispatchers.IO){
   if(!url.startsWith("https://"))return@withContext null
   runCatching{URL(url).openConnection().apply{connectTimeout=8000;readTimeout=8000}.getInputStream().use{BitmapFactory.decodeStream(it)}}.getOrNull()
  }
@@ -203,7 +203,7 @@ class CatalogStudioActivity:AppCompatActivity(){
     val title=Paint(3).apply{color=navy;textSize=42f;typeface=Typeface.DEFAULT_BOLD}
     val text=Paint(3).apply{color=0xFF26364B.toInt();textSize=28f}
     val muted=Paint(3).apply{color=0xFF64748B.toInt();textSize=22f}
-    val accent=Paint(3).apply{color=0xFFD4AF63.toInt()}
+    val accent=Paint(3).apply{color=templateAccent(c.template)}
     canvas.drawRect(0f,0f,1080f,16f,accent);canvas.drawText(c.title.take(34),48f,78f,title)
     canvas.drawText("MM BAZAAR  •  "+(pageIndex+1)+"/"+((items.size+3)/4),48f,118f,muted)
     chunk.forEachIndexed{idx,item->
