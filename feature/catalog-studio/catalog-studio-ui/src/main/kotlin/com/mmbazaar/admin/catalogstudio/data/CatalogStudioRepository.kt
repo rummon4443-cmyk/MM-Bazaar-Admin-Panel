@@ -100,11 +100,13 @@ class CatalogStudioRepository(private val client:SupabaseClient) {
   if(c.mode=="business"){
    val source=json.parseToJsonElement(client.get("catalog_studio_business_items?select=product_id,sku,purchase_price,selling_price,stock,supplier_id,internal_note&catalog_id=eq.${c.id}")).jsonArray
    if(source.isNotEmpty()){
-    val copies=buildJsonArray{source.forEach{v->val r=v.jsonObject;add(buildJsonObject{
-     put("catalog_id",id);put("product_id",r.s("product_id"));put("sku",r.s("sku"));put("purchase_price",r.n("purchase_price"))
-     put("selling_price",r.n("selling_price"));put("stock",r.i("stock"));put("supplier_id",r.s("supplier_id"));put("internal_note",r.s("internal_note"))
-    })}}
-    client.post("catalog_studio_business_items",copies.toString(),returnRepresentation=false)
+    source.chunked(100).forEach{batch->
+     val copies=buildJsonArray{batch.forEach{v->val r=v.jsonObject;add(buildJsonObject{
+      put("catalog_id",id);put("product_id",r.s("product_id"));put("sku",r.s("sku"));put("purchase_price",r.n("purchase_price"))
+      put("selling_price",r.n("selling_price"));put("stock",r.i("stock"));put("supplier_id",r.s("supplier_id"));put("internal_note",r.s("internal_note"))
+     })}}
+     client.post("catalog_studio_business_items",copies.toString(),returnRepresentation=false)
+    }
    }
   }
  }
