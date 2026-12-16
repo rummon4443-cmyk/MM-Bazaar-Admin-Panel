@@ -162,7 +162,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
         // contains a remote image; an unbounded cache can exhaust the device heap.
         binding.rvProducts.setItemViewCacheSize(6)
         binding.rvProducts.recycledViewPool.setMaxRecycledViews(0, 12)
-        binding.rvProducts.isNestedScrollingEnabled = true
+        binding.rvProducts.isNestedScrollingEnabled = false
 
         binding.rvProducts.adapter = adapter
 
