@@ -37,11 +37,13 @@ class CatalogStudioRepository(private val client:SupabaseClient) {
   require(title.isNotBlank()&&products.isNotEmpty()){ "ক্যাটালগের নাম ও অন্তত একটি পণ্য নির্বাচন করুন" }
   val row=json.parseToJsonElement(client.post("catalog_studio_catalogs",buildJsonObject{put("title",title);put("description",desc);put("mode",mode);put("template",template)}.toString())).jsonArray.first().jsonObject
   val id=row.s("id")
-  val items=buildJsonArray{products.forEachIndexed{index,p->add(buildJsonObject{
-   put("catalog_id",id);put("product_id",p.id);put("sort_order",index)
-   put("product_snapshot",buildJsonObject{put("id",p.id);put("title",p.title);put("price",p.price);put("old_price",p.oldPrice);put("image_url",p.imageUrl);put("description",p.description);put("stock",p.stock)})
-  })}}
-  client.post("catalog_studio_items",items.toString(),returnRepresentation=false)
+  products.chunked(100).forEachIndexed{batchIndex,batch->
+   val items=buildJsonArray{batch.forEachIndexed{index,p->add(buildJsonObject{
+    put("catalog_id",id);put("product_id",p.id);put("sort_order",batchIndex*100+index)
+    put("product_snapshot",buildJsonObject{put("id",p.id);put("title",p.title);put("price",p.price);put("old_price",p.oldPrice);put("image_url",p.imageUrl);put("description",p.description);put("stock",p.stock)})
+   })}}
+   client.post("catalog_studio_items",items.toString(),returnRepresentation=false)
+  }
   if(mode=="business")insertBusinessItems(id,products)
  }
  private suspend fun insertBusinessItems(id:String,products:List<StudioProduct>){
@@ -50,15 +52,16 @@ class CatalogStudioRepository(private val client:SupabaseClient) {
    put("catalog_id",id);put("product_id",p.id);put("sku","MM-${p.id.takeLast(8).uppercase()}")
    put("purchase_price",p.purchasePrice);put("selling_price",p.price);put("stock",p.stock);put("supplier_id",p.supplierId)
   })}}
-  client.post("catalog_studio_business_items",rows.toString(),returnRepresentation=false)
+  rows.chunked(100).forEach{batch->client.post("catalog_studio_business_items",buildJsonArray{batch.forEach{add(it)} }.toString(),returnRepresentation=false)}
  }
  suspend fun items(id:String)=json.parseToJsonElement(client.get("catalog_studio_items?select=product_id,product_snapshot&catalog_id=eq.$id&order=sort_order.asc")).jsonArray.map{
   val r=it.jsonObject;StudioItem(r.s("product_id"),r["product_snapshot"]?.jsonObject?:buildJsonObject{})
  }
- suspend fun business(id:String,pid:String):Pair<String,String>{
-  val r=json.parseToJsonElement(client.get("catalog_studio_business_items?select=purchase_price,stock&catalog_id=eq.$id&product_id=eq.$pid")).jsonArray.firstOrNull()?.jsonObject?:return "0" to "0"
-  return r.s("purchase_price") to r.s("stock")
- }
+  suspend fun businessValues(id:String):Map<String,Pair<String,String>> =
+  json.parseToJsonElement(client.get("catalog_studio_business_items?select=product_id,purchase_price,stock&catalog_id=eq.$id")).jsonArray.associate{
+   val row=it.jsonObject;row.s("product_id") to (row.s("purchase_price") to row.s("stock"))
+  }
+ suspend fun business(id:String,pid:String):Pair<String,String> = businessValues(id)[pid]?:("0" to "0")
  suspend fun updateCatalog(c:StudioCatalog,title:String,description:String,template:String,showPrices:Boolean,showStock:Boolean,showSku:Boolean,showDescriptions:Boolean,showWhatsapp:Boolean,whatsappPhone:String,contactName:String,contactPhone:String,contactWebsite:String){
   require(title.isNotBlank()){ "ক্যাটালগের নাম লিখুন" }
   require(c.mode=="marketing" || (!showPrices && !showStock && !showSku)){ "Business catalog-এর internal price বা stock public করা যাবে না" }
@@ -89,8 +92,10 @@ class CatalogStudioRepository(private val client:SupabaseClient) {
   }.toString())).jsonArray.first().jsonObject
   val id=row.s("id")
   if(old.isNotEmpty()){
-   val copies=buildJsonArray{old.forEachIndexed{n,it->add(buildJsonObject{put("catalog_id",id);put("product_id",it.productId);put("sort_order",n);put("product_snapshot",it.snapshot)})}}
-   client.post("catalog_studio_items",copies.toString(),returnRepresentation=false)
+   old.chunked(100).forEachIndexed{batchIndex,batch->
+    val copies=buildJsonArray{batch.forEachIndexed{index,it->add(buildJsonObject{put("catalog_id",id);put("product_id",it.productId);put("sort_order",batchIndex*100+index);put("product_snapshot",it.snapshot)})}}
+    client.post("catalog_studio_items",copies.toString(),returnRepresentation=false)
+   }
   }
   if(c.mode=="business"){
    val source=json.parseToJsonElement(client.get("catalog_studio_business_items?select=product_id,sku,purchase_price,selling_price,stock,supplier_id,internal_note&catalog_id=eq.${c.id}")).jsonArray
