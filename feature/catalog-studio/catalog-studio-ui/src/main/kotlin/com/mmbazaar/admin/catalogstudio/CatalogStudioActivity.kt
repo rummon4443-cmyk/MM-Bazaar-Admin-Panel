@@ -40,6 +40,7 @@ import java.net.URL
 import java.net.HttpURLConnection
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -346,9 +347,9 @@ class CatalogStudioActivity:AppCompatActivity(){
  }
  private suspend fun prefetchProductImages(items:List<StudioItem>)=coroutineScope{
   val urls=items.map{it.snapshot.v("image_url")}.filter{it.startsWith("https://")}.distinct()
-  val gate=Semaphore(4)
+  val gate=Semaphore(4);val completed=AtomicInteger(0)
   urls.map{url->async(Dispatchers.IO){gate.withPermit{
-   runCatching{
+   try{runCatching{
     val cached=imageCacheFile(url)
     if(cached.exists()&&cached.length()>0)return@runCatching
     val connection=(URL(url).openConnection() as HttpURLConnection).apply{
@@ -367,8 +368,15 @@ class CatalogStudioActivity:AppCompatActivity(){
      }
      if(bytes.isNotEmpty())cached.writeBytes(bytes)
     }finally{connection.disconnect()}
-   }
-  }}.awaitAll()
+   }}finally{updateLoading("ছবি ডাউনলোড হচ্ছে "+completed.incrementAndGet()+"/"+urls.size+"…")}
+  }}}.awaitAll()
+  withContext(Dispatchers.IO){pruneImageCache()}
+ }
+ private fun pruneImageCache(){
+  val directory=File(cacheDir,"catalog_image_cache")
+  val files=directory.listFiles()?.filter{it.isFile}?.sortedBy{it.lastModified()}?:return
+  var total=files.sumOf{it.length()}
+  for(file in files){if(total<=120L*1024*1024)break;val size=file.length();if(file.delete())total-=size}
  }
  private suspend fun loadProductBitmaps(items:List<StudioItem>):Map<String,Bitmap> = coroutineScope{
   val urls=items.map{it.snapshot.v("image_url")}.filter{it.startsWith("https://")}.distinct()
