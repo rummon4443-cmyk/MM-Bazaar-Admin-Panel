@@ -251,7 +251,7 @@ class CatalogStudioActivity:AppCompatActivity(){
    withContext(Dispatchers.IO){FileOutputStream(file).use{doc.writeTo(it)}}
    require(file.exists()&&file.length()>0){"PDF ফাইল তৈরি হয়নি"}
    repo.logExport(c.id,"pdf",file.name);share(file,"application/pdf",c.title)
-  }finally{doc.close()}
+  }finally{doc.close();withContext(Dispatchers.IO){pruneImageCache()}}
  }};
  private fun exportCsv(c:StudioCatalog){runTask("CSV তৈরি হচ্ছে…","CSV তৈরি হয়নি"){
   val items=repo.items(c.id);val business=if(c.mode=="business")repo.businessValues(c.id)else emptyMap()
@@ -370,7 +370,6 @@ class CatalogStudioActivity:AppCompatActivity(){
     }finally{connection.disconnect()}
    }}finally{updateLoading("ছবি ডাউনলোড হচ্ছে "+completed.incrementAndGet()+"/"+urls.size+"…")}
   }}}.awaitAll()
-  withContext(Dispatchers.IO){pruneImageCache()}
  }
  private fun pruneImageCache(){
   val directory=File(cacheDir,"catalog_image_cache")
@@ -433,6 +432,7 @@ class CatalogStudioActivity:AppCompatActivity(){
      }finally{bitmap.recycle()}
      }finally{photos.values.forEach{if(!it.isRecycled)it.recycle()}}
     }
+    withContext(Dispatchers.IO){pruneImageCache()}
     repo.logExport(c.id,format,files.joinToString(";"){it.name})
     val uris=ArrayList(files.map{FileProvider.getUriForFile(this@CatalogStudioActivity,"$packageName.fileprovider",it)})
     val mime=if(format=="png")"image/png" else "image/jpeg"
