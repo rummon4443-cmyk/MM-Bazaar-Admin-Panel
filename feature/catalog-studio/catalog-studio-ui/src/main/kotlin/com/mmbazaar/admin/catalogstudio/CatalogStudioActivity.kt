@@ -390,7 +390,7 @@ class CatalogStudioActivity:AppCompatActivity(){
     while(bounds.outWidth/sample>1400||bounds.outHeight/sample>1400)sample*=2
     BitmapFactory.decodeByteArray(bytes,0,bytes.size,BitmapFactory.Options().apply{inSampleSize=sample;inPreferredConfig=Bitmap.Config.RGB_565})
    }.getOrNull()
-  }}.awaitAll().filter{it.second!=null}.associate{it.first to it.second!!}
+  }}}.awaitAll().filter{it.second!=null}.associate{it.first to it.second!!}
  }
  private fun exportImages(c:StudioCatalog,format:String){
   runTask(if(format=="png")"PNG প্রস্তুত হচ্ছে…" else "JPG প্রস্তুত হচ্ছে…","Image export হয়নি"){
