@@ -26,12 +26,20 @@ import com.mmbazaar.admin.data.remote.SupabaseClientProvider
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import java.io.File
 import java.io.FileOutputStream
 import java.net.URL
+import java.net.HttpURLConnection
+import java.io.ByteArrayOutputStream
+import java.security.MessageDigest
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -87,6 +95,7 @@ class CatalogStudioActivity:AppCompatActivity(){
   dialog.window?.setLayout(dp(300),WindowManager.LayoutParams.WRAP_CONTENT)
   loadingDialog=dialog
  }
+ private fun updateLoading(message:String){runOnUiThread{if(!isFinishing&&!isDestroyed)loadingText?.text=message}}
  private fun hideLoading(){runCatching{loadingDialog?.dismiss()};loadingDialog=null;loadingText=null}
  private fun refresh()=runTask("ক্যাটালগ লোড হচ্ছে…","ক্যাটালগ লোড হয়নি"){data=repo.catalogs();render()}
  private fun runTask(message:String,errorPrefix:String,task:suspend()->Unit){
@@ -210,35 +219,45 @@ class CatalogStudioActivity:AppCompatActivity(){
   }
   showPage(0,firstPage)
  }
- private fun exportPdf(c:StudioCatalog){runTask("PDF তৈরি হচ্ছে…","PDF তৈরি হয়নি"){
-  val items=repo.items(c.id);val doc=PdfDocument()
-  val heading=Paint(3).apply{color=navy;textSize=22f;typeface=Typeface.DEFAULT_BOLD};val body=Paint(3).apply{color=0xFF26364B.toInt();textSize=11f}
-  var index=0;var pageNo=1
-  while(index<items.size||(items.isEmpty()&&pageNo==1)){
-   val page=doc.startPage(PdfDocument.PageInfo.Builder(595,842,pageNo).create());page.canvas.drawColor(-1)
-   page.canvas.drawText("MM BAZAAR",38f,42f,body);page.canvas.drawText(c.title.take(42),38f,78f,heading)
-   var slot=0
-   while(index<items.size&&slot<4){
-    val item=items[index++];val snap=item.snapshot;val x=40f+(slot%2)*270f;val y=140f+(slot/2)*330f
-    val photo=productBitmap(snap.v("image_url"))
-    if(photo!=null)page.canvas.drawBitmap(photo,null,RectF(x,y,x+235f,y+205f),Paint(3))
-    else page.canvas.drawRoundRect(x,y,x+235f,y+205f,12f,12f,Paint(3).apply{color=0xFFF0F2F5.toInt()})
-    page.canvas.drawText(snap.v("title").take(27),x,y+232f,body)
-    if(c.showPrices)page.canvas.drawText("৳"+snap.v("price"),x,y+260f,body)
-    if(c.showDescriptions)page.canvas.drawText(snap.v("description").take(34),x,y+286f,body)
-    photo?.recycle();slot++
+ private fun exportPdf(c:StudioCatalog){runTask("PDF-এর পণ্য লোড হচ্ছে…","PDF তৈরি হয়নি"){
+  val items=repo.items(c.id);require(items.isNotEmpty()){"ক্যাটালগে কোনো পণ্য নেই"}
+  updateLoading("পণ্যের ছবি প্রস্তুত হচ্ছে…")
+  val photos=loadProductBitmaps(items);val doc=PdfDocument()
+  try{
+   val heading=Paint(3).apply{color=navy;textSize=22f;typeface=Typeface.DEFAULT_BOLD}
+   val body=Paint(3).apply{color=0xFF26364B.toInt();textSize=11f}
+   val chunks=items.chunked(4)
+   chunks.forEachIndexed{pageIndex,chunk->
+    updateLoading("PDF পেজ তৈরি হচ্ছে "+(pageIndex+1)+"/"+chunks.size+"…")
+    withContext(Dispatchers.Default){
+     val pageNo=pageIndex+1
+     val page=doc.startPage(PdfDocument.PageInfo.Builder(595,842,pageNo).create());page.canvas.drawColor(-1)
+     page.canvas.drawText("MM BAZAAR",38f,42f,body);page.canvas.drawText(c.title.take(42),38f,78f,heading)
+     chunk.forEachIndexed{slot,item->
+      val snap=item.snapshot;val x=40f+(slot%2)*270f;val y=140f+(slot/2)*330f
+      val photo=photos[snap.v("image_url")]
+      if(photo!=null)page.canvas.drawBitmap(photo,null,RectF(x,y,x+235f,y+205f),Paint(3))
+      else page.canvas.drawRoundRect(x,y,x+235f,y+205f,12f,12f,Paint(3).apply{color=0xFFF0F2F5.toInt()})
+      page.canvas.drawText(snap.v("title").take(27),x,y+232f,body)
+      if(c.showPrices)page.canvas.drawText("৳"+snap.v("price"),x,y+260f,body)
+      if(c.showDescriptions)page.canvas.drawText(snap.v("description").take(34),x,y+286f,body)
+     }
+     page.canvas.drawText("Page $pageNo",500f,820f,body);doc.finishPage(page)
+    }
    }
-   page.canvas.drawText("Page $pageNo",500f,820f,body);doc.finishPage(page);pageNo++
-  }
-  val file=File(cacheDir,"catalog_${c.id.take(8)}.pdf");FileOutputStream(file).use{doc.writeTo(it)};doc.close();repo.logExport(c.id,"pdf",file.name);share(file,"application/pdf",c.title)
-  }
- }
+   val file=File(cacheDir,"catalog_${c.id.take(8)}.pdf")
+   withContext(Dispatchers.IO){FileOutputStream(file).use{doc.writeTo(it)}}
+   require(file.exists()&&file.length()>0){"PDF ফাইল তৈরি হয়নি"}
+   repo.logExport(c.id,"pdf",file.name);share(file,"application/pdf",c.title)
+  }finally{doc.close();photos.values.forEach{if(!it.isRecycled)it.recycle()}}
+ }};
  private fun exportCsv(c:StudioCatalog){runTask("CSV তৈরি হচ্ছে…","CSV তৈরি হয়নি"){
-  val items=repo.items(c.id);val file=File(cacheDir,"catalog_${c.id.take(8)}.csv")
-  FileOutputStream(file).bufferedWriter(Charsets.UTF_8).use{out->
+  val items=repo.items(c.id);val business=if(c.mode=="business")repo.businessValues(c.id)else emptyMap()
+  val file=File(cacheDir,"catalog_${c.id.take(8)}.csv")
+  withContext(Dispatchers.IO){FileOutputStream(file).bufferedWriter(Charsets.UTF_8).use{out->
    out.write("\uFEFF");out.appendLine((if(c.mode=="business")listOf("Product","Selling Price","Purchase Price","Stock","Product ID")else listOf("Product","Price","Old Price","Description","Product ID")).joinToString(","){quote(it)})
-   items.forEach{item->val r=item.snapshot;val fields=if(c.mode=="business"){val b=repo.business(c.id,item.productId);listOf(r.v("title"),r.v("price"),b.first,b.second,item.productId)}else listOf(r.v("title"),r.v("price"),r.v("old_price"),r.v("description"),item.productId);out.appendLine(fields.joinToString(","){quote(it)})}
-  };repo.logExport(c.id,"csv",file.name);share(file,"text/csv",c.title)
+   items.forEach{item->val r=item.snapshot;val b=business[item.productId]?:("0" to "0");val fields=if(c.mode=="business")listOf(r.v("title"),r.v("price"),b.first,b.second,item.productId)else listOf(r.v("title"),r.v("price"),r.v("old_price"),r.v("description"),item.productId);out.appendLine(fields.joinToString(","){quote(it)})}
+  }};require(file.exists()&&file.length()>0){"CSV ফাইল তৈরি হয়নি"};repo.logExport(c.id,"csv",file.name);share(file,"text/csv",c.title)
   }
  }
  private fun share(file:File,mime:String,title:String){val uri:Uri=FileProvider.getUriForFile(this,"$packageName.fileprovider",file);startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type=mime;putExtra(Intent.EXTRA_STREAM,uri);putExtra(Intent.EXTRA_SUBJECT,title);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},"ক্যাটালগ শেয়ার করুন"))}
@@ -320,51 +339,100 @@ class CatalogStudioActivity:AppCompatActivity(){
   "simple_list"->0xFF64748B.toInt()
   else->0xFFD4AF63.toInt()
  }
- private suspend fun productBitmap(url:String):Bitmap?=withContext(Dispatchers.IO){
-  if(!url.startsWith("https://"))return@withContext null
-  runCatching{URL(url).openConnection().apply{connectTimeout=8000;readTimeout=8000}.getInputStream().use{BitmapFactory.decodeStream(it)}}.getOrNull()
+ private suspend fun loadProductBitmaps(items:List<StudioItem>):Map<String,Bitmap> = coroutineScope{
+  val urls=items.map{it.snapshot.v("image_url")}.filter{it.startsWith("https://")}.distinct()
+  val gate=Semaphore(4)
+  urls.map{url->async(Dispatchers.IO){gate.withPermit{url to loadCachedBitmap(url)}}}
+   .awaitAll().filter{it.second!=null}.associate{it.first to it.second!!}
+ }
+ private suspend fun loadCachedBitmap(url:String):Bitmap?=withContext(Dispatchers.IO){
+  runCatching{
+   val directory=File(cacheDir,"catalog_image_cache").apply{mkdirs()}
+   val key=MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString(""){"%02x".format(it)}
+   val cached=File(directory,"$key.img")
+   if(!cached.exists()||cached.length()==0L){
+    val connection=(URL(url).openConnection() as HttpURLConnection).apply{
+     connectTimeout=5000;readTimeout=7000;instanceFollowRedirects=true
+     setRequestProperty("User-Agent","MMBazaar-CatalogStudio/1.0")
+    }
+    try{
+     connection.connect()
+     if(connection.responseCode !in 200..299)return@runCatching null
+     if(connection.contentLengthLong>8L*1024*1024)return@runCatching null
+     val bytes=connection.inputStream.use{input->
+      val output=ByteArrayOutputStream();val buffer=ByteArray(8192);var total=0
+      while(true){val count=input.read(buffer);if(count<0)break;total+=count
+       if(total>8*1024*1024)return@use ByteArray(0)
+       output.write(buffer,0,count)
+      };output.toByteArray()
+     }
+     if(bytes.isEmpty())return@runCatching null
+     cached.writeBytes(bytes)
+    }finally{connection.disconnect()}
+   }
+   val bytes=cached.readBytes()
+   val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
+   BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
+   var sample=1
+   while(bounds.outWidth/sample>1400||bounds.outHeight/sample>1400)sample*=2
+   BitmapFactory.decodeByteArray(bytes,0,bytes.size,BitmapFactory.Options().apply{inSampleSize=sample;inPreferredConfig=Bitmap.Config.RGB_565})
+  }.getOrNull()
  }
  private fun exportImages(c:StudioCatalog,format:String){
-  runTask(if(format=="png")"PNG তৈরি হচ্ছে…" else "JPG তৈরি হচ্ছে…","Image export হয়নি"){
+  runTask(if(format=="png")"PNG প্রস্তুত হচ্ছে…" else "JPG প্রস্তুত হচ্ছে…","Image export হয়নি"){
    val items=repo.items(c.id);require(items.isNotEmpty()){"ক্যাটালগে কোনো পণ্য নেই"}
-   val files=items.chunked(4).mapIndexed{pageIndex,chunk->
-    val bitmap=Bitmap.createBitmap(1080,1350,Bitmap.Config.ARGB_8888);val canvas=Canvas(bitmap);canvas.drawColor(-1)
-    val title=Paint(3).apply{color=navy;textSize=42f;typeface=Typeface.DEFAULT_BOLD}
-    val text=Paint(3).apply{color=0xFF26364B.toInt();textSize=28f}
-    val muted=Paint(3).apply{color=0xFF64748B.toInt();textSize=22f}
-    val accent=Paint(3).apply{color=templateAccent(c.template)}
-    canvas.drawRect(0f,0f,1080f,16f,accent);canvas.drawText(c.title.take(34),48f,78f,title)
-    canvas.drawText("MM BAZAAR  •  "+(pageIndex+1)+"/"+((items.size+3)/4),48f,118f,muted)
-    chunk.forEachIndexed{idx,item->
-     val x=48f+(idx%2)*510f;val y=160f+(idx/2)*560f
-     val photo=productBitmap(item.snapshot.v("image_url"))
-     if(photo!=null)canvas.drawBitmap(photo,null,RectF(x,y,x+470f,y+390f),Paint(3))
-     else{canvas.drawRoundRect(x,y,x+470f,y+390f,18f,18f,Paint(3).apply{color=0xFFF0F2F5.toInt()});canvas.drawText("MM BAZAAR",x+145f,y+205f,muted)}
-     canvas.drawText(item.snapshot.v("title").take(30),x,y+430f,text)
-     if(c.showPrices)canvas.drawText("৳"+item.snapshot.v("price"),x,y+475f,muted)
-     if(c.showDescriptions)canvas.drawText(item.snapshot.v("description").take(42),x,y+515f,muted)
-     photo?.recycle()
+   updateLoading("পণ্যের ছবি ডাউনলোড হচ্ছে…")
+   val photos=loadProductBitmaps(items)
+   val chunks=items.chunked(4);val files=ArrayList<File>(chunks.size)
+   try{
+    chunks.forEachIndexed{pageIndex,chunk->
+     updateLoading((if(format=="png")"PNG" else "JPG")+" তৈরি হচ্ছে "+(pageIndex+1)+"/"+chunks.size+"…")
+     val bitmap=withContext(Dispatchers.Default){
+      val image=Bitmap.createBitmap(1080,1350,Bitmap.Config.RGB_565)
+      val canvas=Canvas(image);canvas.drawColor(-1)
+      val title=Paint(3).apply{color=navy;textSize=42f;typeface=Typeface.DEFAULT_BOLD}
+      val text=Paint(3).apply{color=0xFF26364B.toInt();textSize=28f}
+      val muted=Paint(3).apply{color=0xFF64748B.toInt();textSize=22f}
+      val accent=Paint(3).apply{color=templateAccent(c.template)}
+      canvas.drawRect(0f,0f,1080f,16f,accent);canvas.drawText(c.title.take(34),48f,78f,title)
+      canvas.drawText("MM BAZAAR  •  "+(pageIndex+1)+"/"+chunks.size,48f,118f,muted)
+      chunk.forEachIndexed{idx,item->
+       val x=48f+(idx%2)*510f;val y=160f+(idx/2)*560f
+       val photo=photos[item.snapshot.v("image_url")]
+       if(photo!=null)canvas.drawBitmap(photo,null,RectF(x,y,x+470f,y+390f),Paint(3))
+       else{canvas.drawRoundRect(x,y,x+470f,y+390f,18f,18f,Paint(3).apply{color=0xFFF0F2F5.toInt()});canvas.drawText("MM BAZAAR",x+145f,y+205f,muted)}
+       canvas.drawText(item.snapshot.v("title").take(30),x,y+430f,text)
+       if(c.showPrices)canvas.drawText("৳"+item.snapshot.v("price"),x,y+475f,muted)
+       if(c.showDescriptions)canvas.drawText(item.snapshot.v("description").take(42),x,y+515f,muted)
+      }
+      image
+     }
+     val file=File(cacheDir,"catalog_"+c.id.take(8)+"_"+(pageIndex+1)+"."+format)
+     try{
+      val ok=withContext(Dispatchers.IO){FileOutputStream(file).use{out->
+       bitmap.compress(if(format=="png")Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG,if(format=="png")100 else 88,out)
+      }}
+      require(ok&&file.exists()&&file.length()>0){"পৃষ্ঠা "+(pageIndex+1)+" ফাইল সেভ হয়নি"}
+      files.add(file)
+     }finally{bitmap.recycle()}
     }
-    val file=File(cacheDir,"catalog_"+c.id.take(8)+"_"+(pageIndex+1)+"."+format)
-    FileOutputStream(file).use{if(format=="png")bitmap.compress(Bitmap.CompressFormat.PNG,100,it)else bitmap.compress(Bitmap.CompressFormat.JPEG,92,it)}
-    bitmap.recycle();file
-   }
-   repo.logExport(c.id,format,files.joinToString(";"){it.name})
-   val uris=ArrayList(files.map{FileProvider.getUriForFile(this@CatalogStudioActivity,"$packageName.fileprovider",it)})
-   val mime=if(format=="png")"image/png" else "image/jpeg"
-   val intent=if(uris.size==1)Intent(Intent.ACTION_SEND).apply{type=mime;putExtra(Intent.EXTRA_STREAM,uris.first())}
-    else Intent(Intent.ACTION_SEND_MULTIPLE).apply{type=mime;putParcelableArrayListExtra(Intent.EXTRA_STREAM,uris)}
-   intent.putExtra(Intent.EXTRA_SUBJECT,c.title);intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-   startActivity(Intent.createChooser(intent,"ক্যাটালগ শেয়ার করুন"))
+    repo.logExport(c.id,format,files.joinToString(";"){it.name})
+    val uris=ArrayList(files.map{FileProvider.getUriForFile(this@CatalogStudioActivity,"$packageName.fileprovider",it)})
+    val mime=if(format=="png")"image/png" else "image/jpeg"
+    val intent=if(uris.size==1)Intent(Intent.ACTION_SEND).apply{type=mime;putExtra(Intent.EXTRA_STREAM,uris.first())}
+     else Intent(Intent.ACTION_SEND_MULTIPLE).apply{type=mime;putParcelableArrayListExtra(Intent.EXTRA_STREAM,uris)}
+    intent.putExtra(Intent.EXTRA_SUBJECT,c.title);intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    startActivity(Intent.createChooser(intent,"ক্যাটালগ শেয়ার করুন"))
+   }finally{photos.values.forEach{if(!it.isRecycled)it.recycle()}}
   }
  }
  private fun exportXlsx(c:StudioCatalog){
   runTask("XLSX তৈরি হচ্ছে…","XLSX তৈরি হয়নি"){
-   val items=repo.items(c.id);val rows=mutableListOf<List<String>>()
+   val items=repo.items(c.id);val business=if(c.mode=="business")repo.businessValues(c.id)else emptyMap();val rows=mutableListOf<List<String>>()
    rows.add(if(c.mode=="business")listOf("Product","Selling Price","Purchase Price","Stock","SKU","Product ID") else listOf("Product","Price","Old Price","Description","Product ID"))
    items.forEach{item->
-    val r=item.snapshot
-    rows.add(if(c.mode=="business"){val b=repo.business(c.id,item.productId);listOf(r.v("title"),r.v("price"),b.first,b.second,"MM-"+item.productId.takeLast(8).uppercase(),item.productId)}
+    val r=item.snapshot;val b=business[item.productId]?:("0" to "0")
+    rows.add(if(c.mode=="business")listOf(r.v("title"),r.v("price"),b.first,b.second,"MM-"+item.productId.takeLast(8).uppercase(),item.productId)
      else listOf(r.v("title"),r.v("price"),r.v("old_price"),r.v("description"),item.productId))
    }
    val file=File(cacheDir,"catalog_"+c.id.take(8)+".xlsx")
@@ -385,6 +453,7 @@ class CatalogStudioActivity:AppCompatActivity(){
     }
     entry("xl/worksheets/sheet1.xml",sheet)
    }
+   require(file.exists()&&file.length()>0){"XLSX ফাইল তৈরি হয়নি"}
    repo.logExport(c.id,"xlsx",file.name)
    share(file,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",c.title)
   }
