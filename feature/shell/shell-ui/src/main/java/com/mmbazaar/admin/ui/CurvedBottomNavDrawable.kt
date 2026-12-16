@@ -77,13 +77,13 @@ class CurvedBottomNavDrawable(
         path.quadTo(left, top, left + radius, top)
         path.close()
 
-        // Translucent navy glass with a subtle teal highlight along the upper edge.
+        // Fully opaque navy surface; no backdrop blur or translucent glass layer.
         fillPaint.shader = LinearGradient(
             0f, top, 0f, bottom,
             intArrayOf(
-                android.graphics.Color.parseColor("#D91B4965"),
-                android.graphics.Color.parseColor("#C9112F4C"),
-                android.graphics.Color.parseColor("#E6071A2D")
+                android.graphics.Color.parseColor("#FF1B4965"),
+                android.graphics.Color.parseColor("#FF112F4C"),
+                android.graphics.Color.parseColor("#FF071A2D")
             ),
             floatArrayOf(0f, 0.48f, 1f),
             Shader.TileMode.CLAMP
