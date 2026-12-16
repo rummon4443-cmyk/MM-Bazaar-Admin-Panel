@@ -169,7 +169,8 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
         catalogViewModel.refreshCatalogData()
         viewLifecycleOwner.lifecycleScope.launch {
             catalogViewModel.toastEvent.collect { (message, isError) ->
-                AdminToast.show(binding.root, message, isError)
+                val currentBinding = _binding ?: return@collect
+                AdminToast.show(currentBinding.root, message, isError)
             }
         }
 
@@ -237,6 +238,9 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
             pendingCategoryReviewCount = runCatching {
                 catalogViewModel.fetchCategoryReviews().size
             }.getOrDefault(0)
+
+            // The network request may finish while this Fragment's view is being destroyed.
+            if (_binding == null) return@launch
             updateProductNotificationBadge()
         }
 
@@ -283,30 +287,33 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                 Lifecycle.State.STARTED
             ) {
                 catalogViewModel.filteredProducts.collect { products ->
+                    // Never access the non-null binding delegate from a flow callback:
+                    // a callback can race with onDestroyView().
+                    val currentBinding = _binding ?: return@collect
                     val allProducts = catalogViewModel.products.value
                     val inStockCount = allProducts.count { it.stock > 10 }
                     val lowStockCount = allProducts.count { it.stock in 1..10 }
                     val outStockCount = allProducts.count { it.stock <= 0 }
                     updateProductNotificationBadge(lowStockCount, outStockCount)
-                    binding.chipAll.text = "All (${allProducts.size})"
-                    binding.chipInStock.text = "✓ In Stock (${inStockCount})"
-                    binding.chipLowStock.text = "⚠ Low Stock (${lowStockCount})"
-                    binding.chipOut.text = "⊗ Out of Stock (${outStockCount})"
-                    binding.tvMetricTotal.text = allProducts.size.toString()
-                    binding.tvMetricStock.text = inStockCount.toString()
-                    binding.tvMetricLow.text = lowStockCount.toString()
-                    binding.tvMetricSales.text = "—"
-                    val selectedId = binding.chipGroupProdFilter.checkedChipId
+                    currentBinding.chipAll.text = "All (${allProducts.size})"
+                    currentBinding.chipInStock.text = "✓ In Stock (${inStockCount})"
+                    currentBinding.chipLowStock.text = "⚠ Low Stock (${lowStockCount})"
+                    currentBinding.chipOut.text = "⊗ Out of Stock (${outStockCount})"
+                    currentBinding.tvMetricTotal.text = allProducts.size.toString()
+                    currentBinding.tvMetricStock.text = inStockCount.toString()
+                    currentBinding.tvMetricLow.text = lowStockCount.toString()
+                    currentBinding.tvMetricSales.text = "—"
+                    val selectedId = currentBinding.chipGroupProdFilter.checkedChipId
                     val visibleProducts = when (selectedId) {
                         CatalogR.id.chipInStock -> products.filter { it.stock > 10 }
                         CatalogR.id.chipLowStock -> products.filter { it.stock in 1..10 }
                         else -> products
                     }
                     adapter.submitList(visibleProducts)
-                    binding.tvProductsCount.text = "Products (${visibleProducts.size})"
-                    binding.tvProductsEmpty.visibility = if (visibleProducts.isEmpty()) View.VISIBLE else View.GONE
-                    binding.rvProducts.visibility = if (visibleProducts.isEmpty()) View.GONE else View.VISIBLE
-                    binding.tvProductsEmpty.text = when {
+                    currentBinding.tvProductsCount.text = "Products (${visibleProducts.size})"
+                    currentBinding.tvProductsEmpty.visibility = if (visibleProducts.isEmpty()) View.VISIBLE else View.GONE
+                    currentBinding.rvProducts.visibility = if (visibleProducts.isEmpty()) View.GONE else View.VISIBLE
+                    currentBinding.tvProductsEmpty.text = when {
                         catalogViewModel.productSearchQuery.value.isNotBlank() -> "No products match your search"
                         onlyOwn -> "No own products have been added yet"
                         else -> "No products found"
@@ -379,8 +386,11 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
         lowStockCount: Int = catalogViewModel.products.value.count { it.stock in 1..10 },
         outStockCount: Int = catalogViewModel.products.value.count { it.stock <= 0 }
     ) {
+        // This method is also called after suspend operations. The view can be gone
+        // even while the Fragment instance is still alive.
+        val currentBinding = _binding ?: return
         val total = lowStockCount + outStockCount + pendingCategoryReviewCount
-        binding.tvProductNotificationBadge.apply {
+        currentBinding.tvProductNotificationBadge.apply {
             visibility = if (total > 0) View.VISIBLE else View.GONE
             text = if (total > 99) "99+" else total.toString()
             contentDescription = "${total}টি প্রোডাক্ট নোটিফিকেশন"
