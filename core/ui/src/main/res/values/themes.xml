@@ -24,9 +24,9 @@
         <item name="android:fontFamily">sans</item>
         <item name="android:colorBackground">@color/bg_main</item>
         <item name="android:statusBarColor">@color/violet_primary</item>
-        <item name="android:navigationBarColor">#E6071A2D</item>
+        <item name="android:navigationBarColor">#FFFFFFFF</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:forceDarkAllowed">false</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowBackground">@color/bg_main</item>
