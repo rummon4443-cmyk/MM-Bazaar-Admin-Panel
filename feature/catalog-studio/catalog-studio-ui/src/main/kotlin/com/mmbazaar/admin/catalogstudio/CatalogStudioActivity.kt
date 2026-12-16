@@ -222,14 +222,15 @@ class CatalogStudioActivity:AppCompatActivity(){
  private fun exportPdf(c:StudioCatalog){runTask("PDF-এর পণ্য লোড হচ্ছে…","PDF তৈরি হয়নি"){
   val items=repo.items(c.id);require(items.isNotEmpty()){"ক্যাটালগে কোনো পণ্য নেই"}
   updateLoading("পণ্যের ছবি প্রস্তুত হচ্ছে…")
-  val photos=loadProductBitmaps(items);val doc=PdfDocument()
+  prefetchProductImages(items);val doc=PdfDocument()
   try{
    val heading=Paint(3).apply{color=navy;textSize=22f;typeface=Typeface.DEFAULT_BOLD}
    val body=Paint(3).apply{color=0xFF26364B.toInt();textSize=11f}
    val chunks=items.chunked(4)
    chunks.forEachIndexed{pageIndex,chunk->
     updateLoading("PDF পেজ তৈরি হচ্ছে "+(pageIndex+1)+"/"+chunks.size+"…")
-    withContext(Dispatchers.Default){
+    val photos=loadProductBitmaps(chunk)
+    try{withContext(Dispatchers.Default){
      val pageNo=pageIndex+1
      val page=doc.startPage(PdfDocument.PageInfo.Builder(595,842,pageNo).create());page.canvas.drawColor(-1)
      page.canvas.drawText("MM BAZAAR",38f,42f,body);page.canvas.drawText(c.title.take(42),38f,78f,heading)
@@ -243,13 +244,13 @@ class CatalogStudioActivity:AppCompatActivity(){
       if(c.showDescriptions)page.canvas.drawText(snap.v("description").take(34),x,y+286f,body)
      }
      page.canvas.drawText("Page $pageNo",500f,820f,body);doc.finishPage(page)
-    }
+    }}finally{photos.values.forEach{if(!it.isRecycled)it.recycle()}}
    }
    val file=File(cacheDir,"catalog_${c.id.take(8)}.pdf")
    withContext(Dispatchers.IO){FileOutputStream(file).use{doc.writeTo(it)}}
    require(file.exists()&&file.length()>0){"PDF ফাইল তৈরি হয়নি"}
    repo.logExport(c.id,"pdf",file.name);share(file,"application/pdf",c.title)
-  }finally{doc.close();photos.values.forEach{if(!it.isRecycled)it.recycle()}}
+  }finally{doc.close()}
  }};
  private fun exportCsv(c:StudioCatalog){runTask("CSV তৈরি হচ্ছে…","CSV তৈরি হয়নি"){
   val items=repo.items(c.id);val business=if(c.mode=="business")repo.businessValues(c.id)else emptyMap()
@@ -339,26 +340,24 @@ class CatalogStudioActivity:AppCompatActivity(){
   "simple_list"->0xFF64748B.toInt()
   else->0xFFD4AF63.toInt()
  }
- private suspend fun loadProductBitmaps(items:List<StudioItem>):Map<String,Bitmap> = coroutineScope{
+ private fun imageCacheFile(url:String):File{
+  val key=MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString(""){"%02x".format(it)}
+  return File(File(cacheDir,"catalog_image_cache").apply{mkdirs()},"$key.img")
+ }
+ private suspend fun prefetchProductImages(items:List<StudioItem>)=coroutineScope{
   val urls=items.map{it.snapshot.v("image_url")}.filter{it.startsWith("https://")}.distinct()
   val gate=Semaphore(4)
-  urls.map{url->async(Dispatchers.IO){gate.withPermit{url to loadCachedBitmap(url)}}}
-   .awaitAll().filter{it.second!=null}.associate{it.first to it.second!!}
- }
- private suspend fun loadCachedBitmap(url:String):Bitmap?=withContext(Dispatchers.IO){
-  runCatching{
-   val directory=File(cacheDir,"catalog_image_cache").apply{mkdirs()}
-   val key=MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString(""){"%02x".format(it)}
-   val cached=File(directory,"$key.img")
-   if(!cached.exists()||cached.length()==0L){
+  urls.map{url->async(Dispatchers.IO){gate.withPermit{
+   runCatching{
+    val cached=imageCacheFile(url)
+    if(cached.exists()&&cached.length()>0)return@runCatching
     val connection=(URL(url).openConnection() as HttpURLConnection).apply{
      connectTimeout=5000;readTimeout=7000;instanceFollowRedirects=true
      setRequestProperty("User-Agent","MMBazaar-CatalogStudio/1.0")
     }
     try{
      connection.connect()
-     if(connection.responseCode !in 200..299)return@runCatching null
-     if(connection.contentLengthLong>8L*1024*1024)return@runCatching null
+     if(connection.responseCode !in 200..299||connection.contentLengthLong>8L*1024*1024)return@runCatching
      val bytes=connection.inputStream.use{input->
       val output=ByteArrayOutputStream();val buffer=ByteArray(8192);var total=0
       while(true){val count=input.read(buffer);if(count<0)break;total+=count
@@ -366,27 +365,36 @@ class CatalogStudioActivity:AppCompatActivity(){
        output.write(buffer,0,count)
       };output.toByteArray()
      }
-     if(bytes.isEmpty())return@runCatching null
-     cached.writeBytes(bytes)
+     if(bytes.isNotEmpty())cached.writeBytes(bytes)
     }finally{connection.disconnect()}
    }
-   val bytes=cached.readBytes()
-   val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
-   BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
-   var sample=1
-   while(bounds.outWidth/sample>1400||bounds.outHeight/sample>1400)sample*=2
-   BitmapFactory.decodeByteArray(bytes,0,bytes.size,BitmapFactory.Options().apply{inSampleSize=sample;inPreferredConfig=Bitmap.Config.RGB_565})
-  }.getOrNull()
+  }}.awaitAll()
+ }
+ private suspend fun loadProductBitmaps(items:List<StudioItem>):Map<String,Bitmap> = coroutineScope{
+  val urls=items.map{it.snapshot.v("image_url")}.filter{it.startsWith("https://")}.distinct()
+  val gate=Semaphore(4)
+  urls.map{url->async(Dispatchers.IO){gate.withPermit{
+   url to runCatching{
+    val bytes=imageCacheFile(url).takeIf{it.exists()&&it.length()>0}?.readBytes()?:return@runCatching null
+    val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true}
+    BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
+    if(bounds.outWidth<=0||bounds.outHeight<=0)return@runCatching null
+    var sample=1
+    while(bounds.outWidth/sample>1400||bounds.outHeight/sample>1400)sample*=2
+    BitmapFactory.decodeByteArray(bytes,0,bytes.size,BitmapFactory.Options().apply{inSampleSize=sample;inPreferredConfig=Bitmap.Config.RGB_565})
+   }.getOrNull()
+  }}.awaitAll().filter{it.second!=null}.associate{it.first to it.second!!}
  }
  private fun exportImages(c:StudioCatalog,format:String){
   runTask(if(format=="png")"PNG প্রস্তুত হচ্ছে…" else "JPG প্রস্তুত হচ্ছে…","Image export হয়নি"){
    val items=repo.items(c.id);require(items.isNotEmpty()){"ক্যাটালগে কোনো পণ্য নেই"}
    updateLoading("পণ্যের ছবি ডাউনলোড হচ্ছে…")
-   val photos=loadProductBitmaps(items)
+   prefetchProductImages(items)
    val chunks=items.chunked(4);val files=ArrayList<File>(chunks.size)
-   try{
-    chunks.forEachIndexed{pageIndex,chunk->
+   chunks.forEachIndexed{pageIndex,chunk->
      updateLoading((if(format=="png")"PNG" else "JPG")+" তৈরি হচ্ছে "+(pageIndex+1)+"/"+chunks.size+"…")
+     val photos=loadProductBitmaps(chunk)
+     try{
      val bitmap=withContext(Dispatchers.Default){
       val image=Bitmap.createBitmap(1080,1350,Bitmap.Config.RGB_565)
       val canvas=Canvas(image);canvas.drawColor(-1)
@@ -415,6 +423,7 @@ class CatalogStudioActivity:AppCompatActivity(){
       require(ok&&file.exists()&&file.length()>0){"পৃষ্ঠা "+(pageIndex+1)+" ফাইল সেভ হয়নি"}
       files.add(file)
      }finally{bitmap.recycle()}
+     }finally{photos.values.forEach{if(!it.isRecycled)it.recycle()}}
     }
     repo.logExport(c.id,format,files.joinToString(";"){it.name})
     val uris=ArrayList(files.map{FileProvider.getUriForFile(this@CatalogStudioActivity,"$packageName.fileprovider",it)})
@@ -423,7 +432,6 @@ class CatalogStudioActivity:AppCompatActivity(){
      else Intent(Intent.ACTION_SEND_MULTIPLE).apply{type=mime;putParcelableArrayListExtra(Intent.EXTRA_STREAM,uris)}
     intent.putExtra(Intent.EXTRA_SUBJECT,c.title);intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     startActivity(Intent.createChooser(intent,"ক্যাটালগ শেয়ার করুন"))
-   }finally{photos.values.forEach{if(!it.isRecycled)it.recycle()}}
   }
  }
  private fun exportXlsx(c:StudioCatalog){
@@ -436,7 +444,7 @@ class CatalogStudioActivity:AppCompatActivity(){
      else listOf(r.v("title"),r.v("price"),r.v("old_price"),r.v("description"),item.productId))
    }
    val file=File(cacheDir,"catalog_"+c.id.take(8)+".xlsx")
-   ZipOutputStream(FileOutputStream(file)).use{zip->
+   withContext(Dispatchers.IO){ZipOutputStream(FileOutputStream(file)).use{zip->
     fun entry(name:String,value:String){zip.putNextEntry(ZipEntry(name));zip.write(value.toByteArray(Charsets.UTF_8));zip.closeEntry()}
     entry("[Content_Types].xml","""<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>""")
     entry("_rels/.rels","""<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>""")
@@ -452,7 +460,7 @@ class CatalogStudioActivity:AppCompatActivity(){
      append("</sheetData></worksheet>")
     }
     entry("xl/worksheets/sheet1.xml",sheet)
-   }
+   }}
    require(file.exists()&&file.length()>0){"XLSX ফাইল তৈরি হয়নি"}
    repo.logExport(c.id,"xlsx",file.name)
    share(file,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",c.title)
