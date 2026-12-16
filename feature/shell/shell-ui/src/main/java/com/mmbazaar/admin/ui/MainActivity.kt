@@ -12,7 +12,6 @@ import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.whenResumed
 import com.google.android.material.snackbar.Snackbar
-import android.graphics.Color
 import com.mmbazaar.admin.feature.shell.R as ShellR
 import com.mmbazaar.admin.presentation.R as CoreR
 import com.mmbazaar.admin.data.model.AdminRole
@@ -208,11 +207,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             borderColor = android.graphics.Color.parseColor("#66FFFFFF"),
             borderWidthPx = 1.2f * density
         )
-        binding.bottomNavHost.navSurface.setupWith(binding.blurTarget)
-            .setBlurRadius(20f)
-            .setOverlayColor(Color.parseColor("#A8173B56"))
-            .setBlurAutoUpdate(true)
-        binding.bottomNavHost.navSurface.background = navDrawable
+binding.bottomNavHost.navSurface.background = navDrawable
 
         binding.bottomNavHost.navSurface.post {
             binding.bottomNavHost.navSurface.clipChildren = false
