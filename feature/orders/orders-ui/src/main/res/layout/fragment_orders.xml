@@ -308,8 +308,8 @@
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
         <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
             android:id="@+id/swipeRefreshOrd"
@@ -317,8 +317,7 @@
             android:layout_height="match_parent"
             android:paddingStart="5dp"
             android:paddingEnd="5dp"
-            android:paddingBottom="3dp"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior">
+            android:paddingBottom="3dp">
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvOrders"
