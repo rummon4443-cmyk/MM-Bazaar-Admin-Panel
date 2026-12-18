@@ -128,6 +128,7 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun refreshChangedTables(tables: Set<String>) {
         if (tables.none { it in REFRESH_TABLES }) return
 
+        var refreshAllAfterRealtime = false
         refreshMutex.withLock {
             _isRefreshing.value = true
             try {
@@ -153,9 +154,11 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
                 }
             } finally {
                 _isRefreshing.value = false
-                if (refreshRequested.get()) refreshAll()
+                refreshAllAfterRealtime = refreshRequested.get()
             }
         }
+        // Launch only after releasing the mutex, otherwise tryLock() could fail again.
+        if (refreshAllAfterRealtime) refreshAll()
     }
 
     private suspend fun <T> load(
