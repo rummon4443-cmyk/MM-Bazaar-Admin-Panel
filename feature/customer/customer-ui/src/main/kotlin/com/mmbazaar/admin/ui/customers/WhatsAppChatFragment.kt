@@ -2,7 +2,6 @@ package com.mmbazaar.admin.ui.customers
 
 import android.content.Context
 import android.content.Intent
-import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
