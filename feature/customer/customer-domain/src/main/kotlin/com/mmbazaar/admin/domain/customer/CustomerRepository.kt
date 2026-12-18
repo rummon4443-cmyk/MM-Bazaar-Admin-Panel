@@ -23,6 +23,8 @@ interface CustomerRepository {
     suspend fun updateChatPresence(chatId: String, online: Boolean, typing: Boolean = false)
     suspend fun fetchChatMessages(chatId: String): List<ChatMessage>
     suspend fun markChatRead(chatId: String)
+    suspend fun editAdminChatMessage(messageId: String, text: String)
+    suspend fun deleteAdminChatMessage(messageId: String)
     suspend fun sendAdminChat(chatId: String, text: String, replyToId: String? = null)
     suspend fun toggleChatReaction(chatId: String, messageId: String, reaction: String)
     suspend fun updateChatPreferences(chatId: String, archived: Boolean? = null, muted: Boolean? = null, pinned: Boolean? = null)
