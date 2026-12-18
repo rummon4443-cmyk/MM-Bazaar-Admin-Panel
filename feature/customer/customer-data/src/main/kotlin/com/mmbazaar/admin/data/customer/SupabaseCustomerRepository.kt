@@ -101,6 +101,22 @@ class SupabaseCustomerRepository(
     override suspend fun fetchChats(): List<ChatThread> =
         fetchAllRows("chats?select=*&order=updated_at.desc")
 
+    override suspend fun fetchChatPresence(chatId: String): List<ChatPresence> =
+        json.decodeFromString(client.get("chat_presence?select=user_id,role,is_online,typing_until,last_seen_at&chat_id=eq.$chatId"))
+
+    override suspend fun updateChatPresence(chatId: String, online: Boolean, typing: Boolean) {
+        val now = System.currentTimeMillis()
+        client.post("chat_presence?on_conflict=chat_id,user_id", buildJsonObject {
+            put("chat_id", chatId)
+            put("user_id", client.currentUserId.orEmpty())
+            put("role", "staff")
+            put("is_online", online)
+            if (online && typing) put("typing_until", customerNowIso(now + 5_000L)) else put("typing_until", JsonNull)
+            if (online) put("last_seen_at", JsonNull) else put("last_seen_at", customerNowIso(now))
+            put("updated_at", customerNowIso(now))
+        }.toString(), upsert = true)
+    }
+
     override suspend fun fetchChatMessages(chatId: String): List<ChatMessage> =
         json.decodeFromString(
             client.get("chat_messages?select=*&chat_id=eq.$chatId&order=timestamp.asc")
