@@ -75,7 +75,7 @@ jobs:
           test -f app/build/outputs/apk/universal/debug/app-universal-debug.apk
           test -f app/build/outputs/apk/legacy/debug/app-legacy-debug.apk
           mv app/build/outputs/apk/universal/debug/app-universal-debug.apk app/build/outputs/apk/universal/debug/MM-ADMIN-UNIVERSAL.apk
-          mv app/build/outputs/apk/legacy/debug/app-legacy-debug.apk app/build/outputs/apk/legacy/debug/MM-ADMIN-LEGACY-ARMV7.apk
+          mv app/build/outputs/apk/legacy/debug/app-legacy-debug.apk app/build/outputs/apk/legacy/debug/MM-ADMIN-LEGACY-API23-LOWRAM.apk
 
       - uses: actions/upload-artifact@v4
         with:
@@ -84,5 +84,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: MM-ADMIN-LEGACY-ARMV7
-          path: app/build/outputs/apk/legacy/debug/MM-ADMIN-LEGACY-ARMV7.apk
+          name: MM-ADMIN-LEGACY-API23-LOWRAM
+          path: app/build/outputs/apk/legacy/debug/MM-ADMIN-LEGACY-API23-LOWRAM.apk
