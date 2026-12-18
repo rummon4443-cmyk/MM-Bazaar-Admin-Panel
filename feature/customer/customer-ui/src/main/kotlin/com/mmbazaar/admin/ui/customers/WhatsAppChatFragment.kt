@@ -2,6 +2,7 @@ package com.mmbazaar.admin.ui.customers
 
 import android.content.Context
 import android.content.Intent
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -15,7 +16,9 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.widget.doAfterTextChanged
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
@@ -23,7 +26,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.mmbazaar.admin.data.model.ChatMessage
 import com.mmbazaar.admin.data.model.ChatThread
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -44,6 +49,30 @@ class WhatsAppChatFragment : Fragment() {
     private var messageList: RecyclerView? = null
     private var countView: TextView? = null
     private var searchView: EditText? = null
+    private val attachmentPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val chat = activeChat
+        if (uri != null && chat != null) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                runCatching {
+                    val resolver = requireContext().contentResolver
+                    val mime = resolver.getType(uri) ?: "application/octet-stream"
+                    val name = resolver.query(uri, null, null, null, null)?.use { cursor ->
+                        val index = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                        if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
+                    } ?: "attachment"
+                    val bytes = withContext(Dispatchers.IO) {
+                        resolver.openInputStream(uri)?.use { it.readBytes() } ?: error("ফাইল পড়া যায়নি")
+                    }
+                    vm.sendAdminChatAttachment(chat.id, name, mime, bytes)
+                    showMessages(vm.fetchChatMessages(chat.id), false)
+                    vm.refreshChats().join()
+                    Toast.makeText(requireContext(), "ফাইল পাঠানো হয়েছে", Toast.LENGTH_SHORT).show()
+                }.onFailure {
+                    Toast.makeText(requireContext(), it.message ?: "ফাইল পাঠানো যায়নি", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
 
     private val green = Color.rgb(7, 94, 84)
     private val pale = Color.rgb(239, 242, 245)
@@ -199,7 +228,16 @@ class WhatsAppChatFragment : Fragment() {
             setPadding(dp(10), dp(6), dp(10), dp(8)); clipToPadding = false
             overScrollMode = View.OVER_SCROLL_NEVER
         }
-        messageAdapter = MessageAdapter(c)
+        messageAdapter = MessageAdapter(c) { path ->
+            viewLifecycleOwner.lifecycleScope.launch {
+                runCatching {
+                    val url = vm.createChatAttachmentSignedUrl(path)
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                }.onFailure {
+                    Toast.makeText(requireContext(), "ফাইল খোলা যায়নি", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
         list.adapter = messageAdapter
         messageList = list
         page.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -215,6 +253,9 @@ class WhatsAppChatFragment : Fragment() {
             imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEND
         }
         composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
+        composer.addView(action("＋", "ছবি, ভিডিও, অডিও বা ডকুমেন্ট যুক্ত করুন") {
+            attachmentPicker.launch(arrayOf("image/*", "video/*", "audio/*", "application/pdf", "text/plain", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+        })
         val send = text("➤", 21, Color.WHITE, true).apply {
             gravity = Gravity.CENTER; background = rounded(green, 28)
             contentDescription = "মেসেজ পাঠান"
@@ -325,7 +366,7 @@ class WhatsAppChatFragment : Fragment() {
                      val preview: TextView, val dot: TextView) : RecyclerView.ViewHolder(v)
     }
 
-    private class MessageAdapter(private val context: Context) : RecyclerView.Adapter<MessageAdapter.Holder>() {
+    private class MessageAdapter(private val context: Context, private val openAttachment: (String) -> Unit) : RecyclerView.Adapter<MessageAdapter.Holder>() {
         private val rows = mutableListOf<ChatMessage>()
         private fun dp(v: Int) = (v * context.resources.displayMetrics.density).toInt()
         fun submit(items: List<ChatMessage>) { rows.clear(); rows.addAll(items); notifyDataSetChanged() }
@@ -345,7 +386,17 @@ class WhatsAppChatFragment : Fragment() {
         override fun onBindViewHolder(h: Holder, p: Int) {
             val msg = rows[p]; val mine = msg.sender_id == "admin"
             (h.bubble.background as GradientDrawable).setColor(if (mine) Color.rgb(220,248,198) else Color.WHITE)
-            h.body.text = msg.text
+            h.body.text = if (msg.attachment_path.isNotBlank()) {
+                when (msg.message_type) {
+                    "image" -> "📷 ছবি খুলুন"
+                    "video" -> "🎬 ভিডিও খুলুন"
+                    "audio", "voice" -> "🎵 অডিও শুনুন"
+                    else -> "📎 " + msg.attachment_name.ifBlank { "ডকুমেন্ট" }
+                }
+            } else msg.text
+            h.body.setOnClickListener {
+                if (msg.attachment_path.isNotBlank()) openAttachment(msg.attachment_path)
+            }
             h.meta.text = (parse(msg.timestamp)?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(it) } ?: "") +
                 if (mine) "  ✓" else ""
             (h.bubble.layoutParams as LinearLayout.LayoutParams).also {
