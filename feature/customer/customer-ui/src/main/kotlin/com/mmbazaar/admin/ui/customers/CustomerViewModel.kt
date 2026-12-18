@@ -121,6 +121,7 @@ class CustomerViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun sendAdminChat(chatId: String, text: String) = repository.sendAdminChat(chatId, text)
     suspend fun sendAdminChatAttachment(chatId: String, fileName: String, mimeType: String, bytes: ByteArray) =
         repository.sendAdminChatAttachment(chatId, fileName, mimeType, bytes)
+    suspend fun createChatAttachmentSignedUrl(path: String) = repository.createChatAttachmentSignedUrl(path)
     suspend fun triggerAutoWelcome(chat: ChatThread, settings: GlobalSettings) =
         repository.triggerAutoWelcome(chat, settings)
 }
