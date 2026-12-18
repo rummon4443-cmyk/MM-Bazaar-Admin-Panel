@@ -393,13 +393,19 @@ class SupabaseClient(context: Context) {
         }
     }
 
-    suspend fun connectRealtime(scope: CoroutineScope, onTableEvent: (String) -> Unit) {
+    suspend fun connectRealtime(
+        scope: CoroutineScope,
+        onTableEvent: (String) -> Unit,
+        onConnectionState: (Boolean) -> Unit = {}
+    ) {
         disconnectRealtime()
         val sessionToken = withContext(Dispatchers.IO) { ensureValidToken() }
         val wsUrl = SUPABASE_URL.replace("https://", "wss://") + "/realtime/v1/websocket?apikey=$SUPABASE_KEY&vsn=1.0.0"
         val req = Request.Builder().url(wsUrl).build()
-        webSocket = http.newWebSocket(req, object : WebSocketListener() {
+        val disconnected = CompletableDeferred<Unit>()
+        val socket = http.newWebSocket(req, object : WebSocketListener() {
             override fun onOpen(ws: WebSocket, response: Response) {
+                onConnectionState(true)
                 val joinMsg = buildJsonObject {
                     put("topic", "realtime:public")
                     put("event", "phx_join")
@@ -453,7 +459,28 @@ class SupabaseClient(context: Context) {
                     }
                 }
             }
+
+            override fun onClosed(ws: WebSocket, code: Int, reason: String) {
+                onConnectionState(false)
+                disconnected.complete(Unit)
+            }
+
+            override fun onFailure(ws: WebSocket, error: Throwable, response: Response?) {
+                onConnectionState(false)
+                disconnected.complete(Unit)
+            }
         })
+        webSocket = socket
+        try {
+            // Keep the caller's reconnect loop informed until this socket actually closes.
+            disconnected.await()
+        } finally {
+            heartbeatJob?.cancel()
+            if (webSocket === socket) {
+                socket.cancel()
+                webSocket = null
+            }
+        }
     }
 
     fun disconnectRealtime() {
