@@ -261,7 +261,7 @@
                 android:paddingHorizontal="1dp"
                 android:text="বিল"
                 android:textSize="9sp"
-                app:cornerRadius="7dp" / android:visibility="gone">
+                app:cornerRadius="7dp" android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnOrdConfirm"
@@ -279,7 +279,7 @@
                 android:textColor="@android:color/white"
                 android:textSize="9sp"
                 app:backgroundTint="@color/emerald_primary"
-                app:cornerRadius="7dp" / android:visibility="gone">
+                app:cornerRadius="7dp" android:visibility="gone" />
 
         </LinearLayout>
 
@@ -306,7 +306,7 @@
                 android:textColor="@android:color/white"
                 android:textSize="8sp"
                 app:backgroundTint="@color/palette_navy"
-                app:cornerRadius="7dp" / android:visibility="gone">
+                app:cornerRadius="7dp" android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnOrdCourier"
@@ -324,7 +324,7 @@
                 android:textColor="@color/palette_navy"
                 android:textSize="8sp"
                 app:backgroundTint="@color/palette_gold"
-                app:cornerRadius="7dp" / android:visibility="gone">
+                app:cornerRadius="7dp" android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnOrdCancel"
@@ -342,7 +342,7 @@
                 android:textColor="@color/status_danger"
                 android:textSize="8sp"
                 app:cornerRadius="7dp"
-                app:strokeColor="@color/status_danger" / android:visibility="gone">
+                app:strokeColor="@color/status_danger" android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
