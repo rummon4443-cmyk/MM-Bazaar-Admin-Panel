@@ -134,6 +134,45 @@ class SupabaseCustomerRepository(
         )
     }
 
+    override suspend fun sendAdminChatAttachment(
+        chatId: String,
+        fileName: String,
+        mimeType: String,
+        bytes: ByteArray
+    ) {
+        val path = client.uploadChatAttachment(chatId, fileName, mimeType, bytes)
+        val type = when {
+            mimeType.startsWith("image/") -> "image"
+            mimeType.startsWith("video/") -> "video"
+            mimeType.startsWith("audio/") -> "audio"
+            else -> "document"
+        }
+        val now = customerNowIso()
+        client.post(
+            "chat_messages",
+            buildJsonObject {
+                put("chat_id", chatId)
+                put("sender_id", "admin")
+                put("text", "")
+                put("message_type", type)
+                put("attachment_path", path)
+                put("attachment_name", fileName)
+                put("attachment_mime", mimeType)
+                put("attachment_size", bytes.size)
+                put("timestamp", now)
+            }.toString()
+        )
+        client.patch(
+            "chats?id=eq.$chatId",
+            buildJsonObject {
+                put("last_message", "📎 $fileName")
+                put("updated_at", now)
+                put("unread_for_user", true)
+                put("unread_for_admin", false)
+            }.toString()
+        )
+    }
+
     override suspend fun triggerAutoWelcome(chat: ChatThread, settings: GlobalSettings) {
         if (!settings.auto_welcome_enabled || !chat.unread_for_admin || chat.welcome_message_sent) return
         val text = settings.auto_welcome_message
