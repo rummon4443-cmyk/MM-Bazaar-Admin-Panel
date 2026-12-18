@@ -38,6 +38,7 @@ import com.mmbazaar.admin.ui.settings.SettingsFragment
 import com.mmbazaar.admin.ui.settings.TogglesFragment
 import com.mmbazaar.admin.ui.auth.AuthViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -60,6 +61,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     private val ordersViewModel: OrdersViewModel by viewModels()
     private val catalogViewModel: CatalogViewModel by viewModels()
     private lateinit var realtimeClient: SupabaseClient
+    private var realtimeJob: Job? = null
     private var lastBackTime = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -149,7 +151,35 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             navigateTo(destination, clearBackStack = true)
             true
         }
+        // Global toast/snackbar
         lifecycleScope.launch {
+            viewModel.toastEvent.collect { (msg, isErr) ->
+                AdminUtils.showFeedback(binding.root, msg, isErr)
+            }
+        }
+
+        // Back press
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (supportFragmentManager.backStackEntryCount > 0) {
+                    supportFragmentManager.popBackStack()
+                } else if (binding.bottomNavHost.bottomNav.selectedItemId != ShellR.id.nav_dash) {
+                    binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_dash
+                } else {
+                    val now = System.currentTimeMillis()
+                    if (now - lastBackTime < 2000) finish()
+                    else {
+                        lastBackTime = now
+                        AdminUtils.showFeedback(binding.root, "বের হতে আবার ব্যাক চাপুন")
+                    }
+                }
+            }
+        })
+    }
+
+    private fun startRealtimeConnection() {
+        if (realtimeJob?.isActive == true) return
+        realtimeJob = lifecycleScope.launch {
             var retryDelayMs = 1_000L
             var hasReportedFailure = false
             while (isActive) {
@@ -188,31 +218,6 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
                 retryDelayMs = (retryDelayMs * 2L).coerceAtMost(30_000L)
             }
         }
-
-        // Global toast/snackbar
-        lifecycleScope.launch {
-            viewModel.toastEvent.collect { (msg, isErr) ->
-                AdminUtils.showFeedback(binding.root, msg, isErr)
-            }
-        }
-
-        // Back press
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (supportFragmentManager.backStackEntryCount > 0) {
-                    supportFragmentManager.popBackStack()
-                } else if (binding.bottomNavHost.bottomNav.selectedItemId != ShellR.id.nav_dash) {
-                    binding.bottomNavHost.bottomNav.selectedItemId = ShellR.id.nav_dash
-                } else {
-                    val now = System.currentTimeMillis()
-                    if (now - lastBackTime < 2000) finish()
-                    else {
-                        lastBackTime = now
-                        AdminUtils.showFeedback(binding.root, "বের হতে আবার ব্যাক চাপুন")
-                    }
-                }
-            }
-        })
     }
 
     private fun updateCustomNavSelection(selectedId: Int) {
@@ -372,6 +377,18 @@ binding.bottomNavHost.navSurface.background = navDrawable
 
     override fun openMessages() {
         openManagement("chats", "messages")
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (::realtimeClient.isInitialized && !isFinishing) startRealtimeConnection()
+    }
+
+    override fun onStop() {
+        realtimeJob?.cancel()
+        realtimeJob = null
+        if (::realtimeClient.isInitialized) realtimeClient.disconnectRealtime()
+        super.onStop()
     }
 
     override fun onDestroy() {
