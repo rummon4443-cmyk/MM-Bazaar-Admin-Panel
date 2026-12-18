@@ -400,20 +400,49 @@ class WhatsAppChatFragment : Fragment() {
     }
 
     private fun showMessageActions(chat: ChatThread, message: ChatMessage) {
-        val options = arrayOf("উত্তর দিন", "❤️ রিঅ্যাক্ট", "মেসেজ কপি করুন")
+        val own = message.sender_id == "admin" && message.deleted_at.isBlank()
+        val options = if (own) arrayOf("উত্তর দিন", "❤️ রিঅ্যাক্ট", "সম্পাদনা", "মুছে ফেলুন", "কপি করুন")
+            else arrayOf("উত্তর দিন", "❤️ রিঅ্যাক্ট", "কপি করুন")
         androidx.appcompat.app.AlertDialog.Builder(requireContext()).setItems(options) { _, which ->
-            when (which) {
-                0 -> {
+            when (options[which]) {
+                "উত্তর দিন" -> {
                     replyTarget = message
                     replyPreview?.text = "↪ " + message.text.ifBlank { message.attachment_name.ifBlank { "সংযুক্ত মেসেজ" } } + "  •  বন্ধ করতে ট্যাপ করুন"
                     replyPreview?.visibility = View.VISIBLE
                 }
-                1 -> viewLifecycleOwner.lifecycleScope.launch {
+                "❤️ রিঅ্যাক্ট" -> viewLifecycleOwner.lifecycleScope.launch {
                     runCatching { vm.toggleChatReaction(chat.id, message.id, "❤️") }
                         .onSuccess { Toast.makeText(requireContext(), "❤️ রিঅ্যাকশন যোগ হয়েছে", Toast.LENGTH_SHORT).show() }
                         .onFailure { Toast.makeText(requireContext(), "রিঅ্যাকশন দেওয়া যায়নি", Toast.LENGTH_SHORT).show() }
                 }
-                2 -> {
+                "সম্পাদনা" -> {
+                    val edit = EditText(requireContext()).apply {
+                        setText(message.text)
+                        setSelection(message.text.length)
+                    }
+                    androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                        .setTitle("মেসেজ সম্পাদনা")
+                        .setView(edit)
+                        .setNegativeButton("বাতিল", null)
+                        .setPositiveButton("সংরক্ষণ") { _, _ ->
+                            viewLifecycleOwner.lifecycleScope.launch {
+                                runCatching { vm.editAdminChatMessage(message.id, edit.text.toString()) }
+                                    .onSuccess { showMessages(vm.fetchChatMessages(chat.id), true) }
+                                    .onFailure { Toast.makeText(requireContext(), "মেসেজ সম্পাদনা হয়নি", Toast.LENGTH_SHORT).show() }
+                            }
+                        }.show()
+                }
+                "মুছে ফেলুন" -> androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                    .setMessage("এই মেসেজটি মুছে ফেলবেন?")
+                    .setNegativeButton("না", null)
+                    .setPositiveButton("মুছুন") { _, _ ->
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            runCatching { vm.deleteAdminChatMessage(message.id) }
+                                .onSuccess { showMessages(vm.fetchChatMessages(chat.id), true) }
+                                .onFailure { Toast.makeText(requireContext(), "মেসেজ মুছতে পারেনি", Toast.LENGTH_SHORT).show() }
+                        }
+                    }.show()
+                "কপি করুন" -> {
                     val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                     clipboard.setPrimaryClip(android.content.ClipData.newPlainText("chat message", message.text))
                     Toast.makeText(requireContext(), "মেসেজ কপি হয়েছে", Toast.LENGTH_SHORT).show()
@@ -524,7 +553,7 @@ class WhatsAppChatFragment : Fragment() {
         override fun onBindViewHolder(h: Holder, p: Int) {
             val msg = rows[p]; val mine = msg.sender_id == "admin"
             (h.bubble.background as GradientDrawable).setColor(if (mine) Color.rgb(220,248,198) else Color.WHITE)
-            h.body.text = if (msg.attachment_path.isNotBlank()) {
+            h.body.text = if (msg.deleted_at.isNotBlank()) "🚫 এই মেসেজটি মুছে ফেলা হয়েছে" else if (msg.attachment_path.isNotBlank()) {
                 when (msg.message_type) {
                     "image" -> "📷 ছবি খুলুন"
                     "video" -> "🎬 ভিডিও খুলুন"
@@ -533,7 +562,7 @@ class WhatsAppChatFragment : Fragment() {
                 }
             } else msg.text
             h.body.setOnClickListener {
-                if (msg.attachment_path.isNotBlank()) openAttachment(msg.attachment_path)
+                if (msg.deleted_at.isBlank() && msg.attachment_path.isNotBlank()) openAttachment(msg.attachment_path)
             }
             h.meta.text = (parse(msg.timestamp)?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(it) } ?: "") +
                 if (mine) if (msg.read_at.isNotBlank()) "  ✓✓" else "  ✓" else ""
