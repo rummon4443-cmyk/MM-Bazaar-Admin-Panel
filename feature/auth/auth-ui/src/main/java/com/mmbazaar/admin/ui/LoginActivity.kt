@@ -29,15 +29,29 @@ class LoginActivity : AppCompatActivity() {
         setContentView(binding.root)
         showPreviousCrashReport()
 
-        if (authViewModel.currentUserId != null) {
-            val bioMgr = BiometricManager.from(this)
-            val canBio = bioMgr.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS
-            if (canBio) {
-                binding.btnBiometric.visibility = View.VISIBLE
-                binding.btnBiometric.setOnClickListener { promptBiometric() }
-                promptBiometric()
+        // Read the encrypted session off the main thread; Android Keystore work
+        // should never delay the first frame on low-memory devices.
+        binding.btnLogin.isEnabled = false
+        binding.btnLogin.text = "সেশন যাচাই হচ্ছে..."
+        lifecycleScope.launch {
+            val hasSession = runCatching { authViewModel.hasExistingSession() }.getOrDefault(false)
+            if (isFinishing || isDestroyed) return@launch
+            if (hasSession) {
+                val bioMgr = BiometricManager.from(this@LoginActivity)
+                val canBio = bioMgr.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) ==
+                    BiometricManager.BIOMETRIC_SUCCESS
+                if (canBio) {
+                    binding.btnLogin.isEnabled = true
+                    binding.btnLogin.text = "লগইন করুন"
+                    binding.btnBiometric.visibility = View.VISIBLE
+                    binding.btnBiometric.setOnClickListener { promptBiometric() }
+                    promptBiometric()
+                } else {
+                    verifyExistingSession()
+                }
             } else {
-                verifyExistingSession()
+                binding.btnLogin.isEnabled = true
+                binding.btnLogin.text = "লগইন করুন"
             }
         }
 
