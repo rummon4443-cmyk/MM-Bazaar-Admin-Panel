@@ -157,6 +157,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
                         onTableEvent = { /* Feature ViewModels observe RealtimeTableEvents. */ },
                         onConnectionState = { connected ->
                             if (connected) {
+                                retryDelayMs = 1_000L
                                 hasReportedFailure = false
                                 Log.i("MMAdminRealtime", "Realtime connection established")
                             } else {
