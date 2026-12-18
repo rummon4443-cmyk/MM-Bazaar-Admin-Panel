@@ -5,7 +5,7 @@ plugins {
 android {
     namespace = "com.mmbazaar.admin.feature.orders"
     compileSdk = 35
-    defaultConfig { minSdk = 24 }
+    defaultConfig { minSdk = 23 }
     buildFeatures { viewBinding = true }
     
     compileOptions {
