@@ -62,6 +62,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
     // RecyclerView does not bind every product and start hundreds of image requests at once.
     private var visibleProductItems: List<Product> = emptyList()
     private var displayedProductLimit: Int = 30
+    private var productBatchSize: Int = 30
 
     companion object {
         fun newInstance(onlyOwn: Boolean) = ProductsFragment().apply {
@@ -75,6 +76,11 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
         super.onViewCreated(view, savedInstanceState)
 
         _binding = FragmentProductsBinding.bind(view)
+
+        val activityManager = requireContext().getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        val isLowRamDevice = activityManager.isLowRamDevice
+        productBatchSize = if (isLowRamDevice) 15 else 30
+        displayedProductLimit = productBatchSize
 
         val onlyOwn = arguments?.getBoolean("OWN") ?: false
 
@@ -164,8 +170,8 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
         binding.rvProducts.setHasFixedSize(false)
         // Keep a small recycled-view cache. The product list can be large and each row
         // contains a remote image; an unbounded cache can exhaust the device heap.
-        binding.rvProducts.setItemViewCacheSize(6)
-        binding.rvProducts.recycledViewPool.setMaxRecycledViews(0, 12)
+        binding.rvProducts.setItemViewCacheSize(if (isLowRamDevice) 2 else 6)
+        binding.rvProducts.recycledViewPool.setMaxRecycledViews(0, if (isLowRamDevice) 4 else 12)
         binding.rvProducts.isNestedScrollingEnabled = false
 
         binding.rvProducts.adapter = adapter
@@ -174,7 +180,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
             val prefetchDistance = (360 * resources.displayMetrics.density).toInt()
             val reachedLoadThreshold = scrollY + scrollView.height >= content.height - prefetchDistance
             if (reachedLoadThreshold && displayedProductLimit < visibleProductItems.size) {
-                displayedProductLimit = minOf(displayedProductLimit + 30, visibleProductItems.size)
+                displayedProductLimit = minOf(displayedProductLimit + productBatchSize, visibleProductItems.size)
                 adapter.submitList(visibleProductItems.take(displayedProductLimit))
             }
         }
@@ -327,7 +333,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                     val currentQuery = catalogViewModel.productSearchQuery.value
                     val currentFilter = catalogViewModel.productFilter.value
                     if (currentQuery != lastRenderedQuery || currentFilter != lastRenderedFilter) {
-                        displayedProductLimit = 30
+                        displayedProductLimit = productBatchSize
                         lastRenderedQuery = currentQuery
                         lastRenderedFilter = currentFilter
                     }
