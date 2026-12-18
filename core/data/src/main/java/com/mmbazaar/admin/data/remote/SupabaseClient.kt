@@ -405,7 +405,6 @@ class SupabaseClient(context: Context) {
         val disconnected = CompletableDeferred<Unit>()
         val socket = http.newWebSocket(req, object : WebSocketListener() {
             override fun onOpen(ws: WebSocket, response: Response) {
-                onConnectionState(true)
                 val joinMsg = buildJsonObject {
                     put("topic", "realtime:public")
                     put("event", "phx_join")
@@ -450,7 +449,29 @@ class SupabaseClient(context: Context) {
             override fun onMessage(ws: WebSocket, text: String) {
                 runCatching {
                     val obj = json.parseToJsonElement(text).jsonObject
-                    if (obj["event"]?.jsonPrimitive?.contentOrNull == "postgres_changes") {
+                    val event = obj["event"]?.jsonPrimitive?.contentOrNull
+                    if (event == "phx_reply" && obj["ref"]?.jsonPrimitive?.contentOrNull == "1") {
+                        val payload = obj["payload"]?.jsonObject
+                        val status = payload?.get("status")?.jsonPrimitive?.contentOrNull
+                        if (status == "ok") {
+                            // The socket is considered connected only after Supabase confirms
+                            // the postgres_changes subscription, not merely after TCP/WebSocket open.
+                            onConnectionState(true)
+                            // Reconcile state after reconnect so changes made while offline are
+                            // recovered from the authoritative REST endpoints.
+                            listOf(
+                                "orders", "products", "categories", "suppliers", "users", "chats",
+                                "expenses", "supplier_cod_settlements", "supplier_remittances",
+                                "supplier_settlement_adjustments", "own_inventory_purchases",
+                                "own_inventory_adjustments", "settings"
+                            ).forEach(RealtimeTableEvents::publish)
+                        } else if (status == "error") {
+                            val reason = payload["response"]?.toString() ?: "Realtime subscription rejected"
+                            onConnectionState(false)
+                            disconnected.completeExceptionally(IllegalStateException(reason))
+                            ws.close(4002, "subscription rejected")
+                        }
+                    } else if (event == "postgres_changes") {
                         val table = obj["payload"]?.jsonObject?.get("data")?.jsonObject?.get("table")?.jsonPrimitive?.contentOrNull
                         if (!table.isNullOrBlank()) {
                             RealtimeTableEvents.publish(table)
