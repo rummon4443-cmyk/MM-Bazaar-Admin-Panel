@@ -107,7 +107,12 @@ class SupabaseCustomerRepository(
         )
 
     override suspend fun markChatRead(chatId: String) {
+        val now = customerNowIso()
         client.patch("chats?id=eq.$chatId", """{"unread_for_admin":false}""")
+        client.patch(
+            "chat_messages?chat_id=eq.$chatId&sender_id=neq.admin&read_at=is.null",
+            buildJsonObject { put("read_at", now) }.toString()
+        )
     }
 
     override suspend fun sendAdminChat(chatId: String, text: String) {
