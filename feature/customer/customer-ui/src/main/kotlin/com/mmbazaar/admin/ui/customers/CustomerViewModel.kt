@@ -118,7 +118,9 @@ class CustomerViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun deleteReview(id: String, productId: String) = repository.deleteReview(id, productId)
     suspend fun markChatRead(chatId: String) = repository.markChatRead(chatId)
     suspend fun fetchChatMessages(chatId: String): List<ChatMessage> = repository.fetchChatMessages(chatId)
-    suspend fun sendAdminChat(chatId: String, text: String) = repository.sendAdminChat(chatId, text)
+    suspend fun sendAdminChat(chatId: String, text: String, replyToId: String? = null) = repository.sendAdminChat(chatId, text, replyToId)
+    suspend fun toggleChatReaction(chatId: String, messageId: String, reaction: String) = repository.toggleChatReaction(chatId, messageId, reaction)
+    suspend fun updateChatPreferences(chatId: String, archived: Boolean? = null, muted: Boolean? = null, pinned: Boolean? = null) = repository.updateChatPreferences(chatId, archived, muted, pinned)
     suspend fun sendAdminChatAttachment(chatId: String, fileName: String, mimeType: String, bytes: ByteArray) =
         repository.sendAdminChatAttachment(chatId, fileName, mimeType, bytes)
     suspend fun createChatAttachmentSignedUrl(path: String) = repository.createChatAttachmentSignedUrl(path)
