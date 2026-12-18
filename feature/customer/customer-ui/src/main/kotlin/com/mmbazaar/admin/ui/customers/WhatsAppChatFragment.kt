@@ -107,7 +107,7 @@ class WhatsAppChatFragment : Fragment() {
                     runCatching {
                         val presence = vm.fetchChatPresence(chat.id).firstOrNull { it.role == "customer" }
                         statusView?.text = when {
-                            presence?.is_online == true && !presence.typing_until.isNullOrBlank() && (runCatching { java.time.Instant.parse(presence.typing_until).toEpochMilli() > System.currentTimeMillis() }.getOrDefault(false)) -> "টাইপ করছেন..."
+                            presence?.is_online == true && !presence.typing_until.isNullOrBlank() && (runCatching { parse(presence.typing_until)?.time?.let { it > System.currentTimeMillis() } == true }.getOrDefault(false)) -> "টাইপ করছেন..."
                             presence?.is_online == true -> "অনলাইনে"
                             else -> chat.phone.ifBlank { "সর্বশেষ দেখা যায়নি" }
                         }
@@ -120,6 +120,7 @@ class WhatsAppChatFragment : Fragment() {
     }
 
     private fun renderInbox() {
+        activeChat?.let { chat -> viewLifecycleOwner.lifecycleScope.launch { runCatching { vm.updateChatPresence(chat.id, false) } } }
         activeChat = null
         root?.removeAllViews()
         val c = requireContext()
