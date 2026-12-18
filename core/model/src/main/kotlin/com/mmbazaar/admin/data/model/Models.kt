@@ -281,6 +281,15 @@ data class ChatThread(
 )
 
 @Serializable
+data class ChatPresence(
+    val user_id: String = "",
+    val role: String = "",
+    val is_online: Boolean = false,
+    val typing_until: String? = null,
+    val last_seen_at: String? = null
+)
+
+@Serializable
 data class ChatMessage(
     val id: String = "",
     val chat_id: String = "",
