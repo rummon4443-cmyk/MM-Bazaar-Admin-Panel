@@ -20,7 +20,6 @@ import com.mmbazaar.admin.util.AdminUtils
 import com.mmbazaar.admin.ui.dashboard.DashboardFragment
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.data.remote.SupabaseClientProvider
-import com.mmbazaar.admin.ui.auth.AuthViewModel
 import com.mmbazaar.admin.ui.orders.OrdersViewModel
 import com.mmbazaar.admin.ui.products.CatalogViewModel
 import com.mmbazaar.admin.ui.orders.OrdersFragment
@@ -53,7 +52,6 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
 
     private lateinit var binding: ActivityMainBinding
     private val viewModel: AdminSessionViewModel by viewModels()
-    private val authViewModel: AuthViewModel by viewModels()
     private val ordersViewModel: OrdersViewModel by viewModels()
     private val catalogViewModel: CatalogViewModel by viewModels()
     private lateinit var realtimeClient: SupabaseClient
@@ -61,25 +59,27 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.i("MMAdminStartup", "MainActivity: verifying server session before opening admin UI")
+        // LoginActivity performs the single server-side session and role verification.
+        // MainActivity is internal (non-exported), so it can use the verified identity
+        // passed by LoginActivity instead of repeating the same network requests.
+        val verifiedName = intent.getStringExtra("ADMIN_NAME")?.trim()?.takeIf { it.isNotEmpty() }
+        val roleKey = intent.getStringExtra("ADMIN_ROLE")?.trim()
+        val verifiedRole = AdminRole.entries.firstOrNull { it.key == roleKey }
 
-        lifecycleScope.launch {
-            authViewModel.verifySessionOrLogin(null, null)
-                .onSuccess { (verifiedName, verifiedRole) ->
-                    viewModel.adminName.value = verifiedName
-                    viewModel.adminRole.value = verifiedRole
-                    initializeMainUi()
+        if (verifiedName == null || verifiedRole == null) {
+            Log.w("MMAdminStartup", "MainActivity opened without a verified admin identity; returning to login")
+            startActivity(
+                Intent().setClassName(packageName, "com.mmbazaar.admin.ui.LoginActivity").apply {
+                    addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
-                .onFailure { error ->
-                    Log.w("MMAdminStartup", "MainActivity blocked: session or admin role verification failed", error)
-                    startActivity(
-                        Intent().setClassName(packageName, "com.mmbazaar.admin.ui.LoginActivity").apply {
-                            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-                        }
-                    )
-                    finish()
-                }
+            )
+            finish()
+            return
         }
+
+        viewModel.adminName.value = verifiedName
+        viewModel.adminRole.value = verifiedRole
+        initializeMainUi()
     }
 
     private fun initializeMainUi() {
