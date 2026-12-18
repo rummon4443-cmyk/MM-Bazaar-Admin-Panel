@@ -5,20 +5,41 @@ plugins {
 
 android {
     namespace = "com.mmbazaar.admin"
-    compileSdk = 35
+    compileSdk = 36
+
     defaultConfig {
         applicationId = "com.mmbazaar.admin"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "2.0"
     }
+
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("universal") {
+            dimension = "distribution"
+            minSdk = 24
+            ndk {
+                abiFilters += setOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+            }
+        }
+        create("legacy") {
+            dimension = "distribution"
+            minSdk = 23
+            ndk {
+                abiFilters += "armeabi-v7a"
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
