@@ -36,6 +36,9 @@ import com.mmbazaar.admin.ui.inventory.OwnInventoryFragment
 import com.mmbazaar.admin.ui.sections.SectionsFragment
 import com.mmbazaar.admin.ui.settings.SettingsFragment
 import com.mmbazaar.admin.ui.settings.TogglesFragment
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity(), AdminNavigator {
@@ -145,12 +148,42 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             true
         }
         lifecycleScope.launch {
-            runCatching { realtimeClient.connectRealtime(lifecycleScope) { } }
-                .onSuccess { Log.i("MMAdminStartup", "Authenticated Realtime transport started") }
-                .onFailure { error ->
-                    Log.e("MMAdminStartup", "Realtime connection failed", error)
-                    showMessage("লাইভ আপডেট সংযোগ করা যায়নি", true)
+            var retryDelayMs = 1_000L
+            var hasReportedFailure = false
+            while (isActive) {
+                try {
+                    realtimeClient.connectRealtime(
+                        scope = lifecycleScope,
+                        onTableEvent = { /* Feature ViewModels observe RealtimeTableEvents. */ },
+                        onConnectionState = { connected ->
+                            if (connected) {
+                                hasReportedFailure = false
+                                Log.i("MMAdminRealtime", "Realtime connection established")
+                            } else {
+                                Log.w("MMAdminRealtime", "Realtime connection closed")
+                            }
+                        }
+                    )
+                    if (isActive) {
+                        Log.w("MMAdminRealtime", "Realtime disconnected; reconnecting")
+                        delay(retryDelayMs)
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    Log.e("MMAdminRealtime", "Realtime connection attempt failed", error)
+                    if (!hasReportedFailure) {
+                        hasReportedFailure = true
+                        runOnUiThread {
+                            if (!isFinishing && !isDestroyed) {
+                                showMessage("লাইভ আপডেট সংযোগে সমস্যা হচ্ছে; আবার চেষ্টা করা হচ্ছে", true)
+                            }
+                        }
+                    }
+                    if (isActive) delay(retryDelayMs)
                 }
+                retryDelayMs = (retryDelayMs * 2L).coerceAtMost(30_000L)
+            }
         }
 
         // Global toast/snackbar
