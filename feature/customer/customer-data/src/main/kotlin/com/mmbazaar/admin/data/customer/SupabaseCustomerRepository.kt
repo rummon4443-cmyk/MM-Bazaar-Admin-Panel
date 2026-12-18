@@ -180,6 +180,23 @@ class SupabaseCustomerRepository(
         if (body.isNotEmpty()) client.patch("chats?id=eq.$chatId", body.toString())
     }
 
+    override suspend fun editAdminChatMessage(messageId: String, text: String) {
+        require(text.isNotBlank()) { "খালি মেসেজ পাঠানো যাবে না" }
+        client.patch("chat_messages?id=eq.$messageId&sender_id=eq.admin", buildJsonObject {
+            put("text", text.trim())
+            put("edited_at", customerNowIso())
+        }.toString())
+    }
+
+    override suspend fun deleteAdminChatMessage(messageId: String) {
+        client.patch("chat_messages?id=eq.$messageId&sender_id=eq.admin", buildJsonObject {
+            put("text", "এই মেসেজটি মুছে ফেলা হয়েছে")
+            put("deleted_at", customerNowIso())
+            put("attachment_path", "")
+            put("attachment_name", "")
+        }.toString())
+    }
+
     override suspend fun sendAdminChatAttachment(
         chatId: String,
         fileName: String,
