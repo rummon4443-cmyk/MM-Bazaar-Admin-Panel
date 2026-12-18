@@ -148,7 +148,7 @@ class WhatsAppChatFragment : Fragment() {
                 it.phone.contains(search, true) || it.last_message.contains(search, true) }
             .sortedByDescending { it.updated_at }
         inboxAdapter?.submit(rows)
-        countView?.text = if (unreadOnly) "অপঠিত \${rows.size}টি" else "সব কথোপকথন \${rows.size}টি"
+        countView?.text = if (unreadOnly) "অপঠিত ${rows.size}টি" else "সব কথোপকথন ${rows.size}টি"
     }
 
     private fun openChat(chat: ChatThread) {
@@ -180,11 +180,11 @@ class WhatsAppChatFragment : Fragment() {
         nameBlock.addView(text(chat.phone.ifBlank { "MM BAZAAR কাস্টমার" }, 11, Color.rgb(206, 229, 223), false))
         bar.addView(nameBlock, LinearLayout.LayoutParams(0, -2, 1f))
         if (chat.phone.isNotBlank()) bar.addView(action("☎", "কল করুন") {
-            runCatching { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:\${chat.phone}"))) }
+            runCatching { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${chat.phone}"))) }
         })
         bar.addView(action("⋮", "কাস্টমারের তথ্য") {
             androidx.appcompat.app.AlertDialog.Builder(c).setTitle(chat.user_name)
-                .setMessage("ফোন: \${chat.phone.ifBlank { "নেই" }}\\nইমেইল: \${chat.email.ifBlank { "নেই" }}")
+                .setMessage("ফোন: ${chat.phone.ifBlank { "নেই" }}\nইমেইল: ${chat.email.ifBlank { "নেই" }}")
                 .setPositiveButton("বন্ধ", null).show()
         })
         page.addView(bar)
@@ -233,7 +233,7 @@ class WhatsAppChatFragment : Fragment() {
                         }
                         .onFailure {
                             androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                                .setMessage("মেসেজ পাঠানো যায়নি: \${it.message}")
+                                .setMessage("মেসেজ পাঠানো যায়নি: ${it.message}")
                                 .setPositiveButton("ঠিক আছে", null).show()
                         }
                     send.isEnabled = true
