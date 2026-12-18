@@ -23,5 +23,6 @@ interface CustomerRepository {
     suspend fun markChatRead(chatId: String)
     suspend fun sendAdminChat(chatId: String, text: String)
     suspend fun sendAdminChatAttachment(chatId: String, fileName: String, mimeType: String, bytes: ByteArray)
+    suspend fun createChatAttachmentSignedUrl(path: String): String
     suspend fun triggerAutoWelcome(chat: ChatThread, settings: GlobalSettings)
 }
