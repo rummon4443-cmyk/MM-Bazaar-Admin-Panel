@@ -189,7 +189,7 @@ class WhatsAppChatFragment : Fragment() {
         })
         page.addView(bar)
 
-        page.addView(text("🔒  MM BAZAAR-এর সঙ্গে ব্যক্তিগত সাপোর্ট কথোপকথন", 10, muted, false).apply {
+        page.addView(text("MM BAZAAR সাপোর্ট কথোপকথন", 10, muted, false).apply {
             gravity = Gravity.CENTER; setPadding(dp(8), dp(8), dp(8), dp(8))
             background = rounded(Color.rgb(255, 249, 196), 8)
         }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(22), dp(10), dp(22), dp(6)) })
@@ -347,7 +347,7 @@ class WhatsAppChatFragment : Fragment() {
             (h.bubble.background as GradientDrawable).setColor(if (mine) Color.rgb(220,248,198) else Color.WHITE)
             h.body.text = msg.text
             h.meta.text = (parse(msg.timestamp)?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(it) } ?: "") +
-                if (mine) "  ✓✓" else ""
+                if (mine) "  ✓" else ""
             (h.bubble.layoutParams as LinearLayout.LayoutParams).also {
                 it.gravity = if (mine) Gravity.END else Gravity.START
                 it.marginStart = if (mine) dp(48) else 0
