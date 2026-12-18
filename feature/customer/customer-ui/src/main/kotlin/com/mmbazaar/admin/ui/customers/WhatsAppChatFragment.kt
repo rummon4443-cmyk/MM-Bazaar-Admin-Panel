@@ -112,7 +112,7 @@ class WhatsAppChatFragment : Fragment() {
         page.addView(tabs)
 
         searchView = EditText(c).apply {
-            hint = "নাম, ফোন বা মেসেজ খুঁজুন"; textSize = 14f; singleLine = true
+            hint = "নাম, ফোন বা মেসেজ খুঁজুন"; textSize = 14f; setSingleLine(true)
             setTextColor(ink); setHintTextColor(muted); setPadding(dp(16), 0, dp(16), 0)
             background = rounded(Color.rgb(245, 247, 248), 24); visibility = View.GONE
             doAfterTextChanged { search = it?.toString()?.trim().orEmpty(); showInboxRows() }
