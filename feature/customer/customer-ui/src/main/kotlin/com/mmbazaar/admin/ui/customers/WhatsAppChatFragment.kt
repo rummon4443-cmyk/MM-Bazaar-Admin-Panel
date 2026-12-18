@@ -100,12 +100,12 @@ class WhatsAppChatFragment : Fragment() {
         val all = text("সব চ্যাট", 13, Color.WHITE, true).apply {
             gravity = Gravity.CENTER; background = rounded(Color.WHITE, 22)
             setPadding(0, dp(9), 0, dp(9))
-            setOnClickListener { unreadOnly = false; styleTabs(all, unread) ; showInboxRows() }
+            setOnClickListener { unreadOnly = false; styleTabs(tabs); showInboxRows() }
         }
         val unread = text("অপঠিত", 13, Color.WHITE, true).apply {
             gravity = Gravity.CENTER; background = rounded(Color.TRANSPARENT, 22)
             setPadding(0, dp(9), 0, dp(9))
-            setOnClickListener { unreadOnly = true; styleTabs(all, unread); showInboxRows() }
+            setOnClickListener { unreadOnly = true; styleTabs(tabs); showInboxRows() }
         }
         tabs.addView(all, LinearLayout.LayoutParams(0, dp(38), 1f).apply { marginEnd = dp(8) })
         tabs.addView(unread, LinearLayout.LayoutParams(0, dp(38), 1f))
@@ -129,11 +129,13 @@ class WhatsAppChatFragment : Fragment() {
         inboxAdapter = InboxAdapter { openChat(it) }
         list.adapter = inboxAdapter
         page.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
-        styleTabs(all, unread)
+        styleTabs(tabs)
         showInboxRows()
     }
 
-    private fun styleTabs(all: TextView, unread: TextView) {
+    private fun styleTabs(tabs: LinearLayout) {
+        val all = tabs.getChildAt(0) as? TextView ?: return
+        val unread = tabs.getChildAt(1) as? TextView ?: return
         all.background = rounded(if (!unreadOnly) Color.WHITE else Color.TRANSPARENT, 22)
         unread.background = rounded(if (unreadOnly) Color.WHITE else Color.TRANSPARENT, 22)
         all.setTextColor(if (!unreadOnly) green else Color.WHITE)
