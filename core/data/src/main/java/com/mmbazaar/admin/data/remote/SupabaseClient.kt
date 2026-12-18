@@ -162,7 +162,15 @@ class SupabaseClient(context: Context) {
     private val sessionStore = SecureSessionStore(context)
     private val cachePrefs = context.applicationContext.getSharedPreferences("mm_sb_cache", Context.MODE_PRIVATE)
     private val refreshMutex = Mutex()
-    private val http = OkHttpClient.Builder().connectTimeout(25, TimeUnit.SECONDS).readTimeout(35, TimeUnit.SECONDS).build()
+    // Bound normal API calls so a dead/very slow connection cannot hold screens
+    // indefinitely. Long-running Edge Functions use their dedicated extended client below.
+    private val http = OkHttpClient.Builder()
+        .connectTimeout(12, TimeUnit.SECONDS)
+        .readTimeout(25, TimeUnit.SECONDS)
+        .writeTimeout(25, TimeUnit.SECONDS)
+        .callTimeout(35, TimeUnit.SECONDS)
+        .retryOnConnectionFailure(true)
+        .build()
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
 
     private var webSocket: WebSocket? = null
