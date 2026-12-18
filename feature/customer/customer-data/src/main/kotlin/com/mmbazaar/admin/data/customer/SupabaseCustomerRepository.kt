@@ -173,6 +173,9 @@ class SupabaseCustomerRepository(
         )
     }
 
+    override suspend fun createChatAttachmentSignedUrl(path: String): String =
+        client.createChatAttachmentSignedUrl(path)
+
     override suspend fun triggerAutoWelcome(chat: ChatThread, settings: GlobalSettings) {
         if (!settings.auto_welcome_enabled || !chat.unread_for_admin || chat.welcome_message_sent) return
         val text = settings.auto_welcome_message
