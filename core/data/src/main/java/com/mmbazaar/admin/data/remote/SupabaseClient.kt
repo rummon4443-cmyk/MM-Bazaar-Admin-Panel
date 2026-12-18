@@ -28,6 +28,9 @@ private class SecureSessionStore(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("mm_sb_prefs", Context.MODE_PRIVATE)
     private val keyAlias = "mm_bazaar_supabase_session_v1"
     private val legacyKeys = arrayOf("access_token", "refresh_token", "uid", "email", "expires_at")
+    // Keep the decrypted session only for this process lifetime. Persistent storage
+    // remains AES-GCM encrypted; this avoids repeating Android Keystore work per field read.
+    private var cachedSession: JSONObject? = null
 
     @Synchronized
     fun getString(name: String): String? = readSession().optString(name).takeIf { it.isNotEmpty() }
@@ -51,6 +54,7 @@ private class SecureSessionStore(context: Context) {
             .put("email", email)
             .put("expires_at", expiresAt)
         writeSession(session)
+        cachedSession = session
     }
 
     @Synchronized
@@ -58,9 +62,11 @@ private class SecureSessionStore(context: Context) {
         val editor = prefs.edit().remove("encrypted_session")
         legacyKeys.forEach { editor.remove(it) }
         editor.commit()
+        cachedSession = JSONObject()
     }
 
     private fun readSession(): JSONObject {
+        cachedSession?.let { return it }
         val encrypted = prefs.getString("encrypted_session", null)
         if (encrypted.isNullOrBlank()) {
             val legacy = JSONObject()
@@ -77,6 +83,7 @@ private class SecureSessionStore(context: Context) {
                 legacyKeys.forEach { editor.remove(it) }
                 editor.commit()
             }
+            cachedSession = legacy
             return legacy
         }
 
@@ -87,7 +94,9 @@ private class SecureSessionStore(context: Context) {
             val ciphertext = packed.copyOfRange(12, packed.size)
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(128, iv))
-            JSONObject(String(cipher.doFinal(ciphertext), Charsets.UTF_8))
+            JSONObject(String(cipher.doFinal(ciphertext), Charsets.UTF_8)).also {
+                cachedSession = it
+            }
         } catch (_: Exception) {
             clear()
             JSONObject()
