@@ -328,6 +328,43 @@ class SupabaseClient(context: Context) {
         }
     }
 
+    suspend fun uploadChatAttachment(chatId: String, fileName: String, mimeType: String, bytes: ByteArray): String =
+        withContext(Dispatchers.IO) {
+            require(bytes.isNotEmpty() && bytes.size <= 25 * 1024 * 1024) { "ফাইল সর্বোচ্চ ২৫ MB হতে পারবে" }
+            val safeName = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_").take(100).ifBlank { "attachment" }
+            val path = "$chatId/${java.util.UUID.randomUUID()}-$safeName"
+            val encoded = path.split("/").joinToString("/") { java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
+            val token = ensureValidToken()
+            val request = Request.Builder().url("$SUPABASE_URL/storage/v1/object/chat-attachments/$encoded")
+                .addHeader("apikey", SUPABASE_KEY).addHeader("Authorization", "Bearer $token")
+                .addHeader("Content-Type", mimeType.ifBlank { "application/octet-stream" })
+                .addHeader("x-upsert", "false")
+                .post(bytes.toRequestBody((mimeType.ifBlank { "application/octet-stream" }).toMediaType()))
+                .build()
+            http.newCall(request).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) throw Exception("চ্যাট ফাইল আপলোড হয়নি: HTTP ${response.code}")
+            }
+            path
+        }
+
+    suspend fun createChatAttachmentSignedUrl(path: String): String = withContext(Dispatchers.IO) {
+        val encoded = path.split("/").joinToString("/") { java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
+        val token = ensureValidToken()
+        val request = Request.Builder().url("$SUPABASE_URL/storage/v1/object/sign/chat-attachments/$encoded")
+            .addHeader("apikey", SUPABASE_KEY).addHeader("Authorization", "Bearer $token")
+            .addHeader("Content-Type", "application/json")
+            .post(buildJsonObject { put("expiresIn", 3600) }.toString().toRequestBody(jsonMedia))
+            .build()
+        http.newCall(request).execute().use { response ->
+            val body = response.body?.string().orEmpty()
+            if (!response.isSuccessful) throw Exception("ফাইল লিংক তৈরি হয়নি")
+            val signed = Json.parseToJsonElement(body).jsonObject["signedURL"]?.jsonPrimitive?.content
+                ?: throw Exception("ফাইল লিংক পাওয়া যায়নি")
+            if (signed.startsWith("http")) signed else "$SUPABASE_URL/storage/v1$signed"
+        }
+    }
+
     suspend fun post(path: String, jsonBody: String, upsert: Boolean = false, returnRepresentation: Boolean = true): String = withContext(Dispatchers.IO) {
         val tok = ensureValidToken()
         val returnMode = if (returnRepresentation) "return=representation" else "return=minimal"
