@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.domain.customer
 
 import com.mmbazaar.admin.data.model.AppUser
+import com.mmbazaar.admin.data.model.ChatPresence
 import com.mmbazaar.admin.data.model.ChatMessage
 import com.mmbazaar.admin.data.model.ChatThread
 import com.mmbazaar.admin.data.model.GlobalSettings
