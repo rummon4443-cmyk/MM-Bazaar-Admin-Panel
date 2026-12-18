@@ -5,7 +5,7 @@ plugins {
 android {
     namespace = "com.mmbazaar.admin.feature.settings"
     compileSdk = 35
-    defaultConfig { minSdk = 24 }
+    defaultConfig { minSdk = 23 }
     buildFeatures { viewBinding = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
