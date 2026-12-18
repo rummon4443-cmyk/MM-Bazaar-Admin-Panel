@@ -79,7 +79,7 @@ class MMBazaarAdminApp : Application(),
                     .build()
             }
             .diskCache {
-                DiskCache.Builder(this)
+                DiskCache.Builder()
                     .directory(cacheDir.resolve("coil_image_cache"))
                     .maxSizePercent(0.02)
                     .build()
