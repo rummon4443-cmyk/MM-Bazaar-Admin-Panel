@@ -19,6 +19,8 @@ interface CustomerRepository {
     suspend fun replyReview(id: String, reply: String)
     suspend fun deleteReview(id: String, productId: String)
     suspend fun fetchChats(): List<ChatThread>
+    suspend fun fetchChatPresence(chatId: String): List<ChatPresence>
+    suspend fun updateChatPresence(chatId: String, online: Boolean, typing: Boolean = false)
     suspend fun fetchChatMessages(chatId: String): List<ChatMessage>
     suspend fun markChatRead(chatId: String)
     suspend fun sendAdminChat(chatId: String, text: String, replyToId: String? = null)
