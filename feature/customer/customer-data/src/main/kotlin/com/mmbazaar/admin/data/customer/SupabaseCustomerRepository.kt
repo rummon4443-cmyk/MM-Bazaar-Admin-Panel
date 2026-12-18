@@ -115,7 +115,7 @@ class SupabaseCustomerRepository(
         )
     }
 
-    override suspend fun sendAdminChat(chatId: String, text: String) {
+    override suspend fun sendAdminChat(chatId: String, text: String, replyToId: String?) {
         val now = customerNowIso()
         // Persist the message first. If this insert fails, do not update the
         // thread preview to a message that does not exist.
@@ -125,6 +125,7 @@ class SupabaseCustomerRepository(
                 put("chat_id", chatId)
                 put("sender_id", "admin")
                 put("text", text)
+                if (!replyToId.isNullOrBlank()) put("reply_to_id", replyToId)
                 put("timestamp", now)
             }.toString()
         )
@@ -137,6 +138,30 @@ class SupabaseCustomerRepository(
                 put("unread_for_admin", false)
             }.toString()
         )
+    }
+
+    override suspend fun toggleChatReaction(chatId: String, messageId: String, reaction: String) {
+        val rows = json.decodeFromString<List<JsonObject>>(
+            client.get("chat_message_reactions?select=id&chat_id=eq.$chatId&message_id=eq.$messageId&user_id=eq.${client.currentUserId}&reaction=eq.${java.net.URLEncoder.encode(reaction, "UTF-8")}&limit=1")
+        )
+        val existingId = rows.firstOrNull()?.get("id")?.jsonPrimitive?.contentOrNull
+        if (!existingId.isNullOrBlank()) {
+            client.delete("chat_message_reactions?id=eq.$existingId")
+        } else {
+            client.post("chat_message_reactions", buildJsonObject {
+                put("chat_id", chatId); put("message_id", messageId)
+                put("user_id", client.currentUserId.orEmpty()); put("reaction", reaction)
+            }.toString())
+        }
+    }
+
+    override suspend fun updateChatPreferences(chatId: String, archived: Boolean?, muted: Boolean?, pinned: Boolean?) {
+        val body = buildJsonObject {
+            archived?.let { put("is_archived", it) }
+            muted?.let { put("is_muted", it) }
+            pinned?.let { put("is_pinned", it) }
+        }
+        if (body.isNotEmpty()) client.patch("chats?id=eq.$chatId", body.toString())
     }
 
     override suspend fun sendAdminChatAttachment(
