@@ -212,10 +212,33 @@ class WhatsAppChatFragment : Fragment() {
         if (chat.phone.isNotBlank()) bar.addView(action("☎", "কল করুন") {
             runCatching { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${chat.phone}"))) }
         })
-        bar.addView(action("⋮", "কাস্টমারের তথ্য") {
+        bar.addView(action("⋮", "চ্যাট সেটিংস") {
+            val options = arrayOf(
+                if (chat.is_archived) "আর্কাইভ থেকে ফেরান" else "চ্যাট আর্কাইভ করুন",
+                if (chat.is_muted) "নোটিফিকেশন চালু করুন" else "নোটিফিকেশন বন্ধ করুন",
+                if (chat.is_pinned) "চ্যাট আনপিন করুন" else "চ্যাট পিন করুন",
+                "কাস্টমারের তথ্য"
+            )
             androidx.appcompat.app.AlertDialog.Builder(c).setTitle(chat.user_name)
-                .setMessage("ফোন: ${chat.phone.ifBlank { "নেই" }}\nইমেইল: ${chat.email.ifBlank { "নেই" }}")
-                .setPositiveButton("বন্ধ", null).show()
+                .setItems(options) { _, which ->
+                    when (which) {
+                        0 -> viewLifecycleOwner.lifecycleScope.launch {
+                            runCatching { vm.updateChatPreferences(chat.id, archived = !chat.is_archived); vm.refreshChats().join() }
+                                .onFailure { Toast.makeText(c, "আর্কাইভ আপডেট হয়নি", Toast.LENGTH_SHORT).show() }
+                        }
+                        1 -> viewLifecycleOwner.lifecycleScope.launch {
+                            runCatching { vm.updateChatPreferences(chat.id, muted = !chat.is_muted); vm.refreshChats().join() }
+                                .onFailure { Toast.makeText(c, "নোটিফিকেশন সেটিংস আপডেট হয়নি", Toast.LENGTH_SHORT).show() }
+                        }
+                        2 -> viewLifecycleOwner.lifecycleScope.launch {
+                            runCatching { vm.updateChatPreferences(chat.id, pinned = !chat.is_pinned); vm.refreshChats().join() }
+                                .onFailure { Toast.makeText(c, "পিন আপডেট হয়নি", Toast.LENGTH_SHORT).show() }
+                        }
+                        3 -> androidx.appcompat.app.AlertDialog.Builder(c).setTitle(chat.user_name)
+                            .setMessage("ফোন: " + chat.phone.ifBlank { "নেই" } + "\\nইমেইল: " + chat.email.ifBlank { "নেই" })
+                            .setPositiveButton("বন্ধ", null).show()
+                    }
+                }.show()
         })
         page.addView(bar)
 
