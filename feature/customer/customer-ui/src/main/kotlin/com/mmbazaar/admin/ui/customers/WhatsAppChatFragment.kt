@@ -48,6 +48,8 @@ class WhatsAppChatFragment : Fragment() {
     private var messageList: RecyclerView? = null
     private var countView: TextView? = null
     private var searchView: EditText? = null
+    private var replyTarget: ChatMessage? = null
+    private var replyPreview: TextView? = null
     private val attachmentPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val chat = activeChat
         if (uri != null && chat != null) {
@@ -227,7 +229,7 @@ class WhatsAppChatFragment : Fragment() {
             setPadding(dp(10), dp(6), dp(10), dp(8)); clipToPadding = false
             overScrollMode = View.OVER_SCROLL_NEVER
         }
-        messageAdapter = MessageAdapter(c) { path ->
+        messageAdapter = MessageAdapter(c, { path ->
             viewLifecycleOwner.lifecycleScope.launch {
                 runCatching {
                     val url = vm.createChatAttachmentSignedUrl(path)
@@ -236,11 +238,17 @@ class WhatsAppChatFragment : Fragment() {
                     Toast.makeText(requireContext(), "ফাইল খোলা যায়নি", Toast.LENGTH_SHORT).show()
                 }
             }
-        }
+        }, { message -> showMessageActions(chat, message) })
         list.adapter = messageAdapter
         messageList = list
         page.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
 
+        val composerBlock = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(pale) }
+        replyPreview = text("", 11, green, true).apply {
+            setPadding(dp(14), dp(7), dp(14), dp(5)); visibility = View.GONE
+            setOnClickListener { replyTarget = null; visibility = View.GONE }
+        }
+        composerBlock.addView(replyPreview)
         val composer = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(8), dp(7), dp(8), dp(7)); setBackgroundColor(pale)
@@ -265,9 +273,11 @@ class WhatsAppChatFragment : Fragment() {
             if (body.isNotBlank()) {
                 send.isEnabled = false
                 viewLifecycleOwner.lifecycleScope.launch {
-                    runCatching { vm.sendAdminChat(chat.id, body) }
+                    runCatching { vm.sendAdminChat(chat.id, body, replyTarget?.id) }
                         .onSuccess {
                             input.text?.clear()
+                            replyTarget = null
+                            replyPreview?.visibility = View.GONE
                             showMessages(vm.fetchChatMessages(chat.id), false)
                             vm.refreshChats().join()
                         }
@@ -283,7 +293,31 @@ class WhatsAppChatFragment : Fragment() {
         input.setOnEditorActionListener { _, id, _ ->
             if (id == android.view.inputmethod.EditorInfo.IME_ACTION_SEND) { send.performClick(); true } else false
         }
-        page.addView(composer)
+        composerBlock.addView(composer)
+        page.addView(composerBlock)
+    }
+
+    private fun showMessageActions(chat: ChatThread, message: ChatMessage) {
+        val options = arrayOf("উত্তর দিন", "❤️ রিঅ্যাক্ট", "মেসেজ কপি করুন")
+        androidx.appcompat.app.AlertDialog.Builder(requireContext()).setItems(options) { _, which ->
+            when (which) {
+                0 -> {
+                    replyTarget = message
+                    replyPreview?.text = "↪ " + message.text.ifBlank { message.attachment_name.ifBlank { "সংযুক্ত মেসেজ" } } + "  •  বন্ধ করতে ট্যাপ করুন"
+                    replyPreview?.visibility = View.VISIBLE
+                }
+                1 -> viewLifecycleOwner.lifecycleScope.launch {
+                    runCatching { vm.toggleChatReaction(chat.id, message.id, "❤️") }
+                        .onSuccess { Toast.makeText(requireContext(), "❤️ রিঅ্যাকশন যোগ হয়েছে", Toast.LENGTH_SHORT).show() }
+                        .onFailure { Toast.makeText(requireContext(), "রিঅ্যাকশন দেওয়া যায়নি", Toast.LENGTH_SHORT).show() }
+                }
+                2 -> {
+                    val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("chat message", message.text))
+                    Toast.makeText(requireContext(), "মেসেজ কপি হয়েছে", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }.show()
     }
 
     private fun showMessages(rows: List<ChatMessage>, preserveScroll: Boolean) {
@@ -365,7 +399,7 @@ class WhatsAppChatFragment : Fragment() {
                      val preview: TextView, val dot: TextView) : RecyclerView.ViewHolder(v)
     }
 
-    private class MessageAdapter(private val context: Context, private val openAttachment: (String) -> Unit) : RecyclerView.Adapter<MessageAdapter.Holder>() {
+    private class MessageAdapter(private val context: Context, private val openAttachment: (String) -> Unit, private val onMessageAction: (ChatMessage) -> Unit) : RecyclerView.Adapter<MessageAdapter.Holder>() {
         private val rows = mutableListOf<ChatMessage>()
         private fun dp(v: Int) = (v * context.resources.displayMetrics.density).toInt()
         fun submit(items: List<ChatMessage>) { rows.clear(); rows.addAll(items); notifyDataSetChanged() }
@@ -406,9 +440,7 @@ class WhatsAppChatFragment : Fragment() {
                 h.bubble.layoutParams = it
             }
             h.itemView.setOnLongClickListener {
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("chat message", msg.text))
-                android.widget.Toast.makeText(context, "মেসেজ কপি হয়েছে", android.widget.Toast.LENGTH_SHORT).show()
+                onMessageAction(msg)
                 true
             }
         }
