@@ -117,6 +117,8 @@ class CustomerViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun replyReview(id: String, reply: String) = repository.replyReview(id, reply)
     suspend fun deleteReview(id: String, productId: String) = repository.deleteReview(id, productId)
     suspend fun markChatRead(chatId: String) = repository.markChatRead(chatId)
+    suspend fun fetchChatPresence(chatId: String): List<ChatPresence> = repository.fetchChatPresence(chatId)
+    suspend fun updateChatPresence(chatId: String, online: Boolean, typing: Boolean = false) = repository.updateChatPresence(chatId, online, typing)
     suspend fun fetchChatMessages(chatId: String): List<ChatMessage> = repository.fetchChatMessages(chatId)
     suspend fun sendAdminChat(chatId: String, text: String, replyToId: String? = null) = repository.sendAdminChat(chatId, text, replyToId)
     suspend fun toggleChatReaction(chatId: String, messageId: String, reaction: String) = repository.toggleChatReaction(chatId, messageId, reaction)
