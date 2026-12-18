@@ -200,7 +200,7 @@ private class SectionAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val item = items[position]
-        val wide = spanUnits(item.key) >= 4
+        val wide = spanUnitsFor(item.key) >= 4
         val palette = tilePalette(item.key)
         with(holder.binding) {
             tvTileIcon.text = item.icon
