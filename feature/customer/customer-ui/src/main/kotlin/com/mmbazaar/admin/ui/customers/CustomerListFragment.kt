@@ -37,7 +37,7 @@ class CustomerListFragment : Fragment(R.layout.fragment_list_with_fab) {
     private var refreshInProgress = false
 
     companion object {
-        fun newInstance(key: String) = CustomerListFragment().apply {
+        fun newInstance(key: String): Fragment = if (key == "chats") WhatsAppChatFragment() else CustomerListFragment().apply {
             arguments = Bundle().apply { putString("KEY", key) }
         }
     }
