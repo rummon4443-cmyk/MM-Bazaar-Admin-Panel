@@ -9,8 +9,8 @@
     android:layout_marginEnd="4dp"
     android:layout_marginBottom="3dp"
     app:cardBackgroundColor="@color/bg_card"
-    app:cardCornerRadius="11dp"
-    app:cardElevation="1dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="2dp"
     app:strokeColor="@color/border_subtle"
     app:strokeWidth="1dp">
 
@@ -18,10 +18,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="9dp"
-        android:paddingTop="7dp"
-        android:paddingEnd="9dp"
-        android:paddingBottom="6dp">
+        android:paddingStart="12dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="10dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -32,7 +32,7 @@
             <CheckBox
                 android:id="@+id/cbOrderSelect"
                 android:layout_width="30dp"
-                android:layout_height="30dp"
+                android:layout_height="36dp"
                 android:buttonTint="@color/palette_navy"
                 android:contentDescription="অর্ডার নির্বাচন করুন"
                 android:padding="0dp" />
@@ -69,8 +69,8 @@
             android:orientation="horizontal">
 
             <com.google.android.material.card.MaterialCardView
-                android:layout_width="42dp"
-                android:layout_height="42dp"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
                 android:layout_marginStart="2dp"
                 app:cardBackgroundColor="@color/surface_soft"
                 app:cardCornerRadius="8dp"
@@ -227,9 +227,9 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="32dp"
-            android:layout_marginTop="4dp"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnOrdDetails"
@@ -238,7 +238,7 @@
                 android:layout_height="30dp"
                 android:layout_weight="1.15"
                 android:minWidth="0dp"
-                android:minHeight="30dp"
+                android:minHeight="36dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:paddingHorizontal="1dp"
@@ -279,6 +279,14 @@
                 android:textSize="9sp"
                 app:backgroundTint="@color/emerald_primary"
                 app:cornerRadius="7dp" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnOrdSupplier"
