@@ -282,7 +282,17 @@ data class ChatMessage(
     val chat_id: String = "",
     val sender_id: String = "",
     val text: String = "",
-    val timestamp: String = ""
+    val timestamp: String = "",
+    val message_type: String = "text",
+    val attachment_path: String = "",
+    val attachment_name: String = "",
+    val attachment_mime: String = "",
+    val attachment_size: Long = 0L,
+    val reply_to_id: String = "",
+    val edited_at: String = "",
+    val deleted_at: String = "",
+    val delivered_at: String = "",
+    val read_at: String = ""
 )
 
 @Serializable
