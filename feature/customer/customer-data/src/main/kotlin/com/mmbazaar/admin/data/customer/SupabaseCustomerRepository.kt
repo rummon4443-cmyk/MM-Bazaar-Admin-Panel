@@ -255,7 +255,7 @@ class SupabaseCustomerRepository(
     }
 }
 
-private fun customerNowIso(): String =
+private fun customerNowIso(timeMillis: Long = System.currentTimeMillis()): String =
     SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
         .apply { timeZone = TimeZone.getTimeZone("UTC") }
-        .format(Date())
+        .format(Date(timeMillis))
