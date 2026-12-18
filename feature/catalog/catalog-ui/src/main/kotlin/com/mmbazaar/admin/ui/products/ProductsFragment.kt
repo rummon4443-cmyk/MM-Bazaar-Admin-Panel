@@ -58,6 +58,10 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
     private val catalogViewModel: CatalogViewModel by activityViewModels()
     private var categoryAuditJob: Job? = null
     private var pendingCategoryReviewCount: Int = 0
+    // The product grid lives inside a NestedScrollView. Render in small batches so
+    // RecyclerView does not bind every product and start hundreds of image requests at once.
+    private var visibleProductItems: List<Product> = emptyList()
+    private var displayedProductLimit: Int = 30
 
     companion object {
         fun newInstance(onlyOwn: Boolean) = ProductsFragment().apply {
@@ -165,6 +169,15 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
         binding.rvProducts.isNestedScrollingEnabled = false
 
         binding.rvProducts.adapter = adapter
+        binding.scrollProductsContent.setOnScrollChangeListener { scrollView: androidx.core.widget.NestedScrollView, _, scrollY, _, _ ->
+            val content = scrollView.getChildAt(0) ?: return@setOnScrollChangeListener
+            val prefetchDistance = (360 * resources.displayMetrics.density).toInt()
+            val reachedLoadThreshold = scrollY + scrollView.height >= content.height - prefetchDistance
+            if (reachedLoadThreshold && displayedProductLimit < visibleProductItems.size) {
+                displayedProductLimit = minOf(displayedProductLimit + 30, visibleProductItems.size)
+                adapter.submitList(visibleProductItems.take(displayedProductLimit))
+            }
+        }
 
         catalogViewModel.refreshCatalogData()
         viewLifecycleOwner.lifecycleScope.launch {
@@ -282,6 +295,8 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
         }
         styleStatusChips(binding.chipGroupProdFilter.checkedChipId)
 
+        var lastRenderedQuery = catalogViewModel.productSearchQuery.value
+        var lastRenderedFilter = catalogViewModel.productFilter.value
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(
                 Lifecycle.State.STARTED
@@ -309,7 +324,15 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                         CatalogR.id.chipLowStock -> products.filter { it.stock in 1..10 }
                         else -> products
                     }
-                    adapter.submitList(visibleProducts)
+                    val currentQuery = catalogViewModel.productSearchQuery.value
+                    val currentFilter = catalogViewModel.productFilter.value
+                    if (currentQuery != lastRenderedQuery || currentFilter != lastRenderedFilter) {
+                        displayedProductLimit = 30
+                        lastRenderedQuery = currentQuery
+                        lastRenderedFilter = currentFilter
+                    }
+                    visibleProductItems = visibleProducts
+                    adapter.submitList(visibleProducts.take(displayedProductLimit))
                     currentBinding.tvProductsCount.text = "Products (${visibleProducts.size})"
                     currentBinding.tvProductsEmpty.visibility = if (visibleProducts.isEmpty()) View.VISIBLE else View.GONE
                     currentBinding.rvProducts.visibility = if (visibleProducts.isEmpty()) View.GONE else View.VISIBLE
