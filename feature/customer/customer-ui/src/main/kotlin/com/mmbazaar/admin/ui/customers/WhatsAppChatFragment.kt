@@ -6,6 +6,10 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.Manifest
+import android.media.MediaRecorder
+import java.io.File
+import androidx.core.content.ContextCompat
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -50,6 +54,11 @@ class WhatsAppChatFragment : Fragment() {
     private var searchView: EditText? = null
     private var replyTarget: ChatMessage? = null
     private var replyPreview: TextView? = null
+    private var voiceRecorder: MediaRecorder? = null
+    private var voiceFile: File? = null
+    private val voicePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) startVoiceRecording() else Toast.makeText(requireContext(), "ভয়েস মেসেজের জন্য মাইক্রোফোন অনুমতি প্রয়োজন", Toast.LENGTH_SHORT).show()
+    }
     private val attachmentPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val chat = activeChat
         if (uri != null && chat != null) {
@@ -283,6 +292,11 @@ class WhatsAppChatFragment : Fragment() {
             imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEND
         }
         composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
+        composer.addView(action("🎙", "ভয়েস মেসেজ রেকর্ড করুন") {
+            if (voiceRecorder != null) stopVoiceRecording()
+            else if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) startVoiceRecording()
+            else voicePermission.launch(Manifest.permission.RECORD_AUDIO)
+        })
         composer.addView(action("＋", "ছবি, ভিডিও, অডিও বা ডকুমেন্ট যুক্ত করুন") {
             attachmentPicker.launch(arrayOf("image/*", "video/*", "audio/*", "application/pdf", "text/plain", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
         })
@@ -318,6 +332,45 @@ class WhatsAppChatFragment : Fragment() {
         }
         composerBlock.addView(composer)
         page.addView(composerBlock)
+    }
+
+    private fun startVoiceRecording() {
+        runCatching {
+            val output = File(requireContext().cacheDir, "admin-voice-${System.currentTimeMillis()}.m4a")
+            val recorder = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) MediaRecorder(requireContext()) else MediaRecorder()
+            recorder.setAudioSource(MediaRecorder.AudioSource.MIC)
+            recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            recorder.setAudioEncodingBitRate(64000)
+            recorder.setAudioSamplingRate(44100)
+            recorder.setOutputFile(output.absolutePath)
+            recorder.prepare()
+            recorder.start()
+            voiceRecorder = recorder
+            voiceFile = output
+            Toast.makeText(requireContext(), "ভয়েস রেকর্ড হচ্ছে। মাইক্রোফোন আবার চাপলে পাঠানো হবে", Toast.LENGTH_SHORT).show()
+        }.onFailure { Toast.makeText(requireContext(), "রেকর্ডিং শুরু করা যায়নি", Toast.LENGTH_SHORT).show() }
+    }
+
+    private fun stopVoiceRecording() {
+        val recorder = voiceRecorder ?: return
+        val file = voiceFile
+        voiceRecorder = null
+        runCatching { recorder.stop() }
+        recorder.release()
+        voiceFile = null
+        val chat = activeChat ?: return
+        if (file == null || !file.exists() || file.length() == 0L) return
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching {
+                val bytes = withContext(Dispatchers.IO) { file.readBytes() }
+                vm.sendAdminChatAttachment(chat.id, file.name, "audio/mp4", bytes)
+                showMessages(vm.fetchChatMessages(chat.id), false)
+                vm.refreshChats().join()
+                Toast.makeText(requireContext(), "ভয়েস মেসেজ পাঠানো হয়েছে", Toast.LENGTH_SHORT).show()
+            }.onFailure { Toast.makeText(requireContext(), "ভয়েস মেসেজ পাঠানো যায়নি: ${it.message}", Toast.LENGTH_LONG).show() }
+            file.delete()
+        }
     }
 
     private fun showMessageActions(chat: ChatThread, message: ChatMessage) {
@@ -372,6 +425,8 @@ class WhatsAppChatFragment : Fragment() {
 
     override fun onDestroyView() {
         poll?.cancel(); poll = null
+        voiceRecorder?.let { runCatching { it.stop() }; it.release() }; voiceRecorder = null
+        voiceFile?.delete(); voiceFile = null
         root = null; inboxAdapter = null; messageAdapter = null
         messageList = null; countView = null; searchView = null
         super.onDestroyView()
