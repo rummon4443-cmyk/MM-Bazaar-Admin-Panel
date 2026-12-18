@@ -14,6 +14,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
@@ -76,10 +77,19 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+        val pendingRealtimeTables = linkedSetOf<String>()
         viewModelScope.launch {
-            events.debounce(250).collectLatest {
-                if (it in REFRESH_TABLES) refreshAll().join()
-            }
+            events
+                .onEach { table ->
+                    synchronized(pendingRealtimeTables) { pendingRealtimeTables.add(table) }
+                }
+                .debounce(350)
+                .collect {
+                    val changedTables = synchronized(pendingRealtimeTables) {
+                        pendingRealtimeTables.toSet().also { pendingRealtimeTables.clear() }
+                    }
+                    refreshChangedTables(changedTables)
+                }
         }
     }
 
@@ -111,6 +121,43 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * Realtime events refresh only the affected dashboard projections. A burst of
+     * different table events is coalesced, avoiding six full API downloads per event.
+     */
+    private suspend fun refreshChangedTables(tables: Set<String>) {
+        if (tables.none { it in REFRESH_TABLES }) return
+
+        refreshMutex.withLock {
+            _isRefreshing.value = true
+            try {
+                coroutineScope {
+                    if ("orders" in tables) {
+                        launch { load("orders", _ordersState, { repo.fetchOrders() }) { _orders.value = it } }
+                    }
+                    if ("products" in tables || "categories" in tables) {
+                        launch { load("products", _productsState, { repo.fetchProducts() }) { _products.value = it } }
+                    }
+                    if ("suppliers" in tables || tables.any { it in SUPPLIER_RELATED_TABLES }) {
+                        launch { load("suppliers", _suppliersState, { repo.fetchSuppliers() }) { _suppliers.value = it } }
+                    }
+                    if ("users" in tables) {
+                        launch { load("users", _usersState, { repo.fetchUsers() }) { _users.value = it } }
+                    }
+                    if ("chats" in tables || "chat_messages" in tables) {
+                        launch { load("chats", _chatsState, { repo.fetchChats() }) { _chats.value = it } }
+                    }
+                    if (tables.any { it in FINANCE_RELATED_TABLES }) {
+                        launch { load("finance", _financeState, { repo.fetchFinancialSummary() }) { _finance.value = it } }
+                    }
+                }
+            } finally {
+                _isRefreshing.value = false
+                if (refreshRequested.get()) refreshAll()
+            }
+        }
+    }
+
     private suspend fun <T> load(
         key: String,
         state: MutableStateFlow<DashboardSectionLoadState>,
@@ -132,10 +179,14 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         private val ALL_SECTIONS = setOf("orders", "products", "suppliers", "users", "chats", "finance")
-        private val REFRESH_TABLES = setOf(
-            "orders", "products", "suppliers", "users", "chats", "expenses",
-            "supplier_cod_settlements", "supplier_remittances", "supplier_settlement_adjustments",
-            "own_inventory_purchases", "own_inventory_adjustments", "settings"
+        private val SUPPLIER_RELATED_TABLES = setOf(
+            "supplier_cod_settlements", "supplier_remittances", "supplier_settlement_adjustments"
         )
+        private val FINANCE_RELATED_TABLES = SUPPLIER_RELATED_TABLES + setOf(
+            "expenses", "own_inventory_purchases", "own_inventory_adjustments", "settings"
+        )
+        private val REFRESH_TABLES = setOf(
+            "orders", "products", "categories", "suppliers", "users", "chats", "chat_messages"
+        ) + FINANCE_RELATED_TABLES
     }
 }
