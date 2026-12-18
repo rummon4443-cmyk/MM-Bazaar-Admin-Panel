@@ -36,6 +36,7 @@ import com.mmbazaar.admin.ui.inventory.OwnInventoryFragment
 import com.mmbazaar.admin.ui.sections.SectionsFragment
 import com.mmbazaar.admin.ui.settings.SettingsFragment
 import com.mmbazaar.admin.ui.settings.TogglesFragment
+import com.mmbazaar.admin.ui.auth.AuthViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -55,6 +56,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
 
     private lateinit var binding: ActivityMainBinding
     private val viewModel: AdminSessionViewModel by viewModels()
+    private val authViewModel: AuthViewModel by viewModels()
     private val ordersViewModel: OrdersViewModel by viewModels()
     private val catalogViewModel: CatalogViewModel by viewModels()
     private lateinit var realtimeClient: SupabaseClient
