@@ -119,6 +119,8 @@ class CustomerViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun markChatRead(chatId: String) = repository.markChatRead(chatId)
     suspend fun fetchChatMessages(chatId: String): List<ChatMessage> = repository.fetchChatMessages(chatId)
     suspend fun sendAdminChat(chatId: String, text: String) = repository.sendAdminChat(chatId, text)
+    suspend fun sendAdminChatAttachment(chatId: String, fileName: String, mimeType: String, bytes: ByteArray) =
+        repository.sendAdminChatAttachment(chatId, fileName, mimeType, bytes)
     suspend fun triggerAutoWelcome(chat: ChatThread, settings: GlobalSettings) =
         repository.triggerAutoWelcome(chat, settings)
 }
