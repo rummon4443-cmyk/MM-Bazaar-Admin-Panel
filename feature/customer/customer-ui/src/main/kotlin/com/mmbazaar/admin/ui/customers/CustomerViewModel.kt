@@ -120,6 +120,8 @@ class CustomerViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun fetchChatPresence(chatId: String): List<ChatPresence> = repository.fetchChatPresence(chatId)
     suspend fun updateChatPresence(chatId: String, online: Boolean, typing: Boolean = false) = repository.updateChatPresence(chatId, online, typing)
     suspend fun fetchChatMessages(chatId: String): List<ChatMessage> = repository.fetchChatMessages(chatId)
+    suspend fun editAdminChatMessage(messageId: String, text: String) = repository.editAdminChatMessage(messageId, text)
+    suspend fun deleteAdminChatMessage(messageId: String) = repository.deleteAdminChatMessage(messageId)
     suspend fun sendAdminChat(chatId: String, text: String, replyToId: String? = null) = repository.sendAdminChat(chatId, text, replyToId)
     suspend fun toggleChatReaction(chatId: String, messageId: String, reaction: String) = repository.toggleChatReaction(chatId, messageId, reaction)
     suspend fun updateChatPreferences(chatId: String, archived: Boolean? = null, muted: Boolean? = null, pinned: Boolean? = null) = repository.updateChatPreferences(chatId, archived, muted, pinned)
