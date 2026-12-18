@@ -58,7 +58,7 @@
                 android:paddingEnd="7dp"
                 android:paddingBottom="3dp"
                 android:textColor="@android:color/white"
-                android:textSize="9sp"
+                android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -191,7 +191,7 @@
                 android:maxLines="1"
                 android:text="Supplier: যাচাই হচ্ছে"
                 android:textColor="@color/text_muted"
-                android:textSize="8sp" />
+                android:textSize="9sp" />
         </LinearLayout>
 
         <TextView
@@ -229,13 +229,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:orientation="vertical">
+            android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnOrdDetails"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="30dp"
+                android:layout_height="36dp"
                 android:layout_weight="1.15"
                 android:minWidth="0dp"
                 android:minHeight="36dp"
@@ -254,7 +254,7 @@
                 android:layout_marginStart="3dp"
                 android:layout_weight="0.8"
                 android:minWidth="0dp"
-                android:minHeight="30dp"
+                android:minHeight="36dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:paddingHorizontal="1dp"
