@@ -57,7 +57,7 @@ class SectionsFragment : Fragment(ShellR.layout.fragment_sections) {
         val recycler = view.findViewById<RecyclerView>(ShellR.id.rvSections)
         val empty = view.findViewById<TextView>(ShellR.id.tvSectionsEmpty)
         val allowed = sections.filter { viewModel.isSectionAllowed(it.key) }
-        val headerAdapter = SectionsHeaderAdapter()
+        val headerAdapter = SectionsHeaderAdapter(requireContext())
         val tileAdapter = SectionAdapter(allowed) { openSection(it.key) }
         val screenWidthDp = resources.configuration.screenWidthDp
         val columnCount = when {
@@ -65,14 +65,14 @@ class SectionsFragment : Fragment(ShellR.layout.fragment_sections) {
             screenWidthDp >= 600 -> 3
             else -> 2
         }
-        val spanCount = columnCount * 3
+        val spanCount = columnCount * 6
         val gridLayoutManager = GridLayoutManager(requireContext(), spanCount).apply {
             spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
                 override fun getSpanSize(position: Int): Int {
                     if (position == 0) return spanCount
                     val tilePosition = position - 1
                     val units = tileAdapter.spanUnits(tilePosition)
-                    return (units * columnCount / 2).coerceIn(1, spanCount)
+                    return (units * columnCount).coerceIn(1, spanCount)
                 }
             }
         }
@@ -159,23 +159,14 @@ class SectionsFragment : Fragment(ShellR.layout.fragment_sections) {
     }
 }
 
-private class SectionsHeaderAdapter : RecyclerView.Adapter<SectionsHeaderAdapter.HeaderHolder>() {
-    val headerView: View
-
-    init {
-        val context = androidx.appcompat.view.ContextThemeWrapper(
-            androidx.appcompat.app.AppCompatActivity(), 0
-        )
-        headerView = LayoutInflater.from(context).inflate(ShellR.layout.item_sections_header, null, false)
-    }
+private class SectionsHeaderAdapter(context: android.content.Context) : RecyclerView.Adapter<SectionsHeaderAdapter.HeaderHolder>() {
+    val headerView: View = LayoutInflater.from(context)
+        .inflate(ShellR.layout.item_sections_header, null, false)
 
     inner class HeaderHolder(val view: View) : RecyclerView.ViewHolder(view)
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HeaderHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(ShellR.layout.item_sections_header, parent, false)
-        return HeaderHolder(view)
-    }
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): HeaderHolder =
+        HeaderHolder(headerView)
 
     override fun onBindViewHolder(holder: HeaderHolder, position: Int) = Unit
     override fun getItemCount(): Int = 1
@@ -294,10 +285,9 @@ private class SectionGridSpacing(private val spacing: Int) : RecyclerView.ItemDe
         val position = parent.getChildAdapterPosition(view)
         if (position <= 0 || position == RecyclerView.NO_POSITION) return
         val params = view.layoutParams as? GridLayoutManager.LayoutParams ?: return
-        outRect.left = spacing - params.spanIndex * spacing / (parent.layoutManager as GridLayoutManager).spanCount
-        outRect.right = (params.spanIndex + params.spanSize) * spacing /
-            (parent.layoutManager as GridLayoutManager).spanCount
-        outRect.top = spacing
-        outRect.bottom = spacing
+        outRect.left = spacing / 2
+        outRect.right = spacing / 2
+        outRect.top = spacing / 2
+        outRect.bottom = spacing / 2
     }
 }
