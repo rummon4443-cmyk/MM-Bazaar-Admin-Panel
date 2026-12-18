@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import com.mmbazaar.admin.data.model.AppUser
+import com.mmbazaar.admin.data.model.ChatPresence
 import com.mmbazaar.admin.data.model.ChatMessage
 import com.mmbazaar.admin.data.model.ChatThread
 import com.mmbazaar.admin.data.model.GlobalSettings
