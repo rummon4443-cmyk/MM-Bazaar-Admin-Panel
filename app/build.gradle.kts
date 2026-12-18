@@ -7,6 +7,10 @@ android {
     namespace = "com.mmbazaar.admin"
     compileSdk = 36
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "com.mmbazaar.admin"
         minSdk = 24
@@ -19,6 +23,7 @@ android {
     productFlavors {
         create("universal") {
             dimension = "distribution"
+            buildConfigField("boolean", "LOW_RAM_PROFILE", "false")
             minSdk = 24
             ndk {
                 abiFilters += setOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
@@ -26,6 +31,7 @@ android {
         }
         create("legacy") {
             dimension = "distribution"
+            buildConfigField("boolean", "LOW_RAM_PROFILE", "true")
             minSdk = 23
             ndk {
                 abiFilters += "armeabi-v7a"

@@ -70,16 +70,16 @@ class MMBazaarAdminApp : Application(),
     SupabaseClientProvider {
     override fun newImageLoader(): ImageLoader {
         val activityManager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
-        val useLowMemoryProfile = activityManager.isLowRamDevice || BuildConfig.FLAVOR == "legacy"
+        val useLowMemoryProfile = activityManager.isLowRamDevice || BuildConfig.LOW_RAM_PROFILE
 
         return ImageLoader.Builder(this)
             .memoryCache {
-                MemoryCache.Builder()
-                    .maxSizePercent(this, if (useLowMemoryProfile) 0.08 else 0.16)
+                MemoryCache.Builder(this)
+                    .maxSizePercent(if (useLowMemoryProfile) 0.08 else 0.16)
                     .build()
             }
             .diskCache {
-                DiskCache.Builder()
+                DiskCache.Builder(this)
                     .directory(cacheDir.resolve("coil_image_cache"))
                     .maxSizePercent(0.02)
                     .build()
