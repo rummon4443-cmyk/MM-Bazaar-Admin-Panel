@@ -273,7 +273,11 @@ data class ChatThread(
     val unread_for_admin: Boolean = false,
     val unread_for_user: Boolean = false,
     val welcome_message_sent: Boolean = false,
-    val updated_at: String = ""
+    val updated_at: String = "",
+    val is_archived: Boolean = false,
+    val is_muted: Boolean = false,
+    val is_pinned: Boolean = false,
+    val pinned_message_id: String = ""
 )
 
 @Serializable
@@ -289,6 +293,7 @@ data class ChatMessage(
     val attachment_mime: String = "",
     val attachment_size: Long = 0L,
     val reply_to_id: String = "",
+    val forwarded_from_id: String = "",
     val edited_at: String = "",
     val deleted_at: String = "",
     val delivered_at: String = "",
