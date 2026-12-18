@@ -17,7 +17,6 @@ import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.card.MaterialCardView
 import com.mmbazaar.admin.feature.shell.R as ShellR
 import com.mmbazaar.admin.feature.shell.databinding.ItemSectionTileBinding
 import com.mmbazaar.admin.ui.AdminNavigator
@@ -35,20 +34,20 @@ class SectionsFragment : Fragment(ShellR.layout.fragment_sections) {
     private val viewModel: AdminSessionViewModel by activityViewModels()
 
     private val sections = listOf(
-        SectionTile("refunds", "↩", "রিফান্ড", "রিফান্ড অনুরোধ ও ফেরত ব্যবস্থাপনা", "কাস্টমার"),
-        SectionTile("dropship", "🚚", "সাপ্লায়ার", "সরবরাহকারী তালিকা ও ড্যাশবোর্ড", "অপারেশন"),
-        SectionTile("ownproducts", "▣", "নিজস্ব পণ্যের হিসাব", "স্টক ও ক্রয় ট্র্যাকিং", "ক্যাটালগ"),
-        SectionTile("bundles", "％", "বান্ডেল ও অফার", "কম্বো ডিল ও প্রমোশন", "ক্যাটালগ"),
-        SectionTile("categories", "◇", "ক্যাটাগরি", "পণ্য শ্রেণিবিন্যাস", "ক্যাটালগ"),
-        SectionTile("banners", "▱", "ব্যানার", "হোম ব্যানার", "মার্কেটিং"),
-        SectionTile("ads", "⚑", "বিজ্ঞাপন", "প্রচারণা", "মার্কেটিং"),
+        SectionTile("refunds", "↩", "রিফান্ড", "ফেরত ও রিফান্ড রিকোয়েস্ট পরিচালনা", "কাস্টমার"),
+        SectionTile("dropship", "🚚", "সাপ্লায়ার", "সাপ্লায়ার, পেমেন্ট ও পণ্য সিঙ্ক", "অপারেশন"),
+        SectionTile("ownproducts", "▣", "নিজস্ব পণ্যের হিসাব", "স্টক, ক্রয়, বিক্রি ও লাভ-ক্ষতির হিসাব", "ক্যাটালগ"),
+        SectionTile("categories", "◇", "ক্যাটাগরি", "পণ্যের ক্যাটাগরি ও কালেকশন সাজান", "ক্যাটালগ"),
+        SectionTile("bundles", "％", "বান্ডেল ও অফার", "প্যাকেজ, বান্ডেল ও হোম অফার", "ক্যাটালগ"),
+        SectionTile("banners", "▱", "ব্যানার", "হোমপেজের স্লাইডার ও প্রচার ব্যানার", "মার্কেটিং"),
+        SectionTile("ads", "⚑", "বিজ্ঞাপন", "হোম স্ক্রিনের বিজ্ঞাপন তৈরি ও পরিচালনা", "মার্কেটিং"),
         SectionTile("coupons", "％", "কুপন", "ডিসকাউন্ট কোড ও ব্যবহার সীমা", "মার্কেটিং"),
-        SectionTile("users", "♙", "কাস্টমার", "গ্রাহক প্রোফাইল", "কাস্টমার"),
-        SectionTile("reviews", "★", "রিভিউ", "রেটিং ও মন্তব্য", "কাস্টমার"),
-        SectionTile("chats", "☏", "লাইভ চ্যাট", "গ্রাহক সহায়তা ও বার্তা", "কাস্টমার"),
-        SectionTile("toggles", "◉", "ফিচার কন্ট্রোল", "মডিউল টগল ও মূল নিয়ন্ত্রণ", "অপারেশন"),
-        SectionTile("activity", "◷", "অ্যাক্টিভিটি লগ", "সিস্টেম অডিট", "অ্যাডমিন"),
-        SectionTile("staff", "♙", "স্টাফ", "কর্মী ও অনুমতি", "অ্যাডমিন")
+        SectionTile("users", "♙", "কাস্টমার", "রেজিস্টার্ড ও গেস্ট কাস্টমার", "কাস্টমার"),
+        SectionTile("reviews", "★", "রিভিউ", "কাস্টমার রেটিং, মতামত ও উত্তর", "কাস্টমার"),
+        SectionTile("chats", "☏", "লাইভ চ্যাট", "কাস্টমার ইনবক্স ও মেসেজ", "কাস্টমার"),
+        SectionTile("toggles", "◉", "ফিচার কন্ট্রোল", "ওয়েবসাইটের ফিচার চালু বা বন্ধ", "অপারেশন"),
+        SectionTile("activity", "◷", "অ্যাক্টিভিটি লগ", "অ্যাডমিন কার্যক্রমের ইতিহাস", "অ্যাডমিন"),
+        SectionTile("staff", "♙", "স্টাফ", "টিম, ভূমিকা ও অ্যাক্সেস পরিচালনা", "অ্যাডমিন")
     )
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -216,25 +215,16 @@ private class SectionAdapter(
             tileContent.orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
             tileContent.gravity = if (wide) android.view.Gravity.CENTER_VERTICAL else android.view.Gravity.TOP
             tileContent.setPadding(dp(root, 12), dp(root, 12), dp(root, 12), dp(root, 12))
-            tileIconContainer.layoutParams = tileIconContainer.layoutParams.apply {
+            tileIconContainer.layoutParams = (tileIconContainer.layoutParams as LinearLayout.LayoutParams).apply {
                 width = dp(root, if (wide) 42 else 38)
                 height = dp(root, if (wide) 42 else 38)
-                if (wide) {
-                    (this as LinearLayout.LayoutParams).marginEnd = dp(root, 12)
-                    topMargin = 0
-                } else {
-                    (this as LinearLayout.LayoutParams).marginEnd = 0
-                }
+                marginEnd = if (wide) dp(root, 12) else 0
+                topMargin = 0
             }
-            tileTextContainer.layoutParams = tileTextContainer.layoutParams.apply {
+            tileTextContainer.layoutParams = (tileTextContainer.layoutParams as LinearLayout.LayoutParams).apply {
                 width = if (wide) 0 else ViewGroup.LayoutParams.MATCH_PARENT
-                if (wide) {
-                    (this as LinearLayout.LayoutParams).weight = 1f
-                    topMargin = 0
-                } else {
-                    (this as LinearLayout.LayoutParams).weight = 0f
-                    topMargin = dp(root, 7)
-                }
+                weight = if (wide) 1f else 0f
+                topMargin = if (wide) 0 else dp(root, 7)
             }
             root.minimumHeight = dp(root, when {
                 item.key == "toggles" -> 82
@@ -284,7 +274,7 @@ private class SectionGridSpacing(private val spacing: Int) : RecyclerView.ItemDe
     ) {
         val position = parent.getChildAdapterPosition(view)
         if (position <= 0 || position == RecyclerView.NO_POSITION) return
-        val params = view.layoutParams as? GridLayoutManager.LayoutParams ?: return
+        if (view.layoutParams !is GridLayoutManager.LayoutParams) return
         outRect.left = spacing / 2
         outRect.right = spacing / 2
         outRect.top = spacing / 2
