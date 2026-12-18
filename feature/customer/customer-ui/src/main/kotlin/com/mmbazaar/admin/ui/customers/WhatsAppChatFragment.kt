@@ -56,6 +56,7 @@ class WhatsAppChatFragment : Fragment() {
     private var replyPreview: TextView? = null
     private var statusView: TextView? = null
     private var lastTypingUpdate = 0L
+    private var lastPresenceHeartbeat = 0L
     private var voiceRecorder: MediaRecorder? = null
     private var voiceFile: File? = null
     private val voicePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -104,6 +105,11 @@ class WhatsAppChatFragment : Fragment() {
                     runCatching { vm.refreshChats().join() }
                     showInboxRows()
                 } else {
+                    val heartbeatNow = System.currentTimeMillis()
+                    if (heartbeatNow - lastPresenceHeartbeat > 20_000L) {
+                        lastPresenceHeartbeat = heartbeatNow
+                        runCatching { vm.updateChatPresence(chat.id, true) }
+                    }
                     runCatching {
                         val presence = vm.fetchChatPresence(chat.id).firstOrNull { it.role == "customer" }
                         statusView?.text = when {
