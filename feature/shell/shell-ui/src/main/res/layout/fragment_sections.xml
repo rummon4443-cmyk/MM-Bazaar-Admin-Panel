@@ -1,263 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:paddingStart="16dp"
-    android:paddingTop="8dp"
-    android:paddingEnd="16dp"
-    android:paddingBottom="8dp"
     android:background="@android:color/transparent">
 
-    <com.google.android.material.card.MaterialCardView
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvSections"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        app:cardBackgroundColor="@color/palette_navy"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="2dp"
-        app:strokeColor="#557D9BB8"
-        app:strokeWidth="1dp">
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingStart="16dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="16dp"
+        android:overScrollMode="never" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="11dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="11dp"
-            android:paddingBottom="10dp">
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="#1F456B"
-                app:cardCornerRadius="7dp"
-                app:cardElevation="0dp"
-                app:strokeColor="#668BD3C7"
-                app:strokeWidth="1dp">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingStart="9dp"
-                    android:paddingTop="4dp"
-                    android:paddingEnd="9dp"
-                    android:paddingBottom="4dp"
-                    android:text="MM BAZAAR  /  ADMIN WORKSPACE"
-                    android:textColor="@color/gold_primary"
-                    android:textSize="9sp"
-                    android:letterSpacing="0.07"
-                    android:textStyle="bold" />
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                app:cardBackgroundColor="#193653"
-                app:cardCornerRadius="9dp"
-                app:cardElevation="0dp"
-                app:strokeColor="#557D9BB8"
-                app:strokeWidth="1dp">
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingStart="10dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="10dp"
-                    android:paddingBottom="6dp"
-                    android:text="সেকশন ম্যানেজমেন্ট"
-                    android:textColor="@color/header_title"
-                    android:textSize="19sp"
-                    android:textStyle="bold" />
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                app:cardBackgroundColor="#142F4B"
-                app:cardCornerRadius="9dp"
-                app:cardElevation="0dp"
-                app:strokeColor="#447D9BB8"
-                app:strokeWidth="1dp">
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingStart="10dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="10dp"
-                    android:paddingBottom="6dp"
-                    android:lineSpacingExtra="1dp"
-                    android:text="স্টোরের ক্যাটালগ, মার্কেটিং, কাস্টমার ও টিম অপারেশন এক জায়গা থেকে পরিচালনা করুন।"
-                    android:textColor="#FFD9E6F0"
-                    android:textSize="11sp" />
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                app:cardBackgroundColor="#1A3B5B"
-                app:cardCornerRadius="9dp"
-                app:cardElevation="0dp"
-                app:strokeColor="#557D9BB8"
-                app:strokeWidth="1dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="10dp"
-                    android:paddingTop="5dp"
-                    android:paddingEnd="7dp"
-                    android:paddingBottom="5dp">
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="আপনার অ্যাকাউন্টে অনুমোদিত মডিউল"
-                        android:textColor="#FFC8D7E5"
-                        android:textSize="10sp" />
-                    <TextView
-                        android:id="@+id/tvSectionsCount"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_glass_card"
-                        android:paddingStart="9dp"
-                        android:paddingTop="4dp"
-                        android:paddingEnd="9dp"
-                        android:paddingBottom="4dp"
-                        android:text="0 টি সেকশন"
-                        android:textColor="@android:color/white"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <com.google.android.material.textfield.TextInputLayout
-        style="@style/MMBazaarTextInput"
+    <TextView
+        android:id="@+id/tvSectionsEmpty"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:layout_marginBottom="7dp"
-        android:hint="সেকশন খুঁজুন"
-        app:endIconMode="clear_text"
-        app:startIconDrawable="@android:drawable/ic_menu_search">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etSectionSearch"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:minHeight="0dp"
-            android:paddingTop="5dp"
-            android:paddingBottom="5dp"
-            android:textSize="12sp"
-            android:imeOptions="actionSearch"
-            android:inputType="text"
-            android:singleLine="true" />
-    </com.google.android.material.textfield.TextInputLayout>
-
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:overScrollMode="never"
-        android:scrollbars="none">
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnFilterAll"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:layout_marginEnd="6dp"
-                android:minWidth="0dp"
-                android:text="সব"
-                android:textAllCaps="false"
-                android:textSize="11sp"
-                app:cornerRadius="19dp" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnFilterCatalog"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:layout_marginEnd="6dp"
-                android:minWidth="0dp"
-                android:text="ক্যাটালগ"
-                android:textAllCaps="false"
-                android:textSize="11sp"
-                app:cornerRadius="19dp" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnFilterMarketing"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:layout_marginEnd="6dp"
-                android:minWidth="0dp"
-                android:text="মার্কেটিং"
-                android:textAllCaps="false"
-                android:textSize="11sp"
-                app:cornerRadius="19dp" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnFilterCustomers"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:layout_marginEnd="6dp"
-                android:minWidth="0dp"
-                android:text="কাস্টমার"
-                android:textAllCaps="false"
-                android:textSize="11sp"
-                app:cornerRadius="19dp" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnFilterOperations"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:layout_marginEnd="6dp"
-                android:minWidth="0dp"
-                android:text="অপারেশন"
-                android:textAllCaps="false"
-                android:textSize="11sp"
-                app:cornerRadius="19dp" />
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnFilterAdmin"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="38dp"
-                android:minWidth="0dp"
-                android:text="অ্যাডমিন"
-                android:textAllCaps="false"
-                android:textSize="11sp"
-                app:cornerRadius="19dp" />
-        </LinearLayout>
-    </HorizontalScrollView>
-
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvSections"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingBottom="16dp"
-            android:overScrollMode="never" />
-        <TextView
-            android:id="@+id/tvSectionsEmpty"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:padding="28dp"
-            android:text="কোনো সেকশন পাওয়া যায়নি"
-            android:textColor="@color/text_muted"
-            android:textSize="14sp"
-            android:visibility="gone" />
-    </FrameLayout>
-</LinearLayout>
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:padding="28dp"
+        android:text="কোনো সেকশন পাওয়া যায়নি"
+        android:textColor="@color/text_muted"
+        android:textSize="14sp"
+        android:visibility="gone" />
+</FrameLayout>
