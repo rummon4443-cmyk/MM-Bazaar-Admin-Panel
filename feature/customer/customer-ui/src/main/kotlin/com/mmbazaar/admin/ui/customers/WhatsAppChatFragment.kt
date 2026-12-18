@@ -1,0 +1,374 @@
+package com.mmbazaar.admin.ui.customers
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Bundle
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.widget.doAfterTextChanged
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.mmbazaar.admin.data.model.ChatMessage
+import com.mmbazaar.admin.data.model.ChatThread
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/** Native WhatsApp-inspired Live Chat using the existing authenticated chat backend. */
+class WhatsAppChatFragment : Fragment() {
+    private val vm: CustomerViewModel by activityViewModels()
+    private var root: FrameLayout? = null
+    private var activeChat: ChatThread? = null
+    private var poll: Job? = null
+    private var search = ""
+    private var unreadOnly = false
+    private var inboxAdapter: InboxAdapter? = null
+    private var messageAdapter: MessageAdapter? = null
+    private var messageList: RecyclerView? = null
+    private var countView: TextView? = null
+    private var searchView: EditText? = null
+
+    private val green = Color.rgb(7, 94, 84)
+    private val pale = Color.rgb(239, 242, 245)
+    private val ink = Color.rgb(25, 39, 52)
+    private val muted = Color.rgb(105, 120, 128)
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?): View =
+        FrameLayout(requireContext()).apply { setBackgroundColor(pale); root = this }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        renderInbox()
+        viewLifecycleOwner.lifecycleScope.launch { vm.refreshChats().join(); showInboxRows() }
+        poll = viewLifecycleOwner.lifecycleScope.launch {
+            while (isActive) {
+                val chat = activeChat
+                if (chat == null) {
+                    runCatching { vm.refreshChats().join() }
+                    showInboxRows()
+                } else {
+                    runCatching { showMessages(vm.fetchChatMessages(chat.id), true) }
+                }
+                delay(if (activeChat == null) 5_000 else 2_500)
+            }
+        }
+    }
+
+    private fun renderInbox() {
+        activeChat = null
+        root?.removeAllViews()
+        val c = requireContext()
+        val page = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.WHITE) }
+        root?.addView(page, FrameLayout.LayoutParams(-1, -1))
+
+        val header = LinearLayout(c).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(18), dp(12), dp(12), dp(12)); setBackgroundColor(green)
+        }
+        val titles = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+        titles.addView(text("WhatsApp", 22, Color.WHITE, true))
+        titles.addView(text("MM BAZAAR • Live Chat", 11, Color.rgb(205, 232, 224), false))
+        header.addView(titles, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(action("⌕", "চ্যাট খুঁজুন") {
+            searchView?.visibility = if (searchView?.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        })
+        header.addView(action("↻", "রিফ্রেশ") {
+            viewLifecycleOwner.lifecycleScope.launch { vm.refreshChats().join(); showInboxRows() }
+        })
+        page.addView(header)
+
+        val tabs = LinearLayout(c).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
+            setPadding(dp(12), dp(8), dp(12), dp(8)); setBackgroundColor(green)
+        }
+        val all = text("সব চ্যাট", 13, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER; background = rounded(Color.WHITE, 22)
+            setPadding(0, dp(9), 0, dp(9))
+            setOnClickListener { unreadOnly = false; styleTabs(all, unread) ; showInboxRows() }
+        }
+        val unread = text("অপঠিত", 13, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER; background = rounded(Color.TRANSPARENT, 22)
+            setPadding(0, dp(9), 0, dp(9))
+            setOnClickListener { unreadOnly = true; styleTabs(all, unread); showInboxRows() }
+        }
+        tabs.addView(all, LinearLayout.LayoutParams(0, dp(38), 1f).apply { marginEnd = dp(8) })
+        tabs.addView(unread, LinearLayout.LayoutParams(0, dp(38), 1f))
+        page.addView(tabs)
+
+        searchView = EditText(c).apply {
+            hint = "নাম, ফোন বা মেসেজ খুঁজুন"; textSize = 14f; singleLine = true
+            setTextColor(ink); setHintTextColor(muted); setPadding(dp(16), 0, dp(16), 0)
+            background = rounded(Color.rgb(245, 247, 248), 24); visibility = View.GONE
+            doAfterTextChanged { search = it?.toString()?.trim().orEmpty(); showInboxRows() }
+        }
+        page.addView(searchView, LinearLayout.LayoutParams(-1, dp(46)).apply {
+            setMargins(dp(14), dp(10), dp(14), dp(5))
+        })
+        countView = text("", 11, muted, false).apply { setPadding(dp(18), dp(8), dp(18), dp(5)) }
+        page.addView(countView)
+        val list = RecyclerView(c).apply {
+            layoutManager = LinearLayoutManager(c); clipToPadding = false
+            setPadding(0, 0, 0, dp(10)); overScrollMode = View.OVER_SCROLL_NEVER
+        }
+        inboxAdapter = InboxAdapter { openChat(it) }
+        list.adapter = inboxAdapter
+        page.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
+        styleTabs(all, unread)
+        showInboxRows()
+    }
+
+    private fun styleTabs(all: TextView, unread: TextView) {
+        all.background = rounded(if (!unreadOnly) Color.WHITE else Color.TRANSPARENT, 22)
+        unread.background = rounded(if (unreadOnly) Color.WHITE else Color.TRANSPARENT, 22)
+        all.setTextColor(if (!unreadOnly) green else Color.WHITE)
+        unread.setTextColor(if (unreadOnly) green else Color.WHITE)
+    }
+
+    private fun showInboxRows() {
+        val rows = vm.chats.value.filter { !unreadOnly || it.unread_for_admin }
+            .filter { search.isBlank() || it.user_name.contains(search, true) ||
+                it.phone.contains(search, true) || it.last_message.contains(search, true) }
+            .sortedByDescending { it.updated_at }
+        inboxAdapter?.submit(rows)
+        countView?.text = if (unreadOnly) "অপঠিত \${rows.size}টি" else "সব কথোপকথন \${rows.size}টি"
+    }
+
+    private fun openChat(chat: ChatThread) {
+        activeChat = chat
+        renderConversation(chat)
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching { vm.markChatRead(chat.id) }
+            runCatching { showMessages(vm.fetchChatMessages(chat.id), false) }
+        }
+    }
+
+    private fun renderConversation(chat: ChatThread) {
+        root?.removeAllViews()
+        val c = requireContext()
+        val page = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(pale) }
+        root?.addView(page, FrameLayout.LayoutParams(-1, -1))
+
+        val bar = LinearLayout(c).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(5), dp(7), dp(8), dp(7)); setBackgroundColor(green)
+        }
+        bar.addView(action("‹", "চ্যাট তালিকায় ফিরুন") { renderInbox() })
+        val avatar = text(chat.user_name.firstOrNull()?.uppercase() ?: "C", 18, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER; background = rounded(Color.rgb(89, 146, 129), 40)
+        }
+        bar.addView(avatar, LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginEnd = dp(10) })
+        val nameBlock = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+        nameBlock.addView(text(chat.user_name.ifBlank { "কাস্টমার" }, 16, Color.WHITE, true))
+        nameBlock.addView(text(chat.phone.ifBlank { "MM BAZAAR কাস্টমার" }, 11, Color.rgb(206, 229, 223), false))
+        bar.addView(nameBlock, LinearLayout.LayoutParams(0, -2, 1f))
+        if (chat.phone.isNotBlank()) bar.addView(action("☎", "কল করুন") {
+            runCatching { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:\${chat.phone}"))) }
+        })
+        bar.addView(action("⋮", "কাস্টমারের তথ্য") {
+            androidx.appcompat.app.AlertDialog.Builder(c).setTitle(chat.user_name)
+                .setMessage("ফোন: \${chat.phone.ifBlank { "নেই" }}\\nইমেইল: \${chat.email.ifBlank { "নেই" }}")
+                .setPositiveButton("বন্ধ", null).show()
+        })
+        page.addView(bar)
+
+        page.addView(text("🔒  MM BAZAAR-এর সঙ্গে ব্যক্তিগত সাপোর্ট কথোপকথন", 10, muted, false).apply {
+            gravity = Gravity.CENTER; setPadding(dp(8), dp(8), dp(8), dp(8))
+            background = rounded(Color.rgb(255, 249, 196), 8)
+        }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(dp(22), dp(10), dp(22), dp(6)) })
+
+        val list = RecyclerView(c).apply {
+            layoutManager = LinearLayoutManager(c).also { it.stackFromEnd = true }
+            setPadding(dp(10), dp(6), dp(10), dp(8)); clipToPadding = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+        }
+        messageAdapter = MessageAdapter(c)
+        list.adapter = messageAdapter
+        messageList = list
+        page.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        val composer = LinearLayout(c).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), dp(7), dp(8), dp(7)); setBackgroundColor(pale)
+        }
+        val input = EditText(c).apply {
+            hint = "মেসেজ লিখুন"; textSize = 15f; minLines = 1; maxLines = 4
+            setTextColor(ink); setHintTextColor(muted); setPadding(dp(15), dp(9), dp(15), dp(9))
+            background = rounded(Color.WHITE, 24)
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEND
+        }
+        composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
+        val send = text("➤", 21, Color.WHITE, true).apply {
+            gravity = Gravity.CENTER; background = rounded(green, 28)
+            contentDescription = "মেসেজ পাঠান"
+        }
+        composer.addView(send, LinearLayout.LayoutParams(dp(48), dp(48)))
+        send.setOnClickListener {
+            val body = input.text?.toString()?.trim().orEmpty()
+            if (body.isNotBlank()) {
+                send.isEnabled = false
+                viewLifecycleOwner.lifecycleScope.launch {
+                    runCatching { vm.sendAdminChat(chat.id, body) }
+                        .onSuccess {
+                            input.text?.clear()
+                            showMessages(vm.fetchChatMessages(chat.id), false)
+                            vm.refreshChats().join()
+                        }
+                        .onFailure {
+                            androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                                .setMessage("মেসেজ পাঠানো যায়নি: \${it.message}")
+                                .setPositiveButton("ঠিক আছে", null).show()
+                        }
+                    send.isEnabled = true
+                }
+            }
+        }
+        input.setOnEditorActionListener { _, id, _ ->
+            if (id == android.view.inputmethod.EditorInfo.IME_ACTION_SEND) { send.performClick(); true } else false
+        }
+        page.addView(composer)
+    }
+
+    private fun showMessages(rows: List<ChatMessage>, preserveScroll: Boolean) {
+        val adapter = messageAdapter ?: return
+        val list = messageList ?: return
+        val atBottom = (list.layoutManager as? LinearLayoutManager)?.findLastVisibleItemPosition()
+            ?.let { it >= adapter.itemCount - 2 } ?: true
+        adapter.submit(rows)
+        if (!preserveScroll || atBottom) list.post { if (adapter.itemCount > 0) list.scrollToPosition(adapter.itemCount - 1) }
+    }
+
+    private fun action(symbol: String, description: String, click: () -> Unit) =
+        text(symbol, 24, Color.WHITE, false).apply {
+            gravity = Gravity.CENTER; contentDescription = description
+            setPadding(dp(9), 0, dp(9), 0); setOnClickListener { click() }
+        }
+
+    private fun text(value: String, size: Int, color: Int, bold: Boolean) =
+        TextView(requireContext()).apply {
+            text = value; textSize = size.toFloat(); setTextColor(color)
+            if (bold) typeface = Typeface.DEFAULT_BOLD
+            maxLines = 2
+        }
+
+    private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
+        setColor(color); cornerRadius = dp(radius).toFloat()
+    }
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    override fun onDestroyView() {
+        poll?.cancel(); poll = null
+        root = null; inboxAdapter = null; messageAdapter = null
+        messageList = null; countView = null; searchView = null
+        super.onDestroyView()
+    }
+
+    private class InboxAdapter(private val click: (ChatThread) -> Unit) : RecyclerView.Adapter<InboxAdapter.Holder>() {
+        private val rows = mutableListOf<ChatThread>()
+        fun submit(items: List<ChatThread>) { rows.clear(); rows.addAll(items); notifyDataSetChanged() }
+        override fun getItemCount() = rows.size
+        override fun onCreateViewHolder(parent: ViewGroup, type: Int): Holder {
+            val c = parent.context; val d = c.resources.displayMetrics.density
+            fun px(v: Int) = (v * d).toInt()
+            val row = LinearLayout(c).apply {
+                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(px(14), px(10), px(14), px(10)); setBackgroundColor(Color.WHITE)
+            }
+            val avatar = TextView(c).apply {
+                gravity = Gravity.CENTER; textSize = 19f; typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.WHITE)
+                background = GradientDrawable().apply { setColor(Color.rgb(89,146,129)); shape = GradientDrawable.OVAL }
+            }
+            row.addView(avatar, LinearLayout.LayoutParams(px(52), px(52)))
+            val block = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+            val top = LinearLayout(c).apply { gravity = Gravity.CENTER_VERTICAL }
+            val name = TextView(c).apply { textSize = 15f; setTextColor(Color.rgb(25,39,52)); typeface = Typeface.DEFAULT_BOLD; maxLines = 1 }
+            val time = TextView(c).apply { textSize = 10f; setTextColor(Color.rgb(7,94,84)) }
+            top.addView(name, LinearLayout.LayoutParams(0, -2, 1f)); top.addView(time)
+            val preview = TextView(c).apply { textSize = 12f; setTextColor(Color.rgb(102,119,129)); maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
+            block.addView(top); block.addView(preview, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(5) })
+            row.addView(block, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = px(13) })
+            val dot = TextView(c).apply { text = "●"; textSize = 12f; setTextColor(Color.rgb(37,177,109)) }
+            row.addView(dot)
+            return Holder(row, avatar, name, time, preview, dot)
+        }
+        override fun onBindViewHolder(h: Holder, p: Int) {
+            val item = rows[p]
+            h.avatar.text = item.user_name.firstOrNull()?.uppercase() ?: "C"
+            h.name.text = item.user_name.ifBlank { "কাস্টমার" }
+            h.preview.text = item.last_message.ifBlank { "এখনো কোনো মেসেজ নেই" }
+            h.time.text = runCatching {
+                val date = parse(item.updated_at) ?: return@runCatching ""
+                SimpleDateFormat("HH:mm", Locale.getDefault()).format(date)
+            }.getOrDefault("")
+            h.dot.visibility = if (item.unread_for_admin) View.VISIBLE else View.INVISIBLE
+            h.itemView.setOnClickListener { click(item) }
+        }
+        class Holder(v: View, val avatar: TextView, val name: TextView, val time: TextView,
+                     val preview: TextView, val dot: TextView) : RecyclerView.ViewHolder(v)
+    }
+
+    private class MessageAdapter(private val context: Context) : RecyclerView.Adapter<MessageAdapter.Holder>() {
+        private val rows = mutableListOf<ChatMessage>()
+        private fun dp(v: Int) = (v * context.resources.displayMetrics.density).toInt()
+        fun submit(items: List<ChatMessage>) { rows.clear(); rows.addAll(items); notifyDataSetChanged() }
+        override fun getItemCount() = rows.size
+        override fun onCreateViewHolder(parent: ViewGroup, type: Int): Holder {
+            val outer = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(3), 0, dp(3)) }
+            val bubble = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL; setPadding(dp(11), dp(7), dp(9), dp(5))
+                background = GradientDrawable().apply { cornerRadius = dp(13).toFloat() }
+            }
+            val body = TextView(context).apply { textSize = 14f; setTextColor(Color.rgb(28,39,45)); setLineSpacing(dp(1).toFloat(), 1f) }
+            val meta = TextView(context).apply { textSize = 9f; gravity = Gravity.END; setTextColor(Color.rgb(105,123,130)) }
+            bubble.addView(body); bubble.addView(meta)
+            outer.addView(bubble, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.START; marginEnd = dp(44) })
+            return Holder(outer, bubble, body, meta)
+        }
+        override fun onBindViewHolder(h: Holder, p: Int) {
+            val msg = rows[p]; val mine = msg.sender_id == "admin"
+            (h.bubble.background as GradientDrawable).setColor(if (mine) Color.rgb(220,248,198) else Color.WHITE)
+            h.body.text = msg.text
+            h.meta.text = (parse(msg.timestamp)?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(it) } ?: "") +
+                if (mine) "  ✓✓" else ""
+            (h.bubble.layoutParams as LinearLayout.LayoutParams).also {
+                it.gravity = if (mine) Gravity.END else Gravity.START
+                it.marginStart = if (mine) dp(48) else 0
+                it.marginEnd = if (mine) 0 else dp(48)
+                h.bubble.layoutParams = it
+            }
+            h.itemView.setOnLongClickListener {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("chat message", msg.text))
+                android.widget.Toast.makeText(context, "মেসেজ কপি হয়েছে", android.widget.Toast.LENGTH_SHORT).show()
+                true
+            }
+        }
+        class Holder(v: View, val bubble: LinearLayout, val body: TextView, val meta: TextView) : RecyclerView.ViewHolder(v)
+    }
+
+    companion object {
+        private fun parse(raw: String): Date? {
+            val normalized = raw.replace("Z", "+0000")
+            val formats = listOf("yyyy-MM-dd'T'HH:mm:ss.SSSZ", "yyyy-MM-dd'T'HH:mm:ssZ", "yyyy-MM-dd HH:mm:ss")
+            return formats.firstNotNullOfOrNull { pattern ->
+                runCatching { SimpleDateFormat(pattern, Locale.US).parse(normalized) }.getOrNull()
+            }
+        }
+    }
+}
