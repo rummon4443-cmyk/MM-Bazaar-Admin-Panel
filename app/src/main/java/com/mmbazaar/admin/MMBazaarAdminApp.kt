@@ -1,7 +1,12 @@
 package com.mmbazaar.admin
 
 import android.app.Application
+import android.app.ActivityManager
 import android.util.Log
+import coil.ImageLoader
+import coil.ImageLoaderFactory
+import coil.disk.DiskCache
+import coil.memory.MemoryCache
 import com.google.android.material.color.DynamicColors
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.data.remote.SupabaseClientProvider
@@ -48,6 +53,7 @@ import com.mmbazaar.admin.domain.settings.SettingsControlCenterRepository
 import com.mmbazaar.admin.data.supplier.SupabaseSupplierRepository
 
 class MMBazaarAdminApp : Application(),
+    ImageLoaderFactory,
     AuthRepositoryProvider,
     CatalogRepositoryProvider,
     CustomerRepositoryProvider,
@@ -62,6 +68,26 @@ class MMBazaarAdminApp : Application(),
     SettingsRepositoryProvider,
     SupplierRepositoryProvider,
     SupabaseClientProvider {
+    override fun newImageLoader(): ImageLoader {
+        val activityManager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+        val useLowMemoryProfile = activityManager.isLowRamDevice || BuildConfig.FLAVOR == "legacy"
+
+        return ImageLoader.Builder(this)
+            .memoryCache {
+                MemoryCache.Builder()
+                    .maxSizePercent(this, if (useLowMemoryProfile) 0.08 else 0.16)
+                    .build()
+            }
+            .diskCache {
+                DiskCache.Builder()
+                    .directory(cacheDir.resolve("coil_image_cache"))
+                    .maxSizePercent(0.02)
+                    .build()
+            }
+            .crossfade(false)
+            .build()
+    }
+
     override val supabaseClient: SupabaseClient by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         SupabaseClient(applicationContext)
     }
