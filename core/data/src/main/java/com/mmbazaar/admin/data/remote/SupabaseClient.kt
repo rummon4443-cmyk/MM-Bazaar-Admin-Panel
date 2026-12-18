@@ -467,7 +467,7 @@ class SupabaseClient(context: Context) {
 
             override fun onFailure(ws: WebSocket, error: Throwable, response: Response?) {
                 onConnectionState(false)
-                disconnected.complete(Unit)
+                disconnected.completeExceptionally(error)
             }
         })
         webSocket = socket
