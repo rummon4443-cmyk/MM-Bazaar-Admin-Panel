@@ -54,6 +54,8 @@ class WhatsAppChatFragment : Fragment() {
     private var searchView: EditText? = null
     private var replyTarget: ChatMessage? = null
     private var replyPreview: TextView? = null
+    private var statusView: TextView? = null
+    private var lastTypingUpdate = 0L
     private var voiceRecorder: MediaRecorder? = null
     private var voiceFile: File? = null
     private val voicePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -102,6 +104,14 @@ class WhatsAppChatFragment : Fragment() {
                     runCatching { vm.refreshChats().join() }
                     showInboxRows()
                 } else {
+                    runCatching {
+                        val presence = vm.fetchChatPresence(chat.id).firstOrNull { it.role == "customer" }
+                        statusView?.text = when {
+                            presence?.is_online == true && !presence.typing_until.isNullOrBlank() && (runCatching { java.time.Instant.parse(presence.typing_until).toEpochMilli() > System.currentTimeMillis() }.getOrDefault(false)) -> "টাইপ করছেন..."
+                            presence?.is_online == true -> "অনলাইনে"
+                            else -> chat.phone.ifBlank { "সর্বশেষ দেখা যায়নি" }
+                        }
+                    }
                     runCatching { showMessages(vm.fetchChatMessages(chat.id), true) }
                 }
                 delay(if (activeChat == null) 5_000 else 2_500)
@@ -195,6 +205,7 @@ class WhatsAppChatFragment : Fragment() {
         renderConversation(chat)
         viewLifecycleOwner.lifecycleScope.launch {
             runCatching { vm.markChatRead(chat.id) }
+            runCatching { vm.updateChatPresence(chat.id, true) }
             runCatching { showMessages(vm.fetchChatMessages(chat.id), false) }
         }
     }
@@ -216,7 +227,8 @@ class WhatsAppChatFragment : Fragment() {
         bar.addView(avatar, LinearLayout.LayoutParams(dp(42), dp(42)).apply { marginEnd = dp(10) })
         val nameBlock = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
         nameBlock.addView(text(chat.user_name.ifBlank { "কাস্টমার" }, 16, Color.WHITE, true))
-        nameBlock.addView(text(chat.phone.ifBlank { "MM BAZAAR কাস্টমার" }, 11, Color.rgb(206, 229, 223), false))
+        statusView = text(chat.phone.ifBlank { "MM BAZAAR কাস্টমার" }, 11, Color.rgb(206, 229, 223), false)
+        nameBlock.addView(statusView)
         bar.addView(nameBlock, LinearLayout.LayoutParams(0, -2, 1f))
         if (chat.phone.isNotBlank()) bar.addView(action("☎", "কল করুন") {
             runCatching { startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${chat.phone}"))) }
@@ -290,6 +302,13 @@ class WhatsAppChatFragment : Fragment() {
             setTextColor(ink); setHintTextColor(muted); setPadding(dp(15), dp(9), dp(15), dp(9))
             background = rounded(Color.WHITE, 24)
             imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEND
+        }
+        input.doAfterTextChanged {
+            val now = System.currentTimeMillis()
+            if (now - lastTypingUpdate > 1500L) {
+                lastTypingUpdate = now
+                viewLifecycleOwner.lifecycleScope.launch { runCatching { vm.updateChatPresence(chat.id, true, true) } }
+            }
         }
         composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(8) })
         composer.addView(action("🎙", "ভয়েস মেসেজ রেকর্ড করুন") {
@@ -425,6 +444,7 @@ class WhatsAppChatFragment : Fragment() {
 
     override fun onDestroyView() {
         poll?.cancel(); poll = null
+        activeChat?.let { chat -> viewLifecycleOwner.lifecycleScope.launch { runCatching { vm.updateChatPresence(chat.id, false) } } }
         voiceRecorder?.let { runCatching { it.stop() }; it.release() }; voiceRecorder = null
         voiceFile?.delete(); voiceFile = null
         root = null; inboxAdapter = null; messageAdapter = null
