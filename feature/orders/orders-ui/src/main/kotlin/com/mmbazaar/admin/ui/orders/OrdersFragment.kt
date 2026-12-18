@@ -71,7 +71,24 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
 
         val adapter = OrderAdapter(
             isFraudPhone = { phone -> ordersViewModel.orders.value.count { it.phone == phone && it.status == "cancelled" } >= 2 },
-            onDetails = { showOrderDetailDialog(it) },
+            onDetails = { order ->
+                val actions = mutableListOf<Pair<String, () -> Unit>>()
+                actions += "অর্ডার বিস্তারিত" to { showOrderDetailDialog(order) }
+                actions += "বিল / ইনভয়েস" to { AdminUtils.shareInvoiceImage(requireContext(), order, ordersViewModel.settings.value.phone) }
+                if (order.status.equals("pending", true)) {
+                    actions += "অর্ডার কনফার্ম" to { confirmStatusChange(order.id, "confirmed") }
+                }
+                if (!order.status.equals("delivered", true) && !order.status.equals("cancelled", true)) {
+                    actions += "কুরিয়ার পরিচালনা" to { showCourierDialog(order) }
+                    actions += "সাপ্লায়ার পরিচালনা" to { sendToSuppliers(order) }
+                    actions += "অর্ডার বাতিল" to { confirmStatusChange(order.id, "cancelled") }
+                }
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("অর্ডার #${order.id.take(8).uppercase()} · অ্যাকশন")
+                    .setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }
+                    .setNegativeButton("বন্ধ", null)
+                    .show()
+            },
             onStatusChange = { id, status -> confirmStatusChange(id, status) },
             onBillClick = { AdminUtils.shareInvoiceImage(requireContext(), it, ordersViewModel.settings.value.phone) },
             onCourierClick = { showCourierDialog(it) },
