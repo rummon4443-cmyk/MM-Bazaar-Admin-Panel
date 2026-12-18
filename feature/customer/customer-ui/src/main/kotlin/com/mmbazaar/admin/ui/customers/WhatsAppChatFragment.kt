@@ -176,7 +176,7 @@ class WhatsAppChatFragment : Fragment() {
         val rows = vm.chats.value.filter { !unreadOnly || it.unread_for_admin }
             .filter { search.isBlank() || it.user_name.contains(search, true) ||
                 it.phone.contains(search, true) || it.last_message.contains(search, true) }
-            .sortedByDescending { it.updated_at }
+            .sortedWith(compareByDescending<ChatThread> { it.is_pinned }.thenByDescending { it.updated_at })
         inboxAdapter?.submit(rows)
         countView?.text = if (unreadOnly) "অপঠিত ${rows.size}টি" else "সব কথোপকথন ${rows.size}টি"
     }
@@ -410,7 +410,7 @@ class WhatsAppChatFragment : Fragment() {
             val item = rows[p]
             h.avatar.text = item.user_name.firstOrNull()?.uppercase() ?: "C"
             h.name.text = item.user_name.ifBlank { "কাস্টমার" }
-            h.preview.text = item.last_message.ifBlank { "এখনো কোনো মেসেজ নেই" }
+            h.preview.text = (if (item.is_archived) "📦 আর্কাইভ • " else "") + (if (item.is_pinned) "📌 " else "") + item.last_message.ifBlank { "এখনো কোনো মেসেজ নেই" }
             h.time.text = runCatching {
                 val date = parse(item.updated_at) ?: return@runCatching ""
                 SimpleDateFormat("HH:mm", Locale.getDefault()).format(date)
