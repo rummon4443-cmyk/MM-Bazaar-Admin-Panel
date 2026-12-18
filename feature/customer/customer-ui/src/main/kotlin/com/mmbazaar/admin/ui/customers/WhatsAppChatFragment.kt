@@ -397,7 +397,8 @@ class WhatsAppChatFragment : Fragment() {
                 if (msg.attachment_path.isNotBlank()) openAttachment(msg.attachment_path)
             }
             h.meta.text = (parse(msg.timestamp)?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(it) } ?: "") +
-                if (mine) "  ✓" else ""
+                if (mine) if (msg.read_at.isNotBlank()) "  ✓✓" else "  ✓" else ""
+            h.meta.setTextColor(if (mine && msg.read_at.isNotBlank()) Color.rgb(34, 151, 208) else Color.rgb(105,123,130))
             (h.bubble.layoutParams as LinearLayout.LayoutParams).also {
                 it.gravity = if (mine) Gravity.END else Gravity.START
                 it.marginStart = if (mine) dp(48) else 0
