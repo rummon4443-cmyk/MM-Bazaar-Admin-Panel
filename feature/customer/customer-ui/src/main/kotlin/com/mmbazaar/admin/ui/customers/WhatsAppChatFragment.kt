@@ -402,8 +402,8 @@ class WhatsAppChatFragment : Fragment() {
 
     private fun showMessageActions(chat: ChatThread, message: ChatMessage) {
         val own = message.sender_id == "admin" && message.deleted_at.isBlank()
-        val options = if (own) arrayOf("উত্তর দিন", "❤️ রিঅ্যাক্ট", "সম্পাদনা", "মুছে ফেলুন", "ফরওয়ার্ড", "কপি করুন")
-            else arrayOf("উত্তর দিন", "❤️ রিঅ্যাক্ট", "ফরওয়ার্ড", "কপি করুন")
+        val options = if (own) arrayOf("উত্তর দিন", "❤️ রিঅ্যাক্ট", "⭐ Star / Unstar", "সম্পাদনা", "মুছে ফেলুন", "ফরওয়ার্ড", "কপি করুন")
+            else arrayOf("উত্তর দিন", "❤️ রিঅ্যাক্ট", "⭐ Star / Unstar", "ফরওয়ার্ড", "কপি করুন")
         androidx.appcompat.app.AlertDialog.Builder(requireContext()).setItems(options) { _, which ->
             when (options[which]) {
                 "উত্তর দিন" -> {
@@ -415,6 +415,11 @@ class WhatsAppChatFragment : Fragment() {
                     runCatching { vm.toggleChatReaction(chat.id, message.id, "❤️") }
                         .onSuccess { Toast.makeText(requireContext(), "❤️ রিঅ্যাকশন যোগ হয়েছে", Toast.LENGTH_SHORT).show() }
                         .onFailure { Toast.makeText(requireContext(), "রিঅ্যাকশন দেওয়া যায়নি", Toast.LENGTH_SHORT).show() }
+                }
+                "⭐ Star / Unstar" -> viewLifecycleOwner.lifecycleScope.launch {
+                    runCatching { vm.toggleChatMessageStar(chat.id, message.id) }
+                        .onSuccess { Toast.makeText(requireContext(), "Starred মেসেজ আপডেট হয়েছে", Toast.LENGTH_SHORT).show() }
+                        .onFailure { Toast.makeText(requireContext(), "Starred মেসেজ সংরক্ষণ হয়নি", Toast.LENGTH_SHORT).show() }
                 }
                 "সম্পাদনা" -> {
                     val edit = EditText(requireContext()).apply {
