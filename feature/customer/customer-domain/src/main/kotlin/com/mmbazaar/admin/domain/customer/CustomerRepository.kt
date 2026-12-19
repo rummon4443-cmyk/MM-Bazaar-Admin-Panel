@@ -28,6 +28,7 @@ interface CustomerRepository {
     suspend fun deleteAdminChatMessage(messageId: String)
     suspend fun sendAdminChat(chatId: String, text: String, replyToId: String? = null)
     suspend fun toggleChatReaction(chatId: String, messageId: String, reaction: String)
+    suspend fun toggleChatMessageStar(chatId: String, messageId: String)
     suspend fun updateChatPreferences(chatId: String, archived: Boolean? = null, muted: Boolean? = null, pinned: Boolean? = null)
     suspend fun sendAdminChatAttachment(chatId: String, fileName: String, mimeType: String, bytes: ByteArray)
     suspend fun createChatAttachmentSignedUrl(path: String): String
