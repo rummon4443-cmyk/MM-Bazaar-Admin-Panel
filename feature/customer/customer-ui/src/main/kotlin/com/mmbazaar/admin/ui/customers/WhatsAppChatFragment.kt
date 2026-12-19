@@ -113,7 +113,7 @@ class WhatsAppChatFragment : Fragment() {
                     runCatching {
                         val presence = vm.fetchChatPresence(chat.id).firstOrNull { it.role == "customer" }
                         statusView?.text = when {
-                            presence?.is_online == true && !presence.typing_until.isNullOrBlank() && (runCatching { parse(presence.typing_until)?.time?.let { it > System.currentTimeMillis() } == true }.getOrDefault(false)) -> "টাইপ করছেন..."
+                            presence?.is_online == true && (presence?.typing_until?.let { until -> runCatching { parse(until)?.time?.let { it > System.currentTimeMillis() } == true }.getOrDefault(false) } == true) -> "টাইপ করছেন..."
                             presence?.is_online == true -> "অনলাইনে"
                             else -> chat.phone.ifBlank { "সর্বশেষ দেখা যায়নি" }
                         }
