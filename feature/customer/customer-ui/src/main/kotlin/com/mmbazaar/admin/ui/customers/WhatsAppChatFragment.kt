@@ -401,8 +401,8 @@ class WhatsAppChatFragment : Fragment() {
 
     private fun showMessageActions(chat: ChatThread, message: ChatMessage) {
         val own = message.sender_id == "admin" && message.deleted_at.isBlank()
-        val options = if (own) arrayOf("উত্তর দিন", "❤️ রিঅ্যাক্ট", "সম্পাদনা", "মুছে ফেলুন", "কপি করুন")
-            else arrayOf("উত্তর দিন", "❤️ রিঅ্যাক্ট", "কপি করুন")
+        val options = if (own) arrayOf("উত্তর দিন", "❤️ রিঅ্যাক্ট", "সম্পাদনা", "মুছে ফেলুন", "ফরওয়ার্ড", "কপি করুন")
+            else arrayOf("উত্তর দিন", "❤️ রিঅ্যাক্ট", "ফরওয়ার্ড", "কপি করুন")
         androidx.appcompat.app.AlertDialog.Builder(requireContext()).setItems(options) { _, which ->
             when (options[which]) {
                 "উত্তর দিন" -> {
@@ -442,6 +442,12 @@ class WhatsAppChatFragment : Fragment() {
                                 .onFailure { Toast.makeText(requireContext(), "মেসেজ মুছতে পারেনি", Toast.LENGTH_SHORT).show() }
                         }
                     }.show()
+                "ফরওয়ার্ড" -> viewLifecycleOwner.lifecycleScope.launch {
+                    val forwarded = "↪ ফরওয়ার্ডেড: " + message.text.ifBlank { message.attachment_name.ifBlank { "সংযুক্ত মেসেজ" } }
+                    runCatching { vm.sendAdminChat(chat.id, forwarded) }
+                        .onSuccess { showMessages(vm.fetchChatMessages(chat.id), true) }
+                        .onFailure { Toast.makeText(requireContext(), "ফরওয়ার্ড করা যায়নি", Toast.LENGTH_SHORT).show() }
+                }
                 "কপি করুন" -> {
                     val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                     clipboard.setPrimaryClip(android.content.ClipData.newPlainText("chat message", message.text))
