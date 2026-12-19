@@ -306,7 +306,8 @@ data class ChatMessage(
     val edited_at: String = "",
     val deleted_at: String = "",
     val delivered_at: String = "",
-    val read_at: String = ""
+    val read_at: String = "",
+    val is_starred: Boolean = false
 )
 
 @Serializable
