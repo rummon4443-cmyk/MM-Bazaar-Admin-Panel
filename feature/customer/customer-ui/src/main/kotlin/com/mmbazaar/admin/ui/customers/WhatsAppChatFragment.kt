@@ -418,7 +418,7 @@ class WhatsAppChatFragment : Fragment() {
                 }
                 "⭐ Star / Unstar" -> viewLifecycleOwner.lifecycleScope.launch {
                     runCatching { vm.toggleChatMessageStar(chat.id, message.id) }
-                        .onSuccess { Toast.makeText(requireContext(), "Starred মেসেজ আপডেট হয়েছে", Toast.LENGTH_SHORT).show() }
+                        .onSuccess { Toast.makeText(requireContext(), "Starred তালিকা আপডেট হয়েছে", Toast.LENGTH_SHORT).show() }
                         .onFailure { Toast.makeText(requireContext(), "Starred মেসেজ সংরক্ষণ হয়নি", Toast.LENGTH_SHORT).show() }
                 }
                 "সম্পাদনা" -> {
