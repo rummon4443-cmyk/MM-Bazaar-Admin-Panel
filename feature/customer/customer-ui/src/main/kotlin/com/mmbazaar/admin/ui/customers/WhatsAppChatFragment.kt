@@ -40,6 +40,7 @@ import java.util.Date
 import java.util.Locale
 
 /** Native WhatsApp-inspired Live Chat using the existing authenticated chat backend. */
+// WhatsApp-style customer support chat. Group chat and voice/video calls are intentionally out of scope.
 class WhatsAppChatFragment : Fragment() {
     private val vm: CustomerViewModel by activityViewModels()
     private var root: FrameLayout? = null
