@@ -117,10 +117,18 @@ class SupabaseCustomerRepository(
         }.toString(), upsert = true)
     }
 
-    override suspend fun fetchChatMessages(chatId: String): List<ChatMessage> =
-        json.decodeFromString(
+    override suspend fun fetchChatMessages(chatId: String): List<ChatMessage> {
+        val messages = json.decodeFromString<List<ChatMessage>>(
             client.get("chat_messages?select=*&chat_id=eq.$chatId&order=timestamp.asc")
         )
+        val userId = client.currentUserId.orEmpty()
+        if (userId.isBlank() || messages.isEmpty()) return messages
+        val starredRows = json.decodeFromString<List<JsonObject>>(
+            client.get("chat_message_stars?select=message_id&chat_id=eq.$chatId&user_id=eq.$userId")
+        )
+        val starredIds = starredRows.mapNotNull { it["message_id"]?.jsonPrimitive?.contentOrNull }.toSet()
+        return messages.map { it.copy(is_starred = it.id in starredIds) }
+    }
 
     override suspend fun markChatRead(chatId: String) {
         val now = customerNowIso()
