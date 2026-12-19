@@ -140,7 +140,7 @@ class WhatsAppChatFragment : Fragment() {
         }
         val titles = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
         titles.addView(text("এডমিন ইনবক্স", 22, Color.WHITE, true))
-        titles.addView(text("MM BAZAAR • সকল গ্রাহকের ব্যক্তিগত চ্যাট", 11, Color.rgb(205, 232, 224), false))
+        titles.addView(text("MM BAZAAR • সকল গ্রাহকের ব্যক্তিগত ইনবক্স", 11, Color.rgb(205, 232, 224), false))
         header.addView(titles, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(action("⌕", "চ্যাট খুঁজুন") {
             searchView?.visibility = if (searchView?.visibility == View.VISIBLE) View.GONE else View.VISIBLE
