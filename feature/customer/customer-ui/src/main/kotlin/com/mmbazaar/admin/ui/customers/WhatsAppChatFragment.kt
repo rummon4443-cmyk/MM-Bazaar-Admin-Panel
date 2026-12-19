@@ -418,7 +418,7 @@ class WhatsAppChatFragment : Fragment() {
                 }
                 "⭐ Star / Unstar" -> viewLifecycleOwner.lifecycleScope.launch {
                     runCatching { vm.toggleChatMessageStar(chat.id, message.id) }
-                        .onSuccess { Toast.makeText(requireContext(), "Starred তালিকা আপডেট হয়েছে", Toast.LENGTH_SHORT).show() }
+                        .onSuccess { showMessages(vm.fetchChatMessages(chat.id), true); Toast.makeText(requireContext(), "Starred তালিকা আপডেট হয়েছে", Toast.LENGTH_SHORT).show() }
                         .onFailure { Toast.makeText(requireContext(), "Starred মেসেজ সংরক্ষণ হয়নি", Toast.LENGTH_SHORT).show() }
                 }
                 "সম্পাদনা" -> {
@@ -576,7 +576,7 @@ class WhatsAppChatFragment : Fragment() {
             h.body.setOnClickListener {
                 if (msg.deleted_at.isBlank() && msg.attachment_path.isNotBlank()) openAttachment(msg.attachment_path)
             }
-            h.meta.text = (parse(msg.timestamp)?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(it) } ?: "") +
+            h.meta.text = (if (msg.is_starred) "⭐ " else "") + (parse(msg.timestamp)?.let { SimpleDateFormat("HH:mm", Locale.getDefault()).format(it) } ?: "") +
                 if (mine) if (msg.read_at.isNotBlank()) "  ✓✓" else "  ✓" else ""
             h.meta.setTextColor(if (mine && msg.read_at.isNotBlank()) Color.rgb(34, 151, 208) else Color.rgb(105,123,130))
             (h.bubble.layoutParams as LinearLayout.LayoutParams).also {
