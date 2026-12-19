@@ -171,6 +171,24 @@ class SupabaseCustomerRepository(
         }
     }
 
+    override suspend fun toggleChatMessageStar(chatId: String, messageId: String) {
+        val userId = client.currentUserId.orEmpty()
+        require(userId.isNotBlank()) { "স্টার্ড মেসেজ সংরক্ষণে লগইন প্রয়োজন" }
+        val rows = json.decodeFromString<List<JsonObject>>(
+            client.get("chat_message_stars?select=id&chat_id=eq.$chatId&message_id=eq.$messageId&user_id=eq.$userId&limit=1")
+        )
+        val existingId = rows.firstOrNull()?.get("id")?.jsonPrimitive?.contentOrNull
+        if (!existingId.isNullOrBlank()) {
+            client.delete("chat_message_stars?id=eq.$existingId")
+        } else {
+            client.post("chat_message_stars", buildJsonObject {
+                put("chat_id", chatId)
+                put("message_id", messageId)
+                put("user_id", userId)
+            }.toString())
+        }
+    }
+
     override suspend fun updateChatPreferences(chatId: String, archived: Boolean?, muted: Boolean?, pinned: Boolean?) {
         val body = buildJsonObject {
             archived?.let { put("is_archived", it) }
