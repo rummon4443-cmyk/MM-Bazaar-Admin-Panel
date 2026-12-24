@@ -3,7 +3,7 @@ package com.mmbazaar.admin.ui.orders
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 class OrdersHubFragment : Fragment(R.layout.fragment_orders_hub) {
     private var _binding: FragmentOrdersHubBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: OrdersViewModel by activityViewModels()
+    private val viewModel: OrdersViewModel by viewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
