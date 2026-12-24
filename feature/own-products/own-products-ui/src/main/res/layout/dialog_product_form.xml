@@ -141,18 +141,7 @@
                     android:paddingEnd="12dp"
                     android:backgroundTint="@color/palette_navy" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="সাপ্লায়ার"
-                    android:textColor="@color/text_muted"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <Spinner
-                    android:id="@+id/spSupplier"
-                    android:layout_width="match_parent"
-                    android:layout_height="50dp" />
+                
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
