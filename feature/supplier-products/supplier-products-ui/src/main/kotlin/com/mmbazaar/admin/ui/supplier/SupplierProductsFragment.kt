@@ -18,7 +18,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.mmbazaar.admin.core.model.Product
-import com.mmbazaar.admin.ui.AdminNavigator
+import androidx.appcompat.app.AlertDialog
 import kotlinx.coroutines.launch
 
 /** Dedicated supplier catalog page. Data is loaded only through SupplierRepository. */
@@ -43,7 +43,7 @@ class SupplierProductsFragment : Fragment() {
         this.countLabel = countLabel
         root.addView(countLabel, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
         val list = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context); setHasFixedSize(true) }
-        adapter = SupplierProductAdapter { product -> (activity as? AdminNavigator)?.openProductDetails(product.id, "supplier-product-details") }; list.adapter = adapter
+        adapter = SupplierProductAdapter(::showProductActions); list.adapter = adapter
         root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
         search.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -63,6 +63,22 @@ class SupplierProductsFragment : Fragment() {
             }
         }
         viewModel.refresh()
+    }
+
+    private fun showProductActions(product: Product) {
+        val actions = arrayOf("স্টক ১ বাড়ান", "স্টক ১ কমান", "সাপ্লায়ার পণ্য মুছুন")
+        AlertDialog.Builder(requireContext())
+            .setTitle(product.title)
+            .setMessage("সাপ্লায়ার: ${product.supplier_id.orEmpty()}\nবর্তমান স্টক: ${product.stock}")
+            .setItems(actions) { _, which ->
+                when (which) {
+                    0 -> viewModel.setStock(product.id, product.stock + 1)
+                    1 -> viewModel.setStock(product.id, (product.stock - 1).coerceAtLeast(0))
+                    2 -> AlertDialog.Builder(requireContext()).setTitle("সাপ্লায়ার পণ্য মুছবেন?")
+                        .setMessage(product.title).setNegativeButton("বাতিল", null)
+                        .setPositiveButton("মুছুন") { _, _ -> viewModel.deleteProduct(product.id) }.show()
+                }
+            }.setNegativeButton("বন্ধ", null).show()
     }
 
     private fun render(countView: TextView) {
