@@ -116,6 +116,10 @@ class CourierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
         dialog.show()
     }
 
+    private fun statusLabel(status: String) = when (status.lowercase()) {
+        "confirmed" -> "কনফার্মড"; "processing" -> "প্রসেসিং"; "supplier_ordered" -> "সাপ্লায়ার অর্ডার"; "shipped" -> "শিপড"; else -> status
+    }
+
     private class CourierQueueAdapter(
         private val onEdit: (Order) -> Unit,
         private val onCount: (Int) -> Unit
@@ -134,15 +138,17 @@ class CourierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val order = rows[position]
             with(holder.row) {
-                tvRowTitle.text = "অর্ডার #${order.id.take(8)} · ৳${order.total_amount.toInt()}"
-                tvRowSubtitle.text = "${order.customer_name} · ${order.phone}\nঅবস্থা: ${order.status}"
+                tvRowTitle.text = "অর্ডার #${order.id.take(8).uppercase()}  ·  ৳${order.total_amount.toInt()}"
+                tvRowSubtitle.text = "গ্রাহক: ${order.customer_name}  ·  ${order.phone}\nঅর্ডার অবস্থা: ${statusLabel(order.status)}  ·  ট্র্যাকিং: ${order.courier_info?.trackingId?.ifBlank { "এখনো নেই" } ?: "এখনো নেই"}"
                 ivThumb.visibility = View.GONE
                 tvRowBadge.visibility = View.VISIBLE
                 tvRowBadge.text = order.courier_info?.service?.ifBlank { "কুরিয়ার" } ?: "কুরিয়ার"
                 llRowActions.removeAllViews()
                 val button = MaterialButton(root.context, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                    text = "ট্র্যাকিং পরিচালনা"
+                    text = "কুরিয়ার ও ট্র্যাকিং পরিচালনা"
                     isAllCaps = false
+                    cornerRadius = (14 * root.resources.displayMetrics.density).toInt()
+                    minHeight = (46 * root.resources.displayMetrics.density).toInt()
                     setOnClickListener { onEdit(order) }
                 }
                 llRowActions.addView(button)
