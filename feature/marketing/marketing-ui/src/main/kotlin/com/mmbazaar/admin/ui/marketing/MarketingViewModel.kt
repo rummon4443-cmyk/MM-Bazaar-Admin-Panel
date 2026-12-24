@@ -93,13 +93,13 @@ class MarketingViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    suspend fun saveBanner(id: String?, payload: JsonObject) = repository.saveBanner(id, payload)
+    suspend fun saveBanner(id: String?, payload: JsonObject) = repository.saveBanner(id, payload.toString())
     suspend fun deleteBanner(id: String) = repository.deleteBanner(id)
-    suspend fun saveAd(id: String?, payload: JsonObject) = repository.saveAd(id, payload)
+    suspend fun saveAd(id: String?, payload: JsonObject) = repository.saveAd(id, payload.toString())
     suspend fun deleteAd(id: String) = repository.deleteAd(id)
-    suspend fun saveCoupon(id: String?, code: String, payload: JsonObject) = repository.saveCoupon(id, code, payload)
+    suspend fun saveCoupon(id: String?, code: String, payload: JsonObject) = repository.saveCoupon(id, code, payload.toString())
     suspend fun deleteCoupon(id: String) = repository.deleteCoupon(id)
-    suspend fun saveBundle(id: String?, payload: JsonObject) = repository.saveBundle(id, payload)
+    suspend fun saveBundle(id: String?, payload: JsonObject) = repository.saveBundle(id, payload.toString())
     suspend fun deleteBundle(id: String) = repository.deleteBundle(id)
     suspend fun saveHomeOffers(settings: GlobalSettings) {
         repository.saveSettings(settings)
