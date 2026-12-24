@@ -67,7 +67,7 @@ The existing supplier management feature remains separate from the supplier prod
 - Migration `20261224143000_split_own_and_supplier_product_storage.sql` creates `public.own_products` and `public.supplier_products`, applies RLS, copies the 514 existing supplier rows, and adds permission-checked `admin_get_own_products()` and `admin_get_supplier_products()` RPCs. The connected project currently reports 0 own rows and 514 supplier rows, with no missing supplier rows between the dedicated supplier table and its compatibility shadow.
 - Migration `20261224150000_bidirectional_supplier_product_compatibility.sql` makes `supplier_products` the write target for new supplier-catalog mutations and mirrors supplier rows to/from legacy `public.products` using a recursion-depth guard. Existing supplier data and IDs are preserved. The legacy table is still present as a temporary compatibility shadow because other application/database consumers have not yet all been migrated.
 - Own-product create/edit/delete and supplier-product stock/delete actions now use their respective feature repositories and dedicated tables. The own-products UI has its own editor; neither catalog page opens the broad catalog editor/details implementation.
-- This does not yet mean the entire Product area is fully independent. Catalog list/editor/details/stock/category-review/AI-audit/notifications remain in the broad `feature/catalog` module and still require extraction into their own module triplets. The legacy `products` compatibility shadow also remains to be retired after all consumers are migrated.
+- This does not yet mean the entire Product area is fully independent. Catalog list/editor/details/stock/category-review/notifications remain in the broad `feature/catalog` module and still require extraction into their own module triplets. The legacy `products` compatibility shadow also remains to be retired after all consumers are migrated.
 - The two catalog surfaces now have separate Gradle module triplets:
   - `feature/own-products/own-products-domain`, `own-products-data`, `own-products-ui`.
   - `feature/supplier-products/supplier-products-domain`, `supplier-products-data`, `supplier-products-ui`.
@@ -75,6 +75,8 @@ The existing supplier management feature remains separate from the supplier prod
 - The existing broad `catalog` and `supplier` modules remain responsible for the other catalog-management and supplier-settlement capabilities; these new modules isolate the two product catalog surfaces specifically.
 
 ## Ownership hardening
+
+- AI category auditing is now a separate `category-audit` domain/data/UI triplet. Its Edge Function calls no longer pass through `CatalogRepository` or the catalog data layer.
 
 - Category management is now extracted into `feature/category-management/category-management-domain`, `category-management-data`, and `category-management-ui`; its ViewModel uses feature-owned use cases and its Supabase data source is the only category-management write path.
 
