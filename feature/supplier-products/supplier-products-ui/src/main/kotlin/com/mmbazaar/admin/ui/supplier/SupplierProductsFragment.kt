@@ -15,7 +15,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.mmbazaar.admin.domain.supplierproducts.Product
 import androidx.appcompat.app.AlertDialog
@@ -30,7 +30,7 @@ class SupplierProductsFragment : Fragment() {
         }
     }
     private val viewModel: SupplierProductsViewModel by viewModels()
-    private var adapter: SupplierProductAdapter? = null
+    private var adapter: SupplierProductGridAdapter? = null
     private var query = ""
     private var countLabel: TextView? = null
 
@@ -49,8 +49,8 @@ class SupplierProductsFragment : Fragment() {
         val countLabel = TextView(context).apply { textSize = 12f; setTextColor(Color.rgb(104, 119, 139)) }
         this.countLabel = countLabel
         root.addView(countLabel, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
-        val list = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context); setHasFixedSize(true) }
-        adapter = SupplierProductAdapter(::showProductActions); list.adapter = adapter
+        val list = RecyclerView(context).apply { layoutManager = GridLayoutManager(context, 2); setHasFixedSize(true); itemAnimator = null; setPadding(0, dp(2), 0, dp(8)); clipToPadding = false }
+        adapter = SupplierProductGridAdapter(::showProductActions); list.adapter = adapter
         root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
         search.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -99,14 +99,3 @@ class SupplierProductsFragment : Fragment() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 }
 
-private class SupplierProductAdapter(private val onClick: (Product) -> Unit) : RecyclerView.Adapter<SupplierProductAdapter.Holder>() {
-    private var items: List<Product> = emptyList()
-    fun submit(rows: List<Product>) { items = rows; notifyDataSetChanged() }
-    class Holder(val label: TextView) : RecyclerView.ViewHolder(label)
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
-        val label = TextView(parent.context).apply { textSize = 14f; setTextColor(Color.rgb(28, 42, 61)); setPadding((14 * resources.displayMetrics.density).toInt(), (13 * resources.displayMetrics.density).toInt(), (14 * resources.displayMetrics.density).toInt(), (13 * resources.displayMetrics.density).toInt()); background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = 12f; setStroke(1, Color.rgb(226, 232, 240)) } }
-        return Holder(label)
-    }
-    override fun getItemCount() = items.size
-    override fun onBindViewHolder(holder: Holder, position: Int) { val product = items[position]; holder.label.text = "${product.title}\nস্টক: ${product.stock} • সাপ্লায়ার: ${product.supplier_id.orEmpty()}"; holder.label.setOnClickListener { onClick(product) } }
-}
