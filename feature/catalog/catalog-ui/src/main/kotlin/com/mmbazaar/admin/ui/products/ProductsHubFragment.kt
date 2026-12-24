@@ -136,7 +136,10 @@ class ProductsHubFragment : Fragment() {
         action("নতুন পণ্য যোগ", "নতুন পণ্যের তথ্য ও ছবি সংরক্ষণ", "+", Color.rgb(16, 132, 91)) {
             navigator?.openProductCreate("product-create")
         }
-        action("নিজস্ব পণ্য ও স্টক", "নিজস্ব ইনভেন্টরি আলাদাভাবে পরিচালনা", "▣", Color.rgb(22, 132, 112)) {
+        action("স্টক ম্যানেজমেন্ট", "সব পণ্যের মজুত বাড়ানো, কমানো ও যাচাই", "▣", Color.rgb(22, 132, 112)) {
+            navigator?.openProductTool("stock", "product-stock")
+        }
+        action("নিজস্ব পণ্য", "নিজস্ব ইনভেন্টরি ও পণ্য আলাদাভাবে পরিচালনা", "▤", Color.rgb(15, 118, 110)) {
             navigator?.openSection("ownproducts")
         }
 
