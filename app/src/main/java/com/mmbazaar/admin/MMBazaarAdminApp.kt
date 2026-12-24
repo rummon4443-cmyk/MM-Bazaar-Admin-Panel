@@ -8,6 +8,14 @@ import coil.ImageLoaderFactory
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import com.google.android.material.color.DynamicColors
+import com.mmbazaar.admin.core.contracts.ProductCatalogDirectory
+import com.mmbazaar.admin.core.contracts.ProductCatalogDirectoryProvider
+import com.mmbazaar.admin.core.contracts.StoreSettingsDirectory
+import com.mmbazaar.admin.core.contracts.StoreSettingsDirectoryProvider
+import com.mmbazaar.admin.core.contracts.OrderMetricsDirectory
+import com.mmbazaar.admin.core.contracts.OrderMetricsDirectoryProvider
+import com.mmbazaar.admin.core.contracts.SupplierSyncDirectory
+import com.mmbazaar.admin.core.contracts.SupplierSyncDirectoryProvider
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.data.remote.SupabaseClientProvider
 import com.mmbazaar.admin.catalogstudio.domain.CatalogStudioRepositoryProvider
@@ -71,7 +79,7 @@ class MMBazaarAdminApp : Application(),
     SettingsRepositoryProvider,
     SupplierRepositoryProvider,
     SupabaseClientProvider,
-    CatalogStudioRepositoryProvider {
+    CatalogStudioRepositoryProvider,\n    ProductCatalogDirectoryProvider,\n    StoreSettingsDirectoryProvider,\n    OrderMetricsDirectoryProvider,\n    SupplierSyncDirectoryProvider {
     override fun newImageLoader(): ImageLoader {
         val activityManager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
         val useLowMemoryProfile = activityManager.isLowRamDevice || BuildConfig.LOW_RAM_PROFILE
@@ -92,7 +100,7 @@ class MMBazaarAdminApp : Application(),
             .build()
     }
 
-    override val catalogStudioRepository: CatalogStudioRepository by lazy {
+    override val productCatalogDirectory: ProductCatalogDirectory get() = catalogRepository\n    override val storeSettingsDirectory: StoreSettingsDirectory get() = settingsRepository\n    override val orderMetricsDirectory: OrderMetricsDirectory get() = ordersRepository\n    override val supplierSyncDirectory: SupplierSyncDirectory get() = supplierRepository\n\n    override val catalogStudioRepository: CatalogStudioRepository by lazy {
         SupabaseCatalogStudioRepository(supabaseClient)
     }
 
