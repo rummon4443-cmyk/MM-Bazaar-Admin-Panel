@@ -53,7 +53,7 @@ class CourierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
                 viewModel.orders.collect { adapter.submit(it) }
             }
         }
-        viewModel.refreshOrdersContext()
+        viewModel.refreshOrdersOnly()
     }
 
     private fun refresh() {
