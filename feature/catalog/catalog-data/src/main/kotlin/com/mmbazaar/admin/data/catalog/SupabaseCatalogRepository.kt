@@ -100,10 +100,17 @@ class SupabaseCatalogRepository(
         ).mapNotNull { it["product_id"]?.jsonPrimitive?.contentOrNull }
     }
 
+    private suspend fun ownershipTableFor(id: String): String {
+        val own = client.get("own_products?id=eq.$id&select=id", "0-0")
+        if (json.decodeFromString<List<JsonObject>>(own).isNotEmpty()) return "own_products"
+        val supplier = client.get("supplier_products?id=eq.$id&select=id", "0-0")
+        if (json.decodeFromString<List<JsonObject>>(supplier).isNotEmpty()) return "supplier_products"
+        throw IllegalArgumentException("প্রোডাক্ট পাওয়া যায়নি: $id")
+    }
+
     override suspend fun adjustSimpleStock(id: String, current: Int, delta: Int) {
         val body = buildJsonObject { put("stock", max(0, current + delta)) }.toString()
-        client.patch("own_products?id=eq.$id", body, returnRepresentation = false)
-        client.patch("products?id=eq.$id", body, returnRepresentation = false)
+        client.patch("${ownershipTableFor(id)}?id=eq.$id", body, returnRepresentation = false)
     }
 
     override suspend fun adjustVariantStock(product: Product, variantKey: String, delta: Int) {
@@ -116,8 +123,7 @@ class SupabaseCatalogRepository(
             put("variant_stock", json.encodeToJsonElement(variants))
             put("stock", max(0, product.stock + difference))
         }.toString()
-        client.patch("own_products?id=eq.${product.id}", body, returnRepresentation = false)
-        client.patch("products?id=eq.${product.id}", body, returnRepresentation = false)
+        client.patch("${ownershipTableFor(product.id)}?id=eq.${product.id}", body, returnRepresentation = false)
     }
 
     override suspend fun saveProduct(id: String?, payload: String) {
@@ -127,7 +133,7 @@ class SupabaseCatalogRepository(
             if ("category_id" in productPayload) put("category_locked", true)
         }
         val isOwn = productPayload["supplier_id"]?.jsonPrimitive?.contentOrNull.let { it.isNullOrBlank() || it == "own" }
-        val table = if (isOwn) "own_products" else "products"
+        val table = if (isOwn) "own_products" else "supplier_products"
         if (id == null) {
             client.post(table, safePayload.toString(), returnRepresentation = false)
         } else {
@@ -139,6 +145,8 @@ class SupabaseCatalogRepository(
     override suspend fun deleteProduct(id: String) {
         client.delete("reviews?product_id=eq.$id")
         client.delete("own_products?id=eq.$id")
+        client.delete("supplier_products?id=eq.$id")
+        // Compatibility cleanup for pre-split supplier rows that may not have mirrored yet.
         client.delete("products?id=eq.$id")
         logActivity("প্রোডাক্ট ডিলিট")
     }
