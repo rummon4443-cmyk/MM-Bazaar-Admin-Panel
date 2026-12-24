@@ -11,6 +11,7 @@ interface CatalogRepository : ProductCatalogDirectory {
     override fun readCachedProducts(): List<Product>
     fun readCachedCategories(): List<Category>
     override suspend fun fetchProducts(): List<Product>
+    suspend fun fetchOwnProducts(): List<Product>
     suspend fun fetchCategories(): List<Category>
     suspend fun fetchSuppliers(): List<Supplier>
     suspend fun searchProductIds(query: String): List<String>
