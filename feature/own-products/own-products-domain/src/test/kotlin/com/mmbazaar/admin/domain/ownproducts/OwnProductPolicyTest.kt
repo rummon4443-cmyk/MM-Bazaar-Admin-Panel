@@ -1,6 +1,6 @@
 package com.mmbazaar.admin.domain.ownproducts
 
-import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.domain.ownproducts.Product
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
