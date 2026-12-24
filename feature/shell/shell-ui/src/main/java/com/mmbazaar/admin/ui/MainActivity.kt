@@ -27,6 +27,7 @@ import com.mmbazaar.admin.ui.orders.OrderDetailsFragment
 import com.mmbazaar.admin.ui.orders.SupplierOrdersFragment
 import com.mmbazaar.admin.ui.orders.CourierOrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
+import com.mmbazaar.admin.ui.products.OwnProductsFragment
 import com.mmbazaar.admin.ui.products.ProductsHubFragment
 import com.mmbazaar.admin.ui.products.ProductAiAuditFragment
 import com.mmbazaar.admin.ui.products.ProductCategoryReviewFragment
@@ -385,7 +386,7 @@ binding.bottomNavHost.navSurface.background = navDrawable
 
     override fun openOwnProducts(backStackName: String) {
         if (!viewModel.isSectionAllowed("ownproducts")) return
-        navigateTo(ProductsFragment.newInstance(true), backStackName)
+        navigateTo(OwnProductsFragment(), backStackName)
     }
 
     override fun openSupplierProducts(backStackName: String) {
