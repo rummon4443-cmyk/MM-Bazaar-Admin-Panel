@@ -31,9 +31,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 import java.io.File
 import java.io.FileOutputStream
 import java.net.URL
@@ -237,12 +234,12 @@ class CatalogStudioActivity:AppCompatActivity(){
      page.canvas.drawText("MM BAZAAR",38f,42f,body);page.canvas.drawText(c.title.take(42),38f,78f,heading)
      chunk.forEachIndexed{slot,item->
       val snap=item.snapshot;val x=40f+(slot%2)*270f;val y=140f+(slot/2)*330f
-      val photo=photos[snap.v("image_url")]
+      val photo=photos[snap.imageUrl]
       if(photo!=null)page.canvas.drawBitmap(photo,null,RectF(x,y,x+235f,y+205f),Paint(3))
       else page.canvas.drawRoundRect(x,y,x+235f,y+205f,12f,12f,Paint(3).apply{color=0xFFF0F2F5.toInt()})
-      page.canvas.drawText(snap.v("title").take(27),x,y+232f,body)
-      if(c.showPrices)page.canvas.drawText("৳"+snap.v("price"),x,y+260f,body)
-      if(c.showDescriptions)page.canvas.drawText(snap.v("description").take(34),x,y+286f,body)
+      page.canvas.drawText(snap.title.take(27),x,y+232f,body)
+      if(c.showPrices)page.canvas.drawText("৳"+snap.price,x,y+260f,body)
+      if(c.showDescriptions)page.canvas.drawText(snap.description.take(34),x,y+286f,body)
      }
      page.canvas.drawText("Page $pageNo",500f,820f,body);doc.finishPage(page)
     }}finally{photos.values.forEach{if(!it.isRecycled)it.recycle()}}
@@ -258,7 +255,7 @@ class CatalogStudioActivity:AppCompatActivity(){
   val file=File(cacheDir,"catalog_${c.id.take(8)}.csv")
   withContext(Dispatchers.IO){FileOutputStream(file).bufferedWriter(Charsets.UTF_8).use{out->
    out.write("\uFEFF");out.appendLine((if(c.mode=="business")listOf("Product","Selling Price","Purchase Price","Stock","Product ID")else listOf("Product","Price","Old Price","Description","Product ID")).joinToString(","){quote(it)})
-   items.forEach{item->val r=item.snapshot;val b=business[item.productId]?:("0" to "0");val fields=if(c.mode=="business")listOf(r.v("title"),r.v("price"),b.first,b.second,item.productId)else listOf(r.v("title"),r.v("price"),r.v("old_price"),r.v("description"),item.productId);out.appendLine(fields.joinToString(","){quote(it)})}
+   items.forEach{item->val r=item.snapshot;val b=business[item.productId]?:("0" to "0");val fields=if(c.mode=="business")listOf(r.title,r.price,b.first,b.second,item.productId)else listOf(r.title,r.price,r.oldPrice,r.description,item.productId);out.appendLine(fields.joinToString(","){quote(it)})}
   }};require(file.exists()&&file.length()>0){"CSV ফাইল তৈরি হয়নি"};repo.logExport(c.id,"csv",file.name);share(file,"text/csv",c.title)
   }
  }
@@ -311,9 +308,9 @@ class CatalogStudioActivity:AppCompatActivity(){
    items.forEachIndexed{index,item->
     val card=MaterialCardView(this).apply{radius=dp(14).toFloat();cardElevation=dp(1).toFloat();setCardBackgroundColor(-1)}
     val line=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(14),dp(12),dp(14),dp(12))}
-    line.addView(TextView(this).apply{text=(index+1).toString()+". "+item.snapshot.v("title");textSize=16f;typeface=Typeface.DEFAULT_BOLD;setTextColor(navy)})
-    if(c.showPrices)line.addView(TextView(this).apply{text="৳"+item.snapshot.v("price");setTextColor(0xFF168253.toInt())})
-    if(c.showDescriptions&&item.snapshot.v("description").isNotBlank())line.addView(TextView(this).apply{text=item.snapshot.v("description");textSize=12f;setTextColor(0xFF64748B.toInt())})
+    line.addView(TextView(this).apply{text=(index+1).toString()+". "+item.snapshot.title;textSize=16f;typeface=Typeface.DEFAULT_BOLD;setTextColor(navy)})
+    if(c.showPrices)line.addView(TextView(this).apply{text="৳"+item.snapshot.price;setTextColor(0xFF168253.toInt())})
+    if(c.showDescriptions&&item.snapshot.description.isNotBlank())line.addView(TextView(this).apply{text=item.snapshot.description;textSize=12f;setTextColor(0xFF64748B.toInt())})
     card.addView(line);body.addView(card,margin(0,0,0,dp(8)))
    }
    pageDialog("লাইভ প্রিভিউ • "+c.template.replace('_',' '),body)
@@ -413,12 +410,12 @@ class CatalogStudioActivity:AppCompatActivity(){
       canvas.drawText("MM BAZAAR  •  "+(pageIndex+1)+"/"+chunks.size,48f,118f,muted)
       chunk.forEachIndexed{idx,item->
        val x=48f+(idx%2)*510f;val y=160f+(idx/2)*560f
-       val photo=photos[item.snapshot.v("image_url")]
+       val photo=photos[item.snapshot.imageUrl]
        if(photo!=null)canvas.drawBitmap(photo,null,RectF(x,y,x+470f,y+390f),Paint(3))
        else{canvas.drawRoundRect(x,y,x+470f,y+390f,18f,18f,Paint(3).apply{color=0xFFF0F2F5.toInt()});canvas.drawText("MM BAZAAR",x+145f,y+205f,muted)}
-       canvas.drawText(item.snapshot.v("title").take(30),x,y+430f,text)
-       if(c.showPrices)canvas.drawText("৳"+item.snapshot.v("price"),x,y+475f,muted)
-       if(c.showDescriptions)canvas.drawText(item.snapshot.v("description").take(42),x,y+515f,muted)
+       canvas.drawText(item.snapshot.title.take(30),x,y+430f,text)
+       if(c.showPrices)canvas.drawText("৳"+item.snapshot.price,x,y+475f,muted)
+       if(c.showDescriptions)canvas.drawText(item.snapshot.description.take(42),x,y+515f,muted)
       }
       image
      }
@@ -448,8 +445,8 @@ class CatalogStudioActivity:AppCompatActivity(){
    rows.add(if(c.mode=="business")listOf("Product","Selling Price","Purchase Price","Stock","SKU","Product ID") else listOf("Product","Price","Old Price","Description","Product ID"))
    items.forEach{item->
     val r=item.snapshot;val b=business[item.productId]?:("0" to "0")
-    rows.add(if(c.mode=="business")listOf(r.v("title"),r.v("price"),b.first,b.second,"MM-"+item.productId.takeLast(8).uppercase(),item.productId)
-     else listOf(r.v("title"),r.v("price"),r.v("old_price"),r.v("description"),item.productId))
+    rows.add(if(c.mode=="business")listOf(r.title,r.price,b.first,b.second,"MM-"+item.productId.takeLast(8).uppercase(),item.productId)
+     else listOf(r.title,r.price,r.oldPrice,r.description,item.productId))
    }
    val file=File(cacheDir,"catalog_"+c.id.take(8)+".xlsx")
    withContext(Dispatchers.IO){ZipOutputStream(FileOutputStream(file)).use{zip->
@@ -522,5 +519,4 @@ class CatalogStudioActivity:AppCompatActivity(){
  private fun margin(l:Int,t:Int,r:Int,b:Int)=LinearLayout.LayoutParams(-1,-2).apply{setMargins(dp(l),dp(t),dp(r),dp(b))}
  private fun weight()=LinearLayout.LayoutParams(0,-2,1f).apply{setMargins(dp(2),0,dp(2),0)}
 }
-private fun JsonObject.v(k:String)=this[k]?.jsonPrimitive?.contentOrNull.orEmpty()
 private fun quote(s:String)="\"" + s.replace("\"","\"\"") + "\""
