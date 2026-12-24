@@ -202,8 +202,9 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 ordersViewModel.filteredOrders.collect { orders ->
                     val allOrders = ordersViewModel.orders.value
+                    updateStatusChipCounts(allOrders)
                     binding.tvOrdersTotalStat.text = allOrders.size.toString()
-                    binding.tvOrdersPendingStat.text = allOrders.count { it.status == "pending" }.toString()
+                    binding.tvOrdersPendingStat.text = allOrders.count { it.status.equals("pending", true) }.toString()
                     val salesTotal = allOrders.filter { it.status.equals("delivered", ignoreCase = true) }.sumOf { it.total_amount.coerceAtLeast(0.0) }
                     binding.tvOrdersSalesStat.text = "৳${salesTotal.toInt()}"
                     val todayKey = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
@@ -216,6 +217,18 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
                 }
             }
         }
+    }
+
+    private fun updateStatusChipCounts(allOrders: List<Order>) {
+        val counts = allOrders.groupingBy { it.status.trim().lowercase(Locale.ROOT) }.eachCount()
+        binding.chipOrdAll.text = "সকল অর্ডার (${allOrders.size})"
+        binding.chipOrdPending.text = "করণীয় · পেন্ডিং (${counts["pending"] ?: 0})"
+        binding.chipOrdConfirmed.text = "কনফার্মড (${counts["confirmed"] ?: 0})"
+        binding.chipOrdProcessing.text = "প্রসেসিং (${counts["processing"] ?: 0})"
+        binding.chipOrdSupOrdered.text = "সাপ্লায়ার (${counts["supplier_ordered"] ?: 0})"
+        binding.chipOrdShipped.text = "শিপড (${counts["shipped"] ?: 0})"
+        binding.chipOrdDelivered.text = "সম্পন্ন (${counts["delivered"] ?: 0})"
+        binding.chipOrdCancelled.text = "বাতিল (${counts["cancelled"] ?: 0})"
     }
 
     private fun refreshVisibleSupplierStates() {
