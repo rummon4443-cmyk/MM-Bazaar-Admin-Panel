@@ -39,7 +39,7 @@ class SupplierProductsViewModel(app: Application) : AndroidViewModel(app) {
     fun setStock(id: String, stock: Int) = viewModelScope.launch {
         try {
             setStockUseCase(id, stock)
-            _products.value = repository.fetchProducts()
+            _products.value = getProducts()
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (error: Exception) { _error.value = error.message ?: "সাপ্লায়ার স্টক আপডেট হয়নি" }
     }
@@ -47,7 +47,7 @@ class SupplierProductsViewModel(app: Application) : AndroidViewModel(app) {
     fun refresh() = viewModelScope.launch {
         _loading.value = true
         _error.value = null
-        try { _products.value = repository.fetchProducts() }
+        try { _products.value = getProducts() }
         catch (cancelled: CancellationException) { throw cancelled }
         catch (error: Exception) { _error.value = error.message ?: "সাপ্লায়ার পণ্য লোড করা যায়নি" }
         finally { _loading.value = false }
