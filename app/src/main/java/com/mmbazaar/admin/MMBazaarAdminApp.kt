@@ -199,7 +199,7 @@ class MMBazaarAdminApp : Application(),
     }
 
     override val catalogRepository: CatalogRepository by lazy {
-        SupabaseCatalogRepository(supabaseClient, supplierRepository)
+        SupabaseCatalogRepository(supabaseClient)
     }
 
     override val ownProductRepository: OwnProductRepository by lazy {
