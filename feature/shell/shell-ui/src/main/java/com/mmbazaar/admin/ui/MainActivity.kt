@@ -20,7 +20,7 @@ import com.mmbazaar.admin.util.AdminUtils
 import com.mmbazaar.admin.ui.dashboard.DashboardFragment
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.data.remote.SupabaseClientProvider
-import com.mmbazaar.admin.ui.products.CatalogViewModel
+import com.mmbazaar.admin.ui.products.ProductListViewModel
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.orders.OrdersHubFragment
 import com.mmbazaar.admin.ui.orders.OrderDetailsFragment
@@ -68,7 +68,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     private lateinit var binding: ActivityMainBinding
     private val viewModel: AdminSessionViewModel by viewModels()
     private val authViewModel: AuthViewModel by viewModels()
-    private val catalogViewModel: CatalogViewModel by viewModels()
+    private val catalogViewModel: ProductListViewModel by viewModels()
     private lateinit var realtimeClient: SupabaseClient
     private var realtimeJob: Job? = null
     private var lastBackTime = 0L
