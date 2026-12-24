@@ -17,7 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.mmbazaar.admin.data.model.Product
+import com.mmbazaar.admin.core.model.Product
 import kotlinx.coroutines.launch
 
 /** Dedicated supplier catalog page. Data is loaded only through SupplierRepository. */
