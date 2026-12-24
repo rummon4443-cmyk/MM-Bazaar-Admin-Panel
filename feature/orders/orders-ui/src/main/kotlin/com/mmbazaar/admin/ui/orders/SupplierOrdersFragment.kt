@@ -61,7 +61,7 @@ class SupplierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
                 }
             }
         }
-        viewModel.refreshOrdersContext()
+        viewModel.refreshSupplierContext()
     }
 
     private fun refresh() {
