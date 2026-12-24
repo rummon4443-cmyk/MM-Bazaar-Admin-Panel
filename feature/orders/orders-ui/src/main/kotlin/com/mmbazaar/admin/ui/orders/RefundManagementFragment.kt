@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 class RefundManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
     private var _binding: FragmentListWithFabBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: OrdersViewModel by viewModels()
+    private val viewModel: RefundManagementViewModel by viewModels()
     private var searchQuery = ""
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -104,13 +104,9 @@ class RefundManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
             .setNegativeButton("বাতিল", null)
             .setPositiveButton("নিশ্চিত করুন") { _, _ ->
                 if (approve) {
-                    viewModel.runTask("রিফান্ড অ্যাপ্রুভ হয়েছে", "products", "suppliers") {
-                        viewModel.handleRefund(order, status)
-                    }
+                    viewModel.processRefund(order, status)
                 } else {
-                    viewModel.runTask("রিফান্ড রিজেক্ট হয়েছে") {
-                        viewModel.handleRefund(order, status)
-                    }
+                    viewModel.processRefund(order, status)
                 }
             }.show()
     }
