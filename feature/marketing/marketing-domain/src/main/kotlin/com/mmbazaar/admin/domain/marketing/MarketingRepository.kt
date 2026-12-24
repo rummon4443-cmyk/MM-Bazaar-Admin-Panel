@@ -1,11 +1,11 @@
 package com.mmbazaar.admin.domain.marketing
 
-import com.mmbazaar.admin.data.model.AdCampaign
-import com.mmbazaar.admin.data.model.Banner
-import com.mmbazaar.admin.data.model.BundleOffer
-import com.mmbazaar.admin.data.model.Coupon
-import com.mmbazaar.admin.data.model.Product
-import com.mmbazaar.admin.data.model.GlobalSettings
+import com.mmbazaar.admin.core.model.AdCampaign
+import com.mmbazaar.admin.core.model.Banner
+import com.mmbazaar.admin.core.model.BundleOffer
+import com.mmbazaar.admin.core.model.Coupon
+import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.core.model.GlobalSettings
 import kotlinx.serialization.json.JsonObject
 
 /** Marketing feature persistence contract. */
