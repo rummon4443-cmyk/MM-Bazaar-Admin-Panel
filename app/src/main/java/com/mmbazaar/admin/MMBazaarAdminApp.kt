@@ -236,7 +236,7 @@ class MMBazaarAdminApp : Application(),
     }
 
     override val settingsControlCenterRepository: SettingsControlCenterRepository by lazy {
-        FeatureSettingsControlCenterRepository(ordersRepository, catalogRepository, customerRepository, operationsRepository, financeRepository)
+        FeatureSettingsControlCenterRepository(orderMetricsDataSource, catalogRepository, customerRepository, operationsRepository, financeRepository)
     }
 
     override val settingsRepository: SettingsRepository by lazy {
