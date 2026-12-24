@@ -35,3 +35,10 @@ internal fun com.mmbazaar.admin.core.model.Product.toOrdersDomain() =
 
 internal fun com.mmbazaar.admin.core.model.GlobalSettings.toOrdersDomain() =
     com.mmbazaar.admin.domain.orders.model.OrderStoreSettings(phone = phone)
+
+internal fun com.mmbazaar.admin.core.model.Supplier.toOrdersDomain() =
+    com.mmbazaar.admin.domain.orders.model.OrderSupplier(
+        id = id,
+        name = name,
+        whatsapp = whatsapp
+    )
