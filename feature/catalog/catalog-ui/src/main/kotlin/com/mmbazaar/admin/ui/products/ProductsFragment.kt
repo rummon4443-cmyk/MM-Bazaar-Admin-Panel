@@ -331,19 +331,6 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
 
 
 
-,
-        outStockCount: Int = catalogViewModel.products.value.count { it.stock <= 0 }
-    ) {
-        // This method is also called after suspend operations. The view can be gone
-        // even while the Fragment instance is still alive.
-        val currentBinding = _binding ?: return
-        val total = lowStockCount + outStockCount + pendingCategoryReviewCount
-        currentBinding.tvProductNotificationBadge.apply {
-            visibility = if (total > 0) View.VISIBLE else View.GONE
-            text = if (total > 99) "99+" else total.toString()
-            contentDescription = "${total}টি প্রোডাক্ট নোটিফিকেশন"
-        }
-    }
 
     override fun onDestroyView() {
         super.onDestroyView()
