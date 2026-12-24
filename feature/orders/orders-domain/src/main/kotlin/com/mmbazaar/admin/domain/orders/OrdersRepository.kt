@@ -1,10 +1,10 @@
 package com.mmbazaar.admin.domain.orders
 
 import com.mmbazaar.admin.core.contracts.OrderMetricsDirectory
-import com.mmbazaar.admin.data.model.Order
-import com.mmbazaar.admin.data.model.Product
-import com.mmbazaar.admin.data.model.Supplier
-import com.mmbazaar.admin.data.model.GlobalSettings
+import com.mmbazaar.admin.core.model.Order
+import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.core.model.Supplier
+import com.mmbazaar.admin.core.model.GlobalSettings
 import kotlinx.serialization.json.JsonObject
 
 /** Feature-owned contract for order queries and order lifecycle operations. */
