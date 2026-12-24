@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -20,7 +21,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.mmbazaar.admin.core.model.Product
 import kotlinx.coroutines.launch
 
-/** Own-products page with its own ViewModel and own-products repository operation. */
+/** Fully self-contained own-products page and editor. */
 class OwnProductsFragment : Fragment() {
     private val viewModel: OwnProductsViewModel by viewModels()
     private var adapter: OwnProductAdapter? = null
@@ -34,15 +35,16 @@ class OwnProductsFragment : Fragment() {
         header.addView(TextView(context).apply { text = "‹"; textSize = 30f; setTextColor(Color.rgb(28, 42, 61)); setOnClickListener { parentFragmentManager.popBackStack() } }, LinearLayout.LayoutParams(dp(44), dp(48)))
         header.addView(TextView(context).apply { text = "নিজস্ব পণ্য"; textSize = 20f; setTextColor(Color.rgb(28, 42, 61)); setTypeface(typeface, Typeface.BOLD) }, LinearLayout.LayoutParams(0, -2, 1f))
         header.addView(TextView(context).apply { text = "রিফ্রেশ"; textSize = 12f; setTextColor(Color.rgb(11, 59, 130)); gravity = Gravity.CENTER; setPadding(dp(8), dp(10), dp(8), dp(10)); setOnClickListener { viewModel.refresh() } })
-        header.addView(TextView(context).apply { text = "+ নতুন পণ্য"; textSize = 12f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(dp(10), dp(10), dp(10), dp(10)); background = GradientDrawable().apply { setColor(Color.rgb(11, 59, 130)); cornerRadius = dp(10).toFloat() }; setOnClickListener { (activity as? com.mmbazaar.admin.ui.AdminNavigator)?.openProductCreate("own-product-create") } })
+        header.addView(TextView(context).apply { text = "+ নতুন পণ্য"; textSize = 12f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(dp(10), dp(10), dp(10), dp(10)); background = GradientDrawable().apply { setColor(Color.rgb(11, 59, 130)); cornerRadius = dp(10).toFloat() }; setOnClickListener { showEditor(null) } })
         root.addView(header)
-        root.addView(TextView(context).apply { text = "MM BAZAAR-এর নিজস্ব পণ্যের তালিকা"; textSize = 12f; setTextColor(Color.rgb(104, 119, 139)); setPadding(0, dp(4), 0, dp(12)) })
+        root.addView(TextView(context).apply { text = "নিজস্ব পণ্য এখানে আলাদা ডাটাবেসে সংরক্ষিত হয়"; textSize = 12f; setTextColor(Color.rgb(104, 119, 139)); setPadding(0, dp(4), 0, dp(12)) })
         val search = EditText(context).apply { hint = "নিজস্ব পণ্য খুঁজুন"; setSingleLine(true); setPadding(dp(12), dp(10), dp(12), dp(10)); background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(12).toFloat(); setStroke(dp(1), Color.rgb(226, 232, 240)) } }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(10) })
         val count = TextView(context).apply { textSize = 12f; setTextColor(Color.rgb(104, 119, 139)) }; countLabel = count
         root.addView(count, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
         val list = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context); setHasFixedSize(true) }
-        adapter = OwnProductAdapter { product -> (activity as? com.mmbazaar.admin.ui.AdminNavigator)?.openProductDetails(product.id, "own-product-details") }; list.adapter = adapter
+        adapter = OwnProductAdapter(::showEditor, ::confirmDelete)
+        list.adapter = adapter
         root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
         search.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -50,6 +52,49 @@ class OwnProductsFragment : Fragment() {
             override fun afterTextChanged(s: android.text.Editable?) = Unit
         })
         return root
+    }
+
+    private fun showEditor(existing: Product?) {
+        val context = requireContext()
+        val fields = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
+        fun field(hintText: String, value: String = "") = EditText(context).apply { hint = hintText; setText(value); setSingleLine(hintText != "বিবরণ") }
+        val title = field("পণ্যের নাম", existing?.title.orEmpty())
+        val price = field("বিক্রয় মূল্য", existing?.price?.toString().orEmpty())
+        val purchase = field("ক্রয় মূল্য", existing?.purchase_price?.toString().orEmpty())
+        val stock = field("স্টক", existing?.stock?.toString().orEmpty())
+        val description = field("বিবরণ", existing?.description.orEmpty())
+        listOf(title, price, purchase, stock, description).forEach { fields.addView(it, LinearLayout.LayoutParams(-1, dp(52))) }
+        val dialog = AlertDialog.Builder(context).setTitle(if (existing == null) "নিজস্ব পণ্য যোগ করুন" else "নিজস্ব পণ্য সম্পাদনা")
+            .setView(fields).setNegativeButton("বাতিল", null).setPositiveButton("সংরক্ষণ", null).create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val productTitle = title.text.toString().trim()
+                val productPrice = price.text.toString().toDoubleOrNull()
+                val purchasePrice = purchase.text.toString().toDoubleOrNull()
+                val stockCount = stock.text.toString().toIntOrNull()
+                if (productTitle.isBlank() || productPrice == null || productPrice < 0 || purchasePrice == null || purchasePrice < 0 || stockCount == null || stockCount < 0) {
+                    title.error = if (productTitle.isBlank()) "পণ্যের নাম দিন" else null
+                    price.error = if (productPrice == null || productPrice < 0) "সঠিক মূল্য দিন" else null
+                    purchase.error = if (purchasePrice == null || purchasePrice < 0) "সঠিক ক্রয় মূল্য দিন" else null
+                    stock.error = if (stockCount == null || stockCount < 0) "সঠিক স্টক দিন" else null
+                    return@setOnClickListener
+                }
+                viewModel.saveProduct(Product(
+                    id = existing?.id.orEmpty(), title = productTitle, price = productPrice,
+                    purchase_price = purchasePrice, stock = stockCount,
+                    description = description.text.toString(), supplier_id = "own",
+                    image_url = existing?.image_url.orEmpty(), category_id = existing?.category_id
+                ))
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
+    }
+
+    private fun confirmDelete(product: Product) {
+        AlertDialog.Builder(requireContext()).setTitle("নিজস্ব পণ্য মুছবেন?")
+            .setMessage(product.title).setNegativeButton("বাতিল", null)
+            .setPositiveButton("মুছুন") { _, _ -> viewModel.deleteProduct(product.id) }.show()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -66,7 +111,7 @@ class OwnProductsFragment : Fragment() {
 
     private fun render() {
         val rows = viewModel.products.value.filter { query.isBlank() || it.title.contains(query, true) }
-        countLabel?.text = viewModel.error.value?.let { "লোড করা যায়নি: $it" } ?: if (viewModel.loading.value) "নিজস্ব পণ্য লোড হচ্ছে…" else "মোট ${rows.size} টি নিজস্ব পণ্য"
+        countLabel?.text = viewModel.error.value?.let { "লোড/সংরক্ষণ সমস্যা: $it" } ?: if (viewModel.loading.value) "নিজস্ব পণ্য লোড হচ্ছে…" else "মোট ${rows.size} টি নিজস্ব পণ্য"
         adapter?.submit(rows)
     }
 
@@ -74,7 +119,10 @@ class OwnProductsFragment : Fragment() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 }
 
-private class OwnProductAdapter(private val onClick: (Product) -> Unit) : RecyclerView.Adapter<OwnProductAdapter.Holder>() {
+private class OwnProductAdapter(
+    private val onClick: (Product) -> Unit,
+    private val onLongClick: (Product) -> Unit
+) : RecyclerView.Adapter<OwnProductAdapter.Holder>() {
     private var items: List<Product> = emptyList()
     fun submit(rows: List<Product>) { items = rows; notifyDataSetChanged() }
     class Holder(val label: TextView) : RecyclerView.ViewHolder(label)
@@ -83,5 +131,10 @@ private class OwnProductAdapter(private val onClick: (Product) -> Unit) : Recycl
         return Holder(label)
     }
     override fun getItemCount() = items.size
-    override fun onBindViewHolder(holder: Holder, position: Int) { val product = items[position]; holder.label.text = "${product.title}\nস্টক: ${product.stock}"; holder.label.setOnClickListener { onClick(product) } }
+    override fun onBindViewHolder(holder: Holder, position: Int) {
+        val product = items[position]
+        holder.label.text = "${product.title}\nমূল্য: ৳${product.price} • স্টক: ${product.stock}\nট্যাপ: সম্পাদনা | লং-প্রেস: মুছুন"
+        holder.label.setOnClickListener { onClick(product) }
+        holder.label.setOnLongClickListener { onLongClick(product); true }
+    }
 }
