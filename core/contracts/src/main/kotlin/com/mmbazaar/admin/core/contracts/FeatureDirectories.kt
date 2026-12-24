@@ -1,9 +1,9 @@
 package com.mmbazaar.admin.core.contracts
 
-import com.mmbazaar.admin.data.model.GlobalSettings
-import com.mmbazaar.admin.data.model.Order
-import com.mmbazaar.admin.data.model.Product
-import com.mmbazaar.admin.data.model.ResellhatSyncRun
+import com.mmbazaar.admin.core.model.GlobalSettings
+import com.mmbazaar.admin.core.model.Order
+import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.core.model.ResellhatSyncRun
 
 /** Narrow cross-feature read contracts. Implemented by the owning feature and composed by the app. */
 interface ProductCatalogDirectory {
