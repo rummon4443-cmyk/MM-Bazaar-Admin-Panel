@@ -5,6 +5,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mmbazaar.admin.core.model.Product
 import com.mmbazaar.admin.domain.supplierproducts.SupplierProductsRepository
+import com.mmbazaar.admin.domain.supplierproducts.GetSupplierProductsUseCase
+import com.mmbazaar.admin.domain.supplierproducts.DeleteSupplierProductUseCase
+import com.mmbazaar.admin.domain.supplierproducts.SetSupplierProductStockUseCase
 import com.mmbazaar.admin.domain.supplierproducts.SupplierProductsRepositoryProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +18,9 @@ import kotlinx.coroutines.launch
 class SupplierProductsViewModel(app: Application) : AndroidViewModel(app) {
     private val repository: SupplierProductsRepository = (app as? SupplierProductsRepositoryProvider)?.supplierProductsRepository
         ?: error("Application must provide SupplierProductsRepository")
+    private val getProducts = GetSupplierProductsUseCase(repository)
+    private val deleteProductUseCase = DeleteSupplierProductUseCase(repository)
+    private val setStockUseCase = SetSupplierProductStockUseCase(repository)
     private val _products = MutableStateFlow<List<Product>>(emptyList())
     val products = _products.asStateFlow()
     private val _loading = MutableStateFlow(false)
@@ -24,15 +30,15 @@ class SupplierProductsViewModel(app: Application) : AndroidViewModel(app) {
 
     fun deleteProduct(id: String) = viewModelScope.launch {
         try {
-            repository.deleteProduct(id)
-            _products.value = repository.fetchProducts()
+            deleteProductUseCase(id)
+            _products.value = getProducts()
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (error: Exception) { _error.value = error.message ?: "সাপ্লায়ার পণ্য মুছতে পারেনি" }
     }
 
     fun setStock(id: String, stock: Int) = viewModelScope.launch {
         try {
-            repository.setStock(id, stock)
+            setStockUseCase(id, stock)
             _products.value = repository.fetchProducts()
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (error: Exception) { _error.value = error.message ?: "সাপ্লায়ার স্টক আপডেট হয়নি" }
