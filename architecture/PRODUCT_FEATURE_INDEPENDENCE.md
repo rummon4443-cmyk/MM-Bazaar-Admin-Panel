@@ -73,3 +73,12 @@ The existing supplier management feature remains separate from the supplier prod
   - `feature/supplier-products/supplier-products-domain`, `supplier-products-data`, `supplier-products-ui`.
 - Their ViewModels, repository contracts, Supabase implementations and UI screens live in those modules. The shell composes their UI modules and routes via `AdminNavigator`; neither catalog feature imports the other feature's internals.
 - The existing broad `catalog` and `supplier` modules remain responsible for the other catalog-management and supplier-settlement capabilities; these new modules isolate the two product catalog surfaces specifically.
+
+## Ownership hardening
+
+- The product hub exposes the own-product and supplier-product destinations separately; the old combined list/create/stock entry points are no longer presented as the primary product-management routes.
+- Each catalog has domain use cases for reading, saving, deleting, and stock updates. The ViewModels call those use cases rather than invoking repository operations directly.
+- Domain ownership policies normalize own products to `supplier_id = 'own'` and reject supplier-owned records. Supplier-product policies require a non-empty supplier ID and reject `own`.
+- Migration `20261224162000_enforce_product_ownership_boundaries.sql` adds validated database CHECK constraints to both physical stores. The compatibility trigger also removes a stale supplier copy if a legacy writer changes a product's ownership to own.
+- Supabase verification confirmed the constraints are validated, all 514 existing supplier rows remain present in both the dedicated supplier table and compatibility shadow, and the own-product table remains empty until own products are entered.
+- A rollback-only database probe exercised supplier insert/delete mirroring and confirmed that invalid ownership writes are rejected by both tables.
