@@ -116,6 +116,21 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refreshOrders() = refreshContextTable("orders")
 
+    /** Lightweight read path for queues that only need order records. */
+    fun refreshOrdersOnly() = refreshOrders()
+
+    /** Supplier workflow needs order rows and the product catalogue, not global settings. */
+    fun refreshSupplierContext() = viewModelScope.launch {
+        refreshOrders().join()
+        refreshContextTable("products").join()
+    }
+
+    /** Details needs order data plus invoice contact settings only. */
+    fun refreshOrderDetailsContext() = viewModelScope.launch {
+        refreshOrders().join()
+        refreshContextTable("settings").join()
+    }
+
     fun refreshContextTable(table: String) = viewModelScope.launch {
         when (table) {
             "orders" -> safeFetch { fetchOrdersSerialized() }.onSuccess { _orders.value = it }.onFailure { showMsg("অর্ডার রিফ্রেশ ব্যর্থ: " + (it.message ?: "অজানা সমস্যা"), true) }
