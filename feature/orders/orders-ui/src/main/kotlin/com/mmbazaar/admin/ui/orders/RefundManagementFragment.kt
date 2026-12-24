@@ -156,6 +156,9 @@ class RefundManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
                         isAllCaps = false
                         cornerRadius = (13 * root.resources.displayMetrics.density).toInt()
                         minHeight = (44 * root.resources.displayMetrics.density).toInt()
+                        val approve = label.contains("অ্যাপ্রুভ")
+                        backgroundTintList = android.content.res.ColorStateList.valueOf(if (approve) android.graphics.Color.rgb(31, 130, 91) else android.graphics.Color.rgb(177, 55, 55))
+                        setTextColor(android.graphics.Color.WHITE)
                         minWidth = 0
                         minHeight = (38 * root.resources.displayMetrics.density).toInt()
                         insetTop = 0
