@@ -32,6 +32,7 @@ import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import java.io.ByteArrayOutputStream
 
 enum class CatalogProductSource(val label: String) {
@@ -141,11 +142,12 @@ class CatalogViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun adjustSimpleStock(id: String, current: Int, delta: Int) =
         repository.adjustSimpleStock(id, current, delta)
     suspend fun deleteProduct(id: String) = repository.deleteProduct(id)
-    suspend fun runCategoryVisionBatch(limit: Int): JsonObject = repository.runCategoryVisionBatch(limit)
+    suspend fun runCategoryVisionBatch(limit: Int): JsonObject =
+        kotlinx.serialization.json.Json.parseToJsonElement(repository.runCategoryVisionBatch(limit)).jsonObject
     suspend fun fetchCategoryReviews(): List<ProductCategoryReview> = repository.fetchCategoryReviews()
     suspend fun approveCategoryReview(productId: String, categoryId: String) =
         repository.approveCategoryReview(productId, categoryId)
-    suspend fun saveProduct(id: String?, payload: JsonObject) = repository.saveProduct(id, payload)
+    suspend fun saveProduct(id: String?, payload: JsonObject) = repository.saveProduct(id, payload.toString())
 
     suspend fun uploadImageToSupabaseStorage(bitmap: Bitmap): Result<String> =
         withContext(Dispatchers.IO) {
