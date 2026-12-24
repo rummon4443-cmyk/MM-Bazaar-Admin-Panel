@@ -5,8 +5,11 @@ import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.domain.ownproducts.OwnProductRepository
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import java.util.UUID
 
-/** Own-product data source. It calls only the own-catalog RPC and owns its cache key. */
+/** Own-product data source. All mutations target own_products and its private cache. */
 class SupabaseOwnProductRepository(private val client: SupabaseClient) : OwnProductRepository {
     private val json = client.json
 
@@ -23,5 +26,23 @@ class SupabaseOwnProductRepository(private val client: SupabaseClient) : OwnProd
         }
         client.saveCache("own_products", json.encodeToString(all))
         return all
+    }
+
+    override suspend fun saveProduct(product: Product): Product {
+        val saved = product.copy(id = product.id.ifBlank { UUID.randomUUID().toString() }, supplier_id = "own", supplier_product_id = null)
+        val body = json.encodeToString(saved)
+        if (product.id.isBlank()) client.post("own_products", body, returnRepresentation = false)
+        else client.patch("own_products?id=eq.${product.id}", body, returnRepresentation = false)
+        return saved
+    }
+
+    override suspend fun deleteProduct(id: String) {
+        client.delete("own_products?id=eq.$id")
+        client.saveCache("own_products", json.encodeToString(fetchProducts()))
+    }
+
+    override suspend fun setStock(id: String, stock: Int) {
+        val body = buildJsonObject { put("stock", stock.coerceAtLeast(0)) }.toString()
+        client.patch("own_products?id=eq.$id", body, returnRepresentation = false)
     }
 }
