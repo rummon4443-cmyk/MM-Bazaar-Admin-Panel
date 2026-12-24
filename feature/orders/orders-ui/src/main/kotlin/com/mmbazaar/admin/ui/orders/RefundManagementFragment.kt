@@ -8,7 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 class RefundManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
     private var _binding: FragmentListWithFabBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: OrdersViewModel by activityViewModels()
+    private val viewModel: OrdersViewModel by viewModels()
     private var searchQuery = ""
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
