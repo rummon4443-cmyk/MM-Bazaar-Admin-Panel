@@ -23,6 +23,7 @@ import com.mmbazaar.admin.data.remote.SupabaseClientProvider
 import com.mmbazaar.admin.ui.orders.OrdersViewModel
 import com.mmbazaar.admin.ui.products.CatalogViewModel
 import com.mmbazaar.admin.ui.orders.OrdersFragment
+import com.mmbazaar.admin.ui.orders.OrdersHubFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
 import com.mmbazaar.admin.ui.products.CategoryManagementFragment
 import com.mmbazaar.admin.ui.orders.RefundManagementFragment
@@ -142,7 +143,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             updateCustomNavSelection(item.itemId)
             val destination = when (item.itemId) {
                 ShellR.id.nav_dash -> DashboardFragment()
-                ShellR.id.nav_orders -> OrdersFragment()
+                ShellR.id.nav_orders -> OrdersHubFragment()
                 ShellR.id.nav_products -> ProductsFragment.newInstance(false)
                 ShellR.id.nav_sections -> SectionsFragment()
                 ShellR.id.nav_settings -> SettingsFragment()
