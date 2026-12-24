@@ -2,14 +2,12 @@ package com.mmbazaar.admin.catalogstudio
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
 import com.mmbazaar.admin.catalogstudio.domain.CatalogStudioRepository
 import com.mmbazaar.admin.catalogstudio.domain.CatalogStudioRepositoryProvider
 import com.mmbazaar.admin.catalogstudio.domain.StudioCatalog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 
 data class CatalogStudioUiState(
     val catalogs: List<StudioCatalog> = emptyList(),
