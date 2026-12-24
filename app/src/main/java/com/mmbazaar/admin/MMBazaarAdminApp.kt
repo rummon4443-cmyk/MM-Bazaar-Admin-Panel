@@ -29,6 +29,9 @@ import com.mmbazaar.admin.data.auth.SupabaseAuthRepository
 import com.mmbazaar.admin.domain.auth.AuthRepository
 import com.mmbazaar.admin.domain.auth.AuthRepositoryProvider
 import com.mmbazaar.admin.domain.catalog.CatalogRepositoryProvider
+import com.mmbazaar.admin.domain.catalog.OwnProductRepository
+import com.mmbazaar.admin.domain.catalog.OwnProductRepositoryProvider
+import com.mmbazaar.admin.data.catalog.OwnProductRepositoryAdapter
 import com.mmbazaar.admin.domain.customer.CustomerRepositoryProvider
 import com.mmbazaar.admin.domain.dashboard.DashboardRepositoryProvider
 import com.mmbazaar.admin.domain.dashboard.DashboardRealtimeEvents
@@ -70,6 +73,7 @@ class MMBazaarAdminApp : Application(),
     ImageLoaderFactory,
     AuthRepositoryProvider,
     CatalogRepositoryProvider,
+    OwnProductRepositoryProvider,
     CustomerRepositoryProvider,
     DashboardRepositoryProvider,
     DashboardRealtimeEventsProvider,
@@ -164,6 +168,10 @@ class MMBazaarAdminApp : Application(),
 
     override val catalogRepository: CatalogRepository by lazy {
         SupabaseCatalogRepository(supabaseClient, supplierRepository)
+    }
+
+    override val ownProductRepository: OwnProductRepository by lazy {
+        OwnProductRepositoryAdapter(catalogRepository)
     }
 
     override val supplierRepository: SupplierRepository by lazy {
