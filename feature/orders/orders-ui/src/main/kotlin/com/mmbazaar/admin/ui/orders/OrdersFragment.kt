@@ -114,8 +114,6 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
                     actions += "অর্ডার কনফার্ম" to { confirmStatusChange(order.id, "confirmed") }
                 }
                 if (!order.status.equals("delivered", true) && !order.status.equals("cancelled", true)) {
-                    actions += "কুরিয়ার পরিচালনা" to { showCourierDialog(order) }
-                    actions += "সাপ্লায়ার পরিচালনা" to { sendToSuppliers(order) }
                     actions += "অর্ডার বাতিল" to { confirmStatusChange(order.id, "cancelled") }
                 }
                 MaterialAlertDialogBuilder(requireContext())
