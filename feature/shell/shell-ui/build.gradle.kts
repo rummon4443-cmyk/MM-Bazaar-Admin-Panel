@@ -23,6 +23,7 @@ dependencies {
     implementation(project(":feature:dashboard:dashboard-ui"))
     implementation(project(":feature:orders:orders-ui"))
     implementation(project(":feature:catalog:catalog-ui"))
+    implementation(project(":feature:category-management:category-management-ui"))
     implementation(project(":feature:own-products:own-products-ui"))
     implementation(project(":feature:supplier-products:supplier-products-ui"))
     implementation(project(":feature:marketing:marketing-ui"))
