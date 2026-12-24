@@ -45,7 +45,7 @@ class OrderDetailsFragment : Fragment() {
         top.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(top)
 
-        val scroll = ScrollView(context).apply { fillViewport = true }
+        val scroll = ScrollView(context).apply { isFillViewport = true }
         val content = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
