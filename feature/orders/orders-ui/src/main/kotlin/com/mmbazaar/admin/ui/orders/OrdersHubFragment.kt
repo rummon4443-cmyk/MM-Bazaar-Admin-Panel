@@ -53,7 +53,7 @@ class OrdersHubFragment : Fragment(R.layout.fragment_orders_hub) {
                 }
             }
         }
-        viewModel.refreshOrdersContext()
+        viewModel.refreshOrdersOnly()
     }
 
     private fun countStatus(orders: List<com.mmbazaar.admin.data.model.Order>, status: String): Int =
