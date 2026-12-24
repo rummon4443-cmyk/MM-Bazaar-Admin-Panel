@@ -19,7 +19,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
 class CategoryManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
     private var _binding: FragmentListWithFabBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: CatalogViewModel by activityViewModels()
+    private val viewModel: CategoryManagementViewModel by viewModels()
     private var searchQuery = ""
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -74,7 +74,7 @@ class CategoryManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
                     viewModel.categories.collect { adapter.submit(filter(it)) }
                 }
                 launch {
-                    viewModel.toastEvent.collect { (message, isError) ->
+                    viewModel.events.collect { (message, isError) ->
                         AdminToast.show(binding.root, message, isError)
                     }
                 }
@@ -91,7 +91,7 @@ class CategoryManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
         binding.swipeRefreshList.isRefreshing = true
         binding.btnSecRefresh.isEnabled = false
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.refreshCatalogTable("categories").join()
+            viewModel.refresh().join()
             _binding?.swipeRefreshList?.isRefreshing = false
             _binding?.btnSecRefresh?.isEnabled = true
         }
@@ -246,12 +246,7 @@ class CategoryManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
                     }
                     else -> {
                         dialog.dismiss()
-                        viewModel.runTask(
-                            if (category == null) "ক্যাটাগরি তৈরি হয়েছে" else "ক্যাটাগরি আপডেট হয়েছে",
-                            "categories"
-                        ) {
-                            viewModel.saveCategory(category?.id, categoryName, sortOrder, active.isChecked)
-                        }
+                        viewModel.save(category?.id, categoryName, sortOrder, active.isChecked)
                     }
                 }
             }
@@ -277,9 +272,7 @@ class CategoryManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
             .setMessage("${category.name} ক্যাটাগরিটি মুছে ফেলবেন?")
             .setNegativeButton("বাতিল", null)
             .setPositiveButton("ডিলিট") { _, _ ->
-                viewModel.runTask("ক্যাটাগরি ডিলিট হয়েছে", "categories") {
-                    viewModel.deleteCategory(category.id)
-                }
+                viewModel.delete(category.id)
             }.show()
     }
 
