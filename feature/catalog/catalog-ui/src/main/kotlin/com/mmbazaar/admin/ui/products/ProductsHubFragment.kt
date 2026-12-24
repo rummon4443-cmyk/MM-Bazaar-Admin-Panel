@@ -153,13 +153,13 @@ class ProductsHubFragment : Fragment() {
             navigator?.openSection("catalogstudio")
         }
         action("ক্যাটাগরি AI অডিট", "AI দিয়ে পণ্যের ক্যাটাগরি যাচাই", "◎", Color.rgb(118, 81, 200)) {
-            navigator?.openProductTool("ai-audit")
+            navigator?.openProductTool("ai-audit", "product-ai-audit")
         }
         action("ক্যাটাগরি রিভিউ", "অনিশ্চিত ক্যাটাগরি অনুমোদন বা সংশোধন", "✓", Color.rgb(194, 119, 23)) {
-            navigator?.openProductTool("category-review")
+            navigator?.openProductTool("category-review", "product-category-review")
         }
         action("প্রোডাক্ট নোটিফিকেশন", "কম স্টক, স্টক শেষ ও রিভিউ সতর্কতা", "♢", Color.rgb(190, 54, 75)) {
-            navigator?.openProductTool("notifications")
+            navigator?.openProductTool("notifications", "product-notifications")
         }
         return root
     }
