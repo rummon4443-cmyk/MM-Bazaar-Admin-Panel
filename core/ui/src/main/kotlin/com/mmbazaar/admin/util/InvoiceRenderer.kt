@@ -123,8 +123,8 @@ object InvoiceRenderer {
         val summaryH = 220
         val infoStripTop = summaryTop + summaryH + 24
         val infoStripH = 132
-        val footerTop = infoStripTop + infoStripH + 26
-        val height = footerTop + 190
+        val footerTop = infoStripTop + infoStripH + 18
+        val height = footerTop + 220
 
         val bitmap = Bitmap.createBitmap(WIDTH, height, Bitmap.Config.ARGB_8888)
         val c = Canvas(bitmap)
@@ -248,40 +248,27 @@ object InvoiceRenderer {
             else -> order.payment_method.ifBlank { "উল্লেখ নেই" }
         }
         val payTitle = textPaint(27f, INK, true).apply { textAlign = Paint.Align.CENTER }
-        val payValue = textPaint(27f, GOLD_LIGHT, true).apply { textAlign = Paint.Align.CENTER }
+        val payValue = textPaint(21f, INK, true).apply { textAlign = Paint.Align.CENTER }
         c.drawText("পেমেন্ট পদ্ধতি", 245f, (infoStripTop + 51).toFloat(), payTitle)
-        fit(c, paymentMethod, 105f, (infoStripTop + 96).toFloat(), 280f, payValue)
+        fit(c, paymentMethod, 75f, (infoStripTop + 96).toFloat(), 340f, payValue)
         if (!order.trx_id.isNullOrBlank()) {
             fit(c, "TrxID: ${order.trx_id}", 90f, (infoStripTop + 121).toFloat(), 310f,
-                textPaint(17f, WHITE, false))
+                textPaint(17f, INK, false))
         }
 
-        val thanks = textPaint(34f, NAVY, true).apply { textAlign = Paint.Align.CENTER }
-        c.drawText("আমাদের সাথে কেনাকাটার জন্য ধন্যবাদ!", 735f,
-            (infoStripTop + 75).toFloat(), thanks)
-        val flourish = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = GOLD
-            style = Paint.Style.STROKE
-            strokeWidth = 5f
-            strokeCap = Paint.Cap.ROUND
-        }
-        c.drawArc(520f, (infoStripTop + 82).toFloat(), 980f, (infoStripTop + 150).toFloat(),
-            15f, 145f, false, flourish)
-
-        // Navy signature footer with gold divider and two signature lines.
-        rounded(c, 22f, footerTop.toFloat(), 1028f, (height - 22).toFloat(), 20f, NAVY, GOLD, 4f)
-        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFFE8D9B5.toInt()
-            strokeWidth = 2.5f
-            pathEffect = DashPathEffect(floatArrayOf(9f, 8f), 0f)
-        }
+        // Clean white footer: customer signature only, with the brand thank-you at the very bottom.
+        rounded(c, 22f, footerTop.toFloat(), 1028f, (height - 22).toFloat(), 16f, WHITE, GOLD, 2f)
         val customerLine = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = 0xFF777777.toInt()
             strokeWidth = 2f
         }
-        c.drawLine(585f, (footerTop + 91).toFloat(), 972f, (footerTop + 91).toFloat(), customerLine)
-        val footerText = textPaint(25f, INK, true)
-        c.drawText("গ্রাহকের স্বাক্ষর", 675f, (footerTop + 139).toFloat(), footerText)
+        c.drawLine(585f, (footerTop + 66).toFloat(), 972f, (footerTop + 66).toFloat(), customerLine)
+        val footerText = textPaint(23f, INK, true)
+        c.drawText("গ্রাহকের স্বাক্ষর", 675f, (footerTop + 105).toFloat(), footerText)
+
+        val thanks = textPaint(29f, INK, true).apply { textAlign = Paint.Align.CENTER }
+        c.drawText("MM BAZAAR থেকে কেনাকাটার জন্য ধন্যবাদ!", WIDTH / 2f,
+            (footerTop + 174).toFloat(), thanks)
 
         return bitmap
     }
