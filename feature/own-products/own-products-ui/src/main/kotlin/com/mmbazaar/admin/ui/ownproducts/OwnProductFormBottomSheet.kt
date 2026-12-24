@@ -134,7 +134,6 @@ class OwnProductFormBottomSheet : BottomSheetDialogFragment() {
             cats.map { it.name }
         ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
         binding.spCategory.dropDownVerticalOffset = dp(4)
-        binding.spSupplier.visibility = View.GONE
 
         editingProduct?.let { p ->
             binding.tvProdFormTitle.text = "🔄 প্রোডাক্ট আপডেট"
