@@ -3,7 +3,7 @@ package com.mmbazaar.admin.domain.catalog
 import com.mmbazaar.admin.core.model.Category
 import com.mmbazaar.admin.core.model.Product
 
-enum class ProductFilter { ALL, OUT_OF_STOCK, OWN }
+enum class ProductFilter { ALL, LOW_STOCK, OUT_OF_STOCK, OWN }
 
 /** Product catalog filtering and remote relevance ranking. */
 object ProductFilterPolicy {
@@ -19,6 +19,7 @@ object ProductFilterPolicy {
         val allowed = products.filter { product ->
             when (filter) {
                 ProductFilter.ALL -> true
+                ProductFilter.LOW_STOCK -> product.stock in 1..10
                 ProductFilter.OUT_OF_STOCK -> product.stock <= 0
                 ProductFilter.OWN -> product.supplier_id.isNullOrBlank() || product.supplier_id == "own"
             } && (tokens.isEmpty() || run {
