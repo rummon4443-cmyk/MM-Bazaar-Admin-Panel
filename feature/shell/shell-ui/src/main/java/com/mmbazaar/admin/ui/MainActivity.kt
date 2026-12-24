@@ -32,6 +32,8 @@ import com.mmbazaar.admin.ui.products.ProductAiAuditFragment
 import com.mmbazaar.admin.ui.products.ProductCategoryReviewFragment
 import com.mmbazaar.admin.ui.products.ProductNotificationsFragment
 import com.mmbazaar.admin.ui.products.ProductStockFragment
+import com.mmbazaar.admin.ui.products.ProductFormBottomSheet
+import com.mmbazaar.admin.ui.products.ProductDetailsBottomSheet
 import com.mmbazaar.admin.ui.products.CategoryManagementFragment
 import com.mmbazaar.admin.ui.orders.RefundManagementFragment
 import com.mmbazaar.admin.ui.marketing.MarketingManagementFragment
@@ -355,7 +357,17 @@ binding.bottomNavHost.navSurface.background = navDrawable
 
     override fun openProductCreate(backStackName: String) {
         if (!viewModel.isSectionAllowed("products")) return
-        navigateTo(ProductsFragment.newInstance(false, openCreate = true), backStackName)
+        ProductFormBottomSheet.newInstance(null, false).show(supportFragmentManager, "prodForm")
+    }
+
+    override fun openProductEdit(productId: String, backStackName: String) {
+        if (!viewModel.isSectionAllowed("products")) return
+        ProductFormBottomSheet.newInstance(productId, false).show(supportFragmentManager, "prodForm")
+    }
+
+    override fun openProductDetails(productId: String, backStackName: String) {
+        if (!viewModel.isSectionAllowed("products")) return
+        ProductDetailsBottomSheet.newInstance(productId).show(supportFragmentManager, "productDetails")
     }
 
     override fun openProductTool(tool: String, backStackName: String) {
