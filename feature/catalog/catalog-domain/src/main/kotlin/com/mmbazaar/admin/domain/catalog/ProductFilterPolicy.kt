@@ -1,7 +1,7 @@
 package com.mmbazaar.admin.domain.catalog
 
-import com.mmbazaar.admin.data.model.Category
-import com.mmbazaar.admin.data.model.Product
+import com.mmbazaar.admin.core.model.Category
+import com.mmbazaar.admin.core.model.Product
 
 enum class ProductFilter { ALL, OUT_OF_STOCK, OWN }
 
