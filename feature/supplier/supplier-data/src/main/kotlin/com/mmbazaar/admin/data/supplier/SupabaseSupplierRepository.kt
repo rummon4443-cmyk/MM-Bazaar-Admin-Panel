@@ -57,9 +57,10 @@ class SupabaseSupplierRepository(
         return orders
     }
 
-    override suspend fun saveSupplier(id: String?, payload: JsonObject) {
-        if (id == null) client.post("suppliers", payload.toString())
-        else client.patch("suppliers?id=eq.$id", payload.toString())
+    override suspend fun saveSupplier(id: String?, payload: String) {
+        val body = json.parseToJsonElement(payload).jsonObject.toString()
+        if (id == null) client.post("suppliers", body)
+        else client.patch("suppliers?id=eq.$id", body)
     }
 
     override suspend fun deleteSupplier(id: String) {
@@ -70,12 +71,12 @@ class SupabaseSupplierRepository(
         client.delete("suppliers?id=eq.$id")
     }
 
-    override suspend fun fetchSupplierSettlement(supplierId: String): JsonObject {
+    override suspend fun fetchSupplierSettlement(supplierId: String): String {
         val raw = client.rpc(
             "admin_get_supplier_settlement",
             buildJsonObject { put("p_supplier_id", supplierId) }.toString()
         )
-        return json.parseToJsonElement(raw).jsonObject
+        return raw
     }
 
     override suspend fun recordSupplierCod(
@@ -180,15 +181,15 @@ class SupabaseSupplierRepository(
     override suspend fun fetchResellhatSyncEvents(runId: String): List<ResellhatSyncEvent> =
         fetchAllRows("resellhat_sync_events?select=*&run_id=eq.$runId&order=created_at.desc&limit=100")
 
-    override suspend fun triggerResellhatSync(mode: String): JsonObject {
+    override suspend fun triggerResellhatSync(mode: String): String {
         val response = client.invokeFunction(
             "resellhat-sync",
             """{"action":"sync","mode":"$mode"}"""
         )
-        return json.parseToJsonElement(response).jsonObject
+        return response
     }
 
-    override suspend fun backfillResellhatImageBatch(cursor: String?, limit: Int): JsonObject {
+    override suspend fun backfillResellhatImageBatch(cursor: String?, limit: Int): String {
         val payload = buildJsonObject {
             if (cursor.isNullOrBlank()) put("cursor", JsonNull) else put("cursor", cursor)
             put("limit", limit.coerceIn(1, 20))
