@@ -130,7 +130,7 @@ class OrderDetailsFragment : Fragment() {
         }
         content.addView(saveNote, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         val invoice = actionButton("বিল / ইনভয়েস শেয়ার") {
-            AdminUtils.shareInvoiceImage(requireContext(), order, ordersViewModel.settings.value.phone)
+            AdminUtils.shareInvoiceImage(requireContext(), order.toLegacyCoreOrder(), ordersViewModel.settings.value.phone)
         }
         content.addView(invoice, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         if (!order.status.equals("delivered", true) && !order.status.equals("cancelled", true)) {
