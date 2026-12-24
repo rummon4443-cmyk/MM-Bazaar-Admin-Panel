@@ -23,6 +23,7 @@ interface AdminNavigator {
     fun openProductTool(tool: String, backStackName: String)
     fun openProductsSearch(query: String, backStackName: String)
     fun openOwnProducts(backStackName: String)
+    fun openSupplierProducts(backStackName: String)
     fun openFinance(backStackName: String)
     fun openSupplierDashboard(supplierId: String, backStackName: String)
     fun openManagement(key: String, backStackName: String)
