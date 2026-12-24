@@ -27,6 +27,10 @@ import com.mmbazaar.admin.ui.orders.OrderDetailsFragment
 import com.mmbazaar.admin.ui.orders.SupplierOrdersFragment
 import com.mmbazaar.admin.ui.orders.CourierOrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
+import com.mmbazaar.admin.ui.products.ProductsHubFragment
+import com.mmbazaar.admin.ui.products.ProductAiAuditFragment
+import com.mmbazaar.admin.ui.products.ProductCategoryReviewFragment
+import com.mmbazaar.admin.ui.products.ProductNotificationsFragment
 import com.mmbazaar.admin.ui.products.CategoryManagementFragment
 import com.mmbazaar.admin.ui.orders.RefundManagementFragment
 import com.mmbazaar.admin.ui.marketing.MarketingManagementFragment
@@ -340,7 +344,28 @@ binding.bottomNavHost.navSurface.background = navDrawable
 
     override fun openProducts(backStackName: String) {
         if (!viewModel.isSectionAllowed("products")) return
+        navigateTo(ProductsHubFragment(), backStackName)
+    }
+
+    override fun openProductList(backStackName: String) {
+        if (!viewModel.isSectionAllowed("products")) return
         navigateTo(ProductsFragment.newInstance(false), backStackName)
+    }
+
+    override fun openProductCreate(backStackName: String) {
+        if (!viewModel.isSectionAllowed("products")) return
+        navigateTo(ProductsFragment.newInstance(false, openCreate = true), backStackName)
+    }
+
+    override fun openProductTool(tool: String, backStackName: String) {
+        if (!viewModel.isSectionAllowed("products")) return
+        val destination = when (tool) {
+            "ai-audit" -> ProductAiAuditFragment()
+            "category-review" -> ProductCategoryReviewFragment()
+            "notifications" -> ProductNotificationsFragment()
+            else -> return
+        }
+        navigateTo(destination, backStackName)
     }
 
     override fun openOwnProducts(backStackName: String) {
