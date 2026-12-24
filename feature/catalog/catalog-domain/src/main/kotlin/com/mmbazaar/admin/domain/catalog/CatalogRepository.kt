@@ -22,7 +22,5 @@ interface CatalogRepository : ProductCatalogDirectory {
     suspend fun fetchCategoryReviews(): List<ProductCategoryReview>
     suspend fun runCategoryVisionBatch(limit: Int): String
     suspend fun approveCategoryReview(productId: String, categoryId: String)
-    suspend fun saveCategory(id: String?, name: String, order: Int, active: Boolean)
-    suspend fun deleteCategory(id: String)
     suspend fun uploadImageToSupabaseStorage(imageJpeg: ByteArray): Result<String>
 }
