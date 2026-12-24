@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 
 /** Inventory feature owns its product selection and ledger commands. */
 class InventoryViewModel(app: Application) : AndroidViewModel(app) {
@@ -48,7 +49,8 @@ class InventoryViewModel(app: Application) : AndroidViewModel(app) {
             .onFailure { _refreshError.value = it.message ?: "ইনভেন্টরি পণ্য লোড করা যায়নি।" }
     }
 
-    suspend fun fetchSummary(): JsonObject = repository.fetchOwnInventorySummary()
+    suspend fun fetchSummary(): JsonObject =
+        kotlinx.serialization.json.Json.parseToJsonElement(repository.fetchOwnInventorySummary()).jsonObject
 
     suspend fun recordPurchase(
         productId: String,
