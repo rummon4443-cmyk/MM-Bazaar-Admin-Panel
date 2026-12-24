@@ -101,11 +101,9 @@ class SupabaseCatalogRepository(
     }
 
     override suspend fun adjustSimpleStock(id: String, current: Int, delta: Int) {
-        client.patch(
-            "products?id=eq.$id",
-            buildJsonObject { put("stock", max(0, current + delta)) }.toString(),
-            returnRepresentation = false
-        )
+        val body = buildJsonObject { put("stock", max(0, current + delta)) }.toString()
+        client.patch("own_products?id=eq.$id", body, returnRepresentation = false)
+        client.patch("products?id=eq.$id", body, returnRepresentation = false)
     }
 
     override suspend fun adjustVariantStock(product: Product, variantKey: String, delta: Int) {
@@ -118,6 +116,7 @@ class SupabaseCatalogRepository(
             put("variant_stock", json.encodeToJsonElement(variants))
             put("stock", max(0, product.stock + difference))
         }.toString()
+        client.patch("own_products?id=eq.${product.id}", body, returnRepresentation = false)
         client.patch("products?id=eq.${product.id}", body, returnRepresentation = false)
     }
 
