@@ -54,6 +54,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:contracts"))
     implementation(project(":feature:shell:shell-ui"))
     implementation(project(":feature:auth:auth-domain"))
     implementation(project(":feature:auth:auth-data"))
