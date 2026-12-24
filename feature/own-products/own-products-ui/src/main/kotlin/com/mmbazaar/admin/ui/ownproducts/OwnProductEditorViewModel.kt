@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import androidx.lifecycle.AndroidViewModel
 import com.mmbazaar.admin.core.contracts.CategoryDirectoryProvider
 import com.mmbazaar.admin.core.model.Category
+import com.mmbazaar.admin.core.model.Product as ProductDto
 import com.mmbazaar.admin.domain.ownproducts.Product
 import com.mmbazaar.admin.domain.ownproducts.GetOwnProductCategoriesUseCase
 import com.mmbazaar.admin.domain.ownproducts.GetOwnProductsUseCase
@@ -57,7 +58,25 @@ class OwnProductEditorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     suspend fun saveProduct(id: String?, payload: JsonObject) = withContext(Dispatchers.IO) {
-        val edited = Json.decodeFromJsonElement<Product>(payload)
+        val dto = Json.decodeFromJsonElement<ProductDto>(payload)
+        val edited = Product(
+            title = dto.title,
+            brand = dto.brand,
+            description = dto.description,
+            price = dto.price,
+            old_price = dto.old_price,
+            purchase_price = dto.purchase_price,
+            stock = dto.stock,
+            category_id = dto.category_id,
+            sizes = dto.sizes,
+            colors = dto.colors,
+            image_gallery = dto.image_gallery,
+            variant_stock = dto.variant_stock,
+            is_flash_sale = dto.is_flash_sale,
+            flash_ends_at = dto.flash_ends_at,
+            image_url = dto.image_url,
+            is_active = dto.is_active
+        )
         val existing = products.firstOrNull { it.id == id }
         val product = (existing ?: Product()).copy(
             id = id.orEmpty(),
