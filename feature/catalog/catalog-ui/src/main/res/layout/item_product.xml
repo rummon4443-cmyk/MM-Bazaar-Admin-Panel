@@ -4,28 +4,28 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="4dp"
+    android:layout_margin="5dp"
     android:foreground="?attr/selectableItemBackground"
     app:cardBackgroundColor="#FFFFFF"
-    app:cardCornerRadius="16dp"
+    app:cardCornerRadius="17dp"
     app:cardElevation="1dp"
-    app:strokeColor="#E3EAF2"
+    app:strokeColor="#E5EAF1"
     app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="8dp">
+        android:padding="9dp">
 
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="132dp">
+            android:layout_height="142dp">
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                app:cardBackgroundColor="#F0F4F9"
+                app:cardBackgroundColor="#F1F4F8"
                 app:cardCornerRadius="12dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
@@ -42,41 +42,30 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|start"
-                android:layout_margin="6dp"
-                android:background="#DDF4E9"
-                android:paddingStart="7dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="7dp"
-                android:paddingBottom="4dp"
+                android:layout_margin="7dp"
+                android:background="#E4F5EC"
+                android:paddingStart="8dp"
+                android:paddingTop="5dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="5dp"
                 android:text="✓ In Stock"
                 android:textColor="#137A55"
                 android:textSize="9sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:layout_width="29dp"
-                android:layout_height="29dp"
-                android:layout_gravity="top|end"
-                android:layout_margin="6dp"
-                android:background="#EFFFFFFF"
-                android:gravity="center"
-                android:text="♡"
-                android:textColor="#D0445A"
-                android:textSize="20sp" />
-
-            <TextView
                 android:id="@+id/tvProductSource"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|start"
-                android:layout_margin="6dp"
-                android:background="#EFFFFFFF"
-                android:paddingStart="6dp"
-                android:paddingTop="3dp"
-                android:paddingEnd="6dp"
-                android:paddingBottom="3dp"
+                android:layout_margin="7dp"
+                android:background="#F5FFFFFF"
+                android:paddingStart="7dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="7dp"
+                android:paddingBottom="4dp"
                 android:text="Own Stock"
-                android:textColor="#526174"
+                android:textColor="#46566B"
                 android:textSize="8sp"
                 android:textStyle="bold" />
         </FrameLayout>
@@ -85,19 +74,20 @@
             android:id="@+id/tvProdTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="9dp"
             android:minLines="2"
             android:maxLines="2"
             android:ellipsize="end"
             android:text="Product name"
             android:textColor="#172B45"
-            android:textSize="12sp"
+            android:textSize="13sp"
+            android:lineSpacingExtra="1dp"
             android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="6dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -107,28 +97,28 @@
                 android:layout_height="wrap_content"
                 android:text="৳0"
                 android:textColor="#0B3B82"
-                android:textSize="13sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvProdOldPrice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="5dp"
+                android:layout_marginStart="6dp"
                 android:text="৳0"
                 android:textColor="#94A3B8"
-                android:textSize="9sp" />
+                android:textSize="10sp" />
 
             <TextView
                 android:id="@+id/tvProdDiscount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
+                android:layout_marginStart="5dp"
                 android:background="#E2F5EA"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="2dp"
+                android:paddingStart="5dp"
+                android:paddingEnd="5dp"
+                android:paddingTop="3dp"
+                android:paddingBottom="3dp"
                 android:text="-0%"
                 android:textColor="#168253"
                 android:textSize="8sp"
@@ -140,26 +130,26 @@
             android:id="@+id/tvStockLabel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="6dp"
             android:text="▣ Stock: 0"
             android:textColor="#64748B"
             android:textSize="10sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="36dp"
-            android:layout_marginTop="8dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEditProd"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="0dp"
-                android:layout_height="34dp"
+                android:layout_height="36dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="4dp"
                 android:minWidth="0dp"
-                android:minHeight="34dp"
+                android:minHeight="36dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:paddingHorizontal="1dp"
@@ -167,25 +157,25 @@
                 android:textColor="#1455A5"
                 android:textSize="10sp"
                 app:strokeColor="#C7DCF8"
-                app:cornerRadius="9dp" />
+                app:cornerRadius="10dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDelProd"
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="0dp"
-                android:layout_height="34dp"
+                android:layout_height="36dp"
                 android:layout_weight="1"
                 android:layout_marginStart="4dp"
                 android:minWidth="0dp"
-                android:minHeight="34dp"
+                android:minHeight="36dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:paddingHorizontal="1dp"
-                android:text="▤ Delete"
+                android:text="Delete"
                 android:textColor="#B4233A"
                 android:textSize="10sp"
                 app:backgroundTint="#FCEAEC"
-                app:cornerRadius="9dp" />
+                app:cornerRadius="10dp" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
