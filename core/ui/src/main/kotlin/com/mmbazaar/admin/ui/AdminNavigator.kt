@@ -16,7 +16,7 @@ interface AdminNavigator {
     fun openOrderWorkflow(workflow: String, backStackName: String)
     fun openOrderDetails(orderId: String, backStackName: String)
     fun openProducts(backStackName: String)
-    fun openProductList(backStackName: String)
+    fun openProductList(backStackName: String, filter: String? = null)
     fun openProductCreate(backStackName: String)
     fun openProductTool(tool: String, backStackName: String)
     fun openProductsSearch(query: String, backStackName: String)
