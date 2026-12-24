@@ -46,6 +46,10 @@ import com.google.android.material.textfield.TextInputLayout
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import com.mmbazaar.admin.domain.orders.filter.OrderFilterPolicy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
@@ -65,11 +69,14 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
     private val ordersViewModel: OrdersViewModel by activityViewModels()
     private val selectedOrderIds = linkedSetOf<String>()
     private var currentVisibleOrders: List<Order> = emptyList()
+    private var pageFilteredOrders: List<Order> = emptyList()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentOrdersBinding.bind(view)
 
+        val pageStatus = MutableStateFlow(arguments?.getString(ARG_STATUS) ?: "all")
+        val pageSearch = MutableStateFlow(arguments?.getString(ARG_QUERY).orEmpty())
         var filtersExpanded = false
         binding.btnToggleOrderFilters.setOnClickListener {
             filtersExpanded = !filtersExpanded
@@ -78,7 +85,7 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
                 if (filtersExpanded) "ফিল্টার ও বাল্ক অ্যাকশন লুকান" else "ফিল্টার ও বাল্ক অ্যাকশন দেখুন"
         }
 
-        val activeStatus = ordersViewModel.orderStatusFilter.value
+        val activeStatus = pageStatus.value
         val statusTitle = when (activeStatus) {
             "pending" -> "পেন্ডিং অর্ডার"
             "confirmed" -> "কনফার্মড অর্ডার"
@@ -154,8 +161,8 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
         binding.swipeRefreshOrd.setOnRefreshListener { refreshOrders() }
         binding.btnRefreshOrders.setOnClickListener { binding.swipeRefreshOrd.isRefreshing = true; refreshOrders() }
 
-        binding.etOrderSearch.setText(ordersViewModel.orderSearchQuery.value)
-        binding.etOrderSearch.doAfterTextChanged { ordersViewModel.orderSearchQuery.value = it?.toString().orEmpty() }
+        binding.etOrderSearch.setText(pageSearch.value)
+        binding.etOrderSearch.doAfterTextChanged { pageSearch.value = it?.toString().orEmpty() }
 
         binding.spOrderSort.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item,
             listOf("নতুন অর্ডার আগে", "পুরোনো অর্ডার আগে", "সর্বোচ্চ মূল্য", "সর্বনিম্ন মূল্য"))
@@ -201,7 +208,7 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
         }
 
         binding.chipGroupOrderFilter.setOnCheckedStateChangeListener { _, ids ->
-            ordersViewModel.orderStatusFilter.value = when (ids.firstOrNull()) {
+            pageStatus.value = when (ids.firstOrNull()) {
                 OrdersR.id.chipOrdPending -> "pending"
                 OrdersR.id.chipOrdConfirmed -> "confirmed"
                 OrdersR.id.chipOrdProcessing -> "processing"
@@ -213,7 +220,7 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
             }
         }
 
-        val selectedStatusChip = when (ordersViewModel.orderStatusFilter.value) {
+        val selectedStatusChip = when (pageStatus.value) {
             "pending" -> OrdersR.id.chipOrdPending
             "confirmed" -> OrdersR.id.chipOrdConfirmed
             "processing" -> OrdersR.id.chipOrdProcessing
@@ -227,7 +234,14 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                ordersViewModel.filteredOrders.collect { orders ->
+                combine(
+                    ordersViewModel.orders,
+                    pageSearch.debounce(200),
+                    pageStatus
+                ) { allOrders, query, status ->
+                    OrderFilterPolicy.filterOrders(allOrders, query, status)
+                }.collect { orders ->
+                    pageFilteredOrders = orders
                     val allOrders = ordersViewModel.orders.value
                     updateStatusChipCounts(allOrders)
                     binding.tvOrdersTotalStat.text = allOrders.size.toString()
@@ -270,7 +284,7 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
         ordersViewModel.refreshSupplierFulfillment(visibleIds)
     }
 
-    private fun renderVisibleOrders(source: List<Order> = ordersViewModel.filteredOrders.value) {
+    private fun renderVisibleOrders(source: List<Order> = pageFilteredOrders) {
         val paymentMode = binding.spOrderPaymentFilter.selectedItemPosition
         val dateMode = binding.spOrderDateFilter.selectedItemPosition
         val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
@@ -724,6 +738,19 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
             cornerRadius = radius.toFloat()
             setStroke(dp(1), stroke)
         }
+
+    companion object {
+        private const val ARG_STATUS = "orders_page_status"
+        private const val ARG_QUERY = "orders_page_query"
+
+        fun newInstance(status: String = "all", query: String = ""): OrdersFragment =
+            OrdersFragment().apply {
+                arguments = Bundle().apply {
+                    putString(ARG_STATUS, status)
+                    putString(ARG_QUERY, query)
+                }
+            }
+    }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
