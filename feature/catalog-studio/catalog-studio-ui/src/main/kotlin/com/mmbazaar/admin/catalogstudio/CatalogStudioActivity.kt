@@ -343,7 +343,7 @@ class CatalogStudioActivity:AppCompatActivity(){
   return File(File(cacheDir,"catalog_image_cache").apply{mkdirs()},"$key.img")
  }
  private suspend fun prefetchProductImages(items:List<StudioItem>)=coroutineScope{
-  val urls=items.map{it.snapshot.v("image_url")}.filter{it.startsWith("https://")}.distinct()
+  val urls=items.map{it.snapshot.imageUrl}.filter{it.startsWith("https://")}.distinct()
   val gate=Semaphore(4);val completed=AtomicInteger(0)
   urls.map{url->async(Dispatchers.IO){gate.withPermit{
    try{runCatching{
@@ -375,7 +375,7 @@ class CatalogStudioActivity:AppCompatActivity(){
   for(file in files){if(total<=120L*1024*1024)break;val size=file.length();if(file.delete())total-=size}
  }
  private suspend fun loadProductBitmaps(items:List<StudioItem>):Map<String,Bitmap> = coroutineScope{
-  val urls=items.map{it.snapshot.v("image_url")}.filter{it.startsWith("https://")}.distinct()
+  val urls=items.map{it.snapshot.imageUrl}.filter{it.startsWith("https://")}.distinct()
   val gate=Semaphore(4)
   urls.map{url->async(Dispatchers.IO){gate.withPermit{
    url to runCatching{
