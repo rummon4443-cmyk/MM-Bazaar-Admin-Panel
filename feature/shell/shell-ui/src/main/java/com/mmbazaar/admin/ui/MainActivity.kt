@@ -149,7 +149,7 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
             val destination = when (item.itemId) {
                 ShellR.id.nav_dash -> DashboardFragment()
                 ShellR.id.nav_orders -> OrdersHubFragment()
-                ShellR.id.nav_products -> ProductsFragment.newInstance(false)
+                ShellR.id.nav_products -> ProductsHubFragment()
                 ShellR.id.nav_sections -> SectionsFragment()
                 ShellR.id.nav_settings -> SettingsFragment()
                 else -> return@setOnItemSelectedListener false
@@ -339,7 +339,7 @@ binding.bottomNavHost.navSurface.background = navDrawable
     override fun openProductsSearch(query: String, backStackName: String) {
         if (!viewModel.isSectionAllowed("products")) return
         catalogViewModel.productSearchQuery.value = query
-        openProducts(backStackName)
+        openProductList(backStackName)
     }
 
     override fun openProducts(backStackName: String) {
@@ -347,9 +347,11 @@ binding.bottomNavHost.navSurface.background = navDrawable
         navigateTo(ProductsHubFragment(), backStackName)
     }
 
-    override fun openProductList(backStackName: String) {
+    override fun openProductList(backStackName: String, filter: String?) {
         if (!viewModel.isSectionAllowed("products")) return
-        navigateTo(ProductsFragment.newInstance(false), backStackName)
+        val initialFilter = filter?.let { runCatching { com.mmbazaar.admin.domain.catalog.ProductFilter.valueOf(it) }.getOrNull() }
+            ?: com.mmbazaar.admin.domain.catalog.ProductFilter.ALL
+        navigateTo(ProductsFragment.newInstance(false, initialFilter = initialFilter), backStackName)
     }
 
     override fun openProductCreate(backStackName: String) {
@@ -400,6 +402,9 @@ binding.bottomNavHost.navSurface.background = navDrawable
             "orders" -> openOrders("section-orders")
             "products" -> openProducts("section-products")
             "categories" -> openLocalSection(CategoryManagementFragment(), key)
+            "catalogstudio" -> runCatching {
+                startActivity(Intent().setClassName(this, "com.mmbazaar.admin.catalogstudio.CatalogStudioActivity"))
+            }.onFailure { showMessage("ক্যাটালগ স্টুডিও চালু করা যায়নি: " + (it.message ?: "অজানা সমস্যা"), true) }
             "refunds" -> openLocalSection(RefundManagementFragment(), key)
             "banners", "ads", "coupons", "bundles" -> openLocalSection(MarketingManagementFragment.newInstance(key), key)
             "ownproducts" -> openLocalSection(OwnInventoryFragment(), key)
