@@ -107,6 +107,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
                 android:layout_marginTop="12dp"
+                android:id="@+id/tvOrderStatusLabel"
                 android:text="অর্ডার স্ট্যাটাস"
                 android:textColor="@color/text_main"
                 android:textSize="12sp"
