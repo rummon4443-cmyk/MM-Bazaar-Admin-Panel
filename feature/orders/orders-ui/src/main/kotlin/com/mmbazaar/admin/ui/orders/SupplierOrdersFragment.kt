@@ -40,6 +40,7 @@ class SupplierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
         binding.tvSecDescription.text = "সাপ্লায়ার অর্ডার ID, অবস্থা ও ট্র্যাকিং আলাদাভাবে পরিচালনা করুন"
         binding.fabAdd.visibility = View.GONE
         binding.etSecSearch.visibility = View.GONE
+        (binding.etSecSearch.parent as? View)?.visibility = View.GONE
         val adapter = SupplierQueueAdapter(::editSupplierFulfillment) { count ->
             binding.tvSecCount.text = "$count টি"
             binding.tvSecEmpty.visibility = if (count == 0) View.VISIBLE else View.GONE
