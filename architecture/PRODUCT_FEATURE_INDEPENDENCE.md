@@ -8,10 +8,6 @@ The Product area is composed of independently owned features. A feature may depe
 
 | Feature | UI owner | Domain owner | Data owner |
 |---|---|---|---|
-| Product list | product-list-ui | product-list-domain | product-list-data |
-| Product editor | product-editor-ui | product-editor-domain | product-editor-data |
-| Product details | product-details-ui | product-details-domain | product-details-data |
-| Product stock | product-stock-ui | product-stock-domain | product-stock-data |
 | Category management | category-management-ui | category-management-domain | category-management-data |
 | AI category audit | category-audit-ui | category-audit-domain | category-audit-data |
 | Category review | category-review-ui | category-review-domain | category-review-data |
@@ -67,14 +63,16 @@ The existing supplier management feature remains separate from the supplier prod
 - Migration `20261224143000_split_own_and_supplier_product_storage.sql` creates `public.own_products` and `public.supplier_products`, applies RLS, copies the 514 existing supplier rows, and adds permission-checked `admin_get_own_products()` and `admin_get_supplier_products()` RPCs. The connected project currently reports 0 own rows and 514 supplier rows, with no missing supplier rows between the dedicated supplier table and its compatibility shadow.
 - Migration `20261224150000_bidirectional_supplier_product_compatibility.sql` makes `supplier_products` the write target for new supplier-catalog mutations and mirrors supplier rows to/from legacy `public.products` using a recursion-depth guard. Existing supplier data and IDs are preserved. The legacy table is still present as a temporary compatibility shadow because other application/database consumers have not yet all been migrated.
 - Own-product create/edit/delete and supplier-product stock/delete actions now use their respective feature repositories and dedicated tables. The own-products UI has its own editor; neither catalog page opens the broad catalog editor/details implementation.
-- This does not yet mean the entire Product area is fully independent. Catalog list/editor/details remain in the broad `feature/catalog` module and still require extraction into their own module triplets. The legacy `products` compatibility shadow also remains to be retired after all consumers are migrated.
+- The former combined product list/editor/details/stock screens and generic mutation routes have been removed. `CatalogRepository` is now a read-only aggregate directory used by dashboards and reporting; own/supplier writes are owned by their feature repositories. The legacy `products` compatibility shadow remains only until other SQL consumers are migrated.
 - The two catalog surfaces now have separate Gradle module triplets:
   - `feature/own-products/own-products-domain`, `own-products-data`, `own-products-ui`.
   - `feature/supplier-products/supplier-products-domain`, `supplier-products-data`, `supplier-products-ui`.
 - Their ViewModels, repository contracts, Supabase implementations and UI screens live in those modules. The shell composes their UI modules and routes via `AdminNavigator`; neither catalog feature imports the other feature's internals.
-- The existing broad `catalog` and `supplier` modules remain responsible for the other catalog-management and supplier-settlement capabilities; these new modules isolate the two product catalog surfaces specifically.
+- The `catalog` module now provides a read-only aggregate product directory and a navigation-only hub. The separate `supplier` feature remains responsible for supplier management and settlement.
 
 ## Ownership hardening
+
+- Dashboard product search now asks which catalog to search and opens the selected own/supplier page with the query prefilled; it no longer opens a mixed product list.
 
 - The combined stock-management screen and its cross-catalog stock mutation API have been removed. Stock changes now live in the own-product and supplier-product feature flows, each targeting its own table.
 
