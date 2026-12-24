@@ -36,8 +36,9 @@ The existing supplier management feature remains separate from the supplier prod
 - Own-product operations must use an own-product repository and own-product database boundary.
 - Supplier-product operations must use a supplier-product repository and supplier-product database boundary.
 - Filtering one shared product list by `supplier_id` is not feature independence.
-- The existing `public.products` table is currently referenced by order item history and own-inventory ledger functions. Do not split or rename it until all SQL functions, RLS policies, triggers, order snapshots, stock operations, and accounting queries have been mapped.
-- A database migration must preserve product identifiers or provide a compatibility mapping, retain historical order item snapshots, and be reversible or safely additive.
+- Dedicated `public.own_products` and `public.supplier_products` tables are now present. Own-product writes target only `own_products`; supplier-product writes target only `supplier_products`.
+- `public.products` remains a temporary compatibility shadow for existing integrations. A guarded bidirectional trigger mirrors supplier rows between `supplier_products` and `products`; it is not the source of truth for new supplier-product writes.
+- Existing historical product identifiers are retained. The legacy table must not be dropped until remaining SQL consumers and historical order/stock/accounting paths are migrated and verified.
 
 ## Migration sequence
 
@@ -46,8 +47,8 @@ The existing supplier management feature remains separate from the supplier prod
 3. Move each data implementation behind its own contract and add repository tests.
 4. Move UI and ViewModels into their owning modules; wire them only in the app composition root.
 5. Add static dependency-boundary checks and feature-level tests.
-6. Design and test own/supplier storage separation against a complete database dependency map. Apply additive migrations first; do not drop or rewrite historical data.
-7. Verify the existing orders, stock, supplier settlement, and accounting flows before declaring Product complete.
+6. Keep the additive own/supplier storage split synchronized with a compatibility shadow while remaining legacy SQL consumers are migrated.
+7. Remove the legacy compatibility shadow only after every remaining consumer has been moved and regression-verified.
 
 ## Acceptance checks
 
@@ -63,9 +64,10 @@ The existing supplier management feature remains separate from the supplier prod
 - The Products hub opens two distinct destinations: `OwnProductsFragment` and `SupplierProductsFragment`.
 - Each destination owns its ViewModel and loading/error state. The supplier catalog no longer borrows the broad supplier-management ViewModel.
 - The own catalog consumes `OwnProductRepository`; the supplier catalog consumes `SupplierProductsRepository`. Their Supabase implementations call different RPCs and write to different cache keys (`own_products` and `supplier_products`).
-- Migration `20261224120000_separate_own_supplier_product_read_rpcs.sql` adds permission-checked `admin_get_own_products()` and `admin_get_supplier_products()` endpoints. This migration is non-destructive and has been applied to the connected `mm-bazaar` project.
-- Product IDs and the canonical `public.products` table remain the compatibility boundary for checkout, order-item history, own inventory ledgers, category review references, stock, supplier fulfillment and accounting. The live schema currently has foreign keys from own inventory and category-review tables into `public.products`, while order and dashboard RPCs also join that table. Therefore the physical storage table has deliberately not been split in this phase; doing so without first migrating those references and historical order snapshots would risk stock, history and financial calculations.
-- The own/supplier catalog read paths are isolated now; physical table ownership remains a separate migration phase and is not claimed as complete.
+- Migration `20261224143000_split_own_and_supplier_product_storage.sql` creates `public.own_products` and `public.supplier_products`, applies RLS, copies the 514 existing supplier rows, and adds permission-checked `admin_get_own_products()` and `admin_get_supplier_products()` RPCs. The connected project currently reports 0 own rows and 514 supplier rows, with no missing supplier rows between the dedicated supplier table and its compatibility shadow.
+- Migration `20261224150000_bidirectional_supplier_product_compatibility.sql` makes `supplier_products` the write target for new supplier-catalog mutations and mirrors supplier rows to/from legacy `public.products` using a recursion-depth guard. Existing supplier data and IDs are preserved. The legacy table is still present as a temporary compatibility shadow because other application/database consumers have not yet all been migrated.
+- Own-product create/edit/delete and supplier-product stock/delete actions now use their respective feature repositories and dedicated tables. The own-products UI has its own editor; neither catalog page opens the broad catalog editor/details implementation.
+- This does not yet mean the entire Product area is fully independent. Catalog list/editor/details/stock/category/category-review/AI-audit/notifications remain in the broad `feature/catalog` module and still require extraction into their own module triplets. The legacy `products` compatibility shadow also remains to be retired after all consumers are migrated.
 - The two catalog surfaces now have separate Gradle module triplets:
   - `feature/own-products/own-products-domain`, `own-products-data`, `own-products-ui`.
   - `feature/supplier-products/supplier-products-domain`, `supplier-products-data`, `supplier-products-ui`.
