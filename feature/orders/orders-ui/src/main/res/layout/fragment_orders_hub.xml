@@ -13,41 +13,42 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingStart="16dp"
-        android:paddingTop="20dp"
+        android:paddingTop="18dp"
         android:paddingEnd="16dp"
-        android:paddingBottom="30dp">
+        android:paddingBottom="32dp">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="অর্ডার ব্যবস্থাপনা"
+            android:text="অর্ডার সেন্টার"
             android:textColor="@color/palette_navy"
-            android:textSize="25sp"
+            android:textSize="26sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="এক জায়গা থেকে অর্ডারের প্রতিটি ধাপ নিয়ন্ত্রণ করুন"
+            android:layout_marginTop="5dp"
+            android:text="প্রতিটি কাজের জন্য আলাদা বিভাগে প্রবেশ করুন"
             android:textColor="@color/text_muted"
-            android:textSize="12sp" />
+            android:textSize="13sp" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            app:cardBackgroundColor="@color/bg_card"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="1dp"
-            app:strokeColor="@color/border_subtle"
-            app:strokeWidth="1dp">
+            app:cardBackgroundColor="@color/palette_navy"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="2dp"
+            app:strokeWidth="0dp">
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="18dp">
+
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -56,8 +57,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="সর্বমোট অর্ডার"
-                        android:textColor="@color/text_muted"
+                        android:text="মোট অর্ডার"
+                        android:textColor="#DCE5F0"
                         android:textSize="12sp" />
                     <TextView
                         android:id="@+id/tvHubTotalOrders"
@@ -65,25 +66,27 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:text="০"
-                        android:textColor="@color/palette_navy"
+                        android:textColor="@android:color/white"
                         android:textSize="30sp"
                         android:textStyle="bold" />
                 </LinearLayout>
+
                 <View
                     android:layout_width="1dp"
                     android:layout_height="48dp"
-                    android:background="@color/border_subtle" />
+                    android:background="#66849DB8" />
+
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="22dp"
+                    android:layout_marginStart="18dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="অপেক্ষমাণ অর্ডার"
-                        android:textColor="@color/text_muted"
+                        android:text="পেন্ডিং"
+                        android:textColor="#DCE5F0"
                         android:textSize="12sp" />
                     <TextView
                         android:id="@+id/tvHubPendingOrders"
@@ -91,30 +94,33 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:text="০"
-                        android:textColor="#A56A18"
+                        android:textColor="#FFD28A"
                         android:textSize="30sp"
                         android:textStyle="bold" />
                 </LinearLayout>
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnHubRefresh"
                     style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="42dp"
-                    android:minWidth="0dp"
-                    android:minHeight="42dp"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:minWidth="46dp"
+                    android:minHeight="46dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="↻"
-                    android:textSize="18sp"
-                    app:cornerRadius="11dp" />
+                    android:textColor="@android:color/white"
+                    android:textSize="22sp"
+                    app:cornerRadius="14dp"
+                    app:strokeColor="#80FFFFFF" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="অর্ডার গ্রহণ ও প্রসেসিং"
+            android:layout_marginTop="26dp"
+            android:text="01  ·  অর্ডার প্রসেসিং"
             android:textColor="@color/text_main"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -122,16 +128,16 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
-            android:text="নতুন অর্ডার যাচাই, নিশ্চিত এবং প্রস্তুত করুন"
+            android:text="অর্ডার তালিকা ও প্রতিটি স্ট্যাটাসের আলাদা পেজ"
             android:textColor="@color/text_muted"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="11dp"
             app:cardBackgroundColor="@color/bg_card"
-            app:cardCornerRadius="16dp"
+            app:cardCornerRadius="18dp"
             app:cardElevation="0dp"
             app:strokeColor="@color/border_subtle"
             app:strokeWidth="1dp">
@@ -140,79 +146,74 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:padding="10dp">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHubAllOrders"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="76dp"
+                    android:gravity="center_vertical"
+                    android:text="সকল অর্ডার"
+                    android:textAlignment="viewStart"
+                    android:textSize="14sp"
+                    app:cornerRadius="14dp"
+                    app:icon="@android:drawable/ic_menu_agenda"
+                    app:iconGravity="textStart"
+                    app:iconPadding="16dp" />
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="9dp"
                     android:orientation="horizontal">
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnHubAllOrders"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="62dp"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:text="সকল অর্ডার"
-                        android:textSize="12sp"
-                        app:cornerRadius="12dp"
-                        app:icon="@android:drawable/ic_menu_agenda"
-                        app:iconGravity="top"
-                        app:iconPadding="2dp" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnHubPending"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
-                        android:layout_height="62dp"
-                        android:layout_marginStart="8dp"
+                        android:layout_height="88dp"
                         android:layout_weight="1"
                         android:gravity="center"
                         android:text="পেন্ডিং অর্ডার"
                         android:textSize="12sp"
-                        app:cornerRadius="12dp"
+                        app:cornerRadius="14dp"
                         app:icon="@android:drawable/ic_menu_recent_history"
                         app:iconGravity="top"
-                        app:iconPadding="2dp" />
-                </LinearLayout>
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
+                        app:iconPadding="5dp" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnHubProcessing"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
-                        android:layout_height="62dp"
+                        android:layout_height="88dp"
+                        android:layout_marginStart="9dp"
                         android:layout_weight="1"
                         android:gravity="center"
-                        android:text="কনফার্মড অর্ডার"
+                        android:text="কনফার্মড"
                         android:textSize="12sp"
-                        app:cornerRadius="12dp"
+                        app:cornerRadius="14dp"
                         app:icon="@android:drawable/ic_menu_manage"
                         app:iconGravity="top"
-                        app:iconPadding="2dp" />
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnHubProcessingOnly"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="62dp"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:text="প্রসেসিং অর্ডার"
-                        android:textSize="12sp"
-                        app:cornerRadius="12dp"
-                        app:icon="@android:drawable/ic_popup_sync"
-                        app:iconGravity="top"
-                        app:iconPadding="2dp" />
+                        app:iconPadding="5dp" />
                 </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHubProcessingOnly"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="68dp"
+                    android:layout_marginTop="9dp"
+                    android:gravity="center_vertical"
+                    android:text="প্রসেসিং অর্ডার"
+                    android:textAlignment="viewStart"
+                    android:textSize="13sp"
+                    app:cornerRadius="14dp"
+                    app:icon="@android:drawable/ic_popup_sync"
+                    app:iconGravity="textStart"
+                    app:iconPadding="16dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:text="সাপ্লাই ও ডেলিভারি"
+            android:layout_marginTop="24dp"
+            android:text="02  ·  সাপ্লাই ও ডেলিভারি"
             android:textColor="@color/text_main"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -220,16 +221,16 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
-            android:text="সাপ্লায়ার থেকে কাস্টমারের কাছে পণ্য পৌঁছানো পর্যন্ত"
+            android:text="সাপ্লায়ার এবং কুরিয়ার সংক্রান্ত কাজ আলাদা রাখুন"
             android:textColor="@color/text_muted"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="11dp"
             app:cardBackgroundColor="@color/bg_card"
-            app:cardCornerRadius="16dp"
+            app:cardCornerRadius="18dp"
             app:cardElevation="0dp"
             app:strokeColor="@color/border_subtle"
             app:strokeWidth="1dp">
@@ -246,52 +247,52 @@
                         android:id="@+id/btnHubShipping"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
-                        android:layout_height="62dp"
+                        android:layout_height="100dp"
                         android:layout_weight="1"
                         android:gravity="center"
-                        android:text="সাপ্লায়ার ব্যবস্থাপনা"
-                        android:textSize="11sp"
-                        app:cornerRadius="12dp"
+                        android:text="সাপ্লায়ার\nব্যবস্থাপনা"
+                        android:textSize="12sp"
+                        app:cornerRadius="14dp"
                         app:icon="@android:drawable/ic_menu_sort_by_size"
                         app:iconGravity="top"
-                        app:iconPadding="2dp" />
+                        app:iconPadding="7dp" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnHubShipped"
                         style="@style/Widget.Material3.Button.OutlinedButton"
                         android:layout_width="0dp"
-                        android:layout_height="62dp"
-                        android:layout_marginStart="8dp"
+                        android:layout_height="100dp"
+                        android:layout_marginStart="9dp"
                         android:layout_weight="1"
                         android:gravity="center"
-                        android:text="কুরিয়ার ও ট্র্যাকিং"
+                        android:text="কুরিয়ার ও\nট্র্যাকিং"
                         android:textSize="12sp"
-                        app:cornerRadius="12dp"
+                        app:cornerRadius="14dp"
                         app:icon="@android:drawable/ic_menu_send"
                         app:iconGravity="top"
-                        app:iconPadding="2dp" />
+                        app:iconPadding="7dp" />
                 </LinearLayout>
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnHubCompleted"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
-                    android:layout_marginTop="8dp"
+                    android:layout_height="68dp"
+                    android:layout_marginTop="9dp"
                     android:gravity="center_vertical"
                     android:text="ডেলিভার্ড অর্ডার"
                     android:textAlignment="viewStart"
-                    android:textSize="12sp"
-                    app:cornerRadius="11dp"
+                    android:textSize="13sp"
+                    app:cornerRadius="14dp"
                     app:icon="@android:drawable/checkbox_on_background"
                     app:iconGravity="textStart"
-                    app:iconPadding="12dp" />
+                    app:iconPadding="16dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:text="বাতিল ও আর্থিক সমন্বয়"
+            android:layout_marginTop="24dp"
+            android:text="03  ·  বাতিল ও রিফান্ড"
             android:textColor="@color/text_main"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -299,16 +300,16 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="3dp"
-            android:text="সমস্যাযুক্ত অর্ডার এবং ফেরত সংক্রান্ত কাজ"
+            android:text="বাতিল অর্ডার এবং টাকা ফেরতের জন্য পৃথক বিভাগ"
             android:textColor="@color/text_muted"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="11dp"
             app:cardBackgroundColor="@color/bg_card"
-            app:cardCornerRadius="16dp"
+            app:cardCornerRadius="18dp"
             app:cardElevation="0dp"
             app:strokeColor="@color/border_subtle"
             app:strokeWidth="1dp">
@@ -321,29 +322,29 @@
                     android:id="@+id/btnHubCancelled"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="62dp"
+                    android:layout_height="96dp"
                     android:layout_weight="1"
                     android:gravity="center"
                     android:text="বাতিল অর্ডার"
                     android:textSize="12sp"
-                    app:cornerRadius="12dp"
+                    app:cornerRadius="14dp"
                     app:icon="@android:drawable/ic_menu_close_clear_cancel"
                     app:iconGravity="top"
-                    app:iconPadding="2dp" />
+                    app:iconPadding="7dp" />
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnHubRefunds"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="62dp"
-                    android:layout_marginStart="8dp"
+                    android:layout_height="96dp"
+                    android:layout_marginStart="9dp"
                     android:layout_weight="1"
                     android:gravity="center"
-                    android:text="রিফান্ড ব্যবস্থাপনা"
+                    android:text="রিফান্ড\nব্যবস্থাপনা"
                     android:textSize="12sp"
-                    app:cornerRadius="12dp"
+                    app:cornerRadius="14dp"
                     app:icon="@android:drawable/ic_menu_rotate"
                     app:iconGravity="top"
-                    app:iconPadding="2dp" />
+                    app:iconPadding="7dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
