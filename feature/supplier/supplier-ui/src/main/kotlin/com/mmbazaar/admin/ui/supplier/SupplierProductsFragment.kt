@@ -11,7 +11,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 
 /** Dedicated supplier catalog page. Data is loaded only through SupplierRepository. */
 class SupplierProductsFragment : Fragment() {
-    private val viewModel: SupplierViewModel by activityViewModels()
+    private val viewModel: SupplierProductsViewModel by viewModels()
     private var adapter: SupplierProductAdapter? = null
     private var query = ""
     private var countLabel: TextView? = null
@@ -33,7 +33,7 @@ class SupplierProductsFragment : Fragment() {
         val header = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         header.addView(TextView(context).apply { text = "‹"; textSize = 30f; setTextColor(Color.rgb(28, 42, 61)); setOnClickListener { parentFragmentManager.popBackStack() } }, LinearLayout.LayoutParams(dp(44), dp(48)))
         header.addView(TextView(context).apply { text = "সাপ্লায়ার পণ্য"; textSize = 20f; setTextColor(Color.rgb(28, 42, 61)); setTypeface(typeface, Typeface.BOLD) }, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(TextView(context).apply { text = "রিফ্রেশ"; textSize = 13f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(dp(12), dp(9), dp(12), dp(9)); background = GradientDrawable().apply { setColor(Color.rgb(11, 59, 130)); cornerRadius = dp(10).toFloat() }; setOnClickListener { viewModel.refreshSupplierProducts() } })
+        header.addView(TextView(context).apply { text = "রিফ্রেশ"; textSize = 13f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(dp(12), dp(9), dp(12), dp(9)); background = GradientDrawable().apply { setColor(Color.rgb(11, 59, 130)); cornerRadius = dp(10).toFloat() }; setOnClickListener { viewModel.refresh() } })
         root.addView(header)
         root.addView(TextView(context).apply { text = "এই তালিকায় শুধু সাপ্লায়ার-সংযুক্ত পণ্য দেখানো হয়।"; textSize = 12f; setTextColor(Color.rgb(104, 119, 139)); setPadding(0, dp(4), 0, dp(12)) })
         val search = EditText(context).apply { hint = "সাপ্লায়ার পণ্য খুঁজুন"; setSingleLine(true); setPadding(dp(12), dp(10), dp(12), dp(10)); background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(12).toFloat(); setStroke(dp(1), Color.rgb(226, 232, 240)) } }
