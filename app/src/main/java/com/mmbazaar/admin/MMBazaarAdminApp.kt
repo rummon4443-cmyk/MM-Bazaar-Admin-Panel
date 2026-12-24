@@ -59,7 +59,7 @@ import com.mmbazaar.admin.data.catalog.SupabaseCatalogRepository
 import com.mmbazaar.admin.data.operations.SupabaseOperationsRepository
 import com.mmbazaar.admin.data.orders.SupabaseOrdersRepository
 import com.mmbazaar.admin.data.settings.SupabaseSettingsRepository
-import com.mmbazaar.admin.data.settings.FeatureSettingsControlCenterRepository
+import com.mmbazaar.admin.composition.settings.FeatureSettingsControlCenterRepository
 import com.mmbazaar.admin.domain.settings.SettingsControlCenterRepository
 import com.mmbazaar.admin.data.supplier.SupabaseSupplierRepository
 
