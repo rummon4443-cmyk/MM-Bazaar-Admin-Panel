@@ -1,6 +1,6 @@
 package com.mmbazaar.admin.domain.inventory
 
-import com.mmbazaar.admin.data.model.Product
+import com.mmbazaar.admin.core.model.Product
 
 /** Pure stock summary projection for dashboard presentation. */
 object InventorySummaryMapper {
