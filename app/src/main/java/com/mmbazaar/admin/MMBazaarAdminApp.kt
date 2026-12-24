@@ -79,7 +79,11 @@ class MMBazaarAdminApp : Application(),
     SettingsRepositoryProvider,
     SupplierRepositoryProvider,
     SupabaseClientProvider,
-    CatalogStudioRepositoryProvider,\n    ProductCatalogDirectoryProvider,\n    StoreSettingsDirectoryProvider,\n    OrderMetricsDirectoryProvider,\n    SupplierSyncDirectoryProvider {
+    CatalogStudioRepositoryProvider,
+    ProductCatalogDirectoryProvider,
+    StoreSettingsDirectoryProvider,
+    OrderMetricsDirectoryProvider,
+    SupplierSyncDirectoryProvider {
     override fun newImageLoader(): ImageLoader {
         val activityManager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
         val useLowMemoryProfile = activityManager.isLowRamDevice || BuildConfig.LOW_RAM_PROFILE
