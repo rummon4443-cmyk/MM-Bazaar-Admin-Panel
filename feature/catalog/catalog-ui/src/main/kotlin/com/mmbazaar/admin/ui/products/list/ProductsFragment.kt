@@ -60,11 +60,11 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
     private var productBatchSize: Int = 30
 
     companion object {
-        fun newInstance(onlyOwn: Boolean, openCreate: Boolean = false, initialFilter: ProductFilter = ProductFilter.ALL) = ProductsFragment().apply {
+        fun newInstance(onlyOwn: Boolean, openCreate: Boolean = false, initialFilter: String? = null) = ProductsFragment().apply {
             arguments = Bundle().apply {
                 putBoolean("OWN", onlyOwn)
                 putBoolean("OPEN_CREATE", openCreate)
-                putString("INITIAL_FILTER", initialFilter.name)
+                putString("INITIAL_FILTER", initialFilter)
             }
         }
     }
