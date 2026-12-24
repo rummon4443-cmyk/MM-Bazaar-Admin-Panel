@@ -13,6 +13,7 @@ interface AdminNavigator {
     fun openOrders(backStackName: String)
     fun openOrdersWithFilter(status: String, backStackName: String)
     fun openOrdersSearch(query: String, backStackName: String)
+    fun openOrderWorkflow(workflow: String, backStackName: String)
     fun openProducts(backStackName: String)
     fun openProductsSearch(query: String, backStackName: String)
     fun openOwnProducts(backStackName: String)
