@@ -139,8 +139,11 @@ class ProductsHubFragment : Fragment() {
         action("স্টক ম্যানেজমেন্ট", "সব পণ্যের মজুত বাড়ানো, কমানো ও যাচাই", "▣", Color.rgb(22, 132, 112)) {
             navigator?.openProductTool("stock", "product-stock")
         }
-        action("নিজস্ব পণ্য", "নিজস্ব ইনভেন্টরি ও পণ্য আলাদাভাবে পরিচালনা", "▤", Color.rgb(15, 118, 110)) {
-            navigator?.openSection("ownproducts")
+        action("নিজস্ব পণ্য", "নিজস্ব পণ্যের আলাদা তালিকা ও ব্যবস্থাপনা", "▤", Color.rgb(15, 118, 110)) {
+            navigator?.openOwnProducts("own-products")
+        }
+        action("সাপ্লায়ার পণ্য", "সাপ্লায়ার থেকে আসা পণ্যের আলাদা তালিকা", "▣", Color.rgb(102, 78, 190)) {
+            navigator?.openSupplierProducts("supplier-products")
         }
 
         section("ক্যাটাগরি", "ক্যাটাগরি ও পণ্যের শ্রেণিবিন্যাস")
