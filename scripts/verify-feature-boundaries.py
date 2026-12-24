@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Enforce feature isolation and Clean Architecture dependency direction."""
+# [build-apk] Final release verification: boundary checks, tests, and APK builds.
 from pathlib import Path
 import re
 import sys
