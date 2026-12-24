@@ -141,6 +141,10 @@ class SupplierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
         }
     }
 
+    private fun statusLabel(status: String) = when (status.lowercase()) {
+        "pending" -> "পেন্ডিং"; "confirmed" -> "কনফার্মড"; "processing" -> "প্রসেসিং"; "supplier_ordered" -> "সাপ্লায়ার অর্ডার"; "shipped" -> "শিপড"; "delivered" -> "ডেলিভার্ড"; "cancelled" -> "বাতিল"; else -> status
+    }
+
     private class SupplierQueueAdapter(
         private val onEdit: (Order) -> Unit,
         private val onCount: (Int) -> Unit
@@ -166,15 +170,17 @@ class SupplierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val order = rows[position]
             with(holder.row) {
-                tvRowTitle.text = "অর্ডার #${order.id.take(8)} · ৳${order.total_amount.toInt()}"
-                tvRowSubtitle.text = "${order.customer_name} · ${order.items.size} টি পণ্য\n${order.phone}"
+                tvRowTitle.text = "অর্ডার #${order.id.take(8).uppercase()}  ·  ৳${order.total_amount.toInt()}"
+                tvRowSubtitle.text = "গ্রাহক: ${order.customer_name}  ·  ${order.phone}\n${order.items.sumOf { it.qty }} পিস পণ্য  ·  ${statusLabel(order.status)}"
                 ivThumb.visibility = View.GONE
                 tvRowBadge.visibility = View.VISIBLE
                 tvRowBadge.text = "সাপ্লায়ার"
                 llRowActions.removeAllViews()
                 val button = MaterialButton(root.context, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                    text = "ফুলফিলমেন্ট পরিচালনা"
+                    text = "সাপ্লায়ার অর্ডার পরিচালনা"
                     isAllCaps = false
+                    cornerRadius = (14 * root.resources.displayMetrics.density).toInt()
+                    minHeight = (46 * root.resources.displayMetrics.density).toInt()
                     setOnClickListener { onEdit(order) }
                 }
                 llRowActions.addView(button)
