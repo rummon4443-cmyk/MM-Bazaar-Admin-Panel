@@ -54,7 +54,7 @@ class SupplierProductsFragment : Fragment() {
 
     private fun render(countView: TextView) {
         val rows = viewModel.products.value.filter { query.isBlank() || it.title.contains(query, true) || it.supplier_id.orEmpty().contains(query, true) }
-        countView.text = "মোট ${'$'}{rows.size} টি সাপ্লায়ার পণ্য"
+        countView.text = "মোট ${rows.size} টি সাপ্লায়ার পণ্য"
         adapter?.submit(rows)
     }
 
@@ -71,5 +71,5 @@ private class SupplierProductAdapter : RecyclerView.Adapter<SupplierProductAdapt
         return Holder(label)
     }
     override fun getItemCount() = items.size
-    override fun onBindViewHolder(holder: Holder, position: Int) { val product = items[position]; holder.label.text = "${'$'}{product.title}\nস্টক: ${'$'}{product.stock} • সাপ্লায়ার: ${'$'}{product.supplier_id.orEmpty()}" }
+    override fun onBindViewHolder(holder: Holder, position: Int) { val product = items[position]; holder.label.text = "${product.title}\nস্টক: ${product.stock} • সাপ্লায়ার: ${product.supplier_id.orEmpty()}" }
 }
