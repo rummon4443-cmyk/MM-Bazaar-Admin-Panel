@@ -23,12 +23,19 @@ import kotlinx.coroutines.launch
 
 /** Dedicated supplier catalog page. Data is loaded only through SupplierProductsRepository. */
 class SupplierProductsFragment : Fragment() {
+    companion object {
+        private const val ARG_QUERY = "initial_query"
+        fun newInstance(query: String? = null) = SupplierProductsFragment().apply {
+            arguments = Bundle().apply { putString(ARG_QUERY, query) }
+        }
+    }
     private val viewModel: SupplierProductsViewModel by viewModels()
     private var adapter: SupplierProductAdapter? = null
     private var query = ""
     private var countLabel: TextView? = null
 
     override fun onCreateView(inflater: android.view.LayoutInflater, container: ViewGroup?, state: Bundle?): View {
+        query = arguments?.getString(ARG_QUERY).orEmpty()
         val context = requireContext()
         val root = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(16), dp(16), dp(12)); setBackgroundColor(Color.rgb(246, 248, 252)) }
         val header = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -50,6 +57,7 @@ class SupplierProductsFragment : Fragment() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { query = s?.toString()?.trim().orEmpty(); render(countLabel) }
             override fun afterTextChanged(s: android.text.Editable?) = Unit
         })
+        search.setText(query)
         return root
     }
 
