@@ -141,7 +141,22 @@
             android:layout_height="54dp"
             android:layout_marginTop="8dp"
             android:gravity="center_vertical"
-            android:text="কনফার্মড ও প্রসেসিং"
+            android:text="কনফার্মড অর্ডার"
+            android:textAlignment="viewStart"
+            android:textSize="13sp"
+            app:cornerRadius="12dp"
+            app:icon="@android:drawable/ic_menu_manage"
+            app:iconGravity="textStart"
+            app:iconPadding="14dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnHubProcessingOnly"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:text="প্রসেসিং অর্ডার"
             android:textAlignment="viewStart"
             android:textSize="13sp"
             app:cornerRadius="12dp"
@@ -171,7 +186,7 @@
             android:layout_height="54dp"
             android:layout_marginTop="8dp"
             android:gravity="center_vertical"
-            android:text="ডেলিভার্ড ও বাতিল অর্ডার"
+            android:text="ডেলিভার্ড অর্ডার"
             android:textAlignment="viewStart"
             android:textSize="13sp"
             app:cornerRadius="12dp"
@@ -187,6 +202,36 @@
             android:textColor="@color/text_main"
             android:textSize="15sp"
             android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnHubShipped"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:text="শিপড অর্ডার"
+            android:textAlignment="viewStart"
+            android:textSize="13sp"
+            app:cornerRadius="12dp"
+            app:icon="@android:drawable/ic_menu_send"
+            app:iconGravity="textStart"
+            app:iconPadding="14dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnHubCancelled"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:text="বাতিল অর্ডার"
+            android:textAlignment="viewStart"
+            android:textSize="13sp"
+            app:cornerRadius="12dp"
+            app:icon="@android:drawable/ic_menu_close_clear_cancel"
+            app:iconGravity="textStart"
+            app:iconPadding="14dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnHubRefunds"
