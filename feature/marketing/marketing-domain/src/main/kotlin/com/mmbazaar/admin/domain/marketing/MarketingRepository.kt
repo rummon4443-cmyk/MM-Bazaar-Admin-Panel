@@ -6,9 +6,8 @@ import com.mmbazaar.admin.core.model.BundleOffer
 import com.mmbazaar.admin.core.model.Coupon
 import com.mmbazaar.admin.core.model.Product
 import com.mmbazaar.admin.core.model.GlobalSettings
-import kotlinx.serialization.json.JsonObject
 
-/** Marketing feature persistence contract. */
+/** Marketing feature persistence contract. Payloads are serialized only at the outer boundary. */
 interface MarketingRepository {
     fun readCachedProducts(): List<Product>
     suspend fun fetchProducts(): List<Product>
@@ -18,12 +17,12 @@ interface MarketingRepository {
     suspend fun fetchAds(): List<AdCampaign>
     suspend fun fetchCoupons(): List<Coupon>
     suspend fun fetchBundles(): List<BundleOffer>
-    suspend fun saveBanner(id: String?, payload: JsonObject)
+    suspend fun saveBanner(id: String?, payload: String)
     suspend fun deleteBanner(id: String)
-    suspend fun saveAd(id: String?, payload: JsonObject)
+    suspend fun saveAd(id: String?, payload: String)
     suspend fun deleteAd(id: String)
-    suspend fun saveCoupon(id: String?, code: String, payload: JsonObject)
+    suspend fun saveCoupon(id: String?, code: String, payload: String)
     suspend fun deleteCoupon(id: String)
-    suspend fun saveBundle(id: String?, payload: JsonObject)
+    suspend fun saveBundle(id: String?, payload: String)
     suspend fun deleteBundle(id: String)
 }
