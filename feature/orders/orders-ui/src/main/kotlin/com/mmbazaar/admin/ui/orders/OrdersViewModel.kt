@@ -4,7 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mmbazaar.admin.core.model.GlobalSettings
-import com.mmbazaar.admin.core.model.Order
+import com.mmbazaar.admin.domain.orders.model.Order
 import com.mmbazaar.admin.core.model.Product
 import com.mmbazaar.admin.core.model.Supplier
 import com.mmbazaar.admin.domain.orders.OrdersRepository
