@@ -32,6 +32,8 @@ include(
     ":feature:dashboard:section-recent-expenses",
     ":feature:orders:orders-ui",
     ":feature:catalog:catalog-ui",
+    ":feature:catalog-studio:catalog-studio-domain",
+    ":feature:catalog-studio:catalog-studio-data",
     ":feature:catalog-studio:catalog-studio-ui",
     ":feature:auth:auth-domain",
     ":feature:auth:auth-data",
