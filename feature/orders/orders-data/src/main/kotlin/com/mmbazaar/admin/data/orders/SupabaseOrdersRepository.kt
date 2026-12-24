@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.data.orders
 
-import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.core.model.Order as CoreOrder
+import com.mmbazaar.admin.domain.orders.model.Order
 import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.model.Supplier
 import com.mmbazaar.admin.data.model.GlobalSettings
@@ -31,13 +32,13 @@ class SupabaseOrdersRepository(
 
     override fun readCachedOrders(): List<Order> =
         client.readCache("orders")
-            ?.let { runCatching { json.decodeFromString<List<Order>>(it) }.getOrNull() }
+            ?.let { runCatching { json.decodeFromString<List<CoreOrder>>(it).map { row -> row.toOrdersDomain() } }.getOrNull() }
             ?: emptyList()
 
     override suspend fun fetchOrders(): List<Order> {
-        val orders = fetchAllRows<Order>("rpc/admin_get_orders?select=*")
-        client.saveCache("orders", json.encodeToString(orders))
-        return orders
+        val rows = fetchAllRows<CoreOrder>("rpc/admin_get_orders?select=*")
+        client.saveCache("orders", json.encodeToString(rows))
+        return rows.map { it.toOrdersDomain() }
     }
 
     override suspend fun fetchOrderProducts(): List<Product> {
