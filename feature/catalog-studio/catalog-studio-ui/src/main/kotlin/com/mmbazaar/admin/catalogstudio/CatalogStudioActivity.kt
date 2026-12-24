@@ -142,13 +142,13 @@ class CatalogStudioActivity:AppCompatActivity(){
    row.addView(action("Preview"){previewCatalog(c)},weight());row.addView(action("Edit"){editCatalog(c)},weight());row.addView(action("History"){showExportHistory(c)},weight())
    val exportRow=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
    exportRow.addView(action("PDF"){exportPdf(c)},weight());exportRow.addView(action("CSV"){exportCsv(c)},weight());exportRow.addView(action("XLSX"){exportXlsx(c)},weight());exportRow.addView(action("PNG"){exportImages(c,"png")},weight());exportRow.addView(action("JPG"){exportImages(c,"jpg")},weight())
-   if(c.mode=="marketing")row.addView(action(if(c.status=="published")"Unpublish" else "Publish"){runTask(if(c.status=="published")"Unpublish হচ্ছে…" else "Publish হচ্ছে…","Publish failed"){repo.publish(c,c.status!="published");data=repo.catalogs();render()}},weight())
+   if(c.mode=="marketing")row.addView(action(if(c.status=="published")"Unpublish" else "Publish"){runTask(if(c.status=="published")"Unpublish হচ্ছে…" else "Publish হচ্ছে…","Publish failed"){viewModel.publish(c,c.status!="published");data=viewModel.catalogs();render()}},weight())
    box.addView(row)
    box.addView(exportRow)
    val row2=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
    if(c.mode=="business")row2.addView(action("Items"){editBusinessItems(c)},weight())
-   row2.addView(action("Duplicate"){runTask("ক্যাটালগ কপি হচ্ছে…","Copy failed"){repo.duplicate(c);data=repo.catalogs();render()}},weight())
-   row2.addView(action("Delete"){AlertDialog.Builder(this@CatalogStudioActivity).setTitle("ক্যাটালগ মুছবেন?").setMessage(c.title).setNegativeButton("বাতিল",null).setPositiveButton("মুছুন"){_,_->runTask("ক্যাটালগ মুছে ফেলা হচ্ছে…","Delete failed"){repo.delete(c.id);data=repo.catalogs();render()}}.show()},weight())
+   row2.addView(action("Duplicate"){runTask("ক্যাটালগ কপি হচ্ছে…","Copy failed"){viewModel.duplicate(c);data=viewModel.catalogs();render()}},weight())
+   row2.addView(action("Delete"){AlertDialog.Builder(this@CatalogStudioActivity).setTitle("ক্যাটালগ মুছবেন?").setMessage(c.title).setNegativeButton("বাতিল",null).setPositiveButton("মুছুন"){_,_->runTask("ক্যাটালগ মুছে ফেলা হচ্ছে…","Delete failed"){viewModel.delete(c.id);data=viewModel.catalogs();render()}}.show()},weight())
    if(c.mode=="marketing"&&c.status=="published"&&c.slug.isNotBlank())row2.addView(action("Share Link"){shareCatalogLink(c)},weight())
    box.addView(row2);card.addView(box);list.addView(card,margin(0,0,0,12))
   }
@@ -169,7 +169,7 @@ class CatalogStudioActivity:AppCompatActivity(){
    val template=listOf("premium_gold","modern_minimal","fashion_collection","wholesale","simple_list")[spinner.selectedItemPosition]
    val description=desc.text.toString()
    runTask("প্রথম ১০০টি পণ্য লোড হচ্ছে…","পণ্য লোড হয়নি"){
-    val products=repo.products(offset=0,limit=100)
+    val products=viewModel.products(offset=0,limit=100)
     if(products.isEmpty())toast("কোনো সক্রিয় পণ্য নেই",true)else choose(title,description,mode,template,products)
    }
    true
@@ -198,7 +198,7 @@ class CatalogStudioActivity:AppCompatActivity(){
      text="পরের ১০০টি পণ্য"
      setOnClickListener{
       runTask("পরের ১০০টি পণ্য লোড হচ্ছে…","পণ্য লোড হয়নি"){
-       val next=repo.products(offset=offset+100,limit=100)
+       val next=viewModel.products(offset=offset+100,limit=100)
        if(next.isEmpty())toast("আর কোনো পণ্য নেই",true)else{page?.dismiss();showPage(offset+100,next)}
       }
      }
@@ -208,9 +208,9 @@ class CatalogStudioActivity:AppCompatActivity(){
     if(selected.isEmpty()){toast("অন্তত একটি পণ্য নির্বাচন করুন",true);return@pageDialog false}
     val chosen=selected.values.toList()
     runTask("ক্যাটালগ তৈরি হচ্ছে…","ক্যাটালগ তৈরি হয়নি"){
-     repo.create(title,desc,mode,template,chosen)
+     viewModel.create(title,desc,mode,template,chosen)
      toast("ক্যাটালগ তৈরি হয়েছে")
-     data=repo.catalogs();render()
+     data=viewModel.catalogs();render()
     }
     true
    })
@@ -218,7 +218,7 @@ class CatalogStudioActivity:AppCompatActivity(){
   showPage(0,firstPage)
  }
  private fun exportPdf(c:StudioCatalog){runTask("PDF-এর পণ্য লোড হচ্ছে…","PDF তৈরি হয়নি"){
-  val items=repo.items(c.id);require(items.isNotEmpty()){"ক্যাটালগে কোনো পণ্য নেই"}
+  val items=viewModel.items(c.id);require(items.isNotEmpty()){"ক্যাটালগে কোনো পণ্য নেই"}
   updateLoading("পণ্যের ছবি প্রস্তুত হচ্ছে…")
   prefetchProductImages(items);val doc=PdfDocument()
   try{
@@ -247,16 +247,16 @@ class CatalogStudioActivity:AppCompatActivity(){
    val file=File(cacheDir,"catalog_${c.id.take(8)}.pdf")
    withContext(Dispatchers.IO){FileOutputStream(file).use{doc.writeTo(it)}}
    require(file.exists()&&file.length()>0){"PDF ফাইল তৈরি হয়নি"}
-   repo.logExport(c.id,"pdf",file.name);share(file,"application/pdf",c.title)
+   viewModel.logExport(c.id,"pdf",file.name);share(file,"application/pdf",c.title)
   }finally{doc.close();withContext(Dispatchers.IO){pruneImageCache()}}
  }};
  private fun exportCsv(c:StudioCatalog){runTask("CSV তৈরি হচ্ছে…","CSV তৈরি হয়নি"){
-  val items=repo.items(c.id);val business=if(c.mode=="business")repo.businessValues(c.id)else emptyMap()
+  val items=viewModel.items(c.id);val business=if(c.mode=="business")viewModel.businessValues(c.id)else emptyMap()
   val file=File(cacheDir,"catalog_${c.id.take(8)}.csv")
   withContext(Dispatchers.IO){FileOutputStream(file).bufferedWriter(Charsets.UTF_8).use{out->
    out.write("\uFEFF");out.appendLine((if(c.mode=="business")listOf("Product","Selling Price","Purchase Price","Stock","Product ID")else listOf("Product","Price","Old Price","Description","Product ID")).joinToString(","){quote(it)})
    items.forEach{item->val r=item.snapshot;val b=business[item.productId]?:("0" to "0");val fields=if(c.mode=="business")listOf(r.title,r.price,b.first,b.second,item.productId)else listOf(r.title,r.price,r.oldPrice,r.description,item.productId);out.appendLine(fields.joinToString(","){quote(it)})}
-  }};require(file.exists()&&file.length()>0){"CSV ফাইল তৈরি হয়নি"};repo.logExport(c.id,"csv",file.name);share(file,"text/csv",c.title)
+  }};require(file.exists()&&file.length()>0){"CSV ফাইল তৈরি হয়নি"};viewModel.logExport(c.id,"csv",file.name);share(file,"text/csv",c.title)
   }
  }
  private fun share(file:File,mime:String,title:String){val uri:Uri=FileProvider.getUriForFile(this,"$packageName.fileprovider",file);startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply{type=mime;putExtra(Intent.EXTRA_STREAM,uri);putExtra(Intent.EXTRA_SUBJECT,title);addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)},"ক্যাটালগ শেয়ার করুন"))}
@@ -290,18 +290,18 @@ class CatalogStudioActivity:AppCompatActivity(){
   pageDialog("ক্যাটালগ সম্পাদনা",form,"সংরক্ষণ",onPrimary={
    if(title.text.toString().isBlank()){title.error="নাম লিখুন";return@pageDialog false}
    runTask("ক্যাটালগ সংরক্ষণ হচ্ছে…","আপডেট হয়নি"){
-    repo.updateCatalog(c,title.text.toString(),desc.text.toString(),templates[spinner.selectedItemPosition],
+    viewModel.updateCatalog(c,title.text.toString(),desc.text.toString(),templates[spinner.selectedItemPosition],
      c.mode=="marketing"&&showPrice.isChecked,c.mode=="marketing"&&showStock.isChecked,c.mode=="marketing"&&showSku.isChecked,
      showDesc.isChecked,showWa.isChecked,wa.text.toString(),contact.text.toString(),phone.text.toString(),website.text.toString())
     toast("ক্যাটালগ আপডেট হয়েছে")
-    data=repo.catalogs();render()
+    data=viewModel.catalogs();render()
    }
    true
   })
  }
  private fun previewCatalog(c:StudioCatalog){
   runTask("প্রিভিউ লোড হচ্ছে…","প্রিভিউ লোড হয়নি"){
-   val items=repo.items(c.id)
+   val items=viewModel.items(c.id)
    val body=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(16),dp(16),dp(24))}
    body.addView(TextView(this).apply{text=c.title;textSize=24f;typeface=Typeface.DEFAULT_BOLD;setTextColor(templateAccent(c.template))})
    if(c.description.isNotBlank())body.addView(TextView(this).apply{text=c.description;textSize=14f;setTextColor(0xFF64748B.toInt());setPadding(0,dp(6),0,dp(14))})
@@ -318,7 +318,7 @@ class CatalogStudioActivity:AppCompatActivity(){
  }
  private fun showExportHistory(c:StudioCatalog){
   runTask("Export History লোড হচ্ছে…","History লোড হয়নি"){
-   val rows=repo.exports(c.id)
+   val rows=viewModel.exports(c.id)
    val body=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(16),dp(16),dp(24))}
    if(rows.isEmpty())body.addView(TextView(this).apply{text="এখনো কোনো export history নেই।";setTextColor(0xFF64748B.toInt())})
    rows.forEach{row->
@@ -391,7 +391,7 @@ class CatalogStudioActivity:AppCompatActivity(){
  }
  private fun exportImages(c:StudioCatalog,format:String){
   runTask(if(format=="png")"PNG প্রস্তুত হচ্ছে…" else "JPG প্রস্তুত হচ্ছে…","Image export হয়নি"){
-   val items=repo.items(c.id);require(items.isNotEmpty()){"ক্যাটালগে কোনো পণ্য নেই"}
+   val items=viewModel.items(c.id);require(items.isNotEmpty()){"ক্যাটালগে কোনো পণ্য নেই"}
    updateLoading("পণ্যের ছবি ডাউনলোড হচ্ছে…")
    prefetchProductImages(items)
    val chunks=items.chunked(4);val files=ArrayList<File>(chunks.size)
@@ -430,7 +430,7 @@ class CatalogStudioActivity:AppCompatActivity(){
      }finally{photos.values.forEach{if(!it.isRecycled)it.recycle()}}
     }
     withContext(Dispatchers.IO){pruneImageCache()}
-    repo.logExport(c.id,format,files.joinToString(";"){it.name})
+    viewModel.logExport(c.id,format,files.joinToString(";"){it.name})
     val uris=ArrayList(files.map{FileProvider.getUriForFile(this@CatalogStudioActivity,"$packageName.fileprovider",it)})
     val mime=if(format=="png")"image/png" else "image/jpeg"
     val intent=if(uris.size==1)Intent(Intent.ACTION_SEND).apply{type=mime;putExtra(Intent.EXTRA_STREAM,uris.first())}
@@ -441,7 +441,7 @@ class CatalogStudioActivity:AppCompatActivity(){
  }
  private fun exportXlsx(c:StudioCatalog){
   runTask("XLSX তৈরি হচ্ছে…","XLSX তৈরি হয়নি"){
-   val items=repo.items(c.id);val business=if(c.mode=="business")repo.businessValues(c.id)else emptyMap();val rows=mutableListOf<List<String>>()
+   val items=viewModel.items(c.id);val business=if(c.mode=="business")viewModel.businessValues(c.id)else emptyMap();val rows=mutableListOf<List<String>>()
    rows.add(if(c.mode=="business")listOf("Product","Selling Price","Purchase Price","Stock","SKU","Product ID") else listOf("Product","Price","Old Price","Description","Product ID"))
    items.forEach{item->
     val r=item.snapshot;val b=business[item.productId]?:("0" to "0")
@@ -467,7 +467,7 @@ class CatalogStudioActivity:AppCompatActivity(){
     entry("xl/worksheets/sheet1.xml",sheet)
    }}
    require(file.exists()&&file.length()>0){"XLSX ফাইল তৈরি হয়নি"}
-   repo.logExport(c.id,"xlsx",file.name)
+   viewModel.logExport(c.id,"xlsx",file.name)
    share(file,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",c.title)
   }
  }
@@ -476,7 +476,7 @@ class CatalogStudioActivity:AppCompatActivity(){
 
  private fun editBusinessItems(c:StudioCatalog){
   runTask("Business Items লোড হচ্ছে…","Items লোড হয়নি"){
-   val items=repo.businessItems(c.id)
+   val items=viewModel.businessItems(c.id)
    val body=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(16),dp(16),dp(24))}
    if(items.isEmpty())body.addView(TextView(this).apply{text="এই Business Catalog-এ কোনো item নেই";setTextColor(0xFF64748B.toInt())})
    items.forEach{item->
@@ -503,7 +503,7 @@ class CatalogStudioActivity:AppCompatActivity(){
   form.addView(TextView(this).apply{text="Internal Note";setTextColor(navy)});form.addView(note,margin(0,4,0,12))
   pageDialog("Business Item Edit",form,"সংরক্ষণ",onPrimary={
    runTask("Business Item সংরক্ষণ হচ্ছে…","আপডেট হয়নি"){
-    repo.updateBusinessItem(c.id,item,sku.text.toString(),purchase.text.toString(),selling.text.toString(),stock.text.toString(),supplier.text.toString(),note.text.toString())
+    viewModel.updateBusinessItem(c.id,item,sku.text.toString(),purchase.text.toString(),selling.text.toString(),stock.text.toString(),supplier.text.toString(),note.text.toString())
     toast("Business item আপডেট হয়েছে")
    }
    true
