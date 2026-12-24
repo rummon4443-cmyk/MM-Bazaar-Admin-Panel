@@ -14,7 +14,6 @@ android {
 }
 dependencies {
     implementation(project(":core:ui"))
-    implementation(project(":core:model"))
     implementation(project(":feature:supplier-products:supplier-products-domain"))
     implementation("androidx.fragment:fragment-ktx:1.8.5")
     implementation("androidx.appcompat:appcompat:1.7.0")
