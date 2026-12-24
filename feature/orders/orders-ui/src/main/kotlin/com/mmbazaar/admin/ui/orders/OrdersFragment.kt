@@ -32,8 +32,8 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.mmbazaar.admin.feature.orders.R as OrdersR
 import com.mmbazaar.admin.presentation.R as CoreR
-import com.mmbazaar.admin.core.model.Order
-import com.mmbazaar.admin.core.model.OrderItem
+import com.mmbazaar.admin.domain.orders.model.Order
+import com.mmbazaar.admin.domain.orders.model.OrderItem
 import com.mmbazaar.admin.feature.orders.databinding.FragmentOrdersBinding
 import com.mmbazaar.admin.feature.orders.databinding.ItemOrderBinding
 import com.mmbazaar.admin.ui.media.ImageViewer
