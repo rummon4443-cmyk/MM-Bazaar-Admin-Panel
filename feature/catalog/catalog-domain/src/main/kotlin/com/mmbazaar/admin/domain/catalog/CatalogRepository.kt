@@ -1,10 +1,10 @@
 package com.mmbazaar.admin.domain.catalog
 
 import com.mmbazaar.admin.core.contracts.ProductCatalogDirectory
-import com.mmbazaar.admin.data.model.Category
-import com.mmbazaar.admin.data.model.Product
-import com.mmbazaar.admin.data.model.ProductCategoryReview
-import com.mmbazaar.admin.data.model.Supplier
+import com.mmbazaar.admin.core.model.Category
+import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.core.model.ProductCategoryReview
+import com.mmbazaar.admin.core.model.Supplier
 import kotlinx.serialization.json.JsonObject
 
 /** Catalog feature contract; image payloads cross the boundary as JPEG bytes. */
