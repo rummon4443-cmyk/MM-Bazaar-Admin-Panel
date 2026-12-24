@@ -110,16 +110,6 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
         binding.btnProductNotifications.visibility = View.GONE
 
         val adapter = ProductAdapter(
-            onStockChange = { product, delta ->
-                catalogViewModel.runTask("স্টক আপডেট হয়েছে", "products") {
-                    catalogViewModel.adjustSimpleStock(
-                        product.id,
-                        product.stock,
-                        delta
-                    )
-                }
-            },
-
             onEdit = { product ->
                 ProductFormBottomSheet
                     .newInstance(product.id, onlyOwn)
