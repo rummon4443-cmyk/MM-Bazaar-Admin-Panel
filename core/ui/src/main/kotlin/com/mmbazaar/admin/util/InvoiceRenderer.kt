@@ -17,13 +17,13 @@ import java.util.Locale
 /** Renders a customer-facing MM BAZAAR invoice in the supplied navy-and-gold reference style. */
 object InvoiceRenderer {
     private const val WIDTH = 1050
-    private const val NAVY = 0xFF061A35.toInt()
-    private const val NAVY_2 = 0xFF0A2548.toInt()
-    private const val GOLD = 0xFFD7A83E.toInt()
-    private const val GOLD_LIGHT = 0xFFF4D47C.toInt()
-    private const val PAPER = 0xFFFFFEFA.toInt()
-    private const val INK = 0xFF101C2E.toInt()
-    private const val MUTED = 0xFF5E6877.toInt()
+    private const val NAVY = 0xFFF2F2F2.toInt()
+    private const val NAVY_2 = 0xFFE8E8E8.toInt()
+    private const val GOLD = 0xFFBDBDBD.toInt()
+    private const val GOLD_LIGHT = 0xFF303030.toInt()
+    private const val PAPER = 0xFFFFFFFF.toInt()
+    private const val INK = 0xFF202020.toInt()
+    private const val MUTED = 0xFF777777.toInt()
     private const val WHITE = Color.WHITE
 
     private fun textPaint(size: Float, color: Int = INK, bold: Boolean = false): Paint =
@@ -130,18 +130,12 @@ object InvoiceRenderer {
         val c = Canvas(bitmap)
         c.drawColor(PAPER)
 
-        // Fine gold frame and pale branded watermark behind the invoice content.
-        rounded(c, 14f, 14f, 1036f, height - 14f, 28f, PAPER, GOLD, 5f)
-        runCatching {
-            BitmapFactory.decodeResource(context.resources, R.drawable.bg_mm_watermark)?.let { wm ->
-                drawImageFit(c, wm, Rect(115, 365, 935, minOf(height - 210, 1260)), crop = false, alpha = 34)
-                wm.recycle()
-            }
-        }
+        // Clean white invoice canvas with a thin neutral border. No watermark/background image.
+        rounded(c, 14f, 14f, 1036f, height - 14f, 18f, PAPER, GOLD, 2f)
 
-        // Reference-style dark navy header with gold edging and corner accents.
-        rounded(c, 22f, 22f, 1028f, 244f, 22f, NAVY, GOLD, 5f)
-        val goldBand = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = GOLD }
+        // Plain light header with neutral borders.
+        rounded(c, 22f, 22f, 1028f, 244f, 16f, 0xFFF7F7F7.toInt(), GOLD, 2f)
+        val goldBand = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFE5E5E5.toInt() }
         val topPath = Path().apply {
             moveTo(25f, 215f); lineTo(230f, 244f); lineTo(820f, 244f)
             lineTo(1025f, 215f); lineTo(1025f, 230f); lineTo(820f, 253f)
@@ -158,13 +152,13 @@ object InvoiceRenderer {
             ?.let { "গ্রাহকসেবা • $it" }
             ?: "গ্রাহকসেবা • MM BAZAAR"
         fit(c, hotlineText, 565f, 207f, 470f, hotlinePaint)
-        rounded(c, 805f, 112f, 995f, 174f, 30f, NAVY_2, GOLD, 4f)
+        rounded(c, 805f, 112f, 995f, 174f, 20f, 0xFFF7F7F7.toInt(), GOLD, 2f)
         val inv = textPaint(32f, GOLD_LIGHT, true).apply { textAlign = Paint.Align.CENTER }
         c.drawText("INVOICE", 900f, 153f, inv)
 
         // Customer block: stacked rows, matching the reference image.
         rounded(c, margin, 270f, 1020f, 500f, 20f, 0xFFFCFCFA.toInt(), GOLD, 3f)
-        rounded(c, 30f, 288f, 40f, 482f, 5f, NAVY)
+        rounded(c, 30f, 288f, 40f, 482f, 5f, 0xFFBDBDBD.toInt())
         val info = textPaint(29f, INK, true)
         val infoRows = listOf(
             "▤  ইনভয়েস: #${order.id.take(8).uppercase(Locale.ROOT)}",
@@ -172,7 +166,7 @@ object InvoiceRenderer {
             "☎  ফোন: ${order.phone}",
             "◆  ঠিকানা: ${order.address}"
         )
-        infoRows.forEachIndexed { i, line -> fit(c, line, 80f, 326f + i * 52f, 900f, info) }
+        infoRows.forEachIndexed { i, line -> fit(c, line, 80f, 326f + i * 52f, 900f, if (i == 3) textPaint(24f, INK, true) else info) }
 
         // Product table with the same four-column structure.
         rounded(c, margin, tableTop.toFloat(), 1020f, tableBottom.toFloat(), 18f, WHITE, GOLD, 3f)
@@ -208,7 +202,7 @@ object InvoiceRenderer {
                     if (item.selectedSize.isNotBlank()) append(" • ${item.selectedSize}")
                     if (item.selectedColor.isNotBlank()) append(" • ${item.selectedColor}")
                 }
-                fit(c, name, 258f, (top + 99).toFloat(), 405f, textPaint(27f, INK, true))
+                fit(c, name, 258f, (top + 99).toFloat(), 405f, textPaint(23f, INK, true))
                 val qty = textPaint(29f, INK, true).apply { textAlign = Paint.Align.CENTER }
                 c.drawText(item.qty.toString(), 759f, (top + 99).toFloat(), qty)
                 val amount = textPaint(27f, INK, true).apply { textAlign = Paint.Align.CENTER }
@@ -271,11 +265,13 @@ object InvoiceRenderer {
             strokeWidth = 2.5f
             pathEffect = DashPathEffect(floatArrayOf(9f, 8f), 0f)
         }
-        c.drawLine(78f, (footerTop + 91).toFloat(), 465f, (footerTop + 91).toFloat(), line)
-        c.drawLine(585f, (footerTop + 91).toFloat(), 972f, (footerTop + 91).toFloat(), line)
-        val footerText = textPaint(25f, WHITE, true)
-        c.drawText("🚚  ডেলিভারি ম্যানের স্বাক্ষর", 82f, (footerTop + 139).toFloat(), footerText)
-        c.drawText("♙  গ্রাহকের স্বাক্ষর", 675f, (footerTop + 139).toFloat(), footerText)
+        val customerLine = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = 0xFF777777.toInt()
+            strokeWidth = 2f
+        }
+        c.drawLine(585f, (footerTop + 91).toFloat(), 972f, (footerTop + 91).toFloat(), customerLine)
+        val footerText = textPaint(25f, INK, true)
+        c.drawText("গ্রাহকের স্বাক্ষর", 675f, (footerTop + 139).toFloat(), footerText)
 
         return bitmap
     }
