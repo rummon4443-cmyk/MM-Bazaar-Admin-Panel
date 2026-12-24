@@ -9,7 +9,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.mmbazaar.admin.domain.catalog.ProductFilter
 import com.mmbazaar.admin.ui.AdminNavigator
@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 
 /** Dedicated product alerts screen; actions open the relevant filtered product list. */
 class ProductNotificationsFragment : Fragment() {
-    private val vm: CatalogViewModel by activityViewModels()
+    private val vm: ProductNotificationsViewModel by viewModels()
     private var content: LinearLayout? = null
 
     override fun onCreateView(inflater: android.view.LayoutInflater, container: ViewGroup?, state: Bundle?): View {
@@ -33,7 +33,7 @@ class ProductNotificationsFragment : Fragment() {
     override fun onViewCreated(view: View, state: Bundle?) {
         super.onViewCreated(view, state)
         viewLifecycleOwner.lifecycleScope.launch {
-            vm.refreshCatalogTable("products").join()
+            vm.refresh().join()
             render()
         }
     }
@@ -42,29 +42,25 @@ class ProductNotificationsFragment : Fragment() {
         val products = vm.products.value
         val low = products.count { it.stock in 1..10 }
         val out = products.count { it.stock <= 0 }
-        viewLifecycleOwner.lifecycleScope.launch {
-            val reviews = runCatching { vm.fetchCategoryReviews().size }.getOrDefault(0)
-            content?.removeAllViews()
-            fun alert(title: String, detail: String, count: Int, tint: Int, filter: ProductFilter? = null, review: Boolean = false) {
-                val card = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(15), dp(14), dp(15), dp(14)); setBackgroundColor(Color.WHITE) }
-                card.addView(TextView(requireContext()).apply { text = title; textSize = 15f; setTypeface(typeface, Typeface.BOLD); setTextColor(tint) })
-                card.addView(TextView(requireContext()).apply { text = "$count টি  •  $detail"; textSize = 12f; setTextColor(Color.rgb(102,116,135)); setPadding(0, dp(4), 0, dp(8)) })
-                card.addView(Button(requireContext()).apply {
-                    text = if (review) "রিভিউ খুলুন" else "পণ্য দেখুন"
-                    setOnClickListener {
-                        if (review) (activity as? AdminNavigator)?.openProductTool("category-review", "product-review")
-                        else {
-                            (activity as? AdminNavigator)?.openProductList("product-alert-list", filter?.name)
-                        }
-                    }
-                })
-                content?.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
-            }
-            alert("কম স্টক", "স্টক ১ থেকে ১০ ইউনিট", low, Color.rgb(174,111,20), ProductFilter.LOW_STOCK)
-            alert("স্টক শেষ", "স্টক শূন্য বা তার কম", out, Color.rgb(180,35,58), ProductFilter.OUT_OF_STOCK)
-            alert("ক্যাটাগরি রিভিউ", "AI প্রস্তাব যাচাইয়ের অপেক্ষায়", reviews, Color.rgb(102,78,190), review = true)
-            if (low + out + reviews == 0) content?.addView(TextView(requireContext()).apply { text = "এখন কোনো প্রোডাক্ট নোটিফিকেশন নেই"; textSize = 14f; setTextColor(Color.GRAY) })
+        val reviews = vm.reviewCount.value
+        content?.removeAllViews()
+        fun alert(title: String, detail: String, count: Int, tint: Int, filter: ProductFilter? = null, review: Boolean = false) {
+            val card = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(15), dp(14), dp(15), dp(14)); setBackgroundColor(Color.WHITE) }
+            card.addView(TextView(requireContext()).apply { text = title; textSize = 15f; setTypeface(typeface, Typeface.BOLD); setTextColor(tint) })
+            card.addView(TextView(requireContext()).apply { text = "$count টি  •  $detail"; textSize = 12f; setTextColor(Color.rgb(102,116,135)); setPadding(0, dp(4), 0, dp(8)) })
+            card.addView(Button(requireContext()).apply {
+                text = if (review) "রিভিউ খুলুন" else "পণ্য দেখুন"
+                setOnClickListener {
+                    if (review) (activity as? AdminNavigator)?.openProductTool("category-review", "product-review")
+                    else (activity as? AdminNavigator)?.openProductList("product-alert-list", filter?.name)
+                }
+            })
+            content?.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
         }
+        alert("কম স্টক", "স্টক ১ থেকে ১০ ইউনিট", low, Color.rgb(174,111,20), ProductFilter.LOW_STOCK)
+        alert("স্টক শেষ", "স্টক শূন্য বা তার কম", out, Color.rgb(180,35,58), ProductFilter.OUT_OF_STOCK)
+        alert("ক্যাটাগরি রিভিউ", "AI প্রস্তাব যাচাইয়ের অপেক্ষায়", reviews, Color.rgb(102,78,190), review = true)
+        if (low + out + reviews == 0) content?.addView(TextView(requireContext()).apply { text = "এখন কোনো প্রোডাক্ট নোটিফিকেশন নেই"; textSize = 14f; setTextColor(Color.GRAY) })
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
