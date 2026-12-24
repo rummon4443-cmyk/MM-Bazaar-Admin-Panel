@@ -1,5 +1,7 @@
 package com.mmbazaar.admin.catalogstudio.data
 
+import com.mmbazaar.admin.catalogstudio.domain.*
+
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import kotlinx.serialization.json.*
 import java.util.UUID
@@ -14,7 +16,7 @@ data class StudioItem(val productId:String,val snapshot:JsonObject)
 data class StudioExport(val id:String,val format:String,val status:String,val fileUri:String,val createdAt:String)
 data class StudioBusinessItem(val productId:String,val sku:String,val purchasePrice:String,val sellingPrice:String,val stock:String,val supplierId:String,val note:String)
 
-class CatalogStudioRepository(private val client:SupabaseClient) {
+class SupabaseCatalogStudioRepository(private val client:SupabaseClient) : CatalogStudioRepository {
  private val json=client.json
  suspend fun products(offset:Int=0,limit:Int=100):List<StudioProduct>{
   require(offset>=0 && limit in 1..200) { "অবৈধ product page request" }
