@@ -18,6 +18,8 @@ interface AdminNavigator {
     fun openProducts(backStackName: String)
     fun openProductList(backStackName: String, filter: String? = null)
     fun openProductCreate(backStackName: String)
+    fun openProductEdit(productId: String, backStackName: String)
+    fun openProductDetails(productId: String, backStackName: String)
     fun openProductTool(tool: String, backStackName: String)
     fun openProductsSearch(query: String, backStackName: String)
     fun openOwnProducts(backStackName: String)
