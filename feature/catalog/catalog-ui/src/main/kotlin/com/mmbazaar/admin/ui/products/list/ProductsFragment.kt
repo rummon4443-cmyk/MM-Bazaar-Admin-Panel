@@ -60,10 +60,9 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
     private var productBatchSize: Int = 30
 
     companion object {
-        fun newInstance(onlyOwn: Boolean, openCreate: Boolean = false, initialFilter: String? = null) = ProductsFragment().apply {
+        fun newInstance(onlyOwn: Boolean, initialFilter: String? = null) = ProductsFragment().apply {
             arguments = Bundle().apply {
                 putBoolean("OWN", onlyOwn)
-                putBoolean("OPEN_CREATE", openCreate)
                 putString("INITIAL_FILTER", initialFilter)
             }
         }
@@ -80,7 +79,6 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
         displayedProductLimit = productBatchSize
 
         val onlyOwn = arguments?.getBoolean("OWN") ?: false
-        val openCreate = arguments?.getBoolean("OPEN_CREATE") ?: false
         val initialFilter = arguments?.getString("INITIAL_FILTER")?.let { runCatching { ProductFilter.valueOf(it) }.getOrNull() } ?: ProductFilter.ALL
 
         if (onlyOwn) {
@@ -311,13 +309,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                 }
             }
         }
-        if (openCreate) {
-            binding.root.post {
-                if (_binding != null && isAdded) {
-                    ProductFormBottomSheet.newInstance(null, onlyOwn).show(parentFragmentManager, "prodForm")
-                }
-            }
-        }
+
     }
 
 
