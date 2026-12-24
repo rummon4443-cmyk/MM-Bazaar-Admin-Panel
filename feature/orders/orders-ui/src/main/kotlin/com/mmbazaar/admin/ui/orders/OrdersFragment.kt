@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.ui.orders
 
 import com.mmbazaar.admin.ui.AdminToast
+import com.mmbazaar.admin.ui.AdminNavigator
 import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Bundle
@@ -99,7 +100,7 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
             isFraudPhone = { phone -> ordersViewModel.orders.value.count { it.phone == phone && it.status == "cancelled" } >= 2 },
             onDetails = { order ->
                 val actions = mutableListOf<Pair<String, () -> Unit>>()
-                actions += "অর্ডার বিস্তারিত" to { showOrderDetailDialog(order) }
+                actions += "অর্ডার বিস্তারিত" to { (activity as? AdminNavigator)?.openOrderDetails(order.id, "order-details") ?: showOrderDetailDialog(order) }
                 actions += "বিল / ইনভয়েস" to { AdminUtils.shareInvoiceImage(requireContext(), order, ordersViewModel.settings.value.phone) }
                 if (order.status.equals("pending", true)) {
                     actions += "অর্ডার কনফার্ম" to { confirmStatusChange(order.id, "confirmed") }
