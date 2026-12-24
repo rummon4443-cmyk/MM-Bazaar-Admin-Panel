@@ -1,5 +1,6 @@
 package com.mmbazaar.admin.domain.catalog
 
+import com.mmbazaar.admin.core.contracts.ProductCatalogDirectory
 import com.mmbazaar.admin.data.model.Category
 import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.model.ProductCategoryReview
@@ -7,10 +8,10 @@ import com.mmbazaar.admin.data.model.Supplier
 import kotlinx.serialization.json.JsonObject
 
 /** Catalog feature contract; image payloads cross the boundary as JPEG bytes. */
-interface CatalogRepository {
-    fun readCachedProducts(): List<Product>
+interface CatalogRepository : ProductCatalogDirectory {
+    override fun readCachedProducts(): List<Product>
     fun readCachedCategories(): List<Category>
-    suspend fun fetchProducts(): List<Product>
+    override suspend fun fetchProducts(): List<Product>
     suspend fun fetchCategories(): List<Category>
     suspend fun fetchSuppliers(): List<Supplier>
     suspend fun searchProductIds(query: String): List<String>
