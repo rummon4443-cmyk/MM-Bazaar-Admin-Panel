@@ -22,6 +22,22 @@ class SupplierProductsViewModel(app: Application) : AndroidViewModel(app) {
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
 
+    fun deleteProduct(id: String) = viewModelScope.launch {
+        try {
+            repository.deleteProduct(id)
+            _products.value = repository.fetchProducts()
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (error: Exception) { _error.value = error.message ?: "সাপ্লায়ার পণ্য মুছতে পারেনি" }
+    }
+
+    fun setStock(id: String, stock: Int) = viewModelScope.launch {
+        try {
+            repository.setStock(id, stock)
+            _products.value = repository.fetchProducts()
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (error: Exception) { _error.value = error.message ?: "সাপ্লায়ার স্টক আপডেট হয়নি" }
+    }
+
     fun refresh() = viewModelScope.launch {
         _loading.value = true
         _error.value = null
