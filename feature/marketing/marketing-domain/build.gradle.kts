@@ -5,6 +5,5 @@ plugins {
 kotlin { jvmToolchain(17) }
 dependencies {
     api(project(":core:model"))
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     testImplementation("junit:junit:4.13.2")
 }
