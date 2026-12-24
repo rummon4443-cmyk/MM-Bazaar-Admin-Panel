@@ -5,7 +5,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
+import com.google.android.material.button.MaterialButton
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -55,7 +55,7 @@ class OrderDetailsFragment : Fragment() {
             setPadding(dp(14), dp(10), dp(14), dp(18))
         }
         val top = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        val back = Button(context).apply { text = "← ফিরে যান"; isAllCaps = false; setOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() } }
+        val back = actionButton("← ফিরে যান") { requireActivity().onBackPressedDispatcher.onBackPressed() }
         val title = TextView(context).apply { text = "অর্ডার বিস্তারিত"; textSize = 19f; setTextColor(Color.rgb(25, 39, 58)); setPadding(dp(10), 0, 0, 0); setTypeface(typeface, android.graphics.Typeface.BOLD) }
         top.addView(back, LinearLayout.LayoutParams(-2, -2))
         top.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
@@ -124,43 +124,58 @@ class OrderDetailsFragment : Fragment() {
         val noteLayout = TextInputLayout(requireContext()).apply { hint = "শুধু অ্যাডমিনের জন্য"; boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) } }
         val noteInput = EditText(requireContext()).apply { setText(order.admin_note); minLines = 3; maxLines = 6; gravity = Gravity.TOP }
         noteLayout.addView(noteInput); noteBox.addView(noteLayout); noteCard.addView(noteBox); content.addView(noteCard)
-        val saveNote = Button(requireContext()).apply {
-            text = "নোট সেভ করুন"; isAllCaps = false
-            setOnClickListener {
-                val note = noteInput.text?.toString()?.trim().orEmpty()
-                ordersViewModel.runTask("অ্যাডমিন নোট সেভ হয়েছে", "orders") { ordersViewModel.saveOrderNote(order.id, note) }
-            }
+        val saveNote = actionButton("নোট সেভ করুন", filled = true) {
+            val note = noteInput.text?.toString()?.trim().orEmpty()
+            ordersViewModel.runTask("অ্যাডমিন নোট সেভ হয়েছে", "orders") { ordersViewModel.saveOrderNote(order.id, note) }
         }
         content.addView(saveNote, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
-        val invoice = Button(requireContext()).apply {
-            text = "বিল / ইনভয়েস শেয়ার"; isAllCaps = false
-            setOnClickListener { AdminUtils.shareInvoiceImage(requireContext(), order, ordersViewModel.settings.value.phone) }
+        val invoice = actionButton("বিল / ইনভয়েস শেয়ার") {
+            AdminUtils.shareInvoiceImage(requireContext(), order, ordersViewModel.settings.value.phone)
         }
         content.addView(invoice, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         if (!order.status.equals("delivered", true) && !order.status.equals("cancelled", true)) {
-            val cancel = Button(requireContext()).apply {
-                text = "কারণসহ অর্ডার বাতিল"; isAllCaps = false
-                setOnClickListener { showCancellationDialog(order) }
+            val cancel = actionButton("কারণসহ অর্ডার বাতিল", textColor = Color.rgb(177, 45, 45)) {
+                showCancellationDialog(order)
             }
             content.addView(cancel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
         }
         if (!order.status.equals("delivered", true) && !order.status.equals("cancelled", true)) {
-            val delivered = Button(requireContext()).apply {
-                text = "ডেলিভার্ড হিসেবে চিহ্নিত করুন"; isAllCaps = false
-                setOnClickListener {
-                    com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                        .setTitle("ডেলিভারি সম্পন্ন হয়েছে?")
-                        .setMessage("অর্ডার #$shortId ডেলিভার্ড হিসেবে আপডেট হবে।")
-                        .setNegativeButton("ফিরে যান", null)
-                        .setPositiveButton("নিশ্চিত করুন") { _, _ ->
-                            ordersViewModel.runTask("অর্ডার ডেলিভার্ড হিসেবে আপডেট হয়েছে", "orders") {
-                                ordersViewModel.updateOrderStatus(order.id, "delivered")
-                            }
-                        }.show()
-                }
+            val delivered = actionButton("ডেলিভার্ড হিসেবে চিহ্নিত করুন", filled = true, fillColor = Color.rgb(31, 130, 91)) {
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("ডেলিভারি সম্পন্ন হয়েছে?")
+                    .setMessage("অর্ডার #$shortId ডেলিভার্ড হিসেবে আপডেট হবে।")
+                    .setNegativeButton("ফিরে যান", null)
+                    .setPositiveButton("নিশ্চিত করুন") { _, _ ->
+                        ordersViewModel.runTask("অর্ডার ডেলিভার্ড হিসেবে আপডেট হয়েছে", "orders") {
+                            ordersViewModel.updateOrderStatus(order.id, "delivered")
+                        }
+                    }.show()
             }
             content.addView(delivered, LinearLayout.LayoutParams(-1, -2))
         }
+    }
+
+    private fun actionButton(
+        label: String,
+        filled: Boolean = false,
+        fillColor: Int? = null,
+        textColor: Int? = null,
+        onClick: () -> Unit
+    ) = MaterialButton(
+        requireContext(),
+        null,
+        if (filled) com.google.android.material.R.attr.materialButtonStyle
+        else com.google.android.material.R.attr.materialButtonOutlinedStyle
+    ).apply {
+        text = label
+        isAllCaps = false
+        minHeight = dp(46)
+        insetTop = 0
+        insetBottom = 0
+        cornerRadius = dp(10)
+        textColor?.let { setTextColor(it) }
+        fillColor?.let { backgroundTintList = android.content.res.ColorStateList.valueOf(it) }
+        setOnClickListener { onClick() }
     }
 
     private fun section(title: String, body: String): View {
