@@ -4,6 +4,7 @@ import com.mmbazaar.admin.domain.supplierproducts.Product
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.domain.supplierproducts.SupplierProductsRepository
 import com.mmbazaar.admin.domain.supplierproducts.SupplierProductPolicy
+import com.mmbazaar.admin.core.model.Product as ProductDto
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.buildJsonObject
@@ -24,12 +25,12 @@ class SupabaseSupplierProductsRepository(private val client: SupabaseClient) : S
         var offset = 0
         while (true) {
             val raw = client.get("rpc/admin_get_supplier_products", "$offset-${offset + pageSize - 1}")
-            val page = json.decodeFromString<List<Product>>(raw)
+            val page = json.decodeFromString<List<ProductDto>>(raw).map(SupplierProductMapper::toDomain)
             all.addAll(page)
             if (page.size < pageSize) break
             offset += pageSize
         }
-        client.saveCache("supplier_products", json.encodeToString(all))
+        client.saveCache("supplier_products", json.encodeToString(all.map(SupplierProductMapper::toDto)))
         return all
     }
 
@@ -37,7 +38,7 @@ class SupabaseSupplierProductsRepository(private val client: SupabaseClient) : S
         val isNew = product.id.isBlank()
         val normalized = SupplierProductPolicy.normalize(product)
         val saved = normalized.copy(id = product.id.ifBlank { UUID.randomUUID().toString() })
-        val body = json.encodeToString(saved)
+        val body = json.encodeToString(SupplierProductMapper.toDto(saved))
         if (isNew) client.post("supplier_products", body, returnRepresentation = false)
         else client.patch("supplier_products?id=eq.${product.id}", body, returnRepresentation = false)
         logActivity(if (isNew) "সাপ্লায়ার পণ্য তৈরি" else "সাপ্লায়ার পণ্য আপডেট")
@@ -47,7 +48,7 @@ class SupabaseSupplierProductsRepository(private val client: SupabaseClient) : S
     override suspend fun deleteProduct(id: String) {
         client.delete("supplier_products?id=eq.$id")
         logActivity("সাপ্লায়ার পণ্য ডিলিট")
-        client.saveCache("supplier_products", json.encodeToString(fetchProducts()))
+        fetchProducts()
     }
 
     override suspend fun setStock(id: String, stock: Int) {
