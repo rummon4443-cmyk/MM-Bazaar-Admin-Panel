@@ -1,6 +1,6 @@
 package com.mmbazaar.admin.domain.ownproducts
 
-import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.domain.ownproducts.Product
 
 /** Own-catalog contract. Every operation is scoped to own_products only. */
 interface OwnProductRepository {
