@@ -57,7 +57,9 @@ class SupplierProductsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.products.collect { countLabel?.let(::render) }
+                launch { viewModel.products.collect { countLabel?.let(::render) } }
+                launch { viewModel.loading.collect { countLabel?.let(::render) } }
+                launch { viewModel.error.collect { countLabel?.let(::render) } }
             }
         }
         viewModel.refresh()
@@ -65,7 +67,7 @@ class SupplierProductsFragment : Fragment() {
 
     private fun render(countView: TextView) {
         val rows = viewModel.products.value.filter { query.isBlank() || it.title.contains(query, true) || it.supplier_id.orEmpty().contains(query, true) }
-        countView.text = "মোট ${rows.size} টি সাপ্লায়ার পণ্য"
+        countView.text = viewModel.error.value?.let { "লোড করা যায়নি: $it" } ?: if (viewModel.loading.value) "সাপ্লায়ার পণ্য লোড হচ্ছে…" else "মোট ${rows.size} টি সাপ্লায়ার পণ্য"
         adapter?.submit(rows)
     }
 
