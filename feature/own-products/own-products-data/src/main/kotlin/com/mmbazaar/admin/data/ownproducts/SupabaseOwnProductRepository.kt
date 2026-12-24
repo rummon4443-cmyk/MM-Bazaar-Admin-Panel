@@ -3,6 +3,7 @@ package com.mmbazaar.admin.data.ownproducts
 import com.mmbazaar.admin.core.model.Product
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.domain.ownproducts.OwnProductRepository
+import com.mmbazaar.admin.domain.ownproducts.OwnProductPolicy
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.buildJsonObject
@@ -29,7 +30,8 @@ class SupabaseOwnProductRepository(private val client: SupabaseClient) : OwnProd
     }
 
     override suspend fun saveProduct(product: Product): Product {
-        val saved = product.copy(id = product.id.ifBlank { UUID.randomUUID().toString() }, supplier_id = "own", supplier_product_id = null)
+        val normalized = OwnProductPolicy.normalize(product)
+        val saved = normalized.copy(id = product.id.ifBlank { UUID.randomUUID().toString() })
         val body = json.encodeToString(saved)
         if (product.id.isBlank()) client.post("own_products", body, returnRepresentation = false)
         else client.patch("own_products?id=eq.${product.id}", body, returnRepresentation = false)
