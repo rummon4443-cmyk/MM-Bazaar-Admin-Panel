@@ -52,11 +52,11 @@ for source in Path("feature").glob("**/src/**/*.kt"):
         if target in feature_names and target != owner:
             errors.append(f"{source}: imports internal package of feature '{target}'")
 
-# Domain source must remain free of platform and infrastructure APIs.
+# Domain source must remain free of platform, infrastructure, and legacy data-model packages.
 for source in Path("feature").glob("**/*-domain/src/**/*.kt"):
     text = source.read_text(encoding="utf-8")
     for imported in re.findall(r'^\s*import\s+([^\s]+)', text, re.MULTILINE):
-        if imported.startswith(("android.", "androidx.", "com.supabase.", "io.ktor.", "retrofit2.", "com.mmbazaar.admin.data.remote.")):
+        if imported.startswith(("android.", "androidx.", "com.supabase.", "io.ktor.", "retrofit2.", "com.mmbazaar.admin.data.remote.", "com.mmbazaar.admin.data.model.")):
             errors.append(f"{source}: domain source imports infrastructure API {imported}")
 
 if errors:
