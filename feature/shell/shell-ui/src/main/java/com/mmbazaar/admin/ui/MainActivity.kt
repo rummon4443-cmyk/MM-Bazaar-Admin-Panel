@@ -306,7 +306,7 @@ binding.bottomNavHost.navSurface.background = navDrawable
 
     override fun openOrders(backStackName: String) {
         if (!viewModel.isSectionAllowed("orders")) return
-        navigateTo(OrdersFragment(), backStackName)
+        navigateTo(OrdersFragment.newInstance(), backStackName)
     }
 
     override fun openOrderDetails(orderId: String, backStackName: String) {
@@ -327,15 +327,12 @@ binding.bottomNavHost.navSurface.background = navDrawable
 
     override fun openOrdersWithFilter(status: String, backStackName: String) {
         if (!viewModel.isSectionAllowed("orders")) return
-        ordersViewModel.orderStatusFilter.value = status
-        ordersViewModel.orderSearchQuery.value = ""
-        openOrders(backStackName)
+        navigateTo(OrdersFragment.newInstance(status), backStackName)
     }
 
     override fun openOrdersSearch(query: String, backStackName: String) {
         if (!viewModel.isSectionAllowed("orders")) return
-        ordersViewModel.orderSearchQuery.value = query
-        openOrders(backStackName)
+        navigateTo(OrdersFragment.newInstance("all", query), backStackName)
     }
 
     override fun openProductsSearch(query: String, backStackName: String) {
