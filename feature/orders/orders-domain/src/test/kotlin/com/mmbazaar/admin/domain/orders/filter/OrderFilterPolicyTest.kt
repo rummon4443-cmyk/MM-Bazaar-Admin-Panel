@@ -1,6 +1,6 @@
 package com.mmbazaar.admin.domain.orders.filter
 
-import com.mmbazaar.admin.core.model.Order
+import com.mmbazaar.admin.domain.orders.model.Order
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
