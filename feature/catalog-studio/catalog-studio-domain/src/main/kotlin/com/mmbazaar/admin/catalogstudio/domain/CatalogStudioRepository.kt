@@ -6,7 +6,8 @@ data class StudioCatalog(
  val showPrices:Boolean=true,val showStock:Boolean=false,val showSku:Boolean=false,val showDescriptions:Boolean=true,
  val showWhatsapp:Boolean=true,val whatsappPhone:String="",val contactName:String="",val contactPhone:String="",val contactWebsite:String=""
 )
-data class StudioProductSnapshot(val title:String,val price:String,val oldPrice:String,val imageUrl:String,val description:String)\ndata class StudioItem(val productId:String,val snapshot:StudioProductSnapshot)
+data class StudioProductSnapshot(val title:String,val price:String,val oldPrice:String,val imageUrl:String,val description:String)
+data class StudioItem(val productId:String,val snapshot:StudioProductSnapshot)
 data class StudioExport(val id:String,val format:String,val status:String,val fileUri:String,val createdAt:String)
 data class StudioBusinessItem(val productId:String,val sku:String,val purchasePrice:String,val sellingPrice:String,val stock:String,val supplierId:String,val note:String)
 
