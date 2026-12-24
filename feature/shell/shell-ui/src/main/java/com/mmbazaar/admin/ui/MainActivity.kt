@@ -42,6 +42,7 @@ import com.mmbazaar.admin.ui.customers.CustomerListFragment
 import com.mmbazaar.admin.ui.finance.FinanceFragment
 import com.mmbazaar.admin.ui.supplier.SupplierListFragment
 import com.mmbazaar.admin.ui.supplier.SupplierDashboardFragment
+import com.mmbazaar.admin.ui.supplier.SupplierProductsFragment
 import com.mmbazaar.admin.ui.inventory.OwnInventoryFragment
 import com.mmbazaar.admin.ui.sections.SectionsFragment
 import com.mmbazaar.admin.ui.settings.SettingsFragment
@@ -385,6 +386,11 @@ binding.bottomNavHost.navSurface.background = navDrawable
     override fun openOwnProducts(backStackName: String) {
         if (!viewModel.isSectionAllowed("ownproducts")) return
         navigateTo(ProductsFragment.newInstance(true), backStackName)
+    }
+
+    override fun openSupplierProducts(backStackName: String) {
+        if (!viewModel.isSectionAllowed("dropship")) return
+        navigateTo(SupplierProductsFragment(), backStackName)
     }
 
     override fun openSupplierDashboard(supplierId: String, backStackName: String) {
