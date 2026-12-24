@@ -4,8 +4,10 @@ import com.mmbazaar.admin.core.model.Order as CoreOrder
 import com.mmbazaar.admin.domain.orders.model.Order
 import com.mmbazaar.admin.domain.orders.model.OrderProduct
 import com.mmbazaar.admin.domain.orders.model.OrderStoreSettings
+import com.mmbazaar.admin.domain.orders.model.OrderSupplier
 import com.mmbazaar.admin.core.model.Product as CoreProduct
 import com.mmbazaar.admin.core.model.GlobalSettings as CoreGlobalSettings
+import com.mmbazaar.admin.core.model.Supplier as CoreSupplier
 import com.mmbazaar.admin.data.model.SettingRow
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.domain.orders.OrdersRepository
@@ -47,6 +49,9 @@ class SupabaseOrdersRepository(
         client.saveCache("products", json.encodeToString(products))
         return products.map { it.toOrdersDomain() }
     }
+
+    override suspend fun fetchOrderSuppliers(): List<OrderSupplier> =
+        fetchAllRows<CoreSupplier>("suppliers?select=*&order=created_at.desc").map { it.toOrdersDomain() }
 
     override suspend fun fetchOrderSettings(): OrderStoreSettings {
         val rows = json.decodeFromString<List<SettingRow>>(
