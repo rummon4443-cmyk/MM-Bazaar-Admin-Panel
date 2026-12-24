@@ -169,10 +169,10 @@ class OrderDetailsFragment : Fragment() {
     ).apply {
         text = label
         isAllCaps = false
-        minHeight = dp(46)
+        minHeight = dp(50)
         insetTop = 0
         insetBottom = 0
-        cornerRadius = dp(10)
+        cornerRadius = dp(14)
         textColor?.let { setTextColor(it) }
         fillColor?.let { backgroundTintList = android.content.res.ColorStateList.valueOf(it) }
         setOnClickListener { onClick() }
@@ -195,7 +195,9 @@ class OrderDetailsFragment : Fragment() {
     }
 
     private fun heading(value: String) = TextView(requireContext()).apply {
-        text = value; textSize = 16f; setTextColor(Color.rgb(28, 45, 67)); setTypeface(typeface, android.graphics.Typeface.BOLD)
+        text = value; textSize = 16f; setTextColor(Color.rgb(25, 54, 86)); setTypeface(typeface, android.graphics.Typeface.BOLD)
+        setPadding(dp(10), dp(8), dp(10), dp(8))
+        setBackgroundColor(Color.rgb(237, 243, 250))
     }
 
     private fun showCancellationDialog(order: Order) {
