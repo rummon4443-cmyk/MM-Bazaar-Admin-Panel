@@ -28,7 +28,10 @@ class OrdersHubFragment : Fragment(R.layout.fragment_orders_hub) {
         binding.btnHubAllOrders.setOnClickListener { navigator()?.openOrders("orders-all") }
         binding.btnHubPending.setOnClickListener { openStatus("pending") }
         binding.btnHubProcessing.setOnClickListener { openStatus("confirmed") }
+        binding.btnHubProcessingOnly.setOnClickListener { openStatus("processing") }
         binding.btnHubShipping.setOnClickListener { openStatus("supplier_ordered") }
+        binding.btnHubShipped.setOnClickListener { openStatus("shipped") }
+        binding.btnHubCancelled.setOnClickListener { openStatus("cancelled") }
         binding.btnHubCompleted.setOnClickListener { openStatus("delivered") }
         binding.btnHubRefunds.setOnClickListener { navigator()?.openSection("refunds") }
         binding.btnHubRefresh.setOnClickListener { refresh() }
