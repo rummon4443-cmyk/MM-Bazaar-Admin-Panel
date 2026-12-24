@@ -121,7 +121,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="26dp"
             android:text="01  ·  অর্ডার প্রসেসিং"
-            android:textColor="@color/text_main"
+            android:textColor="#294A70"
             android:textSize="16sp"
             android:textStyle="bold" />
         <TextView
@@ -230,7 +230,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="02  ·  সাপ্লাই ও ডেলিভারি"
-            android:textColor="@color/text_main"
+            android:textColor="#176B53"
             android:textSize="16sp"
             android:textStyle="bold" />
         <TextView
@@ -321,7 +321,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="03  ·  বাতিল ও রিফান্ড"
-            android:textColor="@color/text_main"
+            android:textColor="#A43B43"
             android:textSize="16sp"
             android:textStyle="bold" />
         <TextView
