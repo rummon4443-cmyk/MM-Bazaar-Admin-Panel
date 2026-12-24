@@ -11,7 +11,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.lifecycleScope
 import coil.load
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -19,7 +18,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.mmbazaar.admin.data.model.Product
-import kotlinx.coroutines.launch
 import com.mmbazaar.admin.ui.media.ImageViewer
 
 class ProductDetailsBottomSheet : BottomSheetDialogFragment() {
@@ -173,26 +171,20 @@ class ProductDetailsBottomSheet : BottomSheetDialogFragment() {
         inventoryContent.addView(stockStatus)
         inventoryContent.addView(stockValue)
         inventoryContent.addView(label("Low-stock alert threshold: 10 units", 11f, muted))
-        val controls = LinearLayout(requireContext()).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(0, dp(10), 0, dp(2))
-        }
-        val decrease = MaterialButton(requireContext()).apply {
-            text = "−  Decrease"
-            cornerRadius = dp(10)
-            setOnClickListener { changeStock(-1) }
-        }
-        val increase = MaterialButton(requireContext()).apply {
-            text = "+  Increase"
+        val manageStock = MaterialButton(requireContext()).apply {
+            text = "স্টক ম্যানেজমেন্ট খুলুন"
             cornerRadius = dp(10)
             backgroundTintList = android.content.res.ColorStateList.valueOf(navy)
             setTextColor(Color.WHITE)
-            setOnClickListener { changeStock(1) }
+            setOnClickListener {
+                (activity as? com.mmbazaar.admin.ui.AdminNavigator)
+                    ?.openProductTool("stock", "product-stock")
+                dismiss()
+            }
         }
-        controls.addView(decrease, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginEnd = dp(6) })
-        controls.addView(increase, LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginStart = dp(6) })
-        inventoryContent.addView(controls)
+        inventoryContent.addView(manageStock, LinearLayout.LayoutParams(-1, dp(48)).apply {
+            topMargin = dp(10)
+        })
         stockPanel.addView(inventory, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(11) })
         updateStockDisplay(p.stock)
         addCard(stockPanel, "Inventory Summary", listOf(
@@ -278,25 +270,6 @@ class ProductDetailsBottomSheet : BottomSheetDialogFragment() {
             stock <= 10 -> Color.rgb(174, 111, 20)
             else -> green
         })
-    }
-
-    private fun changeStock(delta: Int) {
-        val p = currentProduct ?: return
-        if (delta < 0 && p.stock <= 0) {
-            vm.showMsg("স্টক শূন্যের নিচে নামানো যাবে না।", true)
-            return
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            runCatching {
-                vm.adjustSimpleStock(p.id, p.stock, delta)
-                vm.refreshCatalogTable("products").join()
-                val updated = vm.products.value.firstOrNull { it.id == productId }
-                    ?: p.copy(stock = (p.stock + delta).coerceAtLeast(0))
-                currentProduct = updated
-                updateStockDisplay(updated.stock)
-                vm.showMsg("স্টক আপডেট হয়েছে")
-            }.onFailure { vm.showMsg("স্টক আপডেট হয়নি: " + it.message, true) }
-        }
     }
 
     private fun setActiveTab(index: Int) {
