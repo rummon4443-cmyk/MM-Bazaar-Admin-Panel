@@ -2,9 +2,10 @@ package com.mmbazaar.admin.data.orders
 
 import com.mmbazaar.admin.core.model.Order as CoreOrder
 import com.mmbazaar.admin.domain.orders.model.Order
-import com.mmbazaar.admin.data.model.Product
-import com.mmbazaar.admin.data.model.Supplier
-import com.mmbazaar.admin.data.model.GlobalSettings
+import com.mmbazaar.admin.domain.orders.model.OrderProduct
+import com.mmbazaar.admin.domain.orders.model.OrderStoreSettings
+import com.mmbazaar.admin.core.model.Product as CoreProduct
+import com.mmbazaar.admin.core.model.GlobalSettings as CoreGlobalSettings
 import com.mmbazaar.admin.data.model.SettingRow
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.domain.orders.OrdersRepository
@@ -41,26 +42,23 @@ class SupabaseOrdersRepository(
         return rows.map { it.toOrdersDomain() }
     }
 
-    override suspend fun fetchOrderProducts(): List<Product> {
-        val products = fetchAllRows<Product>("rpc/admin_get_products")
+    override suspend fun fetchOrderProducts(): List<OrderProduct> {
+        val products = fetchAllRows<CoreProduct>("rpc/admin_get_products")
         client.saveCache("products", json.encodeToString(products))
-        return products
+        return products.map { it.toOrdersDomain() }
     }
 
-    override suspend fun fetchOrderSuppliers(): List<Supplier> =
-        fetchAllRows("suppliers?select=*&order=created_at.desc")
-
-    override suspend fun fetchOrderSettings(): GlobalSettings {
+    override suspend fun fetchOrderSettings(): OrderStoreSettings {
         val rows = json.decodeFromString<List<SettingRow>>(
             client.rpc("admin_get_settings", "{}")
         )
-        var settings = GlobalSettings()
+        var settings = CoreGlobalSettings()
         rows.forEach { row ->
             if (row.id == "global_config") {
                 runCatching { settings = json.decodeFromJsonElement(row.data) }
             }
         }
-        return settings
+        return settings.toOrdersDomain()
     }
 
     private suspend inline fun <reified T> fetchAllRows(path: String): List<T> {
