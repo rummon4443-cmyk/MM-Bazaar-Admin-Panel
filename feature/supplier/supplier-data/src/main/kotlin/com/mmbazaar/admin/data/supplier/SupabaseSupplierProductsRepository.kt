@@ -15,7 +15,7 @@ class SupabaseSupplierProductsRepository(private val client: SupabaseClient) : S
         val all = mutableListOf<Product>()
         var offset = 0
         while (true) {
-            val raw = client.get("rpc/admin_get_supplier_products", "$offset-${'$'}{offset + pageSize - 1}")
+            val raw = client.get("rpc/admin_get_supplier_products", "$offset-${offset + pageSize - 1}")
             val page = json.decodeFromString<List<Product>>(raw)
             all.addAll(page)
             if (page.size < pageSize) break
