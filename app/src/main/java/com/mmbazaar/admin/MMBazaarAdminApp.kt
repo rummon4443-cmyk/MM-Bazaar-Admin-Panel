@@ -42,6 +42,9 @@ import com.mmbazaar.admin.domain.operations.OperationsRealtimeEventsProvider
 import com.mmbazaar.admin.domain.orders.OrdersRepositoryProvider
 import com.mmbazaar.admin.domain.settings.SettingsRepositoryProvider
 import com.mmbazaar.admin.domain.supplier.SupplierRepositoryProvider
+import com.mmbazaar.admin.domain.supplier.SupplierProductsRepository
+import com.mmbazaar.admin.domain.supplier.SupplierProductsRepositoryProvider
+import com.mmbazaar.admin.data.supplier.SupplierProductsRepositoryAdapter
 import com.mmbazaar.admin.domain.catalog.CatalogRepository
 import com.mmbazaar.admin.domain.customer.CustomerRepository
 import com.mmbazaar.admin.domain.finance.FinanceRepository
@@ -78,6 +81,7 @@ class MMBazaarAdminApp : Application(),
     OrdersRepositoryProvider,
     SettingsRepositoryProvider,
     SupplierRepositoryProvider,
+    SupplierProductsRepositoryProvider,
     SupabaseClientProvider,
     CatalogStudioRepositoryProvider,
     ProductCatalogDirectoryProvider,
@@ -164,6 +168,10 @@ class MMBazaarAdminApp : Application(),
 
     override val supplierRepository: SupplierRepository by lazy {
         SupabaseSupplierRepository(supabaseClient)
+    }
+
+    override val supplierProductsRepository: SupplierProductsRepository by lazy {
+        SupplierProductsRepositoryAdapter(supplierRepository)
     }
 
     override val ordersRepository: OrdersRepository by lazy {
