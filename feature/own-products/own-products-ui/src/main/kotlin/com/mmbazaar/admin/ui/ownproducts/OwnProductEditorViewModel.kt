@@ -57,12 +57,31 @@ class OwnProductEditorViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     suspend fun saveProduct(id: String?, payload: JsonObject) = withContext(Dispatchers.IO) {
-        val parsed = Json.decodeFromJsonElement<Product>(payload).copy(
+        val edited = Json.decodeFromJsonElement<Product>(payload)
+        val existing = products.firstOrNull { it.id == id }
+        val product = (existing ?: Product()).copy(
             id = id.orEmpty(),
+            title = edited.title,
+            brand = edited.brand,
+            description = edited.description,
+            price = edited.price,
+            old_price = edited.old_price,
+            purchase_price = edited.purchase_price,
+            stock = edited.stock,
+            category_id = edited.category_id,
             supplier_id = "own",
-            supplier_product_id = null
+            supplier_product_id = null,
+            sizes = edited.sizes,
+            colors = edited.colors,
+            image_gallery = edited.image_gallery,
+            variant_stock = edited.variant_stock,
+            is_flash_sale = edited.is_flash_sale,
+            flash_ends_at = edited.flash_ends_at,
+            image_url = edited.image_url,
+            is_active = edited.is_active,
+            category_locked = true
         )
-        saveProductUseCase(parsed)
+        saveProductUseCase(product)
         products = getProducts()
     }
 }
