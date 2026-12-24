@@ -63,6 +63,11 @@ class SupabaseCatalogRepository(
         return products
     }
 
+    /** Own-product data boundary: supplier-owned and synced rows never enter this result. */
+    override suspend fun fetchOwnProducts(): List<Product> =
+        fetchAllRows<Product>("rpc/admin_get_products")
+            .filter { it.supplier_id.isNullOrBlank() || it.supplier_id == "own" }
+
     override suspend fun fetchCategories(): List<Category> {
         val categories = fetchAllRows<Category>("categories?select=*&order=sort_order.asc")
         client.saveCache("categories", json.encodeToString(categories))
