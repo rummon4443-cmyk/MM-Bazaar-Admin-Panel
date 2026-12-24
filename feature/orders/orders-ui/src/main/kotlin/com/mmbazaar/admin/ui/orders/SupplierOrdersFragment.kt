@@ -18,7 +18,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.mmbazaar.admin.domain.orders.model.Order
-import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.domain.orders.model.OrderProduct
 import com.mmbazaar.admin.presentation.R
 import com.mmbazaar.admin.presentation.databinding.FragmentListWithFabBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
@@ -146,8 +146,8 @@ class SupplierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
         private val onCount: (Int) -> Unit
     ) : RecyclerView.Adapter<SupplierQueueAdapter.Holder>() {
         private var rows = emptyList<Order>()
-        private var products = emptyMap<String, Product>()
-        fun submit(orders: List<Order>, productRows: List<Product>) {
+        private var products = emptyMap<String, OrderProduct>()
+        fun submit(orders: List<Order>, productRows: List<OrderProduct>) {
             products = productRows.associateBy { it.id }
             rows = orders.filter { order ->
                 order.items.any { item ->
