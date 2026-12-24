@@ -20,7 +20,6 @@ import com.mmbazaar.admin.util.AdminUtils
 import com.mmbazaar.admin.ui.dashboard.DashboardFragment
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.data.remote.SupabaseClientProvider
-import com.mmbazaar.admin.ui.orders.OrdersViewModel
 import com.mmbazaar.admin.ui.products.CatalogViewModel
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.orders.OrdersHubFragment
@@ -62,7 +61,6 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     private lateinit var binding: ActivityMainBinding
     private val viewModel: AdminSessionViewModel by viewModels()
     private val authViewModel: AuthViewModel by viewModels()
-    private val ordersViewModel: OrdersViewModel by viewModels()
     private val catalogViewModel: CatalogViewModel by viewModels()
     private lateinit var realtimeClient: SupabaseClient
     private var realtimeJob: Job? = null
@@ -311,8 +309,7 @@ binding.bottomNavHost.navSurface.background = navDrawable
 
     override fun openOrderDetails(orderId: String, backStackName: String) {
         if (!viewModel.isSectionAllowed("orders")) return
-        ordersViewModel.selectedOrderId.value = orderId
-        navigateTo(OrderDetailsFragment(), backStackName)
+        navigateTo(OrderDetailsFragment.newInstance(orderId), backStackName)
     }
 
     override fun openOrderWorkflow(workflow: String, backStackName: String) {
