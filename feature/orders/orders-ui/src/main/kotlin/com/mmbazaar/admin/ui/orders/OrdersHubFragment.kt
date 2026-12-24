@@ -66,7 +66,7 @@ class OrdersHubFragment : Fragment(R.layout.fragment_orders_hub) {
     private fun refresh() {
         binding.btnHubRefresh.isEnabled = false
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.refreshOrdersContext().join()
+            viewModel.refreshOrdersOnly().join()
             _binding?.btnHubRefresh?.isEnabled = true
         }
     }
