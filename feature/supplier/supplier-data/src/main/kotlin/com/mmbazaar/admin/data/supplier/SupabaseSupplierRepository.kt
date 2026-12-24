@@ -195,7 +195,7 @@ class SupabaseSupplierRepository(
             put("limit", limit.coerceIn(1, 20))
         }.toString()
         val response = client.invokeFunction("resellhat-image-backfill", payload)
-        return json.parseToJsonElement(response).jsonObject
+        return response
     }
 
     private suspend fun logActivity(action: String) {
