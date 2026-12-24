@@ -20,8 +20,8 @@ class SupabaseInventoryRepository(
 
     override suspend fun fetchProducts(): List<Product> = catalogRepository.fetchProducts()
 
-    override suspend fun fetchOwnInventorySummary(): JsonObject =
-        json.parseToJsonElement(client.rpc("admin_get_own_inventory_summary", "{}")).jsonObject
+    override suspend fun fetchOwnInventorySummary(): String =
+        client.rpc("admin_get_own_inventory_summary", "{}")
 
     override suspend fun recordOwnProductPurchase(productId: String, quantity: Int, unitCost: Double, vendorName: String, invoiceRef: String, note: String) {
         require(productId.isNotBlank()) { "পণ্য নির্বাচন করুন" }
