@@ -69,6 +69,32 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentOrdersBinding.bind(view)
 
+        var filtersExpanded = false
+        binding.btnToggleOrderFilters.setOnClickListener {
+            filtersExpanded = !filtersExpanded
+            binding.orderAdvancedFilters.visibility = if (filtersExpanded) View.VISIBLE else View.GONE
+            binding.btnToggleOrderFilters.text =
+                if (filtersExpanded) "ফিল্টার ও বাল্ক অ্যাকশন লুকান" else "ফিল্টার ও বাল্ক অ্যাকশন দেখুন"
+        }
+
+        val activeStatus = ordersViewModel.orderStatusFilter.value
+        val statusTitle = when (activeStatus) {
+            "pending" -> "পেন্ডিং অর্ডার"
+            "confirmed" -> "কনফার্মড অর্ডার"
+            "processing" -> "প্রসেসিং অর্ডার"
+            "supplier_ordered" -> "সাপ্লায়ার অর্ডার"
+            "shipped" -> "শিপড অর্ডার"
+            "delivered" -> "ডেলিভার্ড অর্ডার"
+            "cancelled" -> "বাতিল অর্ডার"
+            else -> "সকল অর্ডার"
+        }
+        binding.tvOrderPageTitle.text = statusTitle
+        val isDedicatedStatusPage = activeStatus != "all"
+        if (isDedicatedStatusPage) {
+            binding.tvOrderStatusLabel.visibility = View.GONE
+            binding.chipGroupOrderFilter.visibility = View.GONE
+        }
+
         val adapter = OrderAdapter(
             isFraudPhone = { phone -> ordersViewModel.orders.value.count { it.phone == phone && it.status == "cancelled" } >= 2 },
             onDetails = { order ->
