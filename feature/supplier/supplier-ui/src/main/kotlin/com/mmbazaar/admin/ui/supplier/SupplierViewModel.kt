@@ -50,6 +50,13 @@ class SupplierViewModel(app: Application) : AndroidViewModel(app) {
         safeFetch { repository.fetchSuppliers() }.onSuccess { _suppliers.value = it }
     }
 
+    /** Loads only supplier-owned catalog rows; does not refresh orders or settlement data. */
+    fun refreshSupplierProducts() = viewModelScope.launch {
+        safeFetch { repository.fetchSupplierProducts() }
+            .onSuccess { _products.value = it }
+            .onFailure { showMsg("সাপ্লায়ার পণ্য লোড হয়নি: ${it.message}", true) }
+    }
+
     fun refreshSupplierDashboard() = viewModelScope.launch {
         val suppliersRequest = async { safeFetch { repository.fetchSuppliers() } }
         val productsRequest = async { safeFetch { repository.fetchSupplierProducts() } }
