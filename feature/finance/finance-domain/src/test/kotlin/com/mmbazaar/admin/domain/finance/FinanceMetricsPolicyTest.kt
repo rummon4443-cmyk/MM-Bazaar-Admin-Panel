@@ -1,7 +1,7 @@
 package com.mmbazaar.admin.domain.finance
 
-import com.mmbazaar.admin.data.model.DashboardFinancialSummary
-import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.core.model.DashboardFinancialSummary
+import com.mmbazaar.admin.core.model.Order
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
