@@ -7,7 +7,6 @@ import com.mmbazaar.admin.core.contracts.CategoryDirectoryProvider
 import com.mmbazaar.admin.core.model.Category
 import com.mmbazaar.admin.core.model.Product as ProductDto
 import com.mmbazaar.admin.domain.ownproducts.Product
-import com.mmbazaar.admin.domain.ownproducts.GetOwnProductCategoriesUseCase
 import com.mmbazaar.admin.domain.ownproducts.GetOwnProductsUseCase
 import com.mmbazaar.admin.domain.ownproducts.OwnProductRepositoryProvider
 import com.mmbazaar.admin.domain.ownproducts.SaveOwnProductUseCase
@@ -26,7 +25,6 @@ class OwnProductEditorViewModel(app: Application) : AndroidViewModel(app) {
     private val categoryDirectory = (app as? CategoryDirectoryProvider)?.categoryDirectory
         ?: error("Application must provide CategoryDirectory")
     private val getProducts = GetOwnProductsUseCase(repository)
-    private val getCategories = GetOwnProductCategoriesUseCase(categoryDirectory)
     private val saveProductUseCase = SaveOwnProductUseCase(repository)
     private val uploadImageUseCase = UploadOwnProductImageUseCase(repository)
 
@@ -37,7 +35,7 @@ class OwnProductEditorViewModel(app: Application) : AndroidViewModel(app) {
 
     suspend fun refresh() = withContext(Dispatchers.IO) {
         products = getProducts()
-        categories = getCategories()
+        categories = categoryDirectory.fetchCategories()
     }
 
     suspend fun uploadImage(bitmap: Bitmap): Result<String> = withContext(Dispatchers.IO) {
