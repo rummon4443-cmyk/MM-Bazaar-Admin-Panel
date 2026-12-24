@@ -12,7 +12,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -34,7 +34,7 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
 
     private var _binding: DialogProductFormBinding? = null
     private val binding get() = _binding!!
-    private val catalogViewModel: CatalogViewModel by activityViewModels()
+    private val editorViewModel: ProductEditorViewModel by viewModels()
     private val variantInputs = mutableMapOf<String, EditText>()
     private var uploadingGallery = false
     private var editingProduct: Product? = null
@@ -53,7 +53,7 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
         val hostContext = this@ProductFormBottomSheet.context ?: return@registerForActivityResult
         val currentBinding = _binding ?: return@registerForActivityResult
 
-        catalogViewModel.showMsg("ছবি Supabase Storage-এ আপলোড হচ্ছে...")
+        showMessage("ছবি Supabase Storage-এ আপলোড হচ্ছে...")
         currentBinding.btnUploadMainImg.isEnabled = false
         currentBinding.btnUploadGalleryImg.isEnabled = false
 
@@ -63,7 +63,7 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
                     BitmapFactory.decodeStream(it)
                 } ?: throw IllegalStateException("ছবি পড়া যায়নি")
                 try {
-                    catalogViewModel.uploadImageToSupabaseStorage(bitmap).getOrThrow()
+                    editorViewModel.uploadImage(bitmap).getOrThrow()
                 } finally {
                     if (!bitmap.isRecycled) bitmap.recycle()
                 }
@@ -78,9 +78,9 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
                         activeBinding.etImageUrl.setText(url)
                     }
                 }
-                catalogViewModel.showMsg("ছবি আপলোড সফল")
+                showMessage("ছবি আপলোড সফল")
             }.onFailure {
-                catalogViewModel.showMsg("ছবি আপলোড ব্যর্থ: ${it.message}", true)
+                showMessage("ছবি আপলোড ব্যর্থ: ${it.message}", true)
             }
 
             _binding?.let { activeBinding ->
@@ -122,11 +122,13 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val pid = arguments?.getString("PID")
-        editingProduct = if (pid != null) catalogViewModel.products.value.find { it.id == pid } else null
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching { editorViewModel.refresh() }.onFailure { showMessage("প্রোডাক্টের তথ্য লোড হয়নি: ${it.message}", true) }
+            val pid = arguments?.getString("PID")
+        editingProduct = if (pid != null) editorViewModel.products.find { it.id == pid } else null
         val defaultOwn = arguments?.getBoolean("OWN") ?: false
-        val cats = catalogViewModel.categories.value
-        val sups = catalogViewModel.suppliers.value
+        val cats = editorViewModel.categories
+        val sups = editorViewModel.suppliers
 
         binding.spCategory.adapter = ArrayAdapter(
             requireContext(),
@@ -159,7 +161,7 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
             val hasOptions = binding.etSizes.text?.isNotBlank() == true ||
                 binding.etColors.text?.isNotBlank() == true
             if (!hasOptions) {
-                catalogViewModel.showMsg("ভ্যারিয়েন্ট তৈরির আগে সাইজ বা কালার যোগ করুন।", true)
+                showMessage("ভ্যারিয়েন্ট তৈরির আগে সাইজ বা কালার যোগ করুন।", true)
             } else {
                 buildVariants(editingProduct?.variant_stock ?: emptyMap())
             }
@@ -204,7 +206,7 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
                 else -> null
             }
             if (validationError != null) {
-                catalogViewModel.showMsg(validationError, true)
+                showMessage(validationError, true)
                 return@setOnClickListener
             }
 
@@ -236,13 +238,25 @@ class ProductFormBottomSheet : BottomSheetDialogFragment() {
             }
 
             binding.btnSaveProduct.isEnabled = false
-            catalogViewModel.runTask("প্রোডাক্ট সেভ হয়েছে", "products") {
-                catalogViewModel.saveProduct(editingProduct?.id, payload)
+            viewLifecycleOwner.lifecycleScope.launch {
+                runCatching { editorViewModel.saveProduct(editingProduct?.id, payload) }
+                    .onSuccess {
+                        showMessage("প্রোডাক্ট সেভ হয়েছে")
+                        dismiss()
+                    }
+                    .onFailure {
+                        binding.btnSaveProduct.isEnabled = true
+                        showMessage("প্রোডাক্ট সেভ হয়নি: ${it.message}", true)
+                    }
             }
-            dismiss()
         }
-    }
+    
+        }}
 
+
+    private fun showMessage(message: String, isError: Boolean = false) {
+        android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
+    }
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density).toInt()
 
