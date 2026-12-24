@@ -181,6 +181,8 @@ class SupplierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
                     isAllCaps = false
                     cornerRadius = (14 * root.resources.displayMetrics.density).toInt()
                     minHeight = (46 * root.resources.displayMetrics.density).toInt()
+                    backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(29, 55, 82))
+                    setTextColor(android.graphics.Color.WHITE)
                     setOnClickListener { onEdit(order) }
                 }
                 llRowActions.addView(button)
