@@ -11,7 +11,6 @@ import com.mmbazaar.admin.core.contracts.SupplierDirectory
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
@@ -20,7 +19,6 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.math.max
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -98,32 +96,6 @@ class SupabaseCatalogRepository(
         return json.decodeFromString<List<JsonObject>>(
             client.rpc("mmb_search_products", payload)
         ).mapNotNull { it["product_id"]?.jsonPrimitive?.contentOrNull }
-    }
-
-    private suspend fun ownershipTableFor(id: String): String {
-        val own = client.get("own_products?id=eq.$id&select=id", "0-0")
-        if (json.decodeFromString<List<JsonObject>>(own).isNotEmpty()) return "own_products"
-        val supplier = client.get("supplier_products?id=eq.$id&select=id", "0-0")
-        if (json.decodeFromString<List<JsonObject>>(supplier).isNotEmpty()) return "supplier_products"
-        throw IllegalArgumentException("প্রোডাক্ট পাওয়া যায়নি: $id")
-    }
-
-    override suspend fun adjustSimpleStock(id: String, current: Int, delta: Int) {
-        val body = buildJsonObject { put("stock", max(0, current + delta)) }.toString()
-        client.patch("${ownershipTableFor(id)}?id=eq.$id", body, returnRepresentation = false)
-    }
-
-    override suspend fun adjustVariantStock(product: Product, variantKey: String, delta: Int) {
-        val variants = (product.variant_stock ?: return).toMutableMap()
-        val oldValue = variants[variantKey] ?: 0
-        val newValue = max(0, oldValue + delta)
-        val difference = newValue - oldValue
-        variants[variantKey] = newValue
-        val body = buildJsonObject {
-            put("variant_stock", json.encodeToJsonElement(variants))
-            put("stock", max(0, product.stock + difference))
-        }.toString()
-        client.patch("${ownershipTableFor(product.id)}?id=eq.${product.id}", body, returnRepresentation = false)
     }
 
     override suspend fun saveProduct(id: String?, payload: String) {
