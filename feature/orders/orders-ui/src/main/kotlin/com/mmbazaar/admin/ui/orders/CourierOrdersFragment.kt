@@ -24,6 +24,17 @@ import com.mmbazaar.admin.presentation.databinding.FragmentListWithFabBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
 import kotlinx.coroutines.launch
 
+internal fun formatOrderStatusLabel(status: String): String = when (status.lowercase()) {
+    "pending" -> "পেন্ডিং"
+    "confirmed" -> "কনফার্মড"
+    "processing" -> "প্রসেসিং"
+    "supplier_ordered" -> "সাপ্লায়ার অর্ডার"
+    "shipped" -> "শিপড"
+    "delivered" -> "ডেলিভার্ড"
+    "cancelled" -> "বাতিল"
+    else -> status
+}
+
 /** Dedicated courier booking and tracking queue. */
 class CourierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
     private var _binding: FragmentListWithFabBinding? = null
@@ -116,10 +127,6 @@ class CourierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
         dialog.show()
     }
 
-    private fun statusLabel(status: String) = when (status.lowercase()) {
-        "confirmed" -> "কনফার্মড"; "processing" -> "প্রসেসিং"; "supplier_ordered" -> "সাপ্লায়ার অর্ডার"; "shipped" -> "শিপড"; else -> status
-    }
-
     private class CourierQueueAdapter(
         private val onEdit: (Order) -> Unit,
         private val onCount: (Int) -> Unit
@@ -139,7 +146,7 @@ class CourierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
             val order = rows[position]
             with(holder.row) {
                 tvRowTitle.text = "অর্ডার #${order.id.take(8).uppercase()}  ·  ৳${order.total_amount.toInt()}"
-                tvRowSubtitle.text = "গ্রাহক: ${order.customer_name}  ·  ${order.phone}\nঅর্ডার অবস্থা: ${statusLabel(order.status)}  ·  ট্র্যাকিং: ${order.courier_info?.trackingId?.ifBlank { "এখনো নেই" } ?: "এখনো নেই"}"
+                tvRowSubtitle.text = "গ্রাহক: ${order.customer_name}  ·  ${order.phone}\nঅর্ডার অবস্থা: ${formatOrderStatusLabel(order.status)}  ·  ট্র্যাকিং: ${order.courier_info?.trackingId?.ifBlank { "এখনো নেই" } ?: "এখনো নেই"}"
                 ivThumb.visibility = View.GONE
                 tvRowBadge.visibility = View.VISIBLE
                 tvRowBadge.text = order.courier_info?.service?.ifBlank { "কুরিয়ার" } ?: "কুরিয়ার"
