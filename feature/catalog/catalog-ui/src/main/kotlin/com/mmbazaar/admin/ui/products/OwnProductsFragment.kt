@@ -59,7 +59,7 @@ class OwnProductsFragment : Fragment() {
 
     private fun render() {
         val rows = viewModel.products.value.filter { query.isBlank() || it.title.contains(query, true) }
-        countLabel?.text = "মোট ${'$'}{rows.size} টি নিজস্ব পণ্য"
+        countLabel?.text = "মোট ${rows.size} টি নিজস্ব পণ্য"
         adapter?.submit(rows)
     }
 
@@ -76,5 +76,5 @@ private class OwnProductAdapter(private val onClick: (Product) -> Unit) : Recycl
         return Holder(label)
     }
     override fun getItemCount() = items.size
-    override fun onBindViewHolder(holder: Holder, position: Int) { val product = items[position]; holder.label.text = "${'$'}{product.title}\nস্টক: ${'$'}{product.stock}"; holder.label.setOnClickListener { onClick(product) } }
+    override fun onBindViewHolder(holder: Holder, position: Int) { val product = items[position]; holder.label.text = "${product.title}\nস্টক: ${product.stock}"; holder.label.setOnClickListener { onClick(product) } }
 }
