@@ -3,7 +3,7 @@ package com.mmbazaar.admin.ui.ownproducts
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.domain.ownproducts.Product
 import com.mmbazaar.admin.domain.ownproducts.OwnProductRepository
 import com.mmbazaar.admin.domain.ownproducts.GetOwnProductsUseCase
 import com.mmbazaar.admin.domain.ownproducts.SaveOwnProductUseCase
