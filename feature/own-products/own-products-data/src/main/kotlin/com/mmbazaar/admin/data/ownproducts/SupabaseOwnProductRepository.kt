@@ -13,6 +13,10 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import java.util.UUID
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 /** Own-product data source. All mutations target own_products and its private cache. */
 class SupabaseOwnProductRepository(private val client: SupabaseClient) : OwnProductRepository {
@@ -34,22 +38,40 @@ class SupabaseOwnProductRepository(private val client: SupabaseClient) : OwnProd
     }
 
     override suspend fun saveProduct(product: Product): Product {
+        val isNew = product.id.isBlank()
         val normalized = OwnProductPolicy.normalize(product)
         val saved = normalized.copy(id = product.id.ifBlank { UUID.randomUUID().toString() })
         val body = json.encodeToString(saved)
-        if (product.id.isBlank()) client.post("own_products", body, returnRepresentation = false)
+        if (isNew) client.post("own_products", body, returnRepresentation = false)
         else client.patch("own_products?id=eq.${product.id}", body, returnRepresentation = false)
+        logActivity(if (isNew) "নিজস্ব পণ্য তৈরি" else "নিজস্ব পণ্য আপডেট")
         return saved
     }
 
     override suspend fun deleteProduct(id: String) {
         client.delete("own_products?id=eq.$id")
+        logActivity("নিজস্ব পণ্য ডিলিট")
         client.saveCache("own_products", json.encodeToString(fetchProducts()))
     }
 
     override suspend fun setStock(id: String, stock: Int) {
         val body = buildJsonObject { put("stock", stock.coerceAtLeast(0)) }.toString()
         client.patch("own_products?id=eq.$id", body, returnRepresentation = false)
+        logActivity("নিজস্ব পণ্যের স্টক আপডেট")
+    }
+
+    private suspend fun logActivity(action: String) {
+        runCatching {
+            client.post(
+                "activity_logs",
+                buildJsonObject {
+                    put("action", action)
+                    put("at", ownProductNowIso())
+                    put("by", client.currentUserEmail ?: "Admin")
+                }.toString(),
+                returnRepresentation = false
+            )
+        }
     }
 
     override suspend fun uploadImage(imageJpeg: ByteArray): String {
@@ -63,3 +85,8 @@ class SupabaseOwnProductRepository(private val client: SupabaseClient) : OwnProd
             ?: throw IllegalStateException("Supabase Storage URL পাওয়া যায়নি")
     }
 }
+
+private fun ownProductNowIso(): String =
+    SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
+        .apply { timeZone = TimeZone.getTimeZone("UTC") }
+        .format(Date())
