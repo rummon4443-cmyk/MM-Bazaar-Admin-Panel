@@ -144,9 +144,9 @@ object InvoiceRenderer {
         c.drawPath(topPath, goldBand)
         val brand = textPaint(69f, GOLD_LIGHT, true).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.create("serif", Typeface.BOLD) }
         c.drawText("MM BAZAAR", 565f, 112f, brand)
-        val subtitle = textPaint(31f, WHITE, true).apply { textAlign = Paint.Align.CENTER }
+        val subtitle = textPaint(31f, INK, true).apply { textAlign = Paint.Align.CENTER }
         c.drawText("বিশ্বস্ত অনলাইন শপিং", 565f, 158f, subtitle)
-        val hotlinePaint = textPaint(27f, WHITE, false).apply { textAlign = Paint.Align.CENTER }
+        val hotlinePaint = textPaint(27f, INK, false).apply { textAlign = Paint.Align.CENTER }
         val hotlineText = hotlineNumber.trim()
             .takeIf { it.isNotBlank() }
             ?.let { "গ্রাহকসেবা • $it" }
@@ -166,12 +166,12 @@ object InvoiceRenderer {
             "☎  ফোন: ${order.phone}",
             "◆  ঠিকানা: ${order.address}"
         )
-        infoRows.forEachIndexed { i, line -> fit(c, line, 80f, 326f + i * 52f, 900f, if (i == 3) textPaint(24f, INK, true) else info) }
+        infoRows.forEachIndexed { i, line -> fit(c, line, 80f, 326f + i * 52f, 900f, if (i == 3) textPaint(20f, INK, true) else info) }
 
         // Product table with the same four-column structure.
         rounded(c, margin, tableTop.toFloat(), 1020f, tableBottom.toFloat(), 18f, WHITE, GOLD, 3f)
         rounded(c, margin, tableTop.toFloat(), 1020f, (tableTop + headerH).toFloat(), 18f, NAVY, GOLD, 2f)
-        val head = textPaint(28f, WHITE, true).apply { textAlign = Paint.Align.CENTER }
+        val head = textPaint(28f, INK, true).apply { textAlign = Paint.Align.CENTER }
         c.drawText("পণ্যের ছবি", 125f, (tableTop + 49).toFloat(), head)
         c.drawText("পণ্যের নাম", 450f, (tableTop + 49).toFloat(), head)
         c.drawText("পরিমাণ", 755f, (tableTop + 49).toFloat(), head)
@@ -202,7 +202,17 @@ object InvoiceRenderer {
                     if (item.selectedSize.isNotBlank()) append(" • ${item.selectedSize}")
                     if (item.selectedColor.isNotBlank()) append(" • ${item.selectedColor}")
                 }
-                fit(c, name, 258f, (top + 99).toFloat(), 405f, textPaint(23f, INK, true))
+                val namePaint = textPaint(23f, INK, true)
+                val nameWords = name.split(Regex("\\s+"))
+                var nameLine1 = ""
+                var nameLine2 = ""
+                for (word in nameWords) {
+                    val candidate = if (nameLine1.isEmpty()) word else "$nameLine1 $word"
+                    if (namePaint.measureText(candidate) <= 405f && nameLine2.isEmpty()) nameLine1 = candidate
+                    else nameLine2 = if (nameLine2.isEmpty()) word else "$nameLine2 $word"
+                }
+                fit(c, nameLine1, 258f, (top + 83).toFloat(), 405f, namePaint)
+                if (nameLine2.isNotEmpty()) fit(c, nameLine2, 258f, (top + 116).toFloat(), 405f, namePaint)
                 val qty = textPaint(29f, INK, true).apply { textAlign = Paint.Align.CENTER }
                 c.drawText(item.qty.toString(), 759f, (top + 99).toFloat(), qty)
                 val amount = textPaint(27f, INK, true).apply { textAlign = Paint.Align.CENTER }
@@ -237,7 +247,7 @@ object InvoiceRenderer {
             "nagad" -> "নগদ"
             else -> order.payment_method.ifBlank { "উল্লেখ নেই" }
         }
-        val payTitle = textPaint(27f, WHITE, true).apply { textAlign = Paint.Align.CENTER }
+        val payTitle = textPaint(27f, INK, true).apply { textAlign = Paint.Align.CENTER }
         val payValue = textPaint(27f, GOLD_LIGHT, true).apply { textAlign = Paint.Align.CENTER }
         c.drawText("পেমেন্ট পদ্ধতি", 245f, (infoStripTop + 51).toFloat(), payTitle)
         fit(c, paymentMethod, 105f, (infoStripTop + 96).toFloat(), 280f, payValue)
