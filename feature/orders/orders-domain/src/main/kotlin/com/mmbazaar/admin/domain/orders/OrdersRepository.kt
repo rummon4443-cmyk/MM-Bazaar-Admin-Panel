@@ -1,7 +1,7 @@
 package com.mmbazaar.admin.domain.orders
 
 import com.mmbazaar.admin.core.contracts.OrderMetricsDirectory
-import com.mmbazaar.admin.core.model.Order
+import com.mmbazaar.admin.domain.orders.model.Order
 import com.mmbazaar.admin.core.model.Product
 import com.mmbazaar.admin.core.model.Supplier
 import com.mmbazaar.admin.core.model.GlobalSettings
