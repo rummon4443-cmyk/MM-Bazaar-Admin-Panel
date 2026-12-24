@@ -5,7 +5,7 @@ import android.graphics.Bitmap
 import androidx.lifecycle.AndroidViewModel
 import com.mmbazaar.admin.core.contracts.CategoryDirectoryProvider
 import com.mmbazaar.admin.core.model.Category
-import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.domain.ownproducts.Product
 import com.mmbazaar.admin.domain.ownproducts.GetOwnProductCategoriesUseCase
 import com.mmbazaar.admin.domain.ownproducts.GetOwnProductsUseCase
 import com.mmbazaar.admin.domain.ownproducts.OwnProductRepositoryProvider
