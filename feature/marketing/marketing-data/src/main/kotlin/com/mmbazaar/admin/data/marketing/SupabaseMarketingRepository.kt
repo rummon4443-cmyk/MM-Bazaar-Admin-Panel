@@ -11,7 +11,7 @@ import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.domain.marketing.MarketingRepository
 import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 
 /** Marketing-owned Supabase access preserving the former AdminRepository contract. */
 class SupabaseMarketingRepository(
@@ -45,23 +45,23 @@ class SupabaseMarketingRepository(
     override suspend fun fetchBundles(): List<BundleOffer> = fetchAllRows("bundles?select=*&order=created_at.desc")
 
     override suspend fun saveBanner(id: String?, payload: String) {
-        if (id == null) client.post("banners", json.parseToJsonElement(payload).jsonObject.toString()) else client.patch("banners?id=eq.$id", payload.toString())
+        if (id == null) client.post("banners", json.parseToJsonElement(payload).jsonObject.toString()) else client.patch("banners?id=eq.$id", json.parseToJsonElement(payload).jsonObject.toString())
     }
     override suspend fun deleteBanner(id: String) { client.delete("banners?id=eq.$id") }
-    override suspend fun saveAd(id: String?, payload: JsonObject) {
-        if (id == null) client.post("ads", payload.toString()) else client.patch("ads?id=eq.$id", payload.toString())
+    override suspend fun saveAd(id: String?, payload: String) {
+        if (id == null) client.post("ads", json.parseToJsonElement(payload).jsonObject.toString()) else client.patch("ads?id=eq.$id", json.parseToJsonElement(payload).jsonObject.toString())
     }
     override suspend fun deleteAd(id: String) { client.delete("ads?id=eq.$id") }
-    override suspend fun saveCoupon(id: String?, code: String, payload: JsonObject) {
+    override suspend fun saveCoupon(id: String?, code: String, payload: String) {
         if (id == null) {
             val existing = json.decodeFromString<List<Coupon>>(client.get("coupons?select=id&code=eq.$code"))
             if (existing.isNotEmpty()) throw Exception("এই কোডে কুপন আগেই আছে")
-            client.post("coupons", payload.toString())
-        } else client.patch("coupons?id=eq.$id", payload.toString())
+            client.post("coupons", json.parseToJsonElement(payload).jsonObject.toString())
+        } else client.patch("coupons?id=eq.$id", json.parseToJsonElement(payload).jsonObject.toString())
     }
     override suspend fun deleteCoupon(id: String) { client.delete("coupons?id=eq.$id") }
-    override suspend fun saveBundle(id: String?, payload: JsonObject) {
-        if (id == null) client.post("bundles", payload.toString()) else client.patch("bundles?id=eq.$id", payload.toString())
+    override suspend fun saveBundle(id: String?, payload: String) {
+        if (id == null) client.post("bundles", json.parseToJsonElement(payload).jsonObject.toString()) else client.patch("bundles?id=eq.$id", json.parseToJsonElement(payload).jsonObject.toString())
     }
     override suspend fun deleteBundle(id: String) { client.delete("bundles?id=eq.$id") }
 }
