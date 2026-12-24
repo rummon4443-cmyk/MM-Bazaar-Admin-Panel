@@ -309,7 +309,13 @@ binding.bottomNavHost.navSurface.background = navDrawable
         navigateTo(OrdersFragment(), backStackName)
     }
 
-    override fun openOrderDetails(orderId: String, backStackName: String) {\n        if (!viewModel.isSectionAllowed("orders")) return\n        ordersViewModel.selectedOrderId.value = orderId\n        navigateTo(OrderDetailsFragment(), backStackName)\n    }\n\n    override fun openOrderWorkflow(workflow: String, backStackName: String) {
+    override fun openOrderDetails(orderId: String, backStackName: String) {
+        if (!viewModel.isSectionAllowed("orders")) return
+        ordersViewModel.selectedOrderId.value = orderId
+        navigateTo(OrderDetailsFragment(), backStackName)
+    }
+
+    override fun openOrderWorkflow(workflow: String, backStackName: String) {
         if (!viewModel.isSectionAllowed("orders")) return
         val destination = when (workflow) {
             "suppliers" -> SupplierOrdersFragment()
