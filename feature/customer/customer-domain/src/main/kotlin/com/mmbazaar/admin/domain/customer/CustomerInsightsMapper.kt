@@ -1,6 +1,6 @@
 package com.mmbazaar.admin.domain.customer
 
-import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.core.model.Order
 
 /** Builds customer intelligence from delivered, non-approved-refund orders. */
 object CustomerInsightsMapper {
