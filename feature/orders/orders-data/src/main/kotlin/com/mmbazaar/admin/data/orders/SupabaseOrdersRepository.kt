@@ -114,12 +114,12 @@ class SupabaseOrdersRepository(
         )
     }
 
-    override suspend fun fetchSupplierFulfillment(orderId: String): JsonObject {
+    override suspend fun fetchSupplierFulfillment(orderId: String): String {
         val response = client.rpc(
             "admin_get_supplier_fulfillment",
             buildJsonObject { put("p_order_id", orderId) }.toString()
         )
-        return json.parseToJsonElement(response).jsonObject
+        return response
     }
 
     override suspend fun saveSupplierFulfillment(
