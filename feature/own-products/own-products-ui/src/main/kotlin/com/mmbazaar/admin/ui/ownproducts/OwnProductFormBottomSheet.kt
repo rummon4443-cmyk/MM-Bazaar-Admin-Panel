@@ -39,6 +39,7 @@ class OwnProductFormBottomSheet : BottomSheetDialogFragment() {
     private val variantInputs = mutableMapOf<String, EditText>()
     private var uploadingGallery = false
     private var editingProduct: Product? = null
+    private lateinit var categorySelector: ManualCategorySelector
 
     companion object {
         const val RESULT_KEY = "own_product_saved"
@@ -129,12 +130,8 @@ class OwnProductFormBottomSheet : BottomSheetDialogFragment() {
         editingProduct = if (pid != null) editorViewModel.products.find { it.id == pid } else null
         val cats = editorViewModel.categories
 
-        binding.spCategory.adapter = ArrayAdapter(
-            requireContext(),
-            android.R.layout.simple_spinner_item,
-            cats.map { it.name }
-        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-        binding.spCategory.dropDownVerticalOffset = dp(4)
+        categorySelector = ManualCategorySelector(binding.spCategory)
+        categorySelector.submit(cats, editingProduct?.category_id)
 
         editingProduct?.let { p ->
             binding.tvProdFormTitle.text = "🔄 প্রোডাক্ট আপডেট"
@@ -146,7 +143,6 @@ class OwnProductFormBottomSheet : BottomSheetDialogFragment() {
             binding.etFlashEndsAt.setText(p.flash_ends_at?.take(16)?.replace("T", " ") ?: "")
             binding.etImageUrl.setText(p.image_url)
             binding.etGalleryUrls.setText(p.image_gallery.joinToString(","))
-            cats.indexOfFirst { it.id == p.category_id }.takeIf { it >= 0 }?.let { binding.spCategory.setSelection(it) }
             buildVariants(p.variant_stock ?: emptyMap())
         }
 
@@ -190,8 +186,8 @@ class OwnProductFormBottomSheet : BottomSheetDialogFragment() {
                 oldPriceRaw.isNotBlank() && (oldPrice == null || oldPrice < 0) -> "কাটা দামের মান সঠিক নয়।"
                 purchasePrice == null || purchasePrice < 0 -> "ক্রয়মূল্য শূন্য বা তার বেশি দিন।"
                 stock == null || stock < 0 -> "স্টক শূন্য বা তার বেশি পূর্ণসংখ্যা হতে হবে।"
-                cats.isEmpty() -> "প্রোডাক্ট সেভ করার আগে একটি ক্যাটাগরি তৈরি করুন।"
-                cats.getOrNull(binding.spCategory.selectedItemPosition) == null -> "একটি ক্যাটাগরি নির্বাচন করুন।"
+                categorySelector.isEmpty -> "প্রোডাক্ট সেভ করার আগে একটি ক্যাটাগরি তৈরি করুন।"
+                !categorySelector.hasSelection -> "একটি ক্যাটাগরি নির্বাচন করুন।"
                 mainImage.isNotBlank() && !android.util.Patterns.WEB_URL.matcher(mainImage).matches() -> "মেইন ছবির URL সঠিক নয়।"
                 invalidGalleryUrl -> "গ্যালারির প্রতিটি ছবির URL সঠিকভাবে দিন।"
                 flashRaw.isNotBlank() && flashIso == null -> "ফ্ল্যাশ সেলের সময় YYYY-MM-DD HH:MM ফরম্যাটে দিন।"
@@ -216,7 +212,7 @@ class OwnProductFormBottomSheet : BottomSheetDialogFragment() {
                 if (oldPrice != null) put("old_price", oldPrice) else put("old_price", JsonNull)
                 put("purchase_price", purchasePrice ?: 0.0)
                 put("stock", stock ?: 0)
-                put("category_id", cats.getOrNull(binding.spCategory.selectedItemPosition)?.id ?: "")
+                put("category_id", categorySelector.selectedCategoryId ?: "")
                 put("category_locked", true)
                 put("supplier_id", selectedSup)
                 put("sizes", buildJsonArray { sizes.forEach { add(JsonPrimitive(it)) } })
