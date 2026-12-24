@@ -5,9 +5,8 @@ import com.mmbazaar.admin.core.model.Category
 import com.mmbazaar.admin.core.model.Product
 import com.mmbazaar.admin.core.model.ProductCategoryReview
 import com.mmbazaar.admin.core.model.Supplier
-import kotlinx.serialization.json.JsonObject
 
-/** Catalog feature contract; image payloads cross the boundary as JPEG bytes. */
+/** Catalog business contract. Serialized payloads are opaque strings at the infrastructure boundary. */
 interface CatalogRepository : ProductCatalogDirectory {
     override fun readCachedProducts(): List<Product>
     fun readCachedCategories(): List<Category>
@@ -17,10 +16,10 @@ interface CatalogRepository : ProductCatalogDirectory {
     suspend fun searchProductIds(query: String): List<String>
     suspend fun adjustSimpleStock(id: String, current: Int, delta: Int)
     suspend fun adjustVariantStock(product: Product, variantKey: String, delta: Int)
-    suspend fun saveProduct(id: String?, payload: JsonObject)
+    suspend fun saveProduct(id: String?, payload: String)
     suspend fun deleteProduct(id: String)
     suspend fun fetchCategoryReviews(): List<ProductCategoryReview>
-    suspend fun runCategoryVisionBatch(limit: Int): JsonObject
+    suspend fun runCategoryVisionBatch(limit: Int): String
     suspend fun approveCategoryReview(productId: String, categoryId: String)
     suspend fun saveCategory(id: String?, name: String, order: Int, active: Boolean)
     suspend fun deleteCategory(id: String)
