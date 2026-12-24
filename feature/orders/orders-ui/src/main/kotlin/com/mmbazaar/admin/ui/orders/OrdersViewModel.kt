@@ -3,10 +3,9 @@ package com.mmbazaar.admin.ui.orders
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.mmbazaar.admin.core.model.GlobalSettings
 import com.mmbazaar.admin.domain.orders.model.Order
-import com.mmbazaar.admin.core.model.Product
-import com.mmbazaar.admin.core.model.Supplier
+import com.mmbazaar.admin.domain.orders.model.OrderProduct
+import com.mmbazaar.admin.domain.orders.model.OrderStoreSettings
 import com.mmbazaar.admin.domain.orders.OrdersRepository
 import com.mmbazaar.admin.domain.orders.OrdersRepositoryProvider
 import kotlinx.coroutines.CancellationException
@@ -58,11 +57,8 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private val _products = MutableStateFlow<List<Product>>(emptyList())
-    val products: StateFlow<List<Product>> = _products.asStateFlow()
-
-    private val _suppliers = MutableStateFlow<List<Supplier>>(emptyList())
-    val suppliers: StateFlow<List<Supplier>> = _suppliers.asStateFlow()
+    private val _products = MutableStateFlow<List<OrderProduct>>(emptyList())
+    val products: StateFlow<List<OrderProduct>> = _products.asStateFlow()
 
     private val _supplierFulfillment = MutableStateFlow<Map<String, SupplierFulfillmentUiState>>(emptyMap())
     val supplierFulfillment: StateFlow<Map<String, SupplierFulfillmentUiState>> =
@@ -71,8 +67,8 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
     private val requestedSupplierOrderIds = linkedSetOf<String>()
     private var productsLoaded = false
 
-    private val _settings = MutableStateFlow(GlobalSettings())
-    val settings: StateFlow<GlobalSettings> = _settings.asStateFlow()
+    private val _settings = MutableStateFlow(OrderStoreSettings())
+    val settings: StateFlow<OrderStoreSettings> = _settings.asStateFlow()
 
 
     private val _toastEvent = MutableSharedFlow<Pair<String, Boolean>>(extraBufferCapacity = 1)
@@ -81,7 +77,6 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
     fun refreshOrdersContext() = viewModelScope.launch {
         val ordersRequest = async { safeFetch { fetchOrdersSerialized() } }
         val productsRequest = async { safeFetch { repository.fetchOrderProducts() } }
-        val suppliersRequest = async { safeFetch { repository.fetchOrderSuppliers() } }
         val settingsRequest = async { safeFetch { repository.fetchOrderSettings() } }
         val ordersResult = ordersRequest.await()
         ordersResult.onSuccess { _orders.value = it }.onFailure { showMsg("অর্ডার লোড হয়নি: " + (it.message ?: "অজানা সমস্যা"), true) }
@@ -90,8 +85,6 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
             productsLoaded = true
             refreshSupplierFulfillmentFor(_orders.value.filter { order -> order.id in requestedSupplierOrderIds }, true)
         }.onFailure { showMsg("পণ্যের তথ্য লোড হয়নি: " + (it.message ?: "অজানা সমস্যা"), true) }
-        suppliersRequest.await().onSuccess { _suppliers.value = it }
-            .onFailure { showMsg("সাপ্লায়ারের তথ্য লোড হয়নি: " + (it.message ?: "অজানা সমস্যা"), true) }
         settingsRequest.await().onSuccess { _settings.value = it }
             .onFailure { showMsg("সেটিংস লোড হয়নি: " + (it.message ?: "অজানা সমস্যা"), true) }
     }
@@ -121,8 +114,6 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
                 productsLoaded = true
                 refreshSupplierFulfillmentFor(_orders.value.filter { order -> order.id in requestedSupplierOrderIds }, true)
             }.onFailure { showMsg("পণ্যের তথ্য রিফ্রেশ ব্যর্থ: " + (it.message ?: "অজানা সমস্যা"), true) }
-            "suppliers" -> safeFetch { repository.fetchOrderSuppliers() }.onSuccess { _suppliers.value = it }
-                .onFailure { showMsg("সাপ্লায়ারের তথ্য রিফ্রেশ ব্যর্থ: " + (it.message ?: "অজানা সমস্যা"), true) }
             "settings" -> safeFetch { repository.fetchOrderSettings() }.onSuccess { _settings.value = it }
                 .onFailure { showMsg("সেটিংস রিফ্রেশ ব্যর্থ: " + (it.message ?: "অজানা সমস্যা"), true) }
         }
