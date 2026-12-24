@@ -29,9 +29,9 @@ import com.mmbazaar.admin.data.auth.SupabaseAuthRepository
 import com.mmbazaar.admin.domain.auth.AuthRepository
 import com.mmbazaar.admin.domain.auth.AuthRepositoryProvider
 import com.mmbazaar.admin.domain.catalog.CatalogRepositoryProvider
-import com.mmbazaar.admin.domain.catalog.OwnProductRepository
-import com.mmbazaar.admin.domain.catalog.OwnProductRepositoryProvider
-import com.mmbazaar.admin.data.catalog.SupabaseOwnProductRepository
+import com.mmbazaar.admin.domain.ownproducts.OwnProductRepository
+import com.mmbazaar.admin.domain.ownproducts.OwnProductRepositoryProvider
+import com.mmbazaar.admin.data.ownproducts.SupabaseOwnProductRepository
 import com.mmbazaar.admin.domain.customer.CustomerRepositoryProvider
 import com.mmbazaar.admin.domain.dashboard.DashboardRepositoryProvider
 import com.mmbazaar.admin.domain.dashboard.DashboardRealtimeEvents
@@ -45,9 +45,9 @@ import com.mmbazaar.admin.domain.operations.OperationsRealtimeEventsProvider
 import com.mmbazaar.admin.domain.orders.OrdersRepositoryProvider
 import com.mmbazaar.admin.domain.settings.SettingsRepositoryProvider
 import com.mmbazaar.admin.domain.supplier.SupplierRepositoryProvider
-import com.mmbazaar.admin.domain.supplier.SupplierProductsRepository
-import com.mmbazaar.admin.domain.supplier.SupplierProductsRepositoryProvider
-import com.mmbazaar.admin.data.supplier.SupabaseSupplierProductsRepository
+import com.mmbazaar.admin.domain.supplierproducts.SupplierProductsRepository
+import com.mmbazaar.admin.domain.supplierproducts.SupplierProductsRepositoryProvider
+import com.mmbazaar.admin.data.supplierproducts.SupabaseSupplierProductsRepository
 import com.mmbazaar.admin.domain.catalog.CatalogRepository
 import com.mmbazaar.admin.domain.customer.CustomerRepository
 import com.mmbazaar.admin.domain.finance.FinanceRepository
