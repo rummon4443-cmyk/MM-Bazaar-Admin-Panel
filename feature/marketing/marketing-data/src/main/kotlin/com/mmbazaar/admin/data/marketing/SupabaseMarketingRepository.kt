@@ -44,8 +44,8 @@ class SupabaseMarketingRepository(
     override suspend fun fetchCoupons(): List<Coupon> = fetchAllRows("coupons?select=*&order=created_at.desc")
     override suspend fun fetchBundles(): List<BundleOffer> = fetchAllRows("bundles?select=*&order=created_at.desc")
 
-    override suspend fun saveBanner(id: String?, payload: JsonObject) {
-        if (id == null) client.post("banners", payload.toString()) else client.patch("banners?id=eq.$id", payload.toString())
+    override suspend fun saveBanner(id: String?, payload: String) {
+        if (id == null) client.post("banners", json.parseToJsonElement(payload).jsonObject.toString()) else client.patch("banners?id=eq.$id", payload.toString())
     }
     override suspend fun deleteBanner(id: String) { client.delete("banners?id=eq.$id") }
     override suspend fun saveAd(id: String?, payload: JsonObject) {
