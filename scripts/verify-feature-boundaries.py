@@ -61,7 +61,7 @@ for source in Path("feature").glob("**/*-domain/src/**/*.kt"):
     for imported in re.findall(r'^\s*import\s+([^\s]+)', text, re.MULTILINE):
         if imported.startswith(("android.", "androidx.", "com.supabase.", "io.ktor.", "retrofit2.", "kotlinx.serialization.", "com.mmbazaar.admin.data.")):
             errors.append(f"{source}: domain source imports infrastructure API {imported}")
-    if re.search(r"\\bkotlinx\\.serialization\\b", text) and not re.search(r"^\\s*import\\s+kotlinx\\.serialization", text, re.MULTILINE):
+    if re.search(r"\bkotlinx\.serialization\b", text) and not re.search(r"^\s*import\s+kotlinx\.serialization", text, re.MULTILINE):
             errors.append(f"{source}: domain source contains fully-qualified serialization API usage")
 
 if errors:
