@@ -51,7 +51,7 @@ class OrderDetailsFragment : Fragment() {
         val context = requireContext()
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(242, 246, 251))
+            setBackgroundColor(Color.rgb(239, 244, 250))
             setPadding(dp(16), dp(14), dp(16), dp(24))
         }
         val top = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -115,8 +115,8 @@ class OrderDetailsFragment : Fragment() {
         }
 
         val noteCard = MaterialCardView(requireContext()).apply {
-            radius = dp(19).toFloat(); cardElevation = dp(2).toFloat(); setCardBackgroundColor(Color.WHITE)
-            strokeWidth = dp(1); setStrokeColor(Color.rgb(220, 228, 238))
+            radius = dp(20).toFloat(); cardElevation = dp(3).toFloat(); setCardBackgroundColor(Color.WHITE)
+            strokeWidth = dp(1); setStrokeColor(Color.rgb(213, 224, 238))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(13) }
         }
         val noteBox = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12)) }
@@ -180,11 +180,15 @@ class OrderDetailsFragment : Fragment() {
 
     private fun section(title: String, body: String): View {
         val card = MaterialCardView(requireContext()).apply {
-            radius = dp(14).toFloat(); cardElevation = 0f; setCardBackgroundColor(Color.WHITE)
-            strokeWidth = dp(1); setStrokeColor(Color.rgb(226, 230, 236))
+            radius = dp(18).toFloat(); cardElevation = dp(2).toFloat(); setCardBackgroundColor(Color.WHITE)
+            strokeWidth = dp(1); setStrokeColor(Color.rgb(216, 226, 239))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
         }
         val box = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(17), dp(16), dp(17), dp(17)) }
+        box.addView(View(requireContext()).apply {
+            setBackgroundColor(Color.rgb(48, 104, 157))
+            layoutParams = LinearLayout.LayoutParams(-1, dp(3)).apply { bottomMargin = dp(10) }
+        })
         box.addView(heading(title))
         box.addView(TextView(requireContext()).apply {
             text = body; textSize = 14f; setTextColor(Color.rgb(65, 73, 84)); setLineSpacing(dp(3).toFloat(), 1f)
@@ -196,8 +200,11 @@ class OrderDetailsFragment : Fragment() {
 
     private fun heading(value: String) = TextView(requireContext()).apply {
         text = value; textSize = 16f; setTextColor(Color.rgb(25, 54, 86)); setTypeface(typeface, android.graphics.Typeface.BOLD)
-        setPadding(dp(10), dp(8), dp(10), dp(8))
-        setBackgroundColor(Color.rgb(237, 243, 250))
+        setPadding(dp(12), dp(10), dp(12), dp(10))
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(Color.rgb(235, 242, 250))
+            cornerRadius = dp(10).toFloat()
+        }
     }
 
     private fun showCancellationDialog(order: Order) {
