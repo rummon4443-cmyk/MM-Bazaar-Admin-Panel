@@ -104,7 +104,12 @@ class MMBazaarAdminApp : Application(),
             .build()
     }
 
-    override val productCatalogDirectory: ProductCatalogDirectory get() = catalogRepository\n    override val storeSettingsDirectory: StoreSettingsDirectory get() = settingsRepository\n    override val orderMetricsDirectory: OrderMetricsDirectory get() = ordersRepository\n    override val supplierSyncDirectory: SupplierSyncDirectory get() = supplierRepository\n\n    override val catalogStudioRepository: CatalogStudioRepository by lazy {
+    override val productCatalogDirectory: ProductCatalogDirectory get() = catalogRepository 
+    override val storeSettingsDirectory: StoreSettingsDirectory get() = settingsRepository 
+    override val orderMetricsDirectory: OrderMetricsDirectory get() = ordersRepository 
+    override val supplierSyncDirectory: SupplierSyncDirectory get() = supplierRepository
+
+    override val catalogStudioRepository: CatalogStudioRepository by lazy {
         SupabaseCatalogStudioRepository(supabaseClient)
     }
 
