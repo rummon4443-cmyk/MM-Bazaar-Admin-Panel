@@ -137,8 +137,8 @@ class RefundManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
             val order = items[position]
             with(holder.binding) {
-                tvRowTitle.text = "#${order.id.take(8)} • ৳${order.total_amount.toInt()}"
-                tvRowSubtitle.text = "কাস্টমার: ${order.customer_name}\nফোন: ${order.phone}\nকারণ: ${order.refund_reason ?: "নেই"}"
+                tvRowTitle.text = "রিফান্ড · #${order.id.take(8).uppercase()}  ·  ৳${order.total_amount.toInt()}"
+                tvRowSubtitle.text = "গ্রাহক: ${order.customer_name}  ·  ${order.phone}\nরিফান্ডের কারণ: ${order.refund_reason?.ifBlank { "কারণ উল্লেখ নেই" } ?: "কারণ উল্লেখ নেই"}"
                 ivThumb.visibility = View.GONE
                 tvRowBadge.visibility = View.VISIBLE
                 tvRowBadge.text = "রিফান্ড"
@@ -154,6 +154,8 @@ class RefundManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
                     ).apply {
                         text = label
                         isAllCaps = false
+                        cornerRadius = (13 * root.resources.displayMetrics.density).toInt()
+                        minHeight = (44 * root.resources.displayMetrics.density).toInt()
                         minWidth = 0
                         minHeight = (38 * root.resources.displayMetrics.density).toInt()
                         insetTop = 0
