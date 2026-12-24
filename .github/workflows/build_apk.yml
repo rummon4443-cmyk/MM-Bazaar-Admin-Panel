@@ -27,6 +27,10 @@ jobs:
       - name: Run all module unit tests and compile both app variants
         run: >-
           gradle
+          :core:contracts:test
+          :feature:catalog-studio:catalog-studio-domain:test
+          :feature:catalog-studio:catalog-studio-data:testDebugUnitTest
+          :feature:catalog-studio:catalog-studio-ui:testDebugUnitTest
           :core:model:test
           :core:data:testDebugUnitTest
           :core:state:testDebugUnitTest
