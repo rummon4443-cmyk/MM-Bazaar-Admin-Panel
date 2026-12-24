@@ -82,7 +82,7 @@ class RefundManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
         binding.swipeRefreshList.isRefreshing = true
         binding.btnSecRefresh.isEnabled = false
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.refreshOrdersContext().join()
+            viewModel.refreshOrdersOnly().join()
             _binding?.swipeRefreshList?.isRefreshing = false
             _binding?.btnSecRefresh?.isEnabled = true
         }
