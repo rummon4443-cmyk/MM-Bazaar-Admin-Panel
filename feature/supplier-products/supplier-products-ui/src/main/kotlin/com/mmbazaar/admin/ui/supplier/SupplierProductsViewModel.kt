@@ -3,7 +3,7 @@ package com.mmbazaar.admin.ui.supplierproducts
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.domain.supplierproducts.Product
 import com.mmbazaar.admin.domain.supplierproducts.SupplierProductsRepository
 import com.mmbazaar.admin.domain.supplierproducts.GetSupplierProductsUseCase
 import com.mmbazaar.admin.domain.supplierproducts.DeleteSupplierProductUseCase
