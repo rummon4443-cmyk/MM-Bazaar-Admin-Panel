@@ -21,8 +21,8 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
-import com.mmbazaar.admin.catalogstudio.data.*
-import com.mmbazaar.admin.data.remote.SupabaseClientProvider
+import com.mmbazaar.admin.catalogstudio.domain.*
+
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -56,7 +56,7 @@ class CatalogStudioActivity:AppCompatActivity(){
  private val storefrontBase="https://mm-bazaar-catalog.pages.dev"
  override fun onCreate(savedInstanceState:Bundle?){
   super.onCreate(savedInstanceState)
-  repo=CatalogStudioRepository((application as SupabaseClientProvider).supabaseClient)
+  repo=(application as CatalogStudioRepositoryProvider).catalogStudioRepository
   root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setBackgroundColor(0xFFF4F6FA.toInt())}
   val header=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(16),dp(12),dp(16),dp(12));setBackgroundColor(navy)}
   header.addView(TextView(this).apply{text="MM BAZAAR / CATALOG STUDIO";textSize=17f;typeface=Typeface.DEFAULT_BOLD;setTextColor(-1)},LinearLayout.LayoutParams(0,-2,1f))
