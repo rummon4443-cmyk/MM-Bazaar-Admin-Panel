@@ -1,10 +1,10 @@
 package com.mmbazaar.admin.domain.dashboard
 
-import com.mmbazaar.admin.data.model.AppUser
-import com.mmbazaar.admin.data.model.ChatThread
-import com.mmbazaar.admin.data.model.DashboardFinancialSummary
-import com.mmbazaar.admin.data.model.DashboardStats
-import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.core.model.AppUser
+import com.mmbazaar.admin.core.model.ChatThread
+import com.mmbazaar.admin.core.model.DashboardFinancialSummary
+import com.mmbazaar.admin.core.model.DashboardStats
+import com.mmbazaar.admin.core.model.Order
 
 /**
  * Pure dashboard projection. Kept outside Android UI/ViewModel code so it can
