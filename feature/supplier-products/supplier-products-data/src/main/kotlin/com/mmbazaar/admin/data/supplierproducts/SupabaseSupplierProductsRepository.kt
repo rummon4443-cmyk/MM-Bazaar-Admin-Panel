@@ -1,6 +1,6 @@
 package com.mmbazaar.admin.data.supplierproducts
 
-import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.domain.supplierproducts.Product
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.domain.supplierproducts.SupplierProductsRepository
 import com.mmbazaar.admin.domain.supplierproducts.SupplierProductPolicy
