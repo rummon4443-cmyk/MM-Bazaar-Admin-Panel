@@ -8,11 +8,15 @@ ROOT = Path(__file__).resolve().parents[1]
 FEATURE_ROOT = ROOT / "feature"
 ERRORS = []
 
+def report(message):
+    ERRORS.append(message)
+
 # Every production feature must be a real domain/data/UI triplet, not just a
 # directory shell. Dashboard section modules are presentation subfeatures.
 REQUIRED_FEATURE_TRIPLETS = {
     "auth": ("auth-domain", "auth-data", "auth-ui"),
     "catalog": ("catalog-domain", "catalog-data", "catalog-ui"),
+    "category-management": ("category-management-domain", "category-management-data", "category-management-ui"),
     "catalog-studio": ("catalog-studio-domain", "catalog-studio-data", "catalog-studio-ui"),
     "customer": ("customer-domain", "customer-data", "customer-ui"),
     "dashboard": ("dashboard-domain", "dashboard-data", "dashboard-ui"),
@@ -54,6 +58,7 @@ for owner, modules in REQUIRED_FEATURE_TRIPLETS.items():
 PACKAGE_TO_FEATURE = {
     "auth": "auth",
     "catalog": "catalog",
+    "categorymanagement": "category-management",
     "catalogstudio": "catalog-studio",
     "customer": "customer",
     "dashboard": "dashboard",
@@ -67,9 +72,6 @@ PACKAGE_TO_FEATURE = {
     "ownproducts": "own-products",
     "supplierproducts": "supplier-products",
 }
-
-def report(message):
-    ERRORS.append(message)
 
 def module_info(build_file):
     parts = build_file.relative_to(ROOT).parts
