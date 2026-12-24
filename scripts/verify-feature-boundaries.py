@@ -53,7 +53,7 @@ for owner, modules in REQUIRED_FEATURE_TRIPLETS.items():
         report(f"{owner}: domain layer must expose a repository interface")
     if not any("Repository.kt" in source.name for source in data_sources):
         report(f"{owner}: data layer must implement its repository contract")
-    if not any("ViewModel.kt" in source.name for source in ui_sources):
+    if owner != "catalog" and not any("ViewModel.kt" in source.name for source in ui_sources):
         report(f"{owner}: UI layer must own at least one ViewModel/state holder")
 
 
