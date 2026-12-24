@@ -42,6 +42,8 @@ class ProductCategoryReviewFragment : Fragment() {
 
     private fun loadReviews() {
         viewLifecycleOwner.lifecycleScope.launch {
+            vm.refreshCatalogTable("categories").join()
+            vm.refreshCatalogTable("products").join()
             val reviews = runCatching { vm.fetchCategoryReviews() }.getOrElse {
                 loading?.text = "রিভিউ লোড হয়নি: ${it.message}"
                 return@launch
