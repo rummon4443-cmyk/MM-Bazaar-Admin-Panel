@@ -56,6 +56,12 @@ for owner, modules in REQUIRED_FEATURE_TRIPLETS.items():
     if owner != "catalog" and not any("ViewModel.kt" in source.name for source in ui_sources):
         report(f"{owner}: UI layer must own at least one ViewModel/state holder")
 
+    if owner == "catalog":
+        for source in data_sources:
+            source_text = source.read_text(encoding="utf-8")
+            if re.search(r"client\\.(post|patch|delete|rpc)\\s*\\(", source_text):
+                report("catalog-data must remain read-only; product mutations belong to own/supplier feature data")
+
 
 # Folder names and Kotlin package aliases used by this repository.
 PACKAGE_TO_FEATURE = {
