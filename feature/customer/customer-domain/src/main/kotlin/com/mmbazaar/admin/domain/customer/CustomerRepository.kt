@@ -1,13 +1,13 @@
 package com.mmbazaar.admin.domain.customer
 
-import com.mmbazaar.admin.data.model.AppUser
-import com.mmbazaar.admin.data.model.ChatPresence
-import com.mmbazaar.admin.data.model.ChatMessage
-import com.mmbazaar.admin.data.model.ChatThread
-import com.mmbazaar.admin.data.model.GlobalSettings
-import com.mmbazaar.admin.data.model.Review
-import com.mmbazaar.admin.data.model.Order
-import com.mmbazaar.admin.data.model.Product
+import com.mmbazaar.admin.core.model.AppUser
+import com.mmbazaar.admin.core.model.ChatPresence
+import com.mmbazaar.admin.core.model.ChatMessage
+import com.mmbazaar.admin.core.model.ChatThread
+import com.mmbazaar.admin.core.model.GlobalSettings
+import com.mmbazaar.admin.core.model.Review
+import com.mmbazaar.admin.core.model.Order
+import com.mmbazaar.admin.core.model.Product
 
 /** Feature-owned contract for customer, review and communication operations. */
 interface CustomerRepository {
