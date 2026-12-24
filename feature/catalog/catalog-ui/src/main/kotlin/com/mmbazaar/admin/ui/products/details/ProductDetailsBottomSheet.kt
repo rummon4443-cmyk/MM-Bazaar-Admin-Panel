@@ -10,8 +10,10 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import coil.load
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -21,7 +23,7 @@ import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.ui.media.ImageViewer
 
 class ProductDetailsBottomSheet : BottomSheetDialogFragment() {
-    private val vm: CatalogViewModel by activityViewModels()
+    private val vm: ProductDetailsViewModel by viewModels()
     private var productId = ""
     private var currentProduct: Product? = null
     private lateinit var stockValue: TextView
@@ -54,12 +56,38 @@ class ProductDetailsBottomSheet : BottomSheetDialogFragment() {
 
     override fun onCreateView(inflater: android.view.LayoutInflater, container: ViewGroup?, state: Bundle?): View {
         productId = arguments?.getString("PID").orEmpty()
-        val p = vm.products.value.firstOrNull { it.id == productId }
-            ?: return LinearLayout(requireContext()).apply {
-                setPadding(dp(24), dp(32), dp(24), dp(32))
-                addView(label("পণ্যটি পাওয়া যায়নি। তালিকা রিফ্রেশ করে আবার চেষ্টা করুন।", 14f, dark))
-            }
-        currentProduct = p
+        return android.widget.FrameLayout(requireContext()).apply {
+            setBackgroundColor(Color.rgb(247, 249, 252))
+            addView(TextView(requireContext()).apply {
+                text = "পণ্যের তথ্য লোড হচ্ছে..."
+                textSize = 14f
+                setTextColor(muted)
+                gravity = Gravity.CENTER
+            }, ViewGroup.LayoutParams(-1, -1))
+        }
+    }
+
+    override fun onViewCreated(view: View, state: Bundle?) {
+        super.onViewCreated(view, state)
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching { vm.refresh() }
+                .onSuccess {
+                    val product = vm.products.firstOrNull { it.id == productId }
+                    val frame = view as? android.widget.FrameLayout ?: return@onSuccess
+                    frame.removeAllViews()
+                    if (product == null) frame.addView(label("পণ্যটি পাওয়া যায়নি। তালিকা রিফ্রেশ করে আবার চেষ্টা করুন।", 14f, dark))
+                    else { currentProduct = product; frame.addView(createContent(product), ViewGroup.LayoutParams(-1, -1)) }
+                }
+                .onFailure {
+                    (view as? android.widget.FrameLayout)?.let { frame ->
+                        frame.removeAllViews()
+                        frame.addView(label("পণ্যের তথ্য লোড হয়নি: ${it.message}", 14f, red))
+                    }
+                }
+        }
+    }
+
+    private fun createContent(p: Product): View {
         val root = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.rgb(247, 249, 252))
@@ -149,12 +177,12 @@ class ProductDetailsBottomSheet : BottomSheetDialogFragment() {
         if (highlights.isEmpty()) highlights.add("অতিরিক্ত ফিচার বা ভ্যারিয়েন্ট তথ্য যোগ করা হয়নি।")
         addCard(overviewPanel, "Highlights", highlights)
 
-        val category = vm.categories.value.firstOrNull { it.id == p.category_id }?.name ?: "নির্ধারিত নয়"
+        val category = vm.categories.firstOrNull { it.id == p.category_id }?.name ?: "নির্ধারিত নয়"
         addCard(specsPanel, "Specifications", listOf(
             "Product ID: " + p.id,
             "ব্র্যান্ড: " + p.brand.ifBlank { "নির্ধারিত নয়" },
             "ক্যাটাগরি: " + category,
-            "পণ্যের ধরন: " + vm.productSource(p).label,
+            "পণ্যের ধরন: " + vm.productSourceLabel(p),
             "সাইজ: " + if (p.sizes.isEmpty()) "নেই" else p.sizes.joinToString(),
             "রং: " + if (p.colors.isEmpty()) "নেই" else p.colors.joinToString()
         ))
@@ -287,7 +315,7 @@ class ProductDetailsBottomSheet : BottomSheetDialogFragment() {
 
     private fun openEditor() {
         val p = currentProduct ?: return
-        ProductFormBottomSheet.newInstance(p.id, false).show(parentFragmentManager, "prodForm")
+        (activity as? com.mmbazaar.admin.ui.AdminNavigator)?.openProductEdit(p.id, "product-edit")
         dismiss()
     }
 
@@ -307,8 +335,16 @@ class ProductDetailsBottomSheet : BottomSheetDialogFragment() {
             .setMessage("'" + p.title + "' স্থায়ীভাবে ডিলিট হবে। এই কাজটি ফিরিয়ে আনা যাবে না।")
             .setNegativeButton("বাতিল", null)
             .setPositiveButton("ডিলিট") { _, _ ->
-                vm.runTask("প্রোডাক্ট ডিলিট হয়েছে", "products") { vm.deleteProduct(p.id) }
-                dismiss()
+                viewLifecycleOwner.lifecycleScope.launch {
+                    runCatching { vm.deleteProduct(p.id) }
+                        .onSuccess {
+                            android.widget.Toast.makeText(requireContext(), "প্রোডাক্ট ডিলিট হয়েছে", android.widget.Toast.LENGTH_SHORT).show()
+                            dismiss()
+                        }
+                        .onFailure {
+                            android.widget.Toast.makeText(requireContext(), "প্রোডাক্ট ডিলিট হয়নি: ${it.message}", android.widget.Toast.LENGTH_LONG).show()
+                        }
+                }
             }
             .show()
     }
