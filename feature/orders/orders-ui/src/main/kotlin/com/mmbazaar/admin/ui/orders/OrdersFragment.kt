@@ -32,8 +32,8 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.mmbazaar.admin.feature.orders.R as OrdersR
 import com.mmbazaar.admin.presentation.R as CoreR
-import com.mmbazaar.admin.data.model.Order
-import com.mmbazaar.admin.data.model.OrderItem
+import com.mmbazaar.admin.core.model.Order
+import com.mmbazaar.admin.core.model.OrderItem
 import com.mmbazaar.admin.feature.orders.databinding.FragmentOrdersBinding
 import com.mmbazaar.admin.feature.orders.databinding.ItemOrderBinding
 import com.mmbazaar.admin.ui.media.ImageViewer
@@ -801,9 +801,9 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
 
     private fun shareSupplierOrder(
         order: Order,
-        supplier: com.mmbazaar.admin.data.model.Supplier,
+        supplier: com.mmbazaar.admin.core.model.Supplier,
         items: List<OrderItem>,
-        products: Map<String, com.mmbazaar.admin.data.model.Product>
+        products: Map<String, com.mmbazaar.admin.core.model.Product>
     ) {
         val appContext = requireContext()
         viewLifecycleOwner.lifecycleScope.launch {
