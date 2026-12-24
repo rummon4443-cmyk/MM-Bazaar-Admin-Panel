@@ -59,7 +59,7 @@ for owner, modules in REQUIRED_FEATURE_TRIPLETS.items():
     if owner == "catalog":
         for source in data_sources:
             source_text = source.read_text(encoding="utf-8")
-            if re.search(r"client\\.(post|patch|delete|rpc)\\s*\\(", source_text):
+            if re.search(r"client\.(post|patch|delete|rpc)\s*\(", source_text):
                 report("catalog-data must remain read-only; product mutations belong to own/supplier feature data")
 
 
