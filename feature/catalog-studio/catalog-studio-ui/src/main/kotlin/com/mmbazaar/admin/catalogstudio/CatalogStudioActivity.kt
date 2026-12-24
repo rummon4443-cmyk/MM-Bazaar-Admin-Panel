@@ -19,6 +19,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
+import androidx.activity.viewModels
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.mmbazaar.admin.catalogstudio.domain.*
@@ -42,7 +43,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 class CatalogStudioActivity:AppCompatActivity(){
- private lateinit var repo:CatalogStudioRepository
+ private val viewModel:CatalogStudioViewModel by viewModels()
  private lateinit var root:LinearLayout
  private lateinit var list:LinearLayout
  private var data:List<StudioCatalog> = emptyList()
@@ -53,7 +54,6 @@ class CatalogStudioActivity:AppCompatActivity(){
  private val storefrontBase="https://mm-bazaar-catalog.pages.dev"
  override fun onCreate(savedInstanceState:Bundle?){
   super.onCreate(savedInstanceState)
-  repo=(application as CatalogStudioRepositoryProvider).catalogStudioRepository
   root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setBackgroundColor(0xFFF4F6FA.toInt())}
   val header=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(16),dp(12),dp(16),dp(12));setBackgroundColor(navy)}
   header.addView(TextView(this).apply{text="MM BAZAAR / CATALOG STUDIO";textSize=17f;typeface=Typeface.DEFAULT_BOLD;setTextColor(-1)},LinearLayout.LayoutParams(0,-2,1f))
@@ -95,7 +95,7 @@ class CatalogStudioActivity:AppCompatActivity(){
  }
  private fun updateLoading(message:String){runOnUiThread{if(!isFinishing&&!isDestroyed)loadingText?.text=message}}
  private fun hideLoading(){runCatching{loadingDialog?.dismiss()};loadingDialog=null;loadingText=null}
- private fun refresh()=runTask("ক্যাটালগ লোড হচ্ছে…","ক্যাটালগ লোড হয়নি"){data=repo.catalogs();render()}
+ private fun refresh()=runTask("ক্যাটালগ লোড হচ্ছে…","ক্যাটালগ লোড হয়নি"){data=viewModel.refreshCatalogs();render()}
  private fun runTask(message:String,errorPrefix:String,task:suspend()->Unit){
   if(taskRunning)return
   lifecycleScope.launch{
