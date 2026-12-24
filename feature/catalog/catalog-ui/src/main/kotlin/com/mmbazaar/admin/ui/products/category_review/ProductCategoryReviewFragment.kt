@@ -87,7 +87,7 @@ class ProductCategoryReviewFragment : Fragment() {
                             vm.approve(review.product_id, chosen.id).join()
                             val message = vm.message.value
                             if (vm.reviews.value.none { it.product_id == review.product_id }) card.visibility = View.GONE
-                            else save.isEnabled = true
+                            else isEnabled = true
                             if (!message.isNullOrBlank()) {
                                 android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
                                 vm.consumeMessage()
