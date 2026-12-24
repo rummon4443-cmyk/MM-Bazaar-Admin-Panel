@@ -65,9 +65,11 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
     private var productBatchSize: Int = 30
 
     companion object {
-        fun newInstance(onlyOwn: Boolean) = ProductsFragment().apply {
+        fun newInstance(onlyOwn: Boolean, openCreate: Boolean = false, initialFilter: ProductFilter = ProductFilter.ALL) = ProductsFragment().apply {
             arguments = Bundle().apply {
                 putBoolean("OWN", onlyOwn)
+                putBoolean("OPEN_CREATE", openCreate)
+                putString("INITIAL_FILTER", initialFilter.name)
             }
         }
     }
@@ -83,6 +85,8 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
         displayedProductLimit = productBatchSize
 
         val onlyOwn = arguments?.getBoolean("OWN") ?: false
+        val openCreate = arguments?.getBoolean("OPEN_CREATE") ?: false
+        val initialFilter = arguments?.getString("INITIAL_FILTER")?.let { runCatching { ProductFilter.valueOf(it) }.getOrNull() } ?: ProductFilter.ALL
 
         if (onlyOwn) {
             binding.tvProdHeader.text = "MM Bazaar Admin"
@@ -98,9 +102,17 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
             binding.btnBackProducts.visibility = View.GONE
             binding.chipGroupProdFilter.visibility = View.VISIBLE
             binding.btnCategoryAiAudit.visibility = View.VISIBLE
-            catalogViewModel.productFilter.value = ProductFilter.ALL
-            binding.chipAll.isChecked = true
+            catalogViewModel.productFilter.value = initialFilter
+            when (initialFilter) {
+                ProductFilter.LOW_STOCK -> binding.chipLowStock.isChecked = true
+                ProductFilter.OUT_OF_STOCK -> binding.chipOut.isChecked = true
+                ProductFilter.OWN -> binding.chipOwn.isChecked = true
+                else -> binding.chipAll.isChecked = true
+            }
         }
+        binding.btnCategoryAiAudit.visibility = View.GONE
+        binding.btnOpenCatalogStudio.visibility = View.GONE
+        binding.btnProductNotifications.visibility = View.GONE
 
         val adapter = ProductAdapter(
             onStockChange = { product, delta ->
@@ -238,10 +250,6 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
 
         binding.btnMoreProducts.setOnClickListener { anchor ->
             PopupMenu(requireContext(), anchor).apply {
-                menu.add("Category review").setOnMenuItemClickListener {
-                    showCategoryReviewQueue()
-                    true
-                }
                 menu.add("Refresh products").setOnMenuItemClickListener {
                     catalogViewModel.refreshCatalogTable("products")
                     true
@@ -294,6 +302,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
             val selectedId = ids.firstOrNull() ?: CatalogR.id.chipAll
             styleStatusChips(selectedId)
             catalogViewModel.productFilter.value = when (selectedId) {
+                CatalogR.id.chipLowStock -> ProductFilter.LOW_STOCK
                 CatalogR.id.chipOut -> ProductFilter.OUT_OF_STOCK
                 CatalogR.id.chipOwn -> ProductFilter.OWN
                 else -> ProductFilter.ALL
@@ -347,6 +356,13 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                         onlyOwn -> "No own products have been added yet"
                         else -> "No products found"
                     }
+                }
+            }
+        }
+        if (openCreate) {
+            binding.root.post {
+                if (_binding != null && isAdded) {
+                    ProductFormBottomSheet.newInstance(null, onlyOwn).show(parentFragmentManager, "prodForm")
                 }
             }
         }
