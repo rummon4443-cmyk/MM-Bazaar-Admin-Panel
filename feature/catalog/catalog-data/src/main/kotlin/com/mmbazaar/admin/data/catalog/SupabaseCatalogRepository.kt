@@ -1,32 +1,18 @@
 package com.mmbazaar.admin.data.catalog
 
-import android.util.Base64
 import com.mmbazaar.admin.data.model.Category
 import com.mmbazaar.admin.data.model.Product
-import com.mmbazaar.admin.data.model.Supplier
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.domain.catalog.CatalogRepository
-import com.mmbazaar.admin.core.contracts.SupplierDirectory
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.put
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 
-/** Catalog-owned Supabase implementation preserving existing product/category contracts. */
+/**
+ * Read-only aggregate directory for dashboards and reporting.
+ * Mutations are intentionally owned by the own-products and supplier-products features.
+ */
 class SupabaseCatalogRepository(
-    private val client: SupabaseClient,
-    private val supplierDirectory: SupplierDirectory
+    private val client: SupabaseClient
 ) : CatalogRepository {
     private val json = client.json
 
@@ -55,7 +41,6 @@ class SupabaseCatalogRepository(
             ?: emptyList()
 
     override suspend fun fetchProducts(): List<Product> {
-        // The catalog is composed from two physically separate ownership stores.
         val own = fetchAllRows<Product>("rpc/admin_get_own_products")
         val supplier = fetchAllRows<Product>("rpc/admin_get_supplier_products")
         val products = own + supplier
@@ -65,91 +50,9 @@ class SupabaseCatalogRepository(
         return products
     }
 
-    /** Own-product data boundary: supplier-owned and synced rows never enter this result. */
-    override suspend fun fetchOwnProducts(): List<Product> {
-        val products = fetchAllRows<Product>("rpc/admin_get_own_products")
-        client.saveCache("own_products", json.encodeToString(products))
-        return products
-    }
-
     override suspend fun fetchCategories(): List<Category> {
         val categories = fetchAllRows<Category>("categories?select=*&order=sort_order.asc")
         client.saveCache("categories", json.encodeToString(categories))
         return categories
     }
-
-    override suspend fun fetchSuppliers(): List<Supplier> = supplierDirectory.fetchSuppliers()
-
-
-    override suspend fun searchProductIds(query: String): List<String> {
-        if (query.isBlank()) return emptyList()
-        val payload = buildJsonObject {
-            put("p_query", query)
-            put("p_limit", 500)
-            put("p_offset", 0)
-            put("p_category_id", JsonNull)
-            put("p_min_price", JsonNull)
-            put("p_max_price", JsonNull)
-            put("p_in_stock_only", false)
-        }.toString()
-        return json.decodeFromString<List<JsonObject>>(
-            client.rpc("mmb_search_products", payload)
-        ).mapNotNull { it["product_id"]?.jsonPrimitive?.contentOrNull }
-    }
-
-    override suspend fun saveProduct(id: String?, payload: String) {
-        val productPayload = json.parseToJsonElement(payload).jsonObject
-        val safePayload = buildJsonObject {
-            productPayload.forEach { (key, value) -> put(key, value) }
-            if ("category_id" in productPayload) put("category_locked", true)
-        }
-        val isOwn = productPayload["supplier_id"]?.jsonPrimitive?.contentOrNull.let { it.isNullOrBlank() || it == "own" }
-        val table = if (isOwn) "own_products" else "supplier_products"
-        if (id == null) {
-            client.post(table, safePayload.toString(), returnRepresentation = false)
-        } else {
-            client.patch("$table?id=eq.$id", safePayload.toString(), returnRepresentation = false)
-        }
-        logActivity("প্রোডাক্ট সেভ: ${productPayload["title"]?.jsonPrimitive?.contentOrNull ?: ""}")
-    }
-
-    override suspend fun deleteProduct(id: String) {
-        client.delete("reviews?product_id=eq.$id")
-        client.delete("own_products?id=eq.$id")
-        client.delete("supplier_products?id=eq.$id")
-        // Compatibility cleanup for pre-split supplier rows that may not have mirrored yet.
-        client.delete("products?id=eq.$id")
-        logActivity("প্রোডাক্ট ডিলিট")
-    }
-
-    override suspend fun uploadImageToSupabaseStorage(imageJpeg: ByteArray): Result<String> =
-        withContext(Dispatchers.IO) {
-            runCatching {
-                val payload = buildJsonObject {
-                    put("content_type", "image/jpeg")
-                    put("image_base64", Base64.encodeToString(imageJpeg, Base64.NO_WRAP))
-                }.toString()
-                val response = client.invokeFunction("admin-image-upload", payload)
-                json.parseToJsonElement(response).jsonObject["public_url"]?.jsonPrimitive?.contentOrNull
-                    ?: throw Exception("Supabase Storage URL পাওয়া যায়নি")
-            }
-        }
-
-    private suspend fun logActivity(action: String) {
-        runCatching {
-            client.post(
-                "activity_logs",
-                buildJsonObject {
-                    put("action", action)
-                    put("at", catalogNowIso())
-                    put("by", client.currentUserEmail ?: "Admin")
-                }.toString()
-            )
-        }
-    }
 }
-
-private fun catalogNowIso(): String =
-    SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
-        .apply { timeZone = TimeZone.getTimeZone("UTC") }
-        .format(Date())
