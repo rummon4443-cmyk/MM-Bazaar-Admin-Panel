@@ -1,4 +1,5 @@
 name: Build MM Bazaar Admin APK
+# User-authorized APK build request: 2026-12-24
 # APK builds are manual, or explicitly requested by a one-time [build-apk] commit on main.
 # Final release verification includes pure-domain contracts, module tests, both app variants, and APK artifact checks for this commit.
 on:
