@@ -1,6 +1,6 @@
 package com.mmbazaar.admin.domain.ownproducts
 
-import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.domain.ownproducts.Product
 
 /** Validates and normalizes a product before it crosses the own-catalog boundary. */
 object OwnProductPolicy {
