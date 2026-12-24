@@ -329,7 +329,6 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
 }
 
 class ProductAdapter(
-    private val onStockChange: (Product, Int) -> Unit,
     private val onEdit: (Product) -> Unit,
     private val onDelete: (Product) -> Unit,
     private val onImageClick: (Product) -> Unit,
