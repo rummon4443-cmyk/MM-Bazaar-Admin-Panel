@@ -66,7 +66,7 @@ class RefundManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
                 }
             }
         }
-        viewModel.refreshOrdersContext()
+        viewModel.refreshOrdersOnly()
     }
 
     private fun filter(orders: List<Order>) = orders
