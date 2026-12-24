@@ -3,7 +3,7 @@ package com.mmbazaar.admin.ui.products
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.mmbazaar.admin.data.model.Product
+import com.mmbazaar.admin.core.model.Product
 import com.mmbazaar.admin.domain.catalog.OwnProductRepository
 import com.mmbazaar.admin.domain.catalog.OwnProductRepositoryProvider
 import kotlinx.coroutines.CancellationException
