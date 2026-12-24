@@ -117,7 +117,7 @@ class SupabaseCatalogStudioRepository(private val client:SupabaseClient) : Catal
  override suspend fun exports(id:String):List<StudioExport> = json.parseToJsonElement(client.get("catalog_studio_exports?select=id,format,status,file_uri,created_at&catalog_id=eq.$id&order=created_at.desc&limit=50")).jsonArray.map{
   val r=it.jsonObject;StudioExport(r.s("id"),r.s("format"),r.s("status"),r.s("file_uri"),r.s("created_at"))
  }
- override suspend fun logExport(id:String,format:String,file:String)=client.post("catalog_studio_exports",buildJsonObject{put("catalog_id",id);put("format",format);put("status","completed");put("file_uri",file)}.toString(),returnRepresentation=false)
+ override suspend fun logExport(id:String,format:String,file:String){ client.post("catalog_studio_exports",buildJsonObject{put("catalog_id",id);put("format",format);put("status","completed");put("file_uri",file)}.toString(),returnRepresentation=false) }
 }
 private fun JsonObject.s(k:String)=this[k]?.jsonPrimitive?.contentOrNull.orEmpty()
 private fun JsonObject.n(k:String)=this[k]?.jsonPrimitive?.doubleOrNull?:0.0
