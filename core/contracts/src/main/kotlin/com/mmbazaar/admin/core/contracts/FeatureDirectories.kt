@@ -1,5 +1,6 @@
 package com.mmbazaar.admin.core.contracts
 
+import com.mmbazaar.admin.core.model.Category
 import com.mmbazaar.admin.core.model.GlobalSettings
 import com.mmbazaar.admin.core.model.Order
 import com.mmbazaar.admin.core.model.Product
@@ -9,6 +10,11 @@ import com.mmbazaar.admin.core.model.ResellhatSyncRun
 interface ProductCatalogDirectory {
     fun readCachedProducts(): List<Product>
     suspend fun fetchProducts(): List<Product>
+}
+
+interface CategoryDirectory {
+    fun readCachedCategories(): List<Category>
+    suspend fun fetchCategories(): List<Category>
 }
 
 interface StoreSettingsDirectory {
@@ -26,6 +32,10 @@ interface SupplierSyncDirectory {
 
 interface ProductCatalogDirectoryProvider {
     val productCatalogDirectory: ProductCatalogDirectory
+}
+
+interface CategoryDirectoryProvider {
+    val categoryDirectory: CategoryDirectory
 }
 
 interface StoreSettingsDirectoryProvider {
