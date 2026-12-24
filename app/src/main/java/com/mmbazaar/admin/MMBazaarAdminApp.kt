@@ -31,7 +31,7 @@ import com.mmbazaar.admin.domain.auth.AuthRepositoryProvider
 import com.mmbazaar.admin.domain.catalog.CatalogRepositoryProvider
 import com.mmbazaar.admin.domain.catalog.OwnProductRepository
 import com.mmbazaar.admin.domain.catalog.OwnProductRepositoryProvider
-import com.mmbazaar.admin.data.catalog.OwnProductRepositoryAdapter
+import com.mmbazaar.admin.data.catalog.SupabaseOwnProductRepository
 import com.mmbazaar.admin.domain.customer.CustomerRepositoryProvider
 import com.mmbazaar.admin.domain.dashboard.DashboardRepositoryProvider
 import com.mmbazaar.admin.domain.dashboard.DashboardRealtimeEvents
@@ -47,7 +47,7 @@ import com.mmbazaar.admin.domain.settings.SettingsRepositoryProvider
 import com.mmbazaar.admin.domain.supplier.SupplierRepositoryProvider
 import com.mmbazaar.admin.domain.supplier.SupplierProductsRepository
 import com.mmbazaar.admin.domain.supplier.SupplierProductsRepositoryProvider
-import com.mmbazaar.admin.data.supplier.SupplierProductsRepositoryAdapter
+import com.mmbazaar.admin.data.supplier.SupabaseSupplierProductsRepository
 import com.mmbazaar.admin.domain.catalog.CatalogRepository
 import com.mmbazaar.admin.domain.customer.CustomerRepository
 import com.mmbazaar.admin.domain.finance.FinanceRepository
@@ -171,7 +171,7 @@ class MMBazaarAdminApp : Application(),
     }
 
     override val ownProductRepository: OwnProductRepository by lazy {
-        OwnProductRepositoryAdapter(catalogRepository)
+        SupabaseOwnProductRepository(supabaseClient)
     }
 
     override val supplierRepository: SupplierRepository by lazy {
@@ -179,7 +179,7 @@ class MMBazaarAdminApp : Application(),
     }
 
     override val supplierProductsRepository: SupplierProductsRepository by lazy {
-        SupplierProductsRepositoryAdapter(supplierRepository)
+        SupabaseSupplierProductsRepository(supabaseClient)
     }
 
     override val ordersRepository: OrdersRepository by lazy {
