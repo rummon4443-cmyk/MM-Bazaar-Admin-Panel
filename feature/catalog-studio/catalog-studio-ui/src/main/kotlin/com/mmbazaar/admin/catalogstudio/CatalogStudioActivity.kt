@@ -255,7 +255,7 @@ class CatalogStudioActivity:AppCompatActivity(){
   val file=File(cacheDir,"catalog_${c.id.take(8)}.csv")
   withContext(Dispatchers.IO){FileOutputStream(file).bufferedWriter(Charsets.UTF_8).use{out->
    out.write("\uFEFF");out.appendLine((if(c.mode=="business")listOf("Product","Selling Price","Purchase Price","Stock","Product ID")else listOf("Product","Price","Old Price","Description","Product ID")).joinToString(","){quote(it)})
-   items.forEach{item->val r=item.snapshot;val b=business[item.productId]?:("0" to "0");val fields=if(c.mode=="business")listOf(r.title,r.price,b.first,b.second,item.productId)else listOf(r.title,r.price,r.oldPrice,r.description,item.productId);out.appendLine(fields.joinToString(","){quote(it)})}
+   items.forEach{item->val r=item.snapshot;val b=business[item.productId]?:("0" to "0");val fields=if(c.mode=="business")listOf(r.title,r.price.toString(),b.first,b.second,item.productId)else listOf(r.title,r.price.toString(),r.oldPrice.toString(),r.description,item.productId);out.appendLine(fields.joinToString(","){quote(it)})}
   }};require(file.exists()&&file.length()>0){"CSV ফাইল তৈরি হয়নি"};viewModel.logExport(c.id,"csv",file.name);share(file,"text/csv",c.title)
   }
  }
