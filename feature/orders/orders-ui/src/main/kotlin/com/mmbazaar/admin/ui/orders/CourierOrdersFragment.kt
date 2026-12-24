@@ -150,6 +150,8 @@ class CourierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
                 ivThumb.visibility = View.GONE
                 tvRowBadge.visibility = View.VISIBLE
                 tvRowBadge.text = order.courier_info?.service?.ifBlank { "কুরিয়ার" } ?: "কুরিয়ার"
+                tvRowBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(220, 244, 235))
+                tvRowBadge.setTextColor(android.graphics.Color.rgb(25, 112, 80))
                 llRowActions.removeAllViews()
                 val button = MaterialButton(root.context, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
                     text = "কুরিয়ার ও ট্র্যাকিং পরিচালনা"
