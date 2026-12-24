@@ -27,7 +27,7 @@ import com.mmbazaar.admin.ui.orders.OrderDetailsFragment
 import com.mmbazaar.admin.ui.orders.SupplierOrdersFragment
 import com.mmbazaar.admin.ui.orders.CourierOrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
-import com.mmbazaar.admin.ui.products.OwnProductsFragment
+import com.mmbazaar.admin.ui.ownproducts.OwnProductsFragment
 import com.mmbazaar.admin.ui.products.ProductsHubFragment
 import com.mmbazaar.admin.ui.products.ProductAiAuditFragment
 import com.mmbazaar.admin.ui.products.ProductCategoryReviewFragment
@@ -43,7 +43,7 @@ import com.mmbazaar.admin.ui.customers.CustomerListFragment
 import com.mmbazaar.admin.ui.finance.FinanceFragment
 import com.mmbazaar.admin.ui.supplier.SupplierListFragment
 import com.mmbazaar.admin.ui.supplier.SupplierDashboardFragment
-import com.mmbazaar.admin.ui.supplier.SupplierProductsFragment
+import com.mmbazaar.admin.ui.supplierproducts.SupplierProductsFragment
 import com.mmbazaar.admin.ui.inventory.OwnInventoryFragment
 import com.mmbazaar.admin.ui.sections.SectionsFragment
 import com.mmbazaar.admin.ui.settings.SettingsFragment
