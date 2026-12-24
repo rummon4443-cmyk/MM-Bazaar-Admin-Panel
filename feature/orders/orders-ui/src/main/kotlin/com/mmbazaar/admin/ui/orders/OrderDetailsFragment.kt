@@ -35,7 +35,7 @@ class OrderDetailsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewLifecycleOwner.lifecycleScope.launch {
-            ordersViewModel.refreshOrdersContext().join()
+            ordersViewModel.refreshOrderDetailsContext().join()
             val content = detailsContent ?: return@launch
             content.removeAllViews()
             val order = ordersViewModel.orders.value.firstOrNull { it.id == orderId }
