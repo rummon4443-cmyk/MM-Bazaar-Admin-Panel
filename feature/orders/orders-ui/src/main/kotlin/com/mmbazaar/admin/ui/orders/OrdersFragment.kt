@@ -67,7 +67,7 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
 
     private var _binding: FragmentOrdersBinding? = null
     private val binding get() = _binding!!
-    private val ordersViewModel: OrdersViewModel by viewModels()
+    private val ordersViewModel: OrdersListViewModel by viewModels()
     private val selectedOrderIds = linkedSetOf<String>()
     private var currentVisibleOrders: List<Order> = emptyList()
     private var pageFilteredOrders: List<Order> = emptyList()
