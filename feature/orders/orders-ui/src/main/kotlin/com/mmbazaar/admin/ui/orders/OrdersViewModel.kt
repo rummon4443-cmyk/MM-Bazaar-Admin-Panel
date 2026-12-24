@@ -9,6 +9,7 @@ import com.mmbazaar.admin.domain.orders.model.OrderStoreSettings
 import com.mmbazaar.admin.domain.orders.model.OrderSupplier
 import com.mmbazaar.admin.domain.orders.OrdersRepository
 import com.mmbazaar.admin.domain.orders.OrdersRepositoryProvider
+import com.mmbazaar.admin.domain.orders.usecase.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -42,6 +43,19 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
         (app as? OrdersRepositoryProvider)?.ordersRepository
             ?: error("Application must provide OrdersRepository")
 
+    private val getOrders = GetOrders(repository)
+    private val getCachedOrders = GetCachedOrders(repository)
+    private val getOrderProducts = GetOrderProducts(repository)
+    private val getOrderSuppliers = GetOrderSuppliers(repository)
+    private val getOrderStoreSettings = GetOrderStoreSettings(repository)
+    private val updateOrderStatusUseCase = UpdateOrderStatus(repository)
+    private val processOrderRefund = ProcessOrderRefund(repository)
+    private val deleteOrder = DeleteOrder(repository)
+    private val saveOrderNoteUseCase = SaveOrderNote(repository)
+    private val getSupplierFulfillment = GetSupplierFulfillment(repository)
+    private val saveSupplierFulfillmentUseCase = SaveSupplierFulfillment(repository)
+    private val dispatchOrderCourier = DispatchOrderCourier(repository)
+
     private val _orders = MutableStateFlow<List<Order>>(emptyList())
     val orders: StateFlow<List<Order>> = _orders.asStateFlow()
     private val orderRefreshMutex = Mutex()
@@ -51,7 +65,7 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
         // SharedPreferences/cache access must not block the main thread. Do not let a
         // late cache read overwrite data that has already arrived from Supabase.
         viewModelScope.launch {
-            val cachedOrders = withContext(Dispatchers.IO) { repository.readCachedOrders() }
+            val cachedOrders = withContext(Dispatchers.IO) { getCachedOrders() }
             if (!hasLoadedOrdersFromNetwork.get() && _orders.value.isEmpty() && cachedOrders.isNotEmpty()) {
                 _orders.value = cachedOrders
             }
@@ -80,9 +94,9 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
 
     fun refreshOrdersContext() = viewModelScope.launch {
         val ordersRequest = async { safeFetch { fetchOrdersSerialized() } }
-        val productsRequest = async { safeFetch { repository.fetchOrderProducts() } }
-        val suppliersRequest = async { safeFetch { repository.fetchOrderSuppliers() } }
-        val settingsRequest = async { safeFetch { repository.fetchOrderSettings() } }
+        val productsRequest = async { safeFetch { getOrderProducts() } }
+        val suppliersRequest = async { safeFetch { getOrderSuppliers() } }
+        val settingsRequest = async { safeFetch { getOrderStoreSettings() } }
         val ordersResult = ordersRequest.await()
         ordersResult.onSuccess { _orders.value = it }.onFailure { showMsg("অর্ডার লোড হয়নি: " + (it.message ?: "অজানা সমস্যা"), true) }
         productsRequest.await().onSuccess {
@@ -151,27 +165,27 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     suspend fun saveOrderNote(orderId: String, note: String, refresh: Boolean = true) {
-        repository.saveOrderNote(orderId, note)
+        saveOrderNoteUseCase(orderId, note)
         if (refresh) refreshOrders().join()
     }
 
     suspend fun updateOrderStatus(orderId: String, status: String, refresh: Boolean = true) {
-        repository.updateOrderStatus(orderId, status)
+        updateOrderStatusUseCase(orderId, status)
         if (refresh) refreshOrders().join()
     }
 
     suspend fun deleteFullOrder(order: Order, refresh: Boolean = true) {
-        repository.deleteFullOrder(order)
+        deleteOrder(order)
         if (refresh) refreshOrders().join()
     }
 
     suspend fun handleRefund(order: Order, status: String, refresh: Boolean = true) {
-        repository.handleRefund(order, status)
+        processOrderRefund(order, status)
         if (refresh) refreshOrders().join()
     }
 
     suspend fun fetchSupplierFulfillment(orderId: String): JsonObject =
-        kotlinx.serialization.json.Json.parseToJsonElement(repository.fetchSupplierFulfillment(orderId)).jsonObject
+        kotlinx.serialization.json.Json.parseToJsonElement(getSupplierFulfillment(orderId)).jsonObject
 
     fun refreshSupplierFulfillment(orderIds: List<String>, forceRefresh: Boolean = false) =
         viewModelScope.launch {
@@ -200,7 +214,7 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
             _supplierFulfillment.value = _supplierFulfillment.value +
                 (order.id to SupplierFulfillmentUiState(isLoading = true))
             try {
-                safeFetch { kotlinx.serialization.json.Json.parseToJsonElement(repository.fetchSupplierFulfillment(order.id)).jsonObject }
+                safeFetch { kotlinx.serialization.json.Json.parseToJsonElement(getSupplierFulfillment(order.id)).jsonObject }
                     .onSuccess { payload ->
                         _supplierFulfillment.value = _supplierFulfillment.value + (
                             order.id to SupplierFulfillmentUiState(
@@ -269,7 +283,7 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
         note: String,
         refresh: Boolean = true
     ) {
-        repository.saveSupplierFulfillment(
+        saveSupplierFulfillmentUseCase(
             orderId, supplierOrderId, status, courier, trackingId, note
         )
         if (refresh) {
@@ -284,12 +298,12 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
         trackingId: String,
         refresh: Boolean = true
     ) {
-        repository.dispatchCourier(order, service, trackingId)
+        dispatchOrderCourier(order, service, trackingId)
         if (refresh) refreshOrders().join()
     }
 
     private suspend fun fetchOrdersSerialized(): List<Order> = orderRefreshMutex.withLock {
-        repository.fetchOrders().also { hasLoadedOrdersFromNetwork.set(true) }
+        getOrders().also { hasLoadedOrdersFromNetwork.set(true) }
     }
 
     private suspend fun <T> safeFetch(block: suspend () -> T): Result<T> = try {
