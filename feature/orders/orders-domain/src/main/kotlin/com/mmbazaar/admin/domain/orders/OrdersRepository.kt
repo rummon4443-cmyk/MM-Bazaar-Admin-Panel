@@ -1,15 +1,13 @@
 package com.mmbazaar.admin.domain.orders
 
 import com.mmbazaar.admin.domain.orders.model.Order
-import com.mmbazaar.admin.core.model.Product
-import com.mmbazaar.admin.core.model.Supplier
-import com.mmbazaar.admin.core.model.GlobalSettings
+import com.mmbazaar.admin.domain.orders.model.OrderProduct
+import com.mmbazaar.admin.domain.orders.model.OrderStoreSettings
 
 /** Feature-owned contract for order queries and order lifecycle operations. */
 interface OrdersRepository {
-    suspend fun fetchOrderProducts(): List<Product>
-    suspend fun fetchOrderSuppliers(): List<Supplier>
-    suspend fun fetchOrderSettings(): GlobalSettings
+    suspend fun fetchOrderProducts(): List<OrderProduct>
+    suspend fun fetchOrderSettings(): OrderStoreSettings
     fun readCachedOrders(): List<Order>
     suspend fun fetchOrders(): List<Order>
     suspend fun updateOrderStatus(orderId: String, newStatus: String)
