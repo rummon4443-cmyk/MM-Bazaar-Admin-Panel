@@ -51,18 +51,18 @@ class OrderDetailsFragment : Fragment() {
         val context = requireContext()
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.rgb(247, 248, 250))
-            setPadding(dp(14), dp(10), dp(14), dp(18))
+            setBackgroundColor(Color.rgb(242, 246, 251))
+            setPadding(dp(16), dp(14), dp(16), dp(24))
         }
         val top = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val back = actionButton("← ফিরে যান") { requireActivity().onBackPressedDispatcher.onBackPressed() }
-        val title = TextView(context).apply { text = "অর্ডার বিস্তারিত"; textSize = 19f; setTextColor(Color.rgb(25, 39, 58)); setPadding(dp(10), 0, 0, 0); setTypeface(typeface, android.graphics.Typeface.BOLD) }
+        val title = TextView(context).apply { text = "অর্ডার বিস্তারিত"; textSize = 22f; setTextColor(Color.rgb(25, 39, 58)); setPadding(dp(10), 0, 0, 0); setTypeface(typeface, android.graphics.Typeface.BOLD) }
         top.addView(back, LinearLayout.LayoutParams(-2, -2))
         top.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
         root.addView(top)
 
         val scroll = ScrollView(context).apply { isFillViewport = true }
-        val content = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
+        val content = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(14), 0, dp(24)) }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
@@ -115,9 +115,9 @@ class OrderDetailsFragment : Fragment() {
         }
 
         val noteCard = MaterialCardView(requireContext()).apply {
-            radius = dp(14).toFloat(); cardElevation = 0f; setCardBackgroundColor(Color.WHITE)
-            strokeWidth = dp(1); setStrokeColor(Color.rgb(226, 230, 236))
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
+            radius = dp(19).toFloat(); cardElevation = dp(2).toFloat(); setCardBackgroundColor(Color.WHITE)
+            strokeWidth = dp(1); setStrokeColor(Color.rgb(220, 228, 238))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(13) }
         }
         val noteBox = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12)) }
         noteBox.addView(heading("অ্যাডমিনের অভ্যন্তরীণ নোট"))
@@ -184,10 +184,10 @@ class OrderDetailsFragment : Fragment() {
             strokeWidth = dp(1); setStrokeColor(Color.rgb(226, 230, 236))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
         }
-        val box = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(13)) }
+        val box = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(17), dp(16), dp(17), dp(17)) }
         box.addView(heading(title))
         box.addView(TextView(requireContext()).apply {
-            text = body; textSize = 13f; setTextColor(Color.rgb(65, 73, 84)); setLineSpacing(dp(3).toFloat(), 1f)
+            text = body; textSize = 14f; setTextColor(Color.rgb(65, 73, 84)); setLineSpacing(dp(3).toFloat(), 1f)
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) }
         })
         card.addView(box)
@@ -195,7 +195,7 @@ class OrderDetailsFragment : Fragment() {
     }
 
     private fun heading(value: String) = TextView(requireContext()).apply {
-        text = value; textSize = 14f; setTextColor(Color.rgb(28, 45, 67)); setTypeface(typeface, android.graphics.Typeface.BOLD)
+        text = value; textSize = 16f; setTextColor(Color.rgb(28, 45, 67)); setTypeface(typeface, android.graphics.Typeface.BOLD)
     }
 
     private fun showCancellationDialog(order: Order) {
