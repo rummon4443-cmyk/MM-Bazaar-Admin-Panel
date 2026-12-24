@@ -35,6 +35,9 @@ import com.mmbazaar.admin.data.categorymanagement.SupabaseCategoryManagementRepo
 import com.mmbazaar.admin.domain.categoryaudit.CategoryAuditRepository
 import com.mmbazaar.admin.domain.categoryaudit.CategoryAuditRepositoryProvider
 import com.mmbazaar.admin.data.categoryaudit.SupabaseCategoryAuditRepository
+import com.mmbazaar.admin.domain.categoryreview.CategoryReviewRepository
+import com.mmbazaar.admin.domain.categoryreview.CategoryReviewRepositoryProvider
+import com.mmbazaar.admin.data.categoryreview.SupabaseCategoryReviewRepository
 import com.mmbazaar.admin.domain.ownproducts.OwnProductRepository
 import com.mmbazaar.admin.domain.ownproducts.OwnProductRepositoryProvider
 import com.mmbazaar.admin.data.ownproducts.SupabaseOwnProductRepository
@@ -81,6 +84,7 @@ class MMBazaarAdminApp : Application(),
     CatalogRepositoryProvider,
     CategoryManagementRepositoryProvider,
     CategoryAuditRepositoryProvider,
+    CategoryReviewRepositoryProvider,
     OwnProductRepositoryProvider,
     CustomerRepositoryProvider,
     DashboardRepositoryProvider,
@@ -172,6 +176,10 @@ class MMBazaarAdminApp : Application(),
 
     override val inventoryRepository: InventoryRepository by lazy {
         SupabaseInventoryRepository(supabaseClient, catalogRepository)
+    }
+
+    override val categoryReviewRepository: CategoryReviewRepository by lazy {
+        SupabaseCategoryReviewRepository(supabaseClient)
     }
 
     override val categoryAuditRepository: CategoryAuditRepository by lazy {
