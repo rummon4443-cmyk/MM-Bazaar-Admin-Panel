@@ -627,19 +627,37 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
 
     private fun confirmStatusChange(orderId: String, status: String) {
         val order = ordersViewModel.orders.value.firstOrNull { it.id == orderId } ?: return
-        val isCancel = status == "cancelled"
-        if (isCancel) { showCancellationReasonDialog(order); return }
-        val title = if (status == "delivered") "ডেলিভারি সম্পন্ন হয়েছে?" else "অর্ডার কনফার্ম করবেন?"
-        val message = when (status) {
-            "delivered" -> "অর্ডার #" + order.id.take(8).uppercase() + " ডেলিভার্ড হিসেবে আপডেট হবে।"
-            else -> "অর্ডার #" + order.id.take(8).uppercase() + " কনফার্মড হিসেবে আপডেট হবে।"
+        if (status == "cancelled") {
+            showCancellationReasonDialog(order)
+            return
         }
+
+        val statusLabels = mapOf(
+            "confirmed" to "কনফার্মড",
+            "processing" to "প্রসেসিং",
+            "supplier_ordered" to "সাপ্লায়ার অর্ডার",
+            "shipped" to "শিপড",
+            "delivered" to "ডেলিভার্ড"
+        )
+        val targetLabel = statusLabels[status] ?: run {
+            ordersViewModel.showMsg("অজানা অর্ডার স্ট্যাটাস: $status", true)
+            return
+        }
+        val shortId = order.id.take(8).uppercase()
+        val title = when (status) {
+            "delivered" -> "ডেলিভারি সম্পন্ন হয়েছে?"
+            "shipped" -> "অর্ডার কুরিয়ারে পাঠানো হয়েছে?"
+            "supplier_ordered" -> "সাপ্লায়ার অর্ডার করা হয়েছে?"
+            "processing" -> "অর্ডার প্রসেসিং শুরু করবেন?"
+            else -> "অর্ডার কনফার্ম করবেন?"
+        }
+        val message = "অর্ডার #$shortId এর স্ট্যাটাস “$targetLabel” হবে।"
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(title)
             .setMessage(message)
             .setNegativeButton("ফিরে যান", null)
             .setPositiveButton("নিশ্চিত করুন") { _, _ ->
-                ordersViewModel.runTask("স্ট্যাটাস আপডেট হয়েছে", "orders", "products", "suppliers") {
+                ordersViewModel.runTask("অর্ডার $targetLabel হিসেবে আপডেট হয়েছে", "orders", "products", "suppliers") {
                     ordersViewModel.updateOrderStatus(orderId, status)
                 }
             }
