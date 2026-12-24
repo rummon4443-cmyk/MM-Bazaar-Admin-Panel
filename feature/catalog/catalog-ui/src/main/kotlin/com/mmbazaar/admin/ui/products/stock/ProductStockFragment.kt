@@ -10,7 +10,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 
 /** Standalone stock-control screen. Product listing no longer performs stock mutations. */
 class ProductStockFragment : Fragment() {
-    private val vm: CatalogViewModel by activityViewModels()
+    private val vm: ProductStockViewModel by viewModels()
     private var adapter: StockAdapter? = null
 
     override fun onCreateView(inflater: android.view.LayoutInflater, container: ViewGroup?, state: Bundle?): View {
@@ -34,13 +34,7 @@ class ProductStockFragment : Fragment() {
         root.addView(header)
         val list = RecyclerView(c).apply { layoutManager = LinearLayoutManager(c); setPadding(dp(12),dp(10),dp(12),dp(18)); clipToPadding = false }
         adapter = StockAdapter { product, delta ->
-            if (delta < 0 && product.stock <= 0) {
-                vm.showMsg("স্টক শূন্যের নিচে নামানো যাবে না", true)
-            } else {
-                vm.runTask("স্টক আপডেট হয়েছে", "products") {
-                    vm.adjustSimpleStock(product.id, product.stock, delta)
-                }
-            }
+            vm.adjust(product, delta)
         }
         list.adapter = adapter
         root.addView(list, LinearLayout.LayoutParams(-1,0,1f))
@@ -49,7 +43,15 @@ class ProductStockFragment : Fragment() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         super.onViewCreated(view,state)
-        viewLifecycleOwner.lifecycleScope.launch { vm.refreshCatalogTable("products").join() }
+        vm.refresh()
+        viewLifecycleOwner.lifecycleScope.launch {
+            vm.message.collect { message ->
+                if (!message.isNullOrBlank()) {
+                    android.widget.Toast.makeText(requireContext(), message, android.widget.Toast.LENGTH_SHORT).show()
+                    vm.consumeMessage()
+                }
+            }
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 vm.products.collect { adapter?.submit(it) }
