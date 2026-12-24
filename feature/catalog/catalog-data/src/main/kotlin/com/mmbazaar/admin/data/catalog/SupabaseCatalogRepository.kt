@@ -154,14 +154,6 @@ class SupabaseCatalogRepository(
     override suspend fun fetchCategoryReviews(): List<ProductCategoryReview> =
         fetchAllRows("product_category_reviews?select=*&status=eq.pending&order=confidence.asc")
 
-    override suspend fun runCategoryVisionBatch(limit: Int): String {
-        val body = buildJsonObject {
-            put("action", "batch")
-            put("limit", limit.coerceIn(1, 10))
-        }.toString()
-        return client.invokeFunction("audit-product-categories", body)
-    }
-
     override suspend fun approveCategoryReview(productId: String, categoryId: String) {
         client.rpc(
             "admin_review_product_category",
