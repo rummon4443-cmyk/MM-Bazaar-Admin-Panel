@@ -345,11 +345,18 @@ binding.bottomNavHost.navSurface.background = navDrawable
             showMessage("পণ্য ব্যবস্থাপনার অনুমতি আপনার নেই", true)
             return
         }
+        val destinations = buildList {
+            if (viewModel.isSectionAllowed("ownproducts")) add("নিজস্ব পণ্য" to true)
+            if (viewModel.isSectionAllowed("dropship")) add("সাপ্লায়ার পণ্য" to false)
+        }
         AlertDialog.Builder(this)
             .setTitle("কোন পণ্যে খুঁজবেন?")
-            .setItems(arrayOf("নিজস্ব পণ্য", "সাপ্লায়ার পণ্য")) { _, selected ->
-                if (selected == 0) openOwnProducts(backStackName, query)
-                else openSupplierProducts(backStackName, query)
+            .setItems(destinations.map { it.first }.toTypedArray()) { _, selected ->
+                if (destinations.getOrNull(selected)?.second == true) {
+                    openOwnProducts(backStackName, query)
+                } else {
+                    openSupplierProducts(backStackName, query)
+                }
             }
             .setNegativeButton("বাতিল", null)
             .show()
