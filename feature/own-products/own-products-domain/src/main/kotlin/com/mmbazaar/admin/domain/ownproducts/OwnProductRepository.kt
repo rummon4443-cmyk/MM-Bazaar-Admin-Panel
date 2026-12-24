@@ -8,6 +8,7 @@ interface OwnProductRepository {
     suspend fun saveProduct(product: Product): Product
     suspend fun deleteProduct(id: String)
     suspend fun setStock(id: String, stock: Int)
+    suspend fun uploadImage(imageJpeg: ByteArray): String
 }
 
 interface OwnProductRepositoryProvider {
