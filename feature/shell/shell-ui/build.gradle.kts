@@ -26,6 +26,7 @@ dependencies {
     implementation(project(":feature:category-management:category-management-ui"))
     implementation(project(":feature:category-audit:category-audit-ui"))
     implementation(project(":feature:category-review:category-review-ui"))
+    implementation(project(":feature:product-notifications:product-notifications-ui"))
     implementation(project(":feature:own-products:own-products-ui"))
     implementation(project(":feature:supplier-products:supplier-products-ui"))
     implementation(project(":feature:marketing:marketing-ui"))
