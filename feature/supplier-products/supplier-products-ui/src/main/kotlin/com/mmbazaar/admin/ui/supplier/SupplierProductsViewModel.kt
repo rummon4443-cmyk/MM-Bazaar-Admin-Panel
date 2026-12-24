@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 /** Isolated state for the supplier product catalog; no supplier-order or settlement state. */
 class SupplierProductsViewModel(app: Application) : AndroidViewModel(app) {
     private val repository: SupplierProductsRepository = (app as? SupplierProductsRepositoryProvider)?.supplierProductsRepository
-        ?: error("Application must provide SupplierRepository")
+        ?: error("Application must provide SupplierProductsRepository")
     private val _products = MutableStateFlow<List<Product>>(emptyList())
     val products = _products.asStateFlow()
     private val _loading = MutableStateFlow(false)
