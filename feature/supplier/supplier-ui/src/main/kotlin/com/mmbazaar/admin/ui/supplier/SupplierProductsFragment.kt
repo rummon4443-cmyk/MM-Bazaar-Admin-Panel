@@ -36,17 +36,17 @@ class SupplierProductsFragment : Fragment() {
         header.addView(TextView(context).apply { text = "রিফ্রেশ"; textSize = 13f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(dp(12), dp(9), dp(12), dp(9)); background = GradientDrawable().apply { setColor(Color.rgb(11, 59, 130)); cornerRadius = dp(10).toFloat() }; setOnClickListener { viewModel.refreshSupplierProducts() } })
         root.addView(header)
         root.addView(TextView(context).apply { text = "এই তালিকায় শুধু সাপ্লায়ার-সংযুক্ত পণ্য দেখানো হয়।"; textSize = 12f; setTextColor(Color.rgb(104, 119, 139)); setPadding(0, dp(4), 0, dp(12)) })
-        val search = EditText(context).apply { hint = "সাপ্লায়ার পণ্য খুঁজুন"; singleLine = true; setPadding(dp(12), dp(10), dp(12), dp(10)); background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(12).toFloat(); setStroke(dp(1), Color.rgb(226, 232, 240)) } }
+        val search = EditText(context).apply { hint = "সাপ্লায়ার পণ্য খুঁজুন"; setSingleLine(true); setPadding(dp(12), dp(10), dp(12), dp(10)); background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(12).toFloat(); setStroke(dp(1), Color.rgb(226, 232, 240)) } }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(10) })
-        val count = TextView(context).apply { textSize = 12f; setTextColor(Color.rgb(104, 119, 139)) }
+        val countLabel = TextView(context).apply { textSize = 12f; setTextColor(Color.rgb(104, 119, 139)) }
         countLabel = count
-        root.addView(count, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
+        root.addView(countLabel, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
         val list = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context); setHasFixedSize(true) }
         adapter = SupplierProductAdapter(); list.adapter = adapter
         root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
         search.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { query = s?.toString()?.trim().orEmpty(); render(count) }
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { query = s?.toString()?.trim().orEmpty(); render(countLabel) }
             override fun afterTextChanged(s: android.text.Editable?) = Unit
         })
         return root
