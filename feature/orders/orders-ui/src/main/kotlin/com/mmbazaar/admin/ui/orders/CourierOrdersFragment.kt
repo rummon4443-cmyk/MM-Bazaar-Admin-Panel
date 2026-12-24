@@ -118,7 +118,7 @@ class CourierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
     ) : RecyclerView.Adapter<CourierQueueAdapter.Holder>() {
         private var rows = emptyList<Order>()
         fun submit(orders: List<Order>) {
-            rows = orders.filterNot { it.status.equals("delivered", true) || it.status.equals("cancelled", true) }
+            rows = orders.filter { it.status.lowercase() in setOf("confirmed", "processing", "supplier_ordered", "shipped") }
             notifyDataSetChanged()
             onCount(rows.size)
         }
