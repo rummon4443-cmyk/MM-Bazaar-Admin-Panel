@@ -6,7 +6,7 @@ import com.mmbazaar.admin.domain.customer.CustomerRepository
 import com.mmbazaar.admin.domain.finance.FinanceRepository
 import com.mmbazaar.admin.domain.dashboard.DashboardStatsMapper
 import com.mmbazaar.admin.domain.operations.OperationsRepository
-import com.mmbazaar.admin.domain.orders.OrdersRepository
+import com.mmbazaar.admin.data.orders.SupabaseOrderMetricsDirectory
 import com.mmbazaar.admin.domain.settings.SettingsControlCenterRepository
 import com.mmbazaar.admin.domain.settings.SettingsControlCenterSnapshot
 import kotlinx.coroutines.CancellationException
@@ -15,7 +15,7 @@ import kotlinx.coroutines.coroutineScope
 
 /** Composes the Settings overview from feature contracts at the data boundary. */
 class FeatureSettingsControlCenterRepository(
-    private val ordersRepository: OrdersRepository,
+    private val ordersRepository: SupabaseOrderMetricsDirectory,
     private val catalogRepository: CatalogRepository,
     private val customerRepository: CustomerRepository,
     private val operationsRepository: OperationsRepository,
