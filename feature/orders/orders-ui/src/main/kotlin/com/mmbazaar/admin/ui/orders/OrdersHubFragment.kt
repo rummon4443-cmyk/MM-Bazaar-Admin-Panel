@@ -29,8 +29,8 @@ class OrdersHubFragment : Fragment(R.layout.fragment_orders_hub) {
         binding.btnHubPending.setOnClickListener { openStatus("pending") }
         binding.btnHubProcessing.setOnClickListener { openStatus("confirmed") }
         binding.btnHubProcessingOnly.setOnClickListener { openStatus("processing") }
-        binding.btnHubShipping.setOnClickListener { openStatus("supplier_ordered") }
-        binding.btnHubShipped.setOnClickListener { openStatus("shipped") }
+        binding.btnHubShipping.setOnClickListener { navigator()?.openOrderWorkflow("suppliers", "orders-suppliers") }
+        binding.btnHubShipped.setOnClickListener { navigator()?.openOrderWorkflow("courier", "orders-courier") }
         binding.btnHubCancelled.setOnClickListener { openStatus("cancelled") }
         binding.btnHubCompleted.setOnClickListener { openStatus("delivered") }
         binding.btnHubRefunds.setOnClickListener { navigator()?.openSection("refunds") }
@@ -46,8 +46,8 @@ class OrdersHubFragment : Fragment(R.layout.fragment_orders_hub) {
                     binding.btnHubPending.text = "পেন্ডিং অর্ডার (" + countStatus(orders, "pending") + ")"
                     binding.btnHubProcessing.text = "কনফার্মড অর্ডার (" + countStatus(orders, "confirmed") + ")"
                     binding.btnHubProcessingOnly.text = "প্রসেসিং অর্ডার (" + countStatus(orders, "processing") + ")"
-                    binding.btnHubShipping.text = "সাপ্লায়ার অর্ডার (" + countStatus(orders, "supplier_ordered") + ")"
-                    binding.btnHubShipped.text = "শিপড অর্ডার (" + countStatus(orders, "shipped") + ")"
+                    binding.btnHubShipping.text = "সাপ্লায়ার ব্যবস্থাপনা"
+                    binding.btnHubShipped.text = "কুরিয়ার ও ট্র্যাকিং"
                     binding.btnHubCompleted.text = "ডেলিভার্ড অর্ডার (" + countStatus(orders, "delivered") + ")"
                     binding.btnHubCancelled.text = "বাতিল অর্ডার (" + countStatus(orders, "cancelled") + ")"
                 }
