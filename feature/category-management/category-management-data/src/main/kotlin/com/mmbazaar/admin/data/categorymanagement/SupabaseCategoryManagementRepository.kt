@@ -23,10 +23,12 @@ class SupabaseCategoryManagementRepository(
     override suspend fun saveCategory(id: String?, name: String, sortOrder: Int, active: Boolean) {
         val body = buildJsonObject {
             put("name", name.trim())
-            put("icon_url", "")
             put("sort_order", sortOrder)
             put("is_active", active)
-            if (id == null) put("created_at", categoryNowIso())
+            if (id == null) {
+                put("icon_url", "")
+                put("created_at", categoryNowIso())
+            }
         }.toString()
         if (id == null) client.post("categories", body)
         else client.patch("categories?id=eq.$id", body)
