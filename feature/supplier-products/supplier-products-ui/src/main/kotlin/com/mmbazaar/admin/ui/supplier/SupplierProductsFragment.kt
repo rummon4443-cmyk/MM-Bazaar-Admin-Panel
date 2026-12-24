@@ -1,4 +1,4 @@
-package com.mmbazaar.admin.ui.supplier
+package com.mmbazaar.admin.ui.supplierproducts
 
 import android.graphics.Color
 import android.graphics.Typeface
