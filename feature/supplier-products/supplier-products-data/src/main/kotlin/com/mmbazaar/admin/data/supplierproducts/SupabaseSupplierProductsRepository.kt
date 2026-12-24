@@ -28,25 +28,7 @@ class SupabaseSupplierProductsRepository(private val client: SupabaseClient) : S
             all.addAll(page)
             if (page.size < pageSize) break
             offset += pageSize
-            private suspend fun logActivity(action: String) {
-        runCatching {
-            client.post(
-                "activity_logs",
-                buildJsonObject {
-                    put("action", action)
-                    put("at", supplierProductNowIso())
-                    put("by", client.currentUserEmail ?: "Admin")
-                }.toString(),
-                returnRepresentation = false
-            )
         }
-    }
-}
-
-private fun supplierProductNowIso(): String =
-    SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
-        .apply { timeZone = TimeZone.getTimeZone("UTC") }
-        .format(Date())
         client.saveCache("supplier_products", json.encodeToString(all))
         return all
     }
@@ -73,4 +55,23 @@ private fun supplierProductNowIso(): String =
         client.patch("supplier_products?id=eq.$id", body, returnRepresentation = false)
         logActivity("সাপ্লায়ার পণ্যের স্টক আপডেট")
     }
+
+    private suspend fun logActivity(action: String) {
+        runCatching {
+            client.post(
+                "activity_logs",
+                buildJsonObject {
+                    put("action", action)
+                    put("at", supplierProductNowIso())
+                    put("by", client.currentUserEmail ?: "Admin")
+                }.toString(),
+                returnRepresentation = false
+            )
+        }
+    }
 }
+
+private fun supplierProductNowIso(): String =
+    SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
+        .apply { timeZone = TimeZone.getTimeZone("UTC") }
+        .format(Date())
