@@ -134,7 +134,7 @@ class ProductsHubFragment : Fragment() {
             navigator?.openProductList("product-list")
         }
         action("নতুন পণ্য যোগ", "নতুন পণ্যের তথ্য ও ছবি সংরক্ষণ", "+", Color.rgb(16, 132, 91)) {
-            navigator?.openProductList("product-create")
+            navigator?.openProductCreate("product-create")
         }
         action("নিজস্ব পণ্য ও স্টক", "নিজস্ব ইনভেন্টরি আলাদাভাবে পরিচালনা", "▣", Color.rgb(22, 132, 112)) {
             navigator?.openSection("ownproducts")
