@@ -151,20 +151,6 @@ class SupabaseCatalogRepository(
         logActivity("প্রোডাক্ট ডিলিট")
     }
 
-    override suspend fun fetchCategoryReviews(): List<ProductCategoryReview> =
-        fetchAllRows("product_category_reviews?select=*&status=eq.pending&order=confidence.asc")
-
-    override suspend fun approveCategoryReview(productId: String, categoryId: String) {
-        client.rpc(
-            "admin_review_product_category",
-            buildJsonObject {
-                put("p_product_id", productId)
-                put("p_category_id", categoryId)
-            }.toString()
-        )
-        logActivity("প্রোডাক্ট ক্যাটাগরি অনুমোদন: #${productId.take(8)}")
-    }
-
     override suspend fun uploadImageToSupabaseStorage(imageJpeg: ByteArray): Result<String> =
         withContext(Dispatchers.IO) {
             runCatching {
