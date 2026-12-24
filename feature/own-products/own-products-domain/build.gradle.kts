@@ -4,5 +4,6 @@ plugins {
 kotlin { jvmToolchain(17) }
 dependencies {
     api(project(":core:model"))
+    implementation(project(":core:contracts"))
     testImplementation("junit:junit:4.13.2")
 }
