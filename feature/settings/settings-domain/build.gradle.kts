@@ -8,4 +8,5 @@ kotlin {
 
 dependencies {
     implementation(project(":core:model"))
+    api(project(":core:contracts"))
 }
