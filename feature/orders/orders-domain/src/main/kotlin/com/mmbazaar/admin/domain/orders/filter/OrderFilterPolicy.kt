@@ -1,6 +1,6 @@
 package com.mmbazaar.admin.domain.orders.filter
 
-import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.core.model.Order
 
 /** Order list filtering, isolated from product catalog search. */
 object OrderFilterPolicy {
