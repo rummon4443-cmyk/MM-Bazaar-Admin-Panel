@@ -24,6 +24,8 @@ import com.mmbazaar.admin.ui.orders.OrdersViewModel
 import com.mmbazaar.admin.ui.products.CatalogViewModel
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.orders.OrdersHubFragment
+import com.mmbazaar.admin.ui.orders.SupplierOrdersFragment
+import com.mmbazaar.admin.ui.orders.CourierOrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
 import com.mmbazaar.admin.ui.products.CategoryManagementFragment
 import com.mmbazaar.admin.ui.orders.RefundManagementFragment
@@ -304,6 +306,16 @@ binding.bottomNavHost.navSurface.background = navDrawable
     override fun openOrders(backStackName: String) {
         if (!viewModel.isSectionAllowed("orders")) return
         navigateTo(OrdersFragment(), backStackName)
+    }
+
+    override fun openOrderWorkflow(workflow: String, backStackName: String) {
+        if (!viewModel.isSectionAllowed("orders")) return
+        val destination = when (workflow) {
+            "suppliers" -> SupplierOrdersFragment()
+            "courier" -> CourierOrdersFragment()
+            else -> return
+        }
+        navigateTo(destination, backStackName)
     }
 
     override fun openOrdersWithFilter(status: String, backStackName: String) {
