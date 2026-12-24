@@ -17,7 +17,7 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
-import com.mmbazaar.admin.core.model.Order
+import com.mmbazaar.admin.domain.orders.model.Order
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
 
