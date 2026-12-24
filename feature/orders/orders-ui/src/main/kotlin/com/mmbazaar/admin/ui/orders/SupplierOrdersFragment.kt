@@ -171,6 +171,8 @@ class SupplierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
                 ivThumb.visibility = View.GONE
                 tvRowBadge.visibility = View.VISIBLE
                 tvRowBadge.text = "সাপ্লায়ার"
+                tvRowBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(237, 231, 252))
+                tvRowBadge.setTextColor(android.graphics.Color.rgb(91, 67, 145))
                 llRowActions.removeAllViews()
                 val button = MaterialButton(root.context, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
                     text = "সাপ্লায়ার অর্ডার পরিচালনা"
