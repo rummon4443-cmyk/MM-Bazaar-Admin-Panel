@@ -2,11 +2,11 @@ package com.mmbazaar.admin.domain.supplier
 
 import com.mmbazaar.admin.core.contracts.SupplierDirectory
 import com.mmbazaar.admin.core.contracts.SupplierSyncDirectory
-import com.mmbazaar.admin.data.model.Order
-import com.mmbazaar.admin.data.model.Product
-import com.mmbazaar.admin.data.model.ResellhatSyncEvent
-import com.mmbazaar.admin.data.model.ResellhatSyncRun
-import com.mmbazaar.admin.data.model.Supplier
+import com.mmbazaar.admin.core.model.Order
+import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.core.model.ResellhatSyncEvent
+import com.mmbazaar.admin.core.model.ResellhatSyncRun
+import com.mmbazaar.admin.core.model.Supplier
 import kotlinx.serialization.json.JsonObject
 
 /** Feature-owned supplier, settlement and fulfillment repository contract. */
