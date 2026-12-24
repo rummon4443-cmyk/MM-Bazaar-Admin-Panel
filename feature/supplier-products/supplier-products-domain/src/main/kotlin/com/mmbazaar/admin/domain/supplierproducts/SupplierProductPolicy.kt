@@ -1,6 +1,6 @@
 package com.mmbazaar.admin.domain.supplierproducts
 
-import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.domain.supplierproducts.Product
 
 /** Validates and normalizes a product before it crosses the supplier-catalog boundary. */
 object SupplierProductPolicy {
