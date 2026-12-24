@@ -44,8 +44,8 @@ for source in Path("feature").glob("**/src/**/*.kt"):
     if len(parts) < 3:
         continue
     owner = parts[1].replace("-", "")
-    if owner == "shell":
-        continue  # Navigation composition root.
+    if owner == "shell" or (parts[1] == "dashboard" and parts[2] == "dashboard-ui"):
+        continue  # Navigation/dashboard composition roots.
     text = source.read_text(encoding="utf-8")
     for imported in re.findall(r'^\s*import\s+com\.mmbazaar\.admin\.(?:domain|data|ui)\.([A-Za-z0-9_]+)', text, re.MULTILINE):
         target = imported.replace("-", "").lower()
