@@ -1,6 +1,6 @@
 package com.mmbazaar.admin.domain.dashboard
 
-import com.mmbazaar.admin.data.model.Product
+import com.mmbazaar.admin.core.model.Product
 
 data class DashboardInventorySummary(
     val outOfStock: Int,
