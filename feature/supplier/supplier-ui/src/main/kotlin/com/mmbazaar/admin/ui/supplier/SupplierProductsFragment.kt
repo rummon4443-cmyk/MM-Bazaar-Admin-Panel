@@ -25,6 +25,7 @@ class SupplierProductsFragment : Fragment() {
     private val viewModel: SupplierViewModel by activityViewModels()
     private var adapter: SupplierProductAdapter? = null
     private var query = ""
+    private var countLabel: TextView? = null
 
     override fun onCreateView(inflater: android.view.LayoutInflater, container: ViewGroup?, state: Bundle?): View {
         val context = requireContext()
@@ -38,6 +39,7 @@ class SupplierProductsFragment : Fragment() {
         val search = EditText(context).apply { hint = "সাপ্লায়ার পণ্য খুঁজুন"; singleLine = true; setPadding(dp(12), dp(10), dp(12), dp(10)); background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(12).toFloat(); setStroke(dp(1), Color.rgb(226, 232, 240)) } }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(10) })
         val count = TextView(context).apply { textSize = 12f; setTextColor(Color.rgb(104, 119, 139)) }
+        countLabel = count
         root.addView(count, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
         val list = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context); setHasFixedSize(true) }
         adapter = SupplierProductAdapter(); list.adapter = adapter
@@ -47,9 +49,17 @@ class SupplierProductsFragment : Fragment() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { query = s?.toString()?.trim().orEmpty(); render(count) }
             override fun afterTextChanged(s: android.text.Editable?) = Unit
         })
-        viewLifecycleOwner.lifecycleScope.launch { viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.products.collect { render(count) } } }
-        viewModel.refreshSupplierProducts()
         return root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.products.collect { countLabel?.let(::render) }
+            }
+        }
+        viewModel.refreshSupplierProducts()
     }
 
     private fun render(countView: TextView) {
@@ -58,7 +68,7 @@ class SupplierProductsFragment : Fragment() {
         adapter?.submit(rows)
     }
 
-    override fun onDestroyView() { adapter = null; super.onDestroyView() }
+    override fun onDestroyView() { adapter = null; countLabel = null; super.onDestroyView() }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 }
 
