@@ -8,7 +8,7 @@ import java.util.UUID
 
 class SupabaseCatalogStudioRepository(private val client:SupabaseClient) : CatalogStudioRepository {
  private val json=client.json
- override suspend fun products(offset:Int=0,limit:Int=100):List<StudioProduct>{
+ override suspend fun products(offset:Int,limit:Int):List<StudioProduct>{
   require(offset>=0 && limit in 1..200) { "অবৈধ product page request" }
   val end=offset+limit-1
   val page=json.parseToJsonElement(client.get(
