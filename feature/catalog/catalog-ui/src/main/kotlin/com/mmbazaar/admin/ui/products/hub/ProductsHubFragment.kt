@@ -129,16 +129,7 @@ class ProductsHubFragment : Fragment() {
         }
 
         val navigator = activity as? AdminNavigator
-        section("পণ্য", "পণ্য দেখা, খোঁজা এবং নতুন পণ্য পরিচালনা")
-        action("পণ্যের তালিকা", "সব পণ্য, সার্চ, স্ট্যাটাস ও ফিল্টার", "▦", navy) {
-            navigator?.openProductList("product-list")
-        }
-        action("নতুন পণ্য যোগ", "নতুন পণ্যের তথ্য ও ছবি সংরক্ষণ", "+", Color.rgb(16, 132, 91)) {
-            navigator?.openProductCreate("product-create")
-        }
-        action("স্টক ম্যানেজমেন্ট", "সব পণ্যের মজুত বাড়ানো, কমানো ও যাচাই", "▣", Color.rgb(22, 132, 112)) {
-            navigator?.openProductTool("stock", "product-stock")
-        }
+        section("পণ্য", "নিজস্ব ও সাপ্লায়ার পণ্য আলাদা পেজ থেকে পরিচালনা করুন")
         action("নিজস্ব পণ্য", "নিজস্ব পণ্যের আলাদা তালিকা ও ব্যবস্থাপনা", "▤", Color.rgb(15, 118, 110)) {
             navigator?.openOwnProducts("own-products")
         }
