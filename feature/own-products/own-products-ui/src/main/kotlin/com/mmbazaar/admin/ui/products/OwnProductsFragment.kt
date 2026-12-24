@@ -63,47 +63,8 @@ class OwnProductsFragment : Fragment() {
     }
 
     private fun showEditor(existing: Product?) {
-        val context = requireContext()
-        val fields = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
-        fun field(hintText: String, value: String = "") = EditText(context).apply { hint = hintText; setText(value); setSingleLine(hintText != "বিবরণ") }
-        val title = field("পণ্যের নাম", existing?.title.orEmpty())
-        val price = field("বিক্রয় মূল্য", existing?.price?.toString().orEmpty())
-        val purchase = field("ক্রয় মূল্য", existing?.purchase_price?.toString().orEmpty())
-        val stock = field("স্টক", existing?.stock?.toString().orEmpty())
-        val description = field("বিবরণ", existing?.description.orEmpty())
-        listOf(title, price, purchase, stock, description).forEach { fields.addView(it, LinearLayout.LayoutParams(-1, dp(52))) }
-        val dialog = AlertDialog.Builder(context).setTitle(if (existing == null) "নিজস্ব পণ্য যোগ করুন" else "নিজস্ব পণ্য সম্পাদনা")
-            .setView(fields).setNegativeButton("বাতিল", null).setPositiveButton("সংরক্ষণ", null).create()
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val productTitle = title.text.toString().trim()
-                val productPrice = price.text.toString().toDoubleOrNull()
-                val purchasePrice = purchase.text.toString().toDoubleOrNull()
-                val stockCount = stock.text.toString().toIntOrNull()
-                if (productTitle.isBlank() || productPrice == null || productPrice < 0 || purchasePrice == null || purchasePrice < 0 || stockCount == null || stockCount < 0) {
-                    title.error = if (productTitle.isBlank()) "পণ্যের নাম দিন" else null
-                    price.error = if (productPrice == null || productPrice < 0) "সঠিক মূল্য দিন" else null
-                    purchase.error = if (purchasePrice == null || purchasePrice < 0) "সঠিক ক্রয় মূল্য দিন" else null
-                    stock.error = if (stockCount == null || stockCount < 0) "সঠিক স্টক দিন" else null
-                    return@setOnClickListener
-                }
-                // Copy the existing entity so editing basic fields cannot silently erase
-                // gallery, variants, category metadata, ratings, or flash-sale settings.
-                val product = (existing ?: Product()).copy(
-                    id = existing?.id.orEmpty(),
-                    title = productTitle,
-                    price = productPrice,
-                    purchase_price = purchasePrice,
-                    stock = stockCount,
-                    description = description.text.toString(),
-                    supplier_id = "own",
-                    supplier_product_id = null
-                )
-                viewModel.saveProduct(product)
-                dialog.dismiss()
-            }
-        }
-        dialog.show()
+        OwnProductFormBottomSheet.newInstance(existing?.id)
+            .show(parentFragmentManager, "ownProductForm")
     }
 
     private fun confirmDelete(product: Product) {
@@ -114,6 +75,10 @@ class OwnProductsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        parentFragmentManager.setFragmentResultListener(
+            OwnProductFormBottomSheet.RESULT_KEY,
+            viewLifecycleOwner
+        ) { _, _ -> viewModel.refresh() }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.products.collect { render() } }
