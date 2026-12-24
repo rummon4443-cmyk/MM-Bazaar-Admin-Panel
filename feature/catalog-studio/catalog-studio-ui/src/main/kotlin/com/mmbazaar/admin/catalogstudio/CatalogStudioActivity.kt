@@ -19,7 +19,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
-import androidx.activity.viewModels
+import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.mmbazaar.admin.catalogstudio.domain.*
@@ -43,7 +43,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 class CatalogStudioActivity:AppCompatActivity(){
- private val viewModel:CatalogStudioViewModel by viewModels()
+ private val viewModel:CatalogStudioViewModel by lazy(LazyThreadSafetyMode.NONE) { ViewModelProvider(this)[CatalogStudioViewModel::class.java] }
  private lateinit var root:LinearLayout
  private lateinit var list:LinearLayout
  private var data:List<StudioCatalog> = emptyList()
