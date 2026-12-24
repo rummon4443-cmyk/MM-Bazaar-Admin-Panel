@@ -39,7 +39,7 @@ class SupplierProductsFragment : Fragment() {
         val search = EditText(context).apply { hint = "সাপ্লায়ার পণ্য খুঁজুন"; setSingleLine(true); setPadding(dp(12), dp(10), dp(12), dp(10)); background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(12).toFloat(); setStroke(dp(1), Color.rgb(226, 232, 240)) } }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(10) })
         val countLabel = TextView(context).apply { textSize = 12f; setTextColor(Color.rgb(104, 119, 139)) }
-        countLabel = count
+        this.countLabel = countLabel
         root.addView(countLabel, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
         val list = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context); setHasFixedSize(true) }
         adapter = SupplierProductAdapter(); list.adapter = adapter
