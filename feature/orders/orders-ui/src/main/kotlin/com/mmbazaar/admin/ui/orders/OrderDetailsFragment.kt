@@ -14,6 +14,8 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.util.AdminUtils
@@ -88,6 +90,12 @@ class OrderDetailsFragment : Fragment() {
             "পেমেন্ট ও হিসাব",
             "সাবটোটাল: ৳${order.subtotal.toInt()}\nডেলিভারি চার্জ: ৳${order.delivery_charge.toInt()}\nসর্বমোট: ৳${order.total_amount.toInt()}\nট্রানজেকশন ID: ${order.trx_id ?: "প্রযোজ্য নয়"}\nমোট ক্রয়মূল্য: ৳${purchaseTotal.toInt()}${if (missing > 0) "\n$missing টি পণ্যের ক্রয়মূল্য পাওয়া যায়নি" else ""}"
         ))
+        if (!order.refund_status.isNullOrBlank() || !order.refund_reason.isNullOrBlank()) {
+            content.addView(section(
+                "রিটার্ন / রিফান্ড",
+                "অবস্থা: ${refundLabel(order.refund_status)}\nকারণ: ${order.refund_reason ?: "কারণ উল্লেখ নেই"}"
+            ))
+        }
         val history = (listOf("অর্ডার তৈরি · ${order.created_at.take(16).replace('T', ' ')}") +
             order.status_history.map { "${statusLabel(it.status)} · ${it.at.take(16).replace('T', ' ')}${if (it.by.isNotBlank()) " · ${it.by}" else ""}" })
             .joinToString("\n")
@@ -119,6 +127,13 @@ class OrderDetailsFragment : Fragment() {
             setOnClickListener { AdminUtils.shareInvoiceImage(requireContext(), order, ordersViewModel.settings.value.phone) }
         }
         content.addView(invoice, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        if (!order.status.equals("delivered", true) && !order.status.equals("cancelled", true)) {
+            val cancel = Button(requireContext()).apply {
+                text = "কারণসহ অর্ডার বাতিল"; isAllCaps = false
+                setOnClickListener { showCancellationDialog(order) }
+            }
+            content.addView(cancel, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        }
         if (!order.status.equals("delivered", true) && !order.status.equals("cancelled", true)) {
             val delivered = Button(requireContext()).apply {
                 text = "ডেলিভার্ড হিসেবে চিহ্নিত করুন"; isAllCaps = false
@@ -158,6 +173,42 @@ class OrderDetailsFragment : Fragment() {
         text = value; textSize = 14f; setTextColor(Color.rgb(28, 45, 67)); setTypeface(typeface, android.graphics.Typeface.BOLD)
     }
 
+    private fun showCancellationDialog(order: Order) {
+        val input = TextInputEditText(requireContext()).apply { hint = "অর্ডার বাতিলের কারণ লিখুন"; minLines = 2; maxLines = 4 }
+        val wrap = TextInputLayout(requireContext()).apply {
+            hint = "বাতিলের কারণ"; boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
+            addView(input); setPadding(dp(16), dp(8), dp(16), dp(4))
+        }
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle("অর্ডার বাতিল করবেন?")
+            .setMessage("বাতিলের কারণ অ্যাডমিন নোটে সংরক্ষিত হবে।")
+            .setView(wrap).setNegativeButton("ফিরে যান", null)
+            .setPositiveButton("বাতিল নিশ্চিত করুন", null).create()
+        dialog.setOnShowListener {
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val reason = input.text?.toString()?.trim().orEmpty()
+                if (reason.isBlank()) wrap.error = "বাতিলের কারণ লিখুন" else {
+                    dialog.dismiss()
+                    ordersViewModel.runTask("অর্ডার বাতিল হয়েছে", "orders", "products", "suppliers") {
+                        val note = listOf(order.admin_note.trim(), "বাতিলের কারণ: $reason").filter { it.isNotBlank() }.joinToString("\n")
+                        ordersViewModel.saveOrderNote(order.id, note)
+                        ordersViewModel.updateOrderStatus(order.id, "cancelled")
+                    }
+                    requireActivity().onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun refundLabel(status: String?): String = when (status?.lowercase()) {
+        "requested" -> "রিফান্ড রিকোয়েস্ট"
+        "approved" -> "রিফান্ড অনুমোদিত"
+        "rejected" -> "রিফান্ড প্রত্যাখ্যাত"
+        "completed" -> "রিফান্ড সম্পন্ন"
+        null, "" -> "কোনো রিফান্ড রেকর্ড নেই"
+        else -> status
+    }
     private fun statusLabel(status: String) = when (status.lowercase()) {
         "pending" -> "পেন্ডিং"; "confirmed" -> "কনফার্মড"; "processing" -> "প্রসেসিং"
         "supplier_ordered" -> "সাপ্লায়ার অর্ডার"; "shipped" -> "শিপড"; "delivered" -> "ডেলিভার্ড"
