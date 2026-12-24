@@ -52,8 +52,7 @@ class ProductNotificationsFragment : Fragment() {
                     setOnClickListener {
                         if (review) (activity as? AdminNavigator)?.openProductTool("category-review", "product-review")
                         else {
-                            vm.productFilter.value = filter ?: ProductFilter.ALL
-                            (activity as? AdminNavigator)?.openProductList("product-alert-list")
+                            (activity as? AdminNavigator)?.openProductList("product-alert-list", filter?.name)
                         }
                     }
                 })
