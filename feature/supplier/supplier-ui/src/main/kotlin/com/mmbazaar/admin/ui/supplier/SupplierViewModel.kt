@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.jsonObject
 
 /** Supplier feature state and commands; no shared AdminViewModel dependency. */
 class SupplierViewModel(app: Application) : AndroidViewModel(app) {
@@ -96,16 +97,16 @@ class SupplierViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     suspend fun triggerSync(): kotlinx.serialization.json.JsonObject =
-        repository.triggerResellhatSync("full")
+        kotlinx.serialization.json.Json.parseToJsonElement(repository.triggerResellhatSync("full")).jsonObject
 
     suspend fun backfillImages(cursor: String?, limit: Int = 20): kotlinx.serialization.json.JsonObject =
-        repository.backfillResellhatImageBatch(cursor, limit)
+        kotlinx.serialization.json.Json.parseToJsonElement(repository.backfillResellhatImageBatch(cursor, limit)).jsonObject
 
     suspend fun loadSettlement(supplierId: String): kotlinx.serialization.json.JsonObject =
-        repository.fetchSupplierSettlement(supplierId)
+        kotlinx.serialization.json.Json.parseToJsonElement(repository.fetchSupplierSettlement(supplierId)).jsonObject
 
     suspend fun saveSupplier(id: String?, payload: kotlinx.serialization.json.JsonObject) =
-        repository.saveSupplier(id, payload)
+        repository.saveSupplier(id, payload.toString())
 
     suspend fun deleteSupplier(id: String) = repository.deleteSupplier(id)
     suspend fun resetBalance(id: String) = repository.resetSupplierBalance(id)
