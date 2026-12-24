@@ -79,12 +79,19 @@ class OwnProductsFragment : Fragment() {
                     stock.error = if (stockCount == null || stockCount < 0) "সঠিক স্টক দিন" else null
                     return@setOnClickListener
                 }
-                viewModel.saveProduct(Product(
-                    id = existing?.id.orEmpty(), title = productTitle, price = productPrice,
-                    purchase_price = purchasePrice, stock = stockCount,
-                    description = description.text.toString(), supplier_id = "own",
-                    image_url = existing?.image_url.orEmpty(), category_id = existing?.category_id
-                ))
+                // Copy the existing entity so editing basic fields cannot silently erase
+                // gallery, variants, category metadata, ratings, or flash-sale settings.
+                val product = (existing ?: Product()).copy(
+                    id = existing?.id.orEmpty(),
+                    title = productTitle,
+                    price = productPrice,
+                    purchase_price = purchasePrice,
+                    stock = stockCount,
+                    description = description.text.toString(),
+                    supplier_id = "own",
+                    supplier_product_id = null
+                )
+                viewModel.saveProduct(product)
                 dialog.dismiss()
             }
         }
