@@ -1,6 +1,6 @@
 name: Build MM Bazaar Admin APK
 # APK builds are manual, or explicitly requested by a one-time [build-apk] commit on main.
-# Final release verification includes pure-domain contracts, module tests, both app variants, and APK artifact checks.
+# Final release verification includes pure-domain contracts, module tests, both app variants, and APK artifact checks for this commit.
 on:
   workflow_dispatch:
   push:
