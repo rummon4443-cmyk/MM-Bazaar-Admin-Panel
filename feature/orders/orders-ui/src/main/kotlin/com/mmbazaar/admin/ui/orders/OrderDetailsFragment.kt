@@ -19,11 +19,12 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.mmbazaar.admin.domain.orders.model.Order
 import com.mmbazaar.admin.util.AdminUtils
+import com.mmbazaar.admin.ui.AdminToast
 import kotlinx.coroutines.launch
 
 /** Dedicated, scrollable order workspace. Data remains owned by OrdersViewModel. */
 class OrderDetailsFragment : Fragment() {
-    private val ordersViewModel: OrdersViewModel by viewModels()
+    private val ordersViewModel: OrderDetailsViewModel by viewModels()
     private var orderId: String = ""
     private var detailsContent: LinearLayout? = null
 
@@ -34,6 +35,11 @@ class OrderDetailsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        viewLifecycleOwner.lifecycleScope.launch {
+            ordersViewModel.toastEvent.collect { (message, isError) ->
+                detailsContent?.let { AdminToast.show(it, message, isError) }
+            }
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             ordersViewModel.refreshOrderDetailsContext().join()
             val content = detailsContent ?: return@launch
@@ -126,7 +132,7 @@ class OrderDetailsFragment : Fragment() {
         noteLayout.addView(noteInput); noteBox.addView(noteLayout); noteCard.addView(noteBox); content.addView(noteCard)
         val saveNote = actionButton("নোট সেভ করুন", filled = true) {
             val note = noteInput.text?.toString()?.trim().orEmpty()
-            ordersViewModel.runTask("অ্যাডমিন নোট সেভ হয়েছে", "orders") { ordersViewModel.saveOrderNote(order.id, note) }
+            ordersViewModel.saveOrderNote(order.id, note)
         }
         content.addView(saveNote, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         val invoice = actionButton("বিল / ইনভয়েস শেয়ার") {
@@ -146,9 +152,7 @@ class OrderDetailsFragment : Fragment() {
                     .setMessage("অর্ডার #$shortId ডেলিভার্ড হিসেবে আপডেট হবে।")
                     .setNegativeButton("ফিরে যান", null)
                     .setPositiveButton("নিশ্চিত করুন") { _, _ ->
-                        ordersViewModel.runTask("অর্ডার ডেলিভার্ড হিসেবে আপডেট হয়েছে", "orders") {
-                            ordersViewModel.updateOrderStatus(order.id, "delivered")
-                        }
+                        ordersViewModel.markDelivered(order.id)
                     }.show()
             }
             content.addView(delivered, LinearLayout.LayoutParams(-1, -2))
@@ -223,11 +227,8 @@ class OrderDetailsFragment : Fragment() {
                 val reason = input.text?.toString()?.trim().orEmpty()
                 if (reason.isBlank()) wrap.error = "বাতিলের কারণ লিখুন" else {
                     dialog.dismiss()
-                    ordersViewModel.runTask("অর্ডার বাতিল হয়েছে", "orders", "products", "suppliers") {
-                        val note = listOf(order.admin_note.trim(), "বাতিলের কারণ: $reason").filter { it.isNotBlank() }.joinToString("\n")
-                        ordersViewModel.saveOrderNote(order.id, note)
-                        ordersViewModel.updateOrderStatus(order.id, "cancelled")
-                    }
+                    val note = listOf(order.admin_note.trim(), "বাতিলের কারণ: $reason").filter { it.isNotBlank() }.joinToString("\n")
+                    ordersViewModel.cancelOrder(order.id, note)
                     requireActivity().onBackPressedDispatcher.onBackPressed()
                 }
             }
