@@ -350,9 +350,7 @@ binding.bottomNavHost.navSurface.background = navDrawable
 
     override fun openProductList(backStackName: String, filter: String?) {
         if (!viewModel.isSectionAllowed("products")) return
-        val initialFilter = filter?.let { runCatching { com.mmbazaar.admin.domain.catalog.ProductFilter.valueOf(it) }.getOrNull() }
-            ?: com.mmbazaar.admin.domain.catalog.ProductFilter.ALL
-        navigateTo(ProductsFragment.newInstance(false, initialFilter = initialFilter), backStackName)
+        navigateTo(ProductsFragment.newInstance(false, initialFilter = filter), backStackName)
     }
 
     override fun openProductCreate(backStackName: String) {
