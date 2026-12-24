@@ -445,8 +445,8 @@ class CatalogStudioActivity:AppCompatActivity(){
    rows.add(if(c.mode=="business")listOf("Product","Selling Price","Purchase Price","Stock","SKU","Product ID") else listOf("Product","Price","Old Price","Description","Product ID"))
    items.forEach{item->
     val r=item.snapshot;val b=business[item.productId]?:("0" to "0")
-    rows.add(if(c.mode=="business")listOf(r.title,r.price,b.first,b.second,"MM-"+item.productId.takeLast(8).uppercase(),item.productId)
-     else listOf(r.title,r.price,r.oldPrice,r.description,item.productId))
+    rows.add(if(c.mode=="business")listOf(r.title,r.price.toString(),b.first,b.second,"MM-"+item.productId.takeLast(8).uppercase(),item.productId)
+     else listOf(r.title,r.price.toString(),r.oldPrice.toString(),r.description,item.productId))
    }
    val file=File(cacheDir,"catalog_"+c.id.take(8)+".xlsx")
    withContext(Dispatchers.IO){ZipOutputStream(FileOutputStream(file)).use{zip->
