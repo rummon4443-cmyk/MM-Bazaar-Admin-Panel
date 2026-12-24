@@ -28,16 +28,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
-data class SupplierFulfillmentUiState(
-    val status: String = "not_ordered",
-    val supplierOrderId: String = "",
-    val courier: String = "",
-    val trackingId: String = "",
-    val updatedAt: String = "",
-    val isLoading: Boolean = false,
-    val error: String? = null
-)
-
 class OrdersViewModel(app: Application) : AndroidViewModel(app) {
     private val repository: OrdersRepository =
         (app as? OrdersRepositoryProvider)?.ordersRepository
