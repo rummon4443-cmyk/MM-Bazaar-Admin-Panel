@@ -14,6 +14,7 @@ android {
 }
 dependencies {
     implementation(project(":core:data"))
+    implementation(project(":core:model"))
     implementation(project(":feature:own-products:own-products-domain"))
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 }
