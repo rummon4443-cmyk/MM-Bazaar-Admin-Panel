@@ -13,8 +13,8 @@ import com.mmbazaar.admin.domain.finance.FinanceSourceMetrics
 import com.mmbazaar.admin.domain.finance.OwnProductLedgerMetrics
 import com.mmbazaar.admin.domain.finance.ExpenseLedgerMetrics
 import com.mmbazaar.admin.domain.finance.SupplierLedgerMetrics
-import com.mmbazaar.admin.domain.supplier.SupplierRepositoryProvider
-import com.mmbazaar.admin.domain.orders.OrdersRepositoryProvider
+import com.mmbazaar.admin.core.contracts.OrderMetricsDirectoryProvider
+import com.mmbazaar.admin.core.contracts.SupplierSyncDirectoryProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -44,11 +44,11 @@ class FinanceViewModel(app: Application) : AndroidViewModel(app) {
             ?: error("Application must provide FinanceRepository")
 
     private val ordersRepository =
-        (app as? OrdersRepositoryProvider)?.ordersRepository
+        (app as? OrderMetricsDirectoryProvider)?.orderMetricsDirectory
             ?: error("Application must provide OrdersRepository")
 
     private val supplierRepository =
-        (app as? SupplierRepositoryProvider)?.supplierRepository
+        (app as? SupplierSyncDirectoryProvider)?.supplierSyncDirectory
 
     private val _expenses = MutableStateFlow<List<Expense>>(emptyList())
     val expenses: StateFlow<List<Expense>> = _expenses.asStateFlow()
