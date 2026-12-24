@@ -399,14 +399,18 @@ binding.bottomNavHost.navSurface.background = navDrawable
     }
 
     override fun openSection(key: String) {
+        if (key == "catalogstudio") {
+            if (!viewModel.isSectionAllowed("products")) return
+            runCatching {
+                startActivity(Intent().setClassName(this, "com.mmbazaar.admin.catalogstudio.CatalogStudioActivity"))
+            }.onFailure { showMessage("ক্যাটালগ স্টুডিও চালু করা যায়নি: " + (it.message ?: "অজানা সমস্যা"), true) }
+            return
+        }
         if (!viewModel.isSectionAllowed(key)) return
         when (key) {
             "orders" -> openOrders("section-orders")
             "products" -> openProducts("section-products")
             "categories" -> openLocalSection(CategoryManagementFragment(), key)
-            "catalogstudio" -> runCatching {
-                startActivity(Intent().setClassName(this, "com.mmbazaar.admin.catalogstudio.CatalogStudioActivity"))
-            }.onFailure { showMessage("ক্যাটালগ স্টুডিও চালু করা যায়নি: " + (it.message ?: "অজানা সমস্যা"), true) }
             "refunds" -> openLocalSection(RefundManagementFragment(), key)
             "banners", "ads", "coupons", "bundles" -> openLocalSection(MarketingManagementFragment.newInstance(key), key)
             "ownproducts" -> openLocalSection(OwnInventoryFragment(), key)
