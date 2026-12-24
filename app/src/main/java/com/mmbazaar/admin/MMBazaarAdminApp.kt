@@ -78,6 +78,7 @@ import com.mmbazaar.admin.data.marketing.SupabaseMarketingRepository
 import com.mmbazaar.admin.data.catalog.SupabaseCatalogRepository
 import com.mmbazaar.admin.data.operations.SupabaseOperationsRepository
 import com.mmbazaar.admin.data.orders.SupabaseOrdersRepository
+import com.mmbazaar.admin.data.orders.SupabaseOrderMetricsDirectory
 import com.mmbazaar.admin.data.settings.SupabaseSettingsRepository
 import com.mmbazaar.admin.composition.settings.FeatureSettingsControlCenterRepository
 import com.mmbazaar.admin.domain.settings.SettingsControlCenterRepository
@@ -134,7 +135,7 @@ class MMBazaarAdminApp : Application(),
     override val productCatalogDirectory: ProductCatalogDirectory get() = catalogRepository
     override val categoryDirectory: CategoryDirectory get() = catalogRepository 
     override val storeSettingsDirectory: StoreSettingsDirectory get() = settingsRepository 
-    override val orderMetricsDirectory: OrderMetricsDirectory get() = ordersRepository 
+    override val orderMetricsDirectory: OrderMetricsDirectory get() = orderMetricsDataSource 
     override val supplierSyncDirectory: SupplierSyncDirectory get() = supplierRepository
 
     override val catalogStudioRepository: CatalogStudioRepository by lazy {
@@ -159,9 +160,9 @@ class MMBazaarAdminApp : Application(),
 
     private val dashboardDataSources: DashboardDataSources by lazy {
         object : DashboardDataSources {
-            override fun readCachedOrders() = ordersRepository.readCachedOrders()
+            override fun readCachedOrders() = orderMetricsDataSource.readCachedOrders()
             override fun readCachedProducts() = catalogRepository.readCachedProducts()
-            override suspend fun fetchOrders() = ordersRepository.fetchOrders()
+            override suspend fun fetchOrders() = orderMetricsDataSource.fetchOrders()
             override suspend fun fetchProducts() = catalogRepository.fetchProducts()
             override suspend fun fetchSuppliers() = supplierRepository.fetchSuppliers()
             override suspend fun fetchUsers() = customerRepository.fetchUsers()
@@ -220,6 +221,10 @@ class MMBazaarAdminApp : Application(),
 
     override val ordersRepository: OrdersRepository by lazy {
         SupabaseOrdersRepository(supabaseClient)
+    }
+
+    private val orderMetricsDataSource: SupabaseOrderMetricsDirectory by lazy {
+        SupabaseOrderMetricsDirectory(supabaseClient)
     }
 
     override val financeRepository: FinanceRepository by lazy {
