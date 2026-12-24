@@ -69,6 +69,11 @@ class RefundManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
         viewModel.refreshOrdersOnly()
     }
 
+    override fun onDestroyView() {
+        _binding = null
+        super.onDestroyView()
+    }
+
     private fun filter(orders: List<Order>) = orders
         .filter { it.refund_status == "requested" }
         .filter {
