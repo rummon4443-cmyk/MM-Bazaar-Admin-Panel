@@ -32,8 +32,10 @@ class ProductNotificationsFragment : Fragment() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         super.onViewCreated(view, state)
-        vm.refreshCatalogTable("products")
-        render()
+        viewLifecycleOwner.lifecycleScope.launch {
+            vm.refreshCatalogTable("products").join()
+            render()
+        }
     }
 
     private fun render() {
