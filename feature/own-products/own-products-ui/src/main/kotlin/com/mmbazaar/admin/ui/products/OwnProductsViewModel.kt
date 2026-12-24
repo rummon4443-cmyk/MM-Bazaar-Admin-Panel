@@ -22,6 +22,33 @@ class OwnProductsViewModel(app: Application) : AndroidViewModel(app) {
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
 
+    fun saveProduct(product: Product) = viewModelScope.launch {
+        _loading.value = true
+        _error.value = null
+        try {
+            repository.saveProduct(product)
+            _products.value = repository.fetchProducts()
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (error: Exception) { _error.value = error.message ?: "নিজস্ব পণ্য সংরক্ষণ করা যায়নি" }
+        finally { _loading.value = false }
+    }
+
+    fun deleteProduct(id: String) = viewModelScope.launch {
+        try {
+            repository.deleteProduct(id)
+            _products.value = repository.fetchProducts()
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (error: Exception) { _error.value = error.message ?: "নিজস্ব পণ্য মুছতে পারেনি" }
+    }
+
+    fun setStock(id: String, stock: Int) = viewModelScope.launch {
+        try {
+            repository.setStock(id, stock)
+            _products.value = repository.fetchProducts()
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (error: Exception) { _error.value = error.message ?: "স্টক আপডেট হয়নি" }
+    }
+
     fun refresh() = viewModelScope.launch {
         _loading.value = true
         _error.value = null
