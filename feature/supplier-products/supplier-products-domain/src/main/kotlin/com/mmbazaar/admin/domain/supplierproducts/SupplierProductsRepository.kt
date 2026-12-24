@@ -1,6 +1,6 @@
 package com.mmbazaar.admin.domain.supplierproducts
 
-import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.domain.supplierproducts.Product
 
 /** Supplier-catalog contract. Every operation is scoped to supplier_products only. */
 interface SupplierProductsRepository {
