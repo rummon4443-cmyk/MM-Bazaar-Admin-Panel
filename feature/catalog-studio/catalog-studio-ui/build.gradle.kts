@@ -7,8 +7,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
-    implementation(project(":core:data"))
-    implementation(project(":feature:catalog-studio:catalog-studio-data"))
+    implementation(project(":feature:catalog-studio:catalog-studio-domain"))
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("androidx.core:core-ktx:1.15.0")
