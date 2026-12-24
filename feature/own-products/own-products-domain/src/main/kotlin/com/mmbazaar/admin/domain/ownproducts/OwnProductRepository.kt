@@ -5,7 +5,7 @@ import com.mmbazaar.admin.core.model.Product
 /** Own-catalog contract. Every operation is scoped to own_products only. */
 interface OwnProductRepository {
     suspend fun fetchProducts(): List<Product>
-    suspend fun saveProduct(product: Product)
+    suspend fun saveProduct(product: Product): Product
     suspend fun deleteProduct(id: String)
     suspend fun setStock(id: String, stock: Int)
 }
