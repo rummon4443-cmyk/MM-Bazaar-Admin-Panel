@@ -1,7 +1,7 @@
 package com.mmbazaar.admin.domain.operations
 
-import com.mmbazaar.admin.data.model.ActivityLog
-import com.mmbazaar.admin.data.model.StaffMember
+import com.mmbazaar.admin.core.model.ActivityLog
+import com.mmbazaar.admin.core.model.StaffMember
 
 /** Operations-owned contract for staff administration and activity history. */
 interface OperationsRepository {
