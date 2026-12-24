@@ -39,7 +39,7 @@ internal fun formatOrderStatusLabel(status: String): String = when (status.lower
 class CourierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
     private var _binding: FragmentListWithFabBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: OrdersViewModel by viewModels()
+    private val viewModel: CourierOrdersViewModel by viewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -119,9 +119,7 @@ class CourierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
                     return@setOnClickListener
                 }
                 dialog.dismiss()
-                viewModel.runTask("কুরিয়ার ট্র্যাকিং তথ্য সেভ হয়েছে", "orders") {
-                    viewModel.dispatchCourier(order, spinner.selectedItem.toString(), trackingId)
-                }
+                viewModel.dispatch(order, spinner.selectedItem.toString(), trackingId)
             }
         }
         dialog.show()
