@@ -18,6 +18,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.ui.AdminNavigator
 import kotlinx.coroutines.launch
 
 /** Dedicated supplier catalog page. Data is loaded only through SupplierRepository. */
@@ -42,7 +43,7 @@ class SupplierProductsFragment : Fragment() {
         this.countLabel = countLabel
         root.addView(countLabel, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
         val list = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context); setHasFixedSize(true) }
-        adapter = SupplierProductAdapter(); list.adapter = adapter
+        adapter = SupplierProductAdapter { product -> (activity as? AdminNavigator)?.openProductDetails(product.id, "supplier-product-details") }; list.adapter = adapter
         root.addView(list, LinearLayout.LayoutParams(-1, 0, 1f))
         search.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -72,7 +73,7 @@ class SupplierProductsFragment : Fragment() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 }
 
-private class SupplierProductAdapter : RecyclerView.Adapter<SupplierProductAdapter.Holder>() {
+private class SupplierProductAdapter(private val onClick: (Product) -> Unit) : RecyclerView.Adapter<SupplierProductAdapter.Holder>() {
     private var items: List<Product> = emptyList()
     fun submit(rows: List<Product>) { items = rows; notifyDataSetChanged() }
     class Holder(val label: TextView) : RecyclerView.ViewHolder(label)
@@ -81,5 +82,5 @@ private class SupplierProductAdapter : RecyclerView.Adapter<SupplierProductAdapt
         return Holder(label)
     }
     override fun getItemCount() = items.size
-    override fun onBindViewHolder(holder: Holder, position: Int) { val product = items[position]; holder.label.text = "${product.title}\nস্টক: ${product.stock} • সাপ্লায়ার: ${product.supplier_id.orEmpty()}" }
+    override fun onBindViewHolder(holder: Holder, position: Int) { val product = items[position]; holder.label.text = "${product.title}\nস্টক: ${product.stock} • সাপ্লায়ার: ${product.supplier_id.orEmpty()}"; holder.label.setOnClickListener { onClick(product) } }
 }
