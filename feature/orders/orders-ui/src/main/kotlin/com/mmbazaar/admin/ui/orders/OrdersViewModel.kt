@@ -7,21 +7,15 @@ import com.mmbazaar.admin.data.model.GlobalSettings
 import com.mmbazaar.admin.data.model.Order
 import com.mmbazaar.admin.data.model.Product
 import com.mmbazaar.admin.data.model.Supplier
-import com.mmbazaar.admin.domain.orders.filter.OrderFilterPolicy
 import com.mmbazaar.admin.domain.orders.OrdersRepository
 import com.mmbazaar.admin.domain.orders.OrdersRepositoryProvider
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -43,7 +37,6 @@ data class SupplierFulfillmentUiState(
     val error: String? = null
 )
 
-@OptIn(FlowPreview::class)
 class OrdersViewModel(app: Application) : AndroidViewModel(app) {
     private val repository: OrdersRepository =
         (app as? OrdersRepositoryProvider)?.ordersRepository
@@ -51,7 +44,6 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _orders = MutableStateFlow<List<Order>>(emptyList())
     val orders: StateFlow<List<Order>> = _orders.asStateFlow()
-    val selectedOrderId = MutableStateFlow<String?>(null)
     private val orderRefreshMutex = Mutex()
     private val hasLoadedOrdersFromNetwork = AtomicBoolean(false)
 
@@ -82,19 +74,9 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
     private val _settings = MutableStateFlow(GlobalSettings())
     val settings: StateFlow<GlobalSettings> = _settings.asStateFlow()
 
-    val orderSearchQuery = MutableStateFlow("")
-    val orderStatusFilter = MutableStateFlow("all")
 
     private val _toastEvent = MutableSharedFlow<Pair<String, Boolean>>(extraBufferCapacity = 1)
     val toastEvent = _toastEvent.asSharedFlow()
-
-    val filteredOrders: StateFlow<List<Order>> = combine(
-        orders,
-        orderSearchQuery.debounce(200),
-        orderStatusFilter
-    ) { orderList, query, status ->
-        OrderFilterPolicy.filterOrders(orderList, query, status)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), _orders.value)
 
     fun refreshOrdersContext() = viewModelScope.launch {
         val ordersRequest = async { safeFetch { fetchOrdersSerialized() } }
