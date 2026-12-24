@@ -173,22 +173,6 @@ class SupabaseCatalogRepository(
         logActivity("প্রোডাক্ট ক্যাটাগরি অনুমোদন: #${productId.take(8)}")
     }
 
-    override suspend fun saveCategory(id: String?, name: String, order: Int, active: Boolean) {
-        val body = buildJsonObject {
-            put("name", name)
-            put("icon_url", "")
-            put("sort_order", order)
-            put("is_active", active)
-            if (id == null) put("created_at", catalogNowIso())
-        }.toString()
-        if (id == null) client.post("categories", body)
-        else client.patch("categories?id=eq.$id", body)
-    }
-
-    override suspend fun deleteCategory(id: String) {
-        client.delete("categories?id=eq.$id")
-    }
-
     override suspend fun uploadImageToSupabaseStorage(imageJpeg: ByteArray): Result<String> =
         withContext(Dispatchers.IO) {
             runCatching {
