@@ -23,6 +23,8 @@ PACKAGE_TO_FEATURE = {
     "orders": "orders",
     "settings": "settings",
     "supplier": "supplier",
+    "ownproducts": "own-products",
+    "supplierproducts": "supplier-products",
 }
 
 def report(message):
