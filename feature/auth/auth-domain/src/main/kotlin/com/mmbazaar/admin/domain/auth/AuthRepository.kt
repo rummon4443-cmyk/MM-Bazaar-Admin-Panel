@@ -1,6 +1,6 @@
 package com.mmbazaar.admin.domain.auth
 
-import com.mmbazaar.admin.data.model.AdminRole
+import com.mmbazaar.admin.core.model.AdminRole
 
 interface AuthRepository {
     val currentUserId: String?
