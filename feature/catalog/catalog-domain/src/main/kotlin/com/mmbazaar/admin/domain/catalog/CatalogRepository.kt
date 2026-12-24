@@ -15,8 +15,6 @@ interface CatalogRepository : ProductCatalogDirectory {
     suspend fun fetchCategories(): List<Category>
     suspend fun fetchSuppliers(): List<Supplier>
     suspend fun searchProductIds(query: String): List<String>
-    suspend fun adjustSimpleStock(id: String, current: Int, delta: Int)
-    suspend fun adjustVariantStock(product: Product, variantKey: String, delta: Int)
     suspend fun saveProduct(id: String?, payload: String)
     suspend fun deleteProduct(id: String)
     suspend fun uploadImageToSupabaseStorage(imageJpeg: ByteArray): Result<String>
