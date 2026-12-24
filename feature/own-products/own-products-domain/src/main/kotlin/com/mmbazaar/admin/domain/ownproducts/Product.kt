@@ -1,9 +1,6 @@
 package com.mmbazaar.admin.domain.ownproducts
 
-import kotlinx.serialization.Serializable
-
 /** Own-catalog domain model. Deliberately independent from shared/core product models. */
-@Serializable
 data class Product(
     val id: String = "",
     val title: String = "",
