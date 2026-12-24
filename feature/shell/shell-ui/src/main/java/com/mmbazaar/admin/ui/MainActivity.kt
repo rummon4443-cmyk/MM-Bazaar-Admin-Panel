@@ -31,6 +31,7 @@ import com.mmbazaar.admin.ui.products.ProductsHubFragment
 import com.mmbazaar.admin.ui.products.ProductAiAuditFragment
 import com.mmbazaar.admin.ui.products.ProductCategoryReviewFragment
 import com.mmbazaar.admin.ui.products.ProductNotificationsFragment
+import com.mmbazaar.admin.ui.products.ProductStockFragment
 import com.mmbazaar.admin.ui.products.CategoryManagementFragment
 import com.mmbazaar.admin.ui.orders.RefundManagementFragment
 import com.mmbazaar.admin.ui.marketing.MarketingManagementFragment
@@ -365,6 +366,7 @@ binding.bottomNavHost.navSurface.background = navDrawable
             "ai-audit" -> ProductAiAuditFragment()
             "category-review" -> ProductCategoryReviewFragment()
             "notifications" -> ProductNotificationsFragment()
+            "stock" -> ProductStockFragment()
             else -> return
         }
         navigateTo(destination, backStackName)
