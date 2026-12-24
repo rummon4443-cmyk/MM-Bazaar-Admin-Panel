@@ -1,6 +1,7 @@
 package com.mmbazaar.admin.ui
 
 import android.content.Intent
+import androidx.appcompat.app.AlertDialog
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -20,7 +21,6 @@ import com.mmbazaar.admin.util.AdminUtils
 import com.mmbazaar.admin.ui.dashboard.DashboardFragment
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.data.remote.SupabaseClientProvider
-import com.mmbazaar.admin.ui.products.ProductListViewModel
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.orders.OrdersHubFragment
 import com.mmbazaar.admin.ui.orders.OrderDetailsFragment
@@ -69,7 +69,6 @@ class MainActivity : AppCompatActivity(), AdminNavigator {
     private lateinit var binding: ActivityMainBinding
     private val viewModel: AdminSessionViewModel by viewModels()
     private val authViewModel: AuthViewModel by viewModels()
-    private val catalogViewModel: ProductListViewModel by viewModels()
     private lateinit var realtimeClient: SupabaseClient
     private var realtimeJob: Job? = null
     private var lastBackTime = 0L
@@ -342,8 +341,18 @@ binding.bottomNavHost.navSurface.background = navDrawable
 
     override fun openProductsSearch(query: String, backStackName: String) {
         if (!viewModel.isSectionAllowed("products")) return
-        catalogViewModel.productSearchQuery.value = query
-        openProductList(backStackName)
+        if (!viewModel.isSectionAllowed("ownproducts") && !viewModel.isSectionAllowed("dropship")) {
+            showMessage("পণ্য ব্যবস্থাপনার অনুমতি আপনার নেই", true)
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("কোন পণ্যে খুঁজবেন?")
+            .setItems(arrayOf("নিজস্ব পণ্য", "সাপ্লায়ার পণ্য")) { _, selected ->
+                if (selected == 0) openOwnProducts(backStackName, query)
+                else openSupplierProducts(backStackName, query)
+            }
+            .setNegativeButton("বাতিল", null)
+            .show()
     }
 
     override fun openProducts(backStackName: String) {
@@ -382,14 +391,14 @@ binding.bottomNavHost.navSurface.background = navDrawable
         navigateTo(destination, backStackName)
     }
 
-    override fun openOwnProducts(backStackName: String) {
+    override fun openOwnProducts(backStackName: String, query: String?) {
         if (!viewModel.isSectionAllowed("ownproducts")) return
-        navigateTo(OwnProductsFragment(), backStackName)
+        navigateTo(OwnProductsFragment.newInstance(query), backStackName)
     }
 
-    override fun openSupplierProducts(backStackName: String) {
+    override fun openSupplierProducts(backStackName: String, query: String?) {
         if (!viewModel.isSectionAllowed("dropship")) return
-        navigateTo(SupplierProductsFragment(), backStackName)
+        navigateTo(SupplierProductsFragment.newInstance(query), backStackName)
     }
 
     override fun openSupplierDashboard(supplierId: String, backStackName: String) {
