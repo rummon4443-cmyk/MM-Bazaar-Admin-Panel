@@ -16,7 +16,7 @@ for build_file in sorted(Path("feature").glob("**/build.gradle.kts")):
     owner, module = parts[1], parts[2]
     content = build_file.read_text(encoding="utf-8")
     for target_owner, target_module in re.findall(
-        r'project\(\s*["\\']:(?:feature):([^:]+):([^"\\']+)["\\']\s*\)', content
+        r"""project\(\s*["']:(?:feature):([^:]+):([^"']+)["']\s*\)""", content
     ):
         if target_owner == owner:
             continue
