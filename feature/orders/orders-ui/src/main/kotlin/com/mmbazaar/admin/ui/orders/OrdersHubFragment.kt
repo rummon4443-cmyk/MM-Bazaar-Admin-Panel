@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 class OrdersHubFragment : Fragment(R.layout.fragment_orders_hub) {
     private var _binding: FragmentOrdersHubBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: OrdersViewModel by viewModels()
+    private val viewModel: OrdersHubViewModel by viewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
