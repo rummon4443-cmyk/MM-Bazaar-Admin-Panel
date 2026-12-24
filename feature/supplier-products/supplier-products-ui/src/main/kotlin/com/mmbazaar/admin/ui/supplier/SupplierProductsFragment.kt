@@ -21,7 +21,7 @@ import com.mmbazaar.admin.core.model.Product
 import androidx.appcompat.app.AlertDialog
 import kotlinx.coroutines.launch
 
-/** Dedicated supplier catalog page. Data is loaded only through SupplierRepository. */
+/** Dedicated supplier catalog page. Data is loaded only through SupplierProductsRepository. */
 class SupplierProductsFragment : Fragment() {
     private val viewModel: SupplierProductsViewModel by viewModels()
     private var adapter: SupplierProductAdapter? = null
