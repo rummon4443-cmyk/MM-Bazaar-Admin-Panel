@@ -97,6 +97,7 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
             else -> "সকল অর্ডার"
         }
         binding.tvOrderPageTitle.text = statusTitle
+        binding.orderSummaryStats.visibility = if (activeStatus == "all") View.VISIBLE else View.GONE
         val isDedicatedStatusPage = activeStatus != "all"
         if (isDedicatedStatusPage) {
             binding.tvOrderStatusLabel.visibility = View.GONE
