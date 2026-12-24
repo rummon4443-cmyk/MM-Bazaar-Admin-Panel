@@ -3,10 +3,12 @@ package com.mmbazaar.admin.domain.orders
 import com.mmbazaar.admin.domain.orders.model.Order
 import com.mmbazaar.admin.domain.orders.model.OrderProduct
 import com.mmbazaar.admin.domain.orders.model.OrderStoreSettings
+import com.mmbazaar.admin.domain.orders.model.OrderSupplier
 
 /** Feature-owned contract for order queries and order lifecycle operations. */
 interface OrdersRepository {
     suspend fun fetchOrderProducts(): List<OrderProduct>
+    suspend fun fetchOrderSuppliers(): List<OrderSupplier>
     suspend fun fetchOrderSettings(): OrderStoreSettings
     fun readCachedOrders(): List<Order>
     suspend fun fetchOrders(): List<Order>
