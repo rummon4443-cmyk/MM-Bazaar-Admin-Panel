@@ -1,7 +1,7 @@
 package com.mmbazaar.admin.domain.finance
 
-import com.mmbazaar.admin.data.model.DashboardFinancialSummary
-import com.mmbazaar.admin.data.model.Expense
+import com.mmbazaar.admin.core.model.DashboardFinancialSummary
+import com.mmbazaar.admin.core.model.Expense
 
 /** Feature-owned contract for Finance operations consumed by presentation. */
 interface FinanceRepository {
