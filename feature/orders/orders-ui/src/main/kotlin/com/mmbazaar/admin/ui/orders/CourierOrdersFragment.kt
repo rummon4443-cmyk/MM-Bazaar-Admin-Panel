@@ -57,6 +57,11 @@ class CourierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
         viewModel.refreshOrdersOnly()
     }
 
+    override fun onDestroyView() {
+        _binding = null
+        super.onDestroyView()
+    }
+
     private fun refresh() {
         binding.swipeRefreshList.isRefreshing = true
         viewLifecycleOwner.lifecycleScope.launch {
