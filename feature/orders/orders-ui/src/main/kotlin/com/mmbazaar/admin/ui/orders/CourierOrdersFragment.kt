@@ -38,6 +38,7 @@ class CourierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
         binding.tvSecDescription.text = "কুরিয়ার বুকিং এবং ট্র্যাকিং ID আলাদাভাবে পরিচালনা করুন"
         binding.fabAdd.visibility = View.GONE
         binding.etSecSearch.visibility = View.GONE
+        (binding.etSecSearch.parent as? View)?.visibility = View.GONE
         val adapter = CourierQueueAdapter(::editCourier) { count ->
             binding.tvSecCount.text = "$count টি"
             binding.tvSecEmpty.visibility = if (count == 0) View.VISIBLE else View.GONE
