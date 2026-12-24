@@ -54,7 +54,13 @@ class OwnProductsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        viewLifecycleOwner.lifecycleScope.launch { viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.products.collect { render() } } }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { viewModel.products.collect { render() } }
+                launch { viewModel.loading.collect { render() } }
+                launch { viewModel.error.collect { render() } }
+            }
+        }
         viewModel.refresh()
     }
 
