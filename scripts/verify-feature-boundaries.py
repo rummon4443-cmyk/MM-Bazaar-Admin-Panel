@@ -62,7 +62,7 @@ for build_file in sorted(FEATURE_ROOT.glob("**/build.gradle.kts")):
 
     if layer == "domain":
         forbidden = (
-            "com.android.application", "com.android.library",
+            "com.android.application", "com.android.library", "org.jetbrains.kotlin.android",
             'project(":core:data")', 'project(":core:ui")',
             'project(":core:state")', 'project(":core:network")',
             'project(":core:datastore")', "org.jetbrains.kotlin.plugin.serialization",
@@ -90,9 +90,6 @@ for source in sorted(FEATURE_ROOT.glob("**/src/**/*.kt")):
     owner = parts[1]
     module = parts[2]
     layer = module.rsplit("-", 1)[-1] if module.endswith(("-domain", "-data", "-ui")) else "section"
-    if (owner, module) in {("shell", "shell-ui"), ("dashboard", "dashboard-ui")}:
-        continue  # Explicit application/navigation composition roots.
-
     text = source.read_text(encoding="utf-8")
     imports = []
     for match in OLD_IMPORT.finditer(text):
@@ -106,6 +103,10 @@ for source in sorted(FEATURE_ROOT.glob("**/src/**/*.kt")):
         if target_owner is None:
             continue
         if target_owner != owner:
+            # The navigation shell is the only feature-level composition root;
+            # it may assemble feature UI APIs, never feature data/domain internals.
+            if owner == "shell" and module == "shell-ui" and target_layer == "ui":
+                continue
             report(f"{relative}: cross-feature import from {target_owner}: {statement}")
         elif layer == "domain" and target_layer != "domain":
             report(f"{relative}: domain imports non-domain layer: {statement}")
@@ -130,3 +131,4 @@ if ERRORS:
     sys.exit(1)
 
 print("Feature module and source boundaries: PASS")
+print("Composition roots: app + shell UI; dashboard UI is checked as a feature module.")
