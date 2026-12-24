@@ -11,7 +11,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -23,12 +23,28 @@ import kotlinx.coroutines.launch
 
 /** Dedicated, scrollable order workspace. Data remains owned by OrdersViewModel. */
 class OrderDetailsFragment : Fragment() {
-    private val ordersViewModel: OrdersViewModel by activityViewModels()
+    private val ordersViewModel: OrdersViewModel by viewModels()
     private var orderId: String = ""
+    private var detailsContent: LinearLayout? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        orderId = ordersViewModel.selectedOrderId.value.orEmpty()
+        orderId = arguments?.getString(ARG_ORDER_ID).orEmpty()
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewLifecycleOwner.lifecycleScope.launch {
+            ordersViewModel.refreshOrdersContext().join()
+            val content = detailsContent ?: return@launch
+            content.removeAllViews()
+            val order = ordersViewModel.orders.value.firstOrNull { it.id == orderId }
+            if (order == null) {
+                content.addView(section("অর্ডার পাওয়া যায়নি", "অর্ডারটি পাওয়া যায়নি। তালিকা রিফ্রেশ করে আবার চেষ্টা করুন।"))
+            } else {
+                renderOrder(content, order)
+            }
+        }
     }
 
     override fun onCreateView(inflater: android.view.LayoutInflater, container: ViewGroup?, state: Bundle?): View {
@@ -50,14 +66,8 @@ class OrderDetailsFragment : Fragment() {
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        val order = ordersViewModel.orders.value.firstOrNull { it.id == orderId }
-        if (order == null) {
-            content.addView(section("অর্ডার পাওয়া যায়নি", "অর্ডারটি তালিকা থেকে সরানো হয়েছে অথবা নতুন করে লোড করা প্রয়োজন।"))
-            val refresh = Button(context).apply { text = "অর্ডার রিফ্রেশ"; isAllCaps = false; setOnClickListener { ordersViewModel.refreshOrders() } }
-            content.addView(refresh)
-            return root
-        }
-        renderOrder(content, order)
+        detailsContent = content
+        content.addView(section("অর্ডার লোড হচ্ছে", "অর্ডারের তথ্য সংগ্রহ করা হচ্ছে..."))
         return root
     }
 
@@ -213,6 +223,18 @@ class OrderDetailsFragment : Fragment() {
         "pending" -> "পেন্ডিং"; "confirmed" -> "কনফার্মড"; "processing" -> "প্রসেসিং"
         "supplier_ordered" -> "সাপ্লায়ার অর্ডার"; "shipped" -> "শিপড"; "delivered" -> "ডেলিভার্ড"
         "cancelled" -> "বাতিল"; else -> status.uppercase()
+    }
+
+    companion object {
+        private const val ARG_ORDER_ID = "order_details_id"
+        fun newInstance(orderId: String) = OrderDetailsFragment().apply {
+            arguments = Bundle().apply { putString(ARG_ORDER_ID, orderId) }
+        }
+    }
+
+    override fun onDestroyView() {
+        detailsContent = null
+        super.onDestroyView()
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
