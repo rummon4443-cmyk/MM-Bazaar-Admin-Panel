@@ -65,6 +65,11 @@ class SupplierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
         viewModel.refreshSupplierContext()
     }
 
+    override fun onDestroyView() {
+        _binding = null
+        super.onDestroyView()
+    }
+
     private fun refresh() {
         binding.swipeRefreshList.isRefreshing = true
         viewLifecycleOwner.lifecycleScope.launch {
