@@ -33,6 +33,7 @@ for build_file in sorted(Path("feature").glob("**/build.gradle.kts")):
             'project(":core:data")', 'project(":core:ui")',
             'project(":core:state")', "com.squareup.retrofit",
             "io.ktor", "androidx.", "com.supabase.",
+            "kotlinx-serialization", "kotlinx.serialization",
         )
         for marker in forbidden:
             if marker in content:
@@ -52,11 +53,11 @@ for source in Path("feature").glob("**/src/**/*.kt"):
         if target in feature_names and target != owner:
             errors.append(f"{source}: imports internal package of feature '{target}'")
 
-# Domain source must remain free of platform, infrastructure, and legacy data-model packages.
+# Domain source must remain free of platform, serialization, infrastructure, and legacy data-model packages.
 for source in Path("feature").glob("**/*-domain/src/**/*.kt"):
     text = source.read_text(encoding="utf-8")
     for imported in re.findall(r'^\s*import\s+([^\s]+)', text, re.MULTILINE):
-        if imported.startswith(("android.", "androidx.", "com.supabase.", "io.ktor.", "retrofit2.", "com.mmbazaar.admin.data.remote.", "com.mmbazaar.admin.data.model.")):
+        if imported.startswith(("android.", "androidx.", "com.supabase.", "io.ktor.", "retrofit2.", "kotlinx.serialization.", "com.mmbazaar.admin.data.remote.", "com.mmbazaar.admin.data.model.")):
             errors.append(f"{source}: domain source imports infrastructure API {imported}")
 
 if errors:
