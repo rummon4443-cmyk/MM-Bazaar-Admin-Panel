@@ -57,3 +57,12 @@ The existing supplier management feature remains separate from the supplier prod
 - Existing Supabase authentication and business calculations remain intact.
 - Product CRUD, stock changes, order history, supplier settlement, and own-inventory accounting pass regression tests.
 - CI verification must not invoke an APK-producing workflow unless explicitly authorized.
+
+## Implemented own/supplier catalog boundary
+
+- The Products hub opens two distinct destinations: `OwnProductsFragment` and `SupplierProductsFragment`.
+- Each destination owns its ViewModel and loading/error state. The supplier catalog no longer borrows the broad supplier-management ViewModel.
+- The own catalog consumes `OwnProductRepository`; the supplier catalog consumes `SupplierProductsRepository`. Their Supabase implementations call different RPCs and write to different cache keys (`own_products` and `supplier_products`).
+- Migration `20261224120000_separate_own_supplier_product_read_rpcs.sql` adds permission-checked `admin_get_own_products()` and `admin_get_supplier_products()` endpoints. This migration is non-destructive and has been applied to the connected `mm-bazaar` project.
+- Product IDs and the canonical `public.products` table remain the compatibility boundary for checkout, order-item history, own inventory ledgers, category review references, stock, supplier fulfillment and accounting. The live schema currently has foreign keys from own inventory and category-review tables into `public.products`, while order and dashboard RPCs also join that table. Therefore the physical storage table has deliberately not been split in this phase; doing so without first migrating those references and historical order snapshots would risk stock, history and financial calculations.
+- The own/supplier catalog read paths are isolated now; physical table ownership remains a separate migration phase and is not claimed as complete.
