@@ -132,3 +132,4 @@ if ERRORS:
 
 print("Feature module and source boundaries: PASS")
 print("Composition roots: app + shell UI; dashboard UI is checked as a feature module.")
+
