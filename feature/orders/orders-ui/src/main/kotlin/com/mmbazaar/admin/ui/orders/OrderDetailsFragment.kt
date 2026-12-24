@@ -1,0 +1,168 @@
+package com.mmbazaar.admin.ui.orders
+
+import android.graphics.Color
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.textfield.TextInputLayout
+import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.util.AdminUtils
+import kotlinx.coroutines.launch
+
+/** Dedicated, scrollable order workspace. Data remains owned by OrdersViewModel. */
+class OrderDetailsFragment : Fragment() {
+    private val ordersViewModel: OrdersViewModel by activityViewModels()
+    private var orderId: String = ""
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        orderId = ordersViewModel.selectedOrderId.value.orEmpty()
+    }
+
+    override fun onCreateView(inflater: android.view.LayoutInflater, container: ViewGroup?, state: Bundle?): View {
+        val context = requireContext()
+        val root = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.rgb(247, 248, 250))
+            setPadding(dp(14), dp(10), dp(14), dp(18))
+        }
+        val top = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val back = Button(context).apply { text = "← ফিরে যান"; isAllCaps = false; setOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() } }
+        val title = TextView(context).apply { text = "অর্ডার বিস্তারিত"; textSize = 19f; setTextColor(Color.rgb(25, 39, 58)); setPadding(dp(10), 0, 0, 0); setTypeface(typeface, android.graphics.Typeface.BOLD) }
+        top.addView(back, LinearLayout.LayoutParams(-2, -2))
+        top.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
+        root.addView(top)
+
+        val scroll = ScrollView(context).apply { fillViewport = true }
+        val content = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(10), 0, dp(20)) }
+        scroll.addView(content)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        val order = ordersViewModel.orders.value.firstOrNull { it.id == orderId }
+        if (order == null) {
+            content.addView(section("অর্ডার পাওয়া যায়নি", "অর্ডারটি তালিকা থেকে সরানো হয়েছে অথবা নতুন করে লোড করা প্রয়োজন।"))
+            val refresh = Button(context).apply { text = "অর্ডার রিফ্রেশ"; isAllCaps = false; setOnClickListener { ordersViewModel.refreshOrders() } }
+            content.addView(refresh)
+            return root
+        }
+        renderOrder(content, order)
+        return root
+    }
+
+    private fun renderOrder(content: LinearLayout, order: Order) {
+        val shortId = order.id.take(8).uppercase()
+        val payment = when (order.payment_method.lowercase()) {
+            "cod", "cash_on_delivery" -> "ক্যাশ অন ডেলিভারি (COD)"
+            "bkash" -> "বিকাশ"
+            "nagad" -> "নগদ"
+            "rocket" -> "রকেট"
+            "online" -> "অনলাইন পেমেন্ট"
+            else -> order.payment_method.ifBlank { "উল্লেখ নেই" }
+        }
+        content.addView(section(
+            "অর্ডার #$shortId",
+            "স্ট্যাটাস: ${statusLabel(order.status)}\nতারিখ: ${order.created_at.take(16).replace('T', ' ')}\nপেমেন্ট: $payment\nমোট পিস: ${order.items.sumOf { it.qty }}\nসর্বমোট: ৳${order.total_amount.toInt()}"
+        ))
+        content.addView(section(
+            "গ্রাহকের তথ্য",
+            "নাম: ${order.customer_name}\nফোন: ${order.phone.ifBlank { "নম্বর নেই" }}\nঠিকানা: ${order.address.ifBlank { "ঠিকানা দেওয়া নেই" }}${if (order.notes.isNotBlank()) "\nগ্রাহকের নোট: ${order.notes}" else ""}"
+        ))
+        val itemText = order.items.mapIndexed { index, item ->
+            "${index + 1}. ${item.title}\nভ্যারিয়েন্ট: ${item.selectedSize.ifBlank { "নেই" }} / ${item.selectedColor.ifBlank { "নেই" }}\nপরিমাণ: ${item.qty}\nবিক্রয়: ৳${(item.price * item.qty).toInt()}\nক্রয়: ${if (item.purchasePrice > 0.0) "৳${(item.purchasePrice * item.qty).toInt()}" else "তথ্য নেই"}"
+        }.joinToString("\n\n").ifBlank { "কোনো পণ্য পাওয়া যায়নি" }
+        content.addView(section("অর্ডারের পণ্য", itemText))
+        val purchaseItems = order.items.filter { it.purchasePrice > 0 && it.qty > 0 }
+        val missing = order.items.count { it.purchasePrice <= 0 && it.qty > 0 }
+        val purchaseTotal = purchaseItems.sumOf { it.purchasePrice * it.qty }
+        content.addView(section(
+            "পেমেন্ট ও হিসাব",
+            "সাবটোটাল: ৳${order.subtotal.toInt()}\nডেলিভারি চার্জ: ৳${order.delivery_charge.toInt()}\nসর্বমোট: ৳${order.total_amount.toInt()}\nট্রানজেকশন ID: ${order.trx_id ?: "প্রযোজ্য নয়"}\nমোট ক্রয়মূল্য: ৳${purchaseTotal.toInt()}${if (missing > 0) "\n$missing টি পণ্যের ক্রয়মূল্য পাওয়া যায়নি" else ""}"
+        ))
+        val history = (listOf("অর্ডার তৈরি · ${order.created_at.take(16).replace('T', ' ')}") +
+            order.status_history.map { "${statusLabel(it.status)} · ${it.at.take(16).replace('T', ' ')}${if (it.by.isNotBlank()) " · ${it.by}" else ""}" })
+            .joinToString("\n")
+        content.addView(section("অর্ডার টাইমলাইন", history))
+        order.courier_info?.let { info ->
+            content.addView(section("কুরিয়ার ও ট্র্যাকিং", "সার্ভিস: ${info.service}\nট্র্যাকিং ID: ${info.trackingId}"))
+        }
+
+        val noteCard = MaterialCardView(requireContext()).apply {
+            radius = dp(14).toFloat(); cardElevation = 0f; setCardBackgroundColor(Color.WHITE)
+            strokeWidth = dp(1); setStrokeColor(Color.rgb(226, 230, 236))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
+        }
+        val noteBox = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(12)) }
+        noteBox.addView(heading("অ্যাডমিনের অভ্যন্তরীণ নোট"))
+        val noteLayout = TextInputLayout(requireContext()).apply { hint = "শুধু অ্যাডমিনের জন্য"; boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE; layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) } }
+        val noteInput = EditText(requireContext()).apply { setText(order.admin_note); minLines = 3; maxLines = 6; gravity = Gravity.TOP }
+        noteLayout.addView(noteInput); noteBox.addView(noteLayout); noteCard.addView(noteBox); content.addView(noteCard)
+        val saveNote = Button(requireContext()).apply {
+            text = "নোট সেভ করুন"; isAllCaps = false
+            setOnClickListener {
+                val note = noteInput.text?.toString()?.trim().orEmpty()
+                ordersViewModel.runTask("অ্যাডমিন নোট সেভ হয়েছে", "orders") { ordersViewModel.saveOrderNote(order.id, note) }
+            }
+        }
+        content.addView(saveNote, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        val invoice = Button(requireContext()).apply {
+            text = "বিল / ইনভয়েস শেয়ার"; isAllCaps = false
+            setOnClickListener { AdminUtils.shareInvoiceImage(requireContext(), order, ordersViewModel.settings.value.phone) }
+        }
+        content.addView(invoice, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        if (!order.status.equals("delivered", true) && !order.status.equals("cancelled", true)) {
+            val delivered = Button(requireContext()).apply {
+                text = "ডেলিভার্ড হিসেবে চিহ্নিত করুন"; isAllCaps = false
+                setOnClickListener {
+                    com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                        .setTitle("ডেলিভারি সম্পন্ন হয়েছে?")
+                        .setMessage("অর্ডার #$shortId ডেলিভার্ড হিসেবে আপডেট হবে।")
+                        .setNegativeButton("ফিরে যান", null)
+                        .setPositiveButton("নিশ্চিত করুন") { _, _ ->
+                            ordersViewModel.runTask("অর্ডার ডেলিভার্ড হিসেবে আপডেট হয়েছে", "orders") {
+                                ordersViewModel.updateOrderStatus(order.id, "delivered")
+                            }
+                        }.show()
+                }
+            }
+            content.addView(delivered, LinearLayout.LayoutParams(-1, -2))
+        }
+    }
+
+    private fun section(title: String, body: String): View {
+        val card = MaterialCardView(requireContext()).apply {
+            radius = dp(14).toFloat(); cardElevation = 0f; setCardBackgroundColor(Color.WHITE)
+            strokeWidth = dp(1); setStrokeColor(Color.rgb(226, 230, 236))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
+        }
+        val box = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(12), dp(14), dp(13)) }
+        box.addView(heading(title))
+        box.addView(TextView(requireContext()).apply {
+            text = body; textSize = 13f; setTextColor(Color.rgb(65, 73, 84)); setLineSpacing(dp(3).toFloat(), 1f)
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(7) }
+        })
+        card.addView(box)
+        return card
+    }
+
+    private fun heading(value: String) = TextView(requireContext()).apply {
+        text = value; textSize = 14f; setTextColor(Color.rgb(28, 45, 67)); setTypeface(typeface, android.graphics.Typeface.BOLD)
+    }
+
+    private fun statusLabel(status: String) = when (status.lowercase()) {
+        "pending" -> "পেন্ডিং"; "confirmed" -> "কনফার্মড"; "processing" -> "প্রসেসিং"
+        "supplier_ordered" -> "সাপ্লায়ার অর্ডার"; "shipped" -> "শিপড"; "delivered" -> "ডেলিভার্ড"
+        "cancelled" -> "বাতিল"; else -> status.uppercase()
+    }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+}
