@@ -116,8 +116,6 @@ class CourierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
         dialog.show()
     }
 
-    override fun onDestroyView() { super.onDestroyView(); _binding = null }
-
     private class CourierQueueAdapter(
         private val onEdit: (Order) -> Unit,
         private val onCount: (Int) -> Unit
