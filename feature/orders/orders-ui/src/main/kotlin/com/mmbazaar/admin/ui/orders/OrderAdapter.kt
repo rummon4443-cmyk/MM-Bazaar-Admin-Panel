@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
-import com.mmbazaar.admin.core.R as CoreR
+import com.mmbazaar.admin.presentation.R as CoreR
 import com.mmbazaar.admin.domain.orders.model.Order
 import com.mmbazaar.admin.feature.orders.databinding.ItemOrderBinding
 
