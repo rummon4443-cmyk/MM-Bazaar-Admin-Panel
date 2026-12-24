@@ -15,7 +15,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
-import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.core.model.Order
 import com.mmbazaar.admin.presentation.R
 import com.mmbazaar.admin.presentation.databinding.FragmentListWithFabBinding
 import com.mmbazaar.admin.presentation.databinding.ItemSimpleRowBinding
