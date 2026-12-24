@@ -26,14 +26,11 @@ import com.mmbazaar.admin.ui.orders.OrdersHubFragment
 import com.mmbazaar.admin.ui.orders.OrderDetailsFragment
 import com.mmbazaar.admin.ui.orders.SupplierOrdersFragment
 import com.mmbazaar.admin.ui.orders.CourierOrdersFragment
-import com.mmbazaar.admin.ui.products.ProductsFragment
 import com.mmbazaar.admin.ui.ownproducts.OwnProductsFragment
 import com.mmbazaar.admin.ui.products.ProductsHubFragment
 import com.mmbazaar.admin.ui.products.ProductAiAuditFragment
 import com.mmbazaar.admin.ui.products.ProductCategoryReviewFragment
 import com.mmbazaar.admin.ui.products.ProductNotificationsFragment
-import com.mmbazaar.admin.ui.products.ProductFormBottomSheet
-import com.mmbazaar.admin.ui.products.ProductDetailsBottomSheet
 import com.mmbazaar.admin.ui.products.CategoryManagementFragment
 import com.mmbazaar.admin.ui.orders.RefundManagementFragment
 import com.mmbazaar.admin.ui.marketing.MarketingManagementFragment
@@ -365,26 +362,6 @@ binding.bottomNavHost.navSurface.background = navDrawable
     override fun openProducts(backStackName: String) {
         if (!viewModel.isSectionAllowed("products")) return
         navigateTo(ProductsHubFragment(), backStackName)
-    }
-
-    override fun openProductList(backStackName: String, filter: String?) {
-        if (!viewModel.isSectionAllowed("products")) return
-        navigateTo(ProductsFragment.newInstance(false, initialFilter = filter), backStackName)
-    }
-
-    override fun openProductCreate(backStackName: String) {
-        if (!viewModel.isSectionAllowed("products")) return
-        ProductFormBottomSheet.newInstance(null, false).show(supportFragmentManager, "prodForm")
-    }
-
-    override fun openProductEdit(productId: String, backStackName: String) {
-        if (!viewModel.isSectionAllowed("products")) return
-        ProductFormBottomSheet.newInstance(productId, false).show(supportFragmentManager, "prodForm")
-    }
-
-    override fun openProductDetails(productId: String, backStackName: String) {
-        if (!viewModel.isSectionAllowed("products")) return
-        ProductDetailsBottomSheet.newInstance(productId).show(supportFragmentManager, "productDetails")
     }
 
     override fun openProductTool(tool: String, backStackName: String) {
