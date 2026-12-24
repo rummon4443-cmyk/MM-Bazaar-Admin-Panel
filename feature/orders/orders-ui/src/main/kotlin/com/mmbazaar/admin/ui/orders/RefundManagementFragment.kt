@@ -142,6 +142,8 @@ class RefundManagementFragment : Fragment(R.layout.fragment_list_with_fab) {
                 ivThumb.visibility = View.GONE
                 tvRowBadge.visibility = View.VISIBLE
                 tvRowBadge.text = "রিফান্ড"
+                tvRowBadge.backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.rgb(252, 232, 234))
+                tvRowBadge.setTextColor(android.graphics.Color.rgb(164, 59, 67))
                 llRowActions.removeAllViews()
                 listOf(
                     "✓ অ্যাপ্রুভ" to { confirmRefund(order, "approved") },
