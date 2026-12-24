@@ -4,8 +4,8 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mmbazaar.admin.data.model.Product
-import com.mmbazaar.admin.domain.supplier.SupplierRepository
-import com.mmbazaar.admin.domain.supplier.SupplierRepositoryProvider
+import com.mmbazaar.admin.domain.supplier.SupplierProductsRepository
+import com.mmbazaar.admin.domain.supplier.SupplierProductsRepositoryProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 
 /** Isolated state for the supplier product catalog; no supplier-order or settlement state. */
 class SupplierProductsViewModel(app: Application) : AndroidViewModel(app) {
-    private val repository: SupplierRepository = (app as? SupplierRepositoryProvider)?.supplierRepository
+    private val repository: SupplierProductsRepository = (app as? SupplierProductsRepositoryProvider)?.supplierProductsRepository
         ?: error("Application must provide SupplierRepository")
     private val _products = MutableStateFlow<List<Product>>(emptyList())
     val products = _products.asStateFlow()
@@ -25,7 +25,7 @@ class SupplierProductsViewModel(app: Application) : AndroidViewModel(app) {
     fun refresh() = viewModelScope.launch {
         _loading.value = true
         _error.value = null
-        try { _products.value = repository.fetchSupplierProducts() }
+        try { _products.value = repository.fetchProducts() }
         catch (cancelled: CancellationException) { throw cancelled }
         catch (error: Exception) { _error.value = error.message ?: "সাপ্লায়ার পণ্য লোড করা যায়নি" }
         finally { _loading.value = false }
