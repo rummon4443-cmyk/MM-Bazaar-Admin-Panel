@@ -33,6 +33,7 @@ class OwnProductsFragment : Fragment() {
         val header = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         header.addView(TextView(context).apply { text = "‹"; textSize = 30f; setTextColor(Color.rgb(28, 42, 61)); setOnClickListener { parentFragmentManager.popBackStack() } }, LinearLayout.LayoutParams(dp(44), dp(48)))
         header.addView(TextView(context).apply { text = "নিজস্ব পণ্য"; textSize = 20f; setTextColor(Color.rgb(28, 42, 61)); setTypeface(typeface, Typeface.BOLD) }, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(TextView(context).apply { text = "রিফ্রেশ"; textSize = 12f; setTextColor(Color.rgb(11, 59, 130)); gravity = Gravity.CENTER; setPadding(dp(8), dp(10), dp(8), dp(10)); setOnClickListener { viewModel.refresh() } })
         header.addView(TextView(context).apply { text = "+ নতুন পণ্য"; textSize = 12f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(dp(10), dp(10), dp(10), dp(10)); background = GradientDrawable().apply { setColor(Color.rgb(11, 59, 130)); cornerRadius = dp(10).toFloat() }; setOnClickListener { (activity as? com.mmbazaar.admin.ui.AdminNavigator)?.openProductCreate("own-product-create") } })
         root.addView(header)
         root.addView(TextView(context).apply { text = "MM BAZAAR-এর নিজস্ব পণ্যের তালিকা"; textSize = 12f; setTextColor(Color.rgb(104, 119, 139)); setPadding(0, dp(4), 0, dp(12)) })
@@ -59,7 +60,7 @@ class OwnProductsFragment : Fragment() {
 
     private fun render() {
         val rows = viewModel.products.value.filter { query.isBlank() || it.title.contains(query, true) }
-        countLabel?.text = "মোট ${rows.size} টি নিজস্ব পণ্য"
+        countLabel?.text = viewModel.error.value?.let { "লোড করা যায়নি: $it" } ?: if (viewModel.loading.value) "নিজস্ব পণ্য লোড হচ্ছে…" else "মোট ${rows.size} টি নিজস্ব পণ্য"
         adapter?.submit(rows)
     }
 
