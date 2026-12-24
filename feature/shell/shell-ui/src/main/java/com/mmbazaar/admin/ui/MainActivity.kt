@@ -24,6 +24,7 @@ import com.mmbazaar.admin.ui.orders.OrdersViewModel
 import com.mmbazaar.admin.ui.products.CatalogViewModel
 import com.mmbazaar.admin.ui.orders.OrdersFragment
 import com.mmbazaar.admin.ui.orders.OrdersHubFragment
+import com.mmbazaar.admin.ui.orders.OrderDetailsFragment
 import com.mmbazaar.admin.ui.orders.SupplierOrdersFragment
 import com.mmbazaar.admin.ui.orders.CourierOrdersFragment
 import com.mmbazaar.admin.ui.products.ProductsFragment
@@ -308,7 +309,7 @@ binding.bottomNavHost.navSurface.background = navDrawable
         navigateTo(OrdersFragment(), backStackName)
     }
 
-    override fun openOrderWorkflow(workflow: String, backStackName: String) {
+    override fun openOrderDetails(orderId: String, backStackName: String) {\n        if (!viewModel.isSectionAllowed("orders")) return\n        ordersViewModel.selectedOrderId.value = orderId\n        navigateTo(OrderDetailsFragment(), backStackName)\n    }\n\n    override fun openOrderWorkflow(workflow: String, backStackName: String) {
         if (!viewModel.isSectionAllowed("orders")) return
         val destination = when (workflow) {
             "suppliers" -> SupplierOrdersFragment()
