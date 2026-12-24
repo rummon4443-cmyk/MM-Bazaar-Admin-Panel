@@ -1,6 +1,6 @@
 package com.mmbazaar.admin.domain.dashboard
 
-import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.core.model.Order
 
 data class DashboardTopCustomer(
     val name: String,
