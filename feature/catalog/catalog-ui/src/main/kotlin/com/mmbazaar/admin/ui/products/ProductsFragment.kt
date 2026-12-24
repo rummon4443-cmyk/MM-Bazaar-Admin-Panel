@@ -12,7 +12,6 @@ import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.PopupMenu
-import android.content.Intent
 import android.content.res.ColorStateList
 import android.app.AlertDialog
 import android.widget.ScrollView
@@ -43,8 +42,6 @@ import com.mmbazaar.admin.feature.catalog.databinding.ItemProductBinding
 import com.mmbazaar.admin.domain.catalog.ProductFilter
 import com.mmbazaar.admin.util.AdminUtils
 import com.mmbazaar.admin.ui.media.ImageViewer
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
@@ -56,8 +53,6 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
     private val binding get() = _binding!!
 
     private val catalogViewModel: CatalogViewModel by activityViewModels()
-    private var categoryAuditJob: Job? = null
-    private var pendingCategoryReviewCount: Int = 0
     // The product grid lives inside a NestedScrollView. Render in small batches so
     // RecyclerView does not bind every product and start hundreds of image requests at once.
     private var visibleProductItems: List<Product> = emptyList()
@@ -220,25 +215,6 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                 .show(parentFragmentManager, "prodForm")
         }
 
-        binding.btnCategoryAiAudit.setOnClickListener {
-            AlertDialog.Builder(requireContext())
-                .setTitle("সব পণ্যের ছবি দিয়ে AI ক্যাটাগরি যাচাই")
-                .setMessage("এটি বর্তমানে থাকা পণ্যগুলোকে ৫টি করে ব্যাচে যাচাই করবে। প্রতিটি পণ্যের জন্য আলাদা image-only ও text-only AI পরীক্ষা হবে। নিশ্চিত মিল না পেলে পণ্যটি ভুল ক্যাটাগরিতে না রেখে Admin review-তে পাঠানো হবে। স্ক্রিন খোলা রাখুন। Gemini API quota/billing প্রযোজ্য হতে পারে। প্রথমে Supabase Edge Function secret হিসেবে GEMINI_API_KEY যোগ করুন।")
-                .setPositiveButton("সম্পূর্ণ অডিট শুরু") { _, _ -> runFullCategoryAiAudit() }
-                .setNegativeButton("বাতিল", null)
-                .show()
-        }
-
-        binding.btnOpenCatalogStudio.setOnClickListener {
-            runCatching {
-                requireContext().startActivity(
-                    Intent().setClassName(requireContext(), "com.mmbazaar.admin.catalogstudio.CatalogStudioActivity")
-                )
-            }.onFailure {
-                AdminToast.show(binding.root, "Catalog Studio চালু করা যায়নি: ${it.message}", true)
-            }
-        }
-
         binding.etProdSearch.setText(
             catalogViewModel.productSearchQuery.value
         )
@@ -255,20 +231,6 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                     true
                 }
             }.show()
-        }
-
-        binding.btnProductNotifications.setOnClickListener {
-            showProductNotifications()
-        }
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            pendingCategoryReviewCount = runCatching {
-                catalogViewModel.fetchCategoryReviews().size
-            }.getOrDefault(0)
-
-            // The network request may finish while this Fragment's view is being destroyed.
-            if (_binding == null) return@launch
-            updateProductNotificationBadge()
         }
 
         binding.btnProductFilter.setOnClickListener { anchor ->
@@ -324,7 +286,6 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                     val inStockCount = allProducts.count { it.stock > 10 }
                     val lowStockCount = allProducts.count { it.stock in 1..10 }
                     val outStockCount = allProducts.count { it.stock <= 0 }
-                    updateProductNotificationBadge(lowStockCount, outStockCount)
                     currentBinding.chipAll.text = "All (${allProducts.size})"
                     currentBinding.chipInStock.text = "✓ In Stock (${inStockCount})"
                     currentBinding.chipLowStock.text = "⚠ Low Stock (${lowStockCount})"
@@ -370,65 +331,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
 
 
 
-    private fun runFullCategoryAiAudit() {
-        binding.btnCategoryAiAudit.isEnabled = false
-        binding.btnCategoryAiAudit.text = "সম্পূর্ণ AI অডিট চলছে..."
-        val progress = AlertDialog.Builder(requireContext())
-            .setTitle("ছবি ও লেখা মিলিয়ে ক্যাটাগরি যাচাই")
-            .setMessage("অডিট শুরু হচ্ছে...")
-            .setCancelable(false)
-            .setNegativeButton("থামান") { _, _ -> categoryAuditJob?.cancel() }
-            .create()
-        progress.show()
-
-        categoryAuditJob = viewLifecycleOwner.lifecycleScope.launch {
-            var total = 0
-            var verified = 0
-            var review = 0
-            var failed = 0
-            var remaining = Int.MAX_VALUE
-            try {
-                while (remaining > 0) {
-                    val result = catalogViewModel.runCategoryVisionBatch(5)
-                    val processed = result["processed"]?.jsonPrimitive?.intOrNull ?: 0
-                    verified += result["verified"]?.jsonPrimitive?.intOrNull ?: 0
-                    review += result["needs_review"]?.jsonPrimitive?.intOrNull ?: 0
-                    failed += result["failed"]?.jsonPrimitive?.intOrNull ?: 0
-                    remaining = result["remaining"]?.jsonPrimitive?.intOrNull ?: 0
-                    total += processed
-                    if (processed == 0) break
-                    progress.setMessage(
-                        "যাচাই হয়েছে: $total\nসঠিকভাবে মিলেছে: $verified\nAdmin review: $review\nব্যর্থ: $failed\nবাকি: $remaining\n\nচলমান রাখুন, স্ক্রিন বন্ধ করবেন না।"
-                    )
-                }
-                catalogViewModel.refreshCatalogData()
-                progress.dismiss()
-                AlertDialog.Builder(requireContext())
-                    .setTitle("ক্যাটাগরি অডিটের বর্তমান ফলাফল")
-                    .setMessage("মোট যাচাই: $total\nনিশ্চিত ক্যাটাগরি: $verified\nAdmin review: $review\nব্যর্থ: $failed\nএখনো বাকি: $remaining\n\nঅনিশ্চিত পণ্যগুলো Admin-এর ক্যাটাগরি রিভিউ তালিকায় আছে।")
-                    .setPositiveButton("ঠিক আছে", null)
-                    .show()
-            } catch (error: Exception) {
-                progress.dismiss()
-                if (error !is CancellationException) {
-                    AlertDialog.Builder(requireContext())
-                        .setTitle("AI অডিট থেমে গেছে")
-                        .setMessage(error.message ?: "অজানা সমস্যা")
-                        .setPositiveButton("ঠিক আছে", null)
-                        .show()
-                }
-            } finally {
-                categoryAuditJob = null
-                if (_binding != null) {
-                    binding.btnCategoryAiAudit.isEnabled = true
-                    binding.btnCategoryAiAudit.text = "🖼️ সব পণ্যের AI ক্যাটাগরি যাচাই"
-                }
-            }
-        }
-    }
-
-    private fun updateProductNotificationBadge(
-        lowStockCount: Int = catalogViewModel.products.value.count { it.stock in 1..10 },
+,
         outStockCount: Int = catalogViewModel.products.value.count { it.stock <= 0 }
     ) {
         // This method is also called after suspend operations. The view can be gone
@@ -439,329 +342,6 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
             visibility = if (total > 0) View.VISIBLE else View.GONE
             text = if (total > 99) "99+" else total.toString()
             contentDescription = "${total}টি প্রোডাক্ট নোটিফিকেশন"
-        }
-    }
-
-    private fun showProductNotifications() {
-        viewLifecycleOwner.lifecycleScope.launch {
-            val allProducts = catalogViewModel.products.value
-            val lowStockCount = allProducts.count { it.stock in 1..10 }
-            val outStockCount = allProducts.count { it.stock <= 0 }
-            pendingCategoryReviewCount = runCatching {
-                catalogViewModel.fetchCategoryReviews().size
-            }.getOrDefault(pendingCategoryReviewCount)
-            updateProductNotificationBadge(lowStockCount, outStockCount)
-
-            val labels = mutableListOf<String>()
-            val actions = mutableListOf<() -> Unit>()
-
-            if (lowStockCount > 0) {
-                labels += "কম স্টক: ${lowStockCount}টি পণ্য"
-                actions += {
-                    binding.chipLowStock.isChecked = true
-                    binding.scrollProductsContent.post {
-                        binding.scrollProductsContent.smoothScrollTo(
-                            0, binding.tvProductsCount.top
-                        )
-                    }
-                }
-            }
-            if (outStockCount > 0) {
-                labels += "স্টক শেষ: ${outStockCount}টি পণ্য"
-                actions += {
-                    binding.chipOut.isChecked = true
-                    binding.scrollProductsContent.post {
-                        binding.scrollProductsContent.smoothScrollTo(
-                            0, binding.tvProductsCount.top
-                        )
-                    }
-                }
-            }
-            if (pendingCategoryReviewCount > 0) {
-                labels += "ক্যাটাগরি রিভিউ: ${pendingCategoryReviewCount}টি পণ্য"
-                actions += { showCategoryReviewQueue() }
-            }
-
-            if (!isAdded) return@launch
-            if (labels.isEmpty()) {
-                AlertDialog.Builder(requireContext())
-                    .setTitle("প্রোডাক্ট নোটিফিকেশন")
-                    .setMessage("এই মুহূর্তে কোনো প্রোডাক্ট নোটিফিকেশন নেই।")
-                    .setPositiveButton("ঠিক আছে", null)
-                    .show()
-                return@launch
-            }
-
-            AlertDialog.Builder(requireContext())
-                .setTitle("প্রোডাক্ট নোটিফিকেশন")
-                .setItems(labels.toTypedArray()) { _, which ->
-                    actions.getOrNull(which)?.invoke()
-                }
-                .setNegativeButton("বন্ধ", null)
-                .show()
-        }
-    }
-
-    private fun showCategoryReviewQueue() {
-        viewLifecycleOwner.lifecycleScope.launch {
-            val reviews = runCatching { catalogViewModel.fetchCategoryReviews() }.getOrElse {
-                catalogViewModel.showMsg("ক্যাটাগরি রিভিউ লোড হয়নি: ${it.message}", true)
-                return@launch
-            }
-            val categories = catalogViewModel.categories.value.filter { it.is_active }
-            if (reviews.isEmpty()) {
-                pendingCategoryReviewCount = 0
-                updateProductNotificationBadge()
-                AlertDialog.Builder(requireContext()).setTitle("ক্যাটাগরি রিভিউ")
-                    .setMessage("এখন কোনো অনিশ্চিত ক্যাটাগরির পণ্য নেই।")
-                    .setPositiveButton("ঠিক আছে", null).show()
-                return@launch
-            }
-            if (categories.isEmpty()) {
-                catalogViewModel.showMsg("আগে সক্রিয় ক্যাটাগরি তৈরি করুন", true)
-                return@launch
-            }
-            val productsById = catalogViewModel.products.value.associateBy { it.id }
-            fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-            fun cardBg() = GradientDrawable().apply {
-                setColor(Color.WHITE); cornerRadius = dp(16).toFloat()
-                setStroke(dp(1), Color.rgb(230, 235, 242))
-            }
-
-            fun showReview(index: Int) {
-                if (!isAdded || _binding == null) return
-                if (index >= reviews.size) {
-                    pendingCategoryReviewCount = 0
-                    updateProductNotificationBadge()
-                    AlertDialog.Builder(requireContext()).setTitle("রিভিউ সম্পন্ন")
-                        .setMessage("${reviews.size}টি পণ্যের ক্যাটাগরি রিভিউ শেষ হয়েছে।")
-                        .setPositiveButton("ঠিক আছে", null).show()
-                    return
-                }
-                val review = reviews[index]
-                val product = productsById[review.product_id]
-                val title = product?.title?.ifBlank { "নাম পাওয়া যায়নি" } ?: "পণ্য পাওয়া যায়নি"
-                val confidence = ((review.confidence ?: 0.0) * 100).toInt().coerceIn(0, 100)
-                val previous = categories.firstOrNull { it.id == review.previous_category_id }?.name ?: "নির্ধারিত ছিল না"
-                val suggested = categories.firstOrNull { it.id == review.suggested_category_id }
-                val imageUrl = product?.image_url?.takeIf { it.isNotBlank() }
-                    ?: product?.image_gallery?.firstOrNull()?.takeIf { it.isNotBlank() }
-
-                val dialog = Dialog(requireContext())
-                val page = LinearLayout(requireContext()).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setBackgroundColor(Color.rgb(246, 248, 251))
-                }
-                val header = LinearLayout(requireContext()).apply {
-                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                    setPadding(dp(16), dp(12), dp(18), dp(12)); setBackgroundColor(Color.WHITE)
-                }
-                val back = TextView(requireContext()).apply {
-                    text = "‹"; textSize = 34f; gravity = Gravity.CENTER
-                    setTextColor(Color.rgb(30, 41, 59)); setOnClickListener { dialog.dismiss() }
-                }
-                header.addView(back, LinearLayout.LayoutParams(dp(42), dp(46)))
-                val heading = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
-                heading.addView(TextView(requireContext()).apply {
-                    text = "ক্যাটাগরি রিভিউ"; textSize = 19f
-                    setTypeface(typeface, Typeface.BOLD); setTextColor(Color.rgb(25, 37, 54))
-                })
-                heading.addView(TextView(requireContext()).apply {
-                    text = "পণ্যের সঠিক বিভাগ নিশ্চিত করুন"; textSize = 12f
-                    setTextColor(Color.rgb(112, 123, 139))
-                })
-                header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
-                header.addView(TextView(requireContext()).apply {
-                    text = "${index + 1}/${reviews.size}"; textSize = 12f
-                    setTypeface(typeface, Typeface.BOLD); setTextColor(Color.rgb(24, 91, 165))
-                    setPadding(dp(11), dp(7), dp(11), dp(7))
-                    background = GradientDrawable().apply {
-                        setColor(Color.rgb(232, 241, 255)); cornerRadius = dp(20).toFloat()
-                    }
-                })
-                page.addView(header)
-
-                val track = android.widget.FrameLayout(requireContext()).apply {
-                    setBackgroundColor(Color.rgb(228, 234, 242))
-                }
-                track.addView(View(requireContext()).apply {
-                    setBackgroundColor(Color.rgb(23, 102, 190))
-                }, android.widget.FrameLayout.LayoutParams(
-                    (resources.displayMetrics.widthPixels * (index + 1) / reviews.size).coerceAtLeast(dp(3)), dp(4)
-                ))
-                page.addView(track, LinearLayout.LayoutParams(-1, dp(4)))
-
-                val scroll = ScrollView(requireContext())
-                val body = LinearLayout(requireContext()).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setPadding(dp(18), dp(18), dp(18), dp(24))
-                }
-                val summary = LinearLayout(requireContext()).apply {
-                    orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(15), dp(16), dp(15))
-                    background = cardBg()
-                }
-                summary.addView(TextView(requireContext()).apply {
-                    text = "ADMIN REVIEW"; textSize = 11f
-                    setTypeface(typeface, Typeface.BOLD); setTextColor(Color.rgb(24, 139, 99))
-                })
-                summary.addView(TextView(requireContext()).apply {
-                    text = title; textSize = 19f; setTypeface(typeface, Typeface.BOLD)
-                    setTextColor(Color.rgb(27, 39, 56)); setPadding(0, dp(5), 0, dp(4))
-                })
-                summary.addView(TextView(requireContext()).apply {
-                    text = "নিচের তথ্য যাচাই করে পণ্যের সঠিক ক্যাটাগরি নির্ধারণ করুন।"
-                    textSize = 13f; setTextColor(Color.rgb(108, 120, 137))
-                })
-                body.addView(summary, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
-
-                val imageCard = LinearLayout(requireContext()).apply {
-                    orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(10), dp(10), dp(10))
-                    background = cardBg()
-                }
-                val image = ImageView(requireContext()).apply {
-                    layoutParams = LinearLayout.LayoutParams(-1, dp(210))
-                    scaleType = ImageView.ScaleType.CENTER_CROP
-                    contentDescription = "পণ্যের ছবি"
-                    background = GradientDrawable().apply {
-                        setColor(Color.rgb(241, 244, 248)); cornerRadius = dp(12).toFloat()
-                    }
-                    clipToOutline = true
-                }
-                val fallback = TextView(requireContext()).apply {
-                    text = if (imageUrl.isNullOrBlank()) "এই পণ্যের ছবি সংরক্ষিত নেই" else "ছবি লোড করা যায়নি"
-                    gravity = Gravity.CENTER; textSize = 13f
-                    setTextColor(Color.rgb(112, 122, 138)); visibility = View.GONE
-                    layoutParams = LinearLayout.LayoutParams(-1, dp(210))
-                }
-                if (imageUrl.isNullOrBlank()) {
-                    image.visibility = View.GONE; fallback.visibility = View.VISIBLE
-                } else {
-                    image.load(imageUrl) {
-                        crossfade(true)
-                        listener(onError = { _, _ -> image.visibility = View.GONE; fallback.visibility = View.VISIBLE })
-                    }
-                    image.setOnClickListener { ImageViewer(requireContext()).show(imageUrl) }
-                }
-                imageCard.addView(image); imageCard.addView(fallback)
-                imageCard.addView(TextView(requireContext()).apply {
-                    text = "ছবিটি বড় করে দেখতে ছবির ওপর চাপ দিন"
-                    textSize = 11f; gravity = Gravity.CENTER
-                    setTextColor(Color.rgb(125, 135, 149)); setPadding(0, dp(8), 0, 0)
-                })
-                body.addView(imageCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
-
-                val details = LinearLayout(requireContext()).apply {
-                    orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(14), dp(16), dp(14))
-                    background = cardBg()
-                }
-                details.addView(TextView(requireContext()).apply {
-                    text = "ক্যাটাগরি বিশ্লেষণ"; textSize = 15f
-                    setTypeface(typeface, Typeface.BOLD); setTextColor(Color.rgb(30, 42, 59))
-                    setPadding(0, 0, 0, dp(8))
-                })
-                fun detail(label: String, value: String, color: Int = Color.rgb(60, 72, 89)) {
-                    details.addView(TextView(requireContext()).apply {
-                        text = label; textSize = 11f; setTextColor(Color.rgb(125, 135, 149))
-                        setPadding(0, dp(6), 0, 0)
-                    })
-                    details.addView(TextView(requireContext()).apply {
-                        text = value; textSize = 14f; setTypeface(typeface, Typeface.BOLD)
-                        setTextColor(color); setPadding(0, dp(2), 0, 0)
-                    })
-                }
-                detail("বর্তমান ক্যাটাগরি", previous)
-                detail("সাপ্লায়ার ক্যাটাগরি", review.raw_category?.takeIf { it.isNotBlank() } ?: "তথ্য নেই")
-                detail("AI-এর প্রস্তাব", suggested?.name ?: "নিশ্চিত প্রস্তাব নেই", Color.rgb(25, 105, 177))
-                detail("AI confidence", "${confidence}%")
-                val confidenceTrack = android.widget.FrameLayout(requireContext()).apply {
-                    background = GradientDrawable().apply {
-                        setColor(Color.rgb(232, 237, 243)); cornerRadius = dp(6).toFloat()
-                    }; clipToOutline = true
-                }
-                confidenceTrack.addView(View(requireContext()).apply {
-                    setBackgroundColor(if (confidence >= 80) Color.rgb(25, 155, 105)
-                    else if (confidence >= 50) Color.rgb(224, 153, 45) else Color.rgb(205, 76, 76))
-                }, android.widget.FrameLayout.LayoutParams(
-                    ((resources.displayMetrics.widthPixels - dp(72)) * confidence / 100).coerceAtLeast(dp(2)), dp(7)
-                ))
-                details.addView(confidenceTrack, LinearLayout.LayoutParams(-1, dp(7)).apply {
-                    topMargin = dp(8); bottomMargin = dp(4)
-                })
-                detail("ম্যাচের ধরন", review.match_type ?: "তথ্য নেই")
-                body.addView(details, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
-
-                val picker = LinearLayout(requireContext()).apply {
-                    orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(15), dp(16), dp(16))
-                    background = cardBg()
-                }
-                picker.addView(TextView(requireContext()).apply {
-                    text = "সঠিক ক্যাটাগরি নির্বাচন করুন"; textSize = 16f
-                    setTypeface(typeface, Typeface.BOLD); setTextColor(Color.rgb(27, 39, 56))
-                })
-                picker.addView(TextView(requireContext()).apply {
-                    text = "AI-এর প্রস্তাবটি যাচাই করে প্রয়োজন হলে অন্য ক্যাটাগরি বেছে নিন।"
-                    textSize = 12f; setTextColor(Color.rgb(111, 122, 138))
-                    setPadding(0, dp(4), 0, dp(12))
-                })
-                val spinner = Spinner(requireContext()).apply {
-                    adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, categories.map { it.name })
-                    background = GradientDrawable().apply {
-                        setColor(Color.WHITE); cornerRadius = dp(11).toFloat()
-                        setStroke(dp(1), Color.rgb(205, 214, 225))
-                    }
-                    setPadding(dp(10), 0, dp(10), 0)
-                    val suggestedIndex = categories.indexOfFirst { it.id == review.suggested_category_id }
-                    setSelection(if (suggestedIndex >= 0) suggestedIndex else 0)
-                }
-                picker.addView(spinner, LinearLayout.LayoutParams(-1, dp(54)))
-                body.addView(picker)
-                scroll.addView(body)
-                page.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-
-                val footer = LinearLayout(requireContext()).apply {
-                    setPadding(dp(14), dp(10), dp(14), dp(14)); setBackgroundColor(Color.WHITE)
-                }
-                val later = MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                    text = "পরে"; isAllCaps = false; setOnClickListener { dialog.dismiss() }
-                }
-                val skip = MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-                    text = "স্কিপ"; isAllCaps = false
-                }
-                val save = MaterialButton(requireContext()).apply {
-                    text = "সঠিক ক্যাটাগরি সেভ"; isAllCaps = false
-                }
-                footer.addView(later, LinearLayout.LayoutParams(0, dp(50), 0.8f).apply { marginEnd = dp(6) })
-                footer.addView(skip, LinearLayout.LayoutParams(0, dp(50), 0.8f).apply { marginEnd = dp(6) })
-                footer.addView(save, LinearLayout.LayoutParams(0, dp(50), 1.5f))
-                page.addView(footer)
-                skip.setOnClickListener { dialog.dismiss(); showReview(index + 1) }
-                save.setOnClickListener {
-                    val selected = categories.getOrNull(spinner.selectedItemPosition) ?: return@setOnClickListener
-                    save.isEnabled = false; skip.isEnabled = false; later.isEnabled = false
-                    save.text = "সেভ হচ্ছে..."
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        runCatching {
-                            catalogViewModel.approveCategoryReview(review.product_id, selected.id)
-                            catalogViewModel.refreshCatalogTable("products").join()
-                            pendingCategoryReviewCount = (reviews.size - index - 1).coerceAtLeast(0)
-                            dialog.dismiss()
-                            showReview(index + 1)
-                        }.onFailure {
-                            save.isEnabled = true; skip.isEnabled = true; later.isEnabled = true
-                            save.text = "সঠিক ক্যাটাগরি সেভ"
-                            catalogViewModel.showMsg("ক্যাটাগরি সেভ হয়নি: ${it.message}", true)
-                        }
-                    }
-                }
-                dialog.setContentView(page)
-                dialog.show()
-                dialog.window?.apply {
-                    setBackgroundDrawableResource(android.R.color.transparent)
-                    setLayout(-1, -1)
-                    setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-                }
-            }
-            showReview(0)
         }
     }
 
