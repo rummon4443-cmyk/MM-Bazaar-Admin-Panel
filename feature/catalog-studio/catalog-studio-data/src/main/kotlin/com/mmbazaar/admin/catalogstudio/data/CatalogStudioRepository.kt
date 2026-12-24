@@ -47,7 +47,7 @@ class SupabaseCatalogStudioRepository(private val client:SupabaseClient) : Catal
   rows.chunked(100).forEach{batch->client.post("catalog_studio_business_items",buildJsonArray{batch.forEach{add(it)} }.toString(),returnRepresentation=false)}
  }
  override suspend fun items(id:String)=json.parseToJsonElement(client.get("catalog_studio_items?select=product_id,product_snapshot&catalog_id=eq.$id&order=sort_order.asc")).jsonArray.map{
-  val r=it.jsonObject;StudioItem(r.s("product_id"), r["product_snapshot"]?.jsonObject?.let { snapshot -> StudioProductSnapshot(snapshot.s("title"), snapshot.s("price"), snapshot.s("old_price"), snapshot.s("image_url"), snapshot.s("description")) } ?: StudioProductSnapshot("", "", "", "", ""))
+  val r=it.jsonObject;StudioItem(r.s("product_id"), r["product_snapshot"]?.jsonObject?.let { snapshot -> StudioProductSnapshot(snapshot.s("id"), snapshot.s("title"), snapshot.n("price"), snapshot.n("old_price"), snapshot.s("image_url"), snapshot.s("description"), snapshot.i("stock")) } ?: StudioProductSnapshot("", "", 0.0, 0.0, "", "", 0))
  }
   override suspend fun businessValues(id:String):Map<String,Pair<String,String>> =
   json.parseToJsonElement(client.get("catalog_studio_business_items?select=product_id,purchase_price,stock&catalog_id=eq.$id")).jsonArray.associate{
@@ -85,7 +85,7 @@ class SupabaseCatalogStudioRepository(private val client:SupabaseClient) : Catal
   val id=row.s("id")
   if(old.isNotEmpty()){
    old.chunked(100).forEachIndexed{batchIndex,batch->
-    val copies=buildJsonArray{batch.forEachIndexed{index,it->add(buildJsonObject{put("catalog_id",id);put("product_id",it.productId);put("sort_order",batchIndex*100+index);put("product_snapshot",buildJsonObject{put("title",it.snapshot.title);put("price",it.snapshot.price);put("old_price",it.snapshot.oldPrice);put("image_url",it.snapshot.imageUrl);put("description",it.snapshot.description)})})}}
+    val copies=buildJsonArray{batch.forEachIndexed{index,it->add(buildJsonObject{put("catalog_id",id);put("product_id",it.productId);put("sort_order",batchIndex*100+index);put("product_snapshot",buildJsonObject{put("id",it.snapshot.id);put("title",it.snapshot.title);put("price",it.snapshot.price);put("old_price",it.snapshot.oldPrice);put("image_url",it.snapshot.imageUrl);put("description",it.snapshot.description);put("stock",it.snapshot.stock)})})}}
     client.post("catalog_studio_items",copies.toString(),returnRepresentation=false)
    }
   }
