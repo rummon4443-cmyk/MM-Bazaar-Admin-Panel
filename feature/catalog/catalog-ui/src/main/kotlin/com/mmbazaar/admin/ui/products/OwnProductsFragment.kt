@@ -36,7 +36,7 @@ class OwnProductsFragment : Fragment() {
         header.addView(TextView(context).apply { text = "+ নতুন পণ্য"; textSize = 12f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; setPadding(dp(10), dp(10), dp(10), dp(10)); background = GradientDrawable().apply { setColor(Color.rgb(11, 59, 130)); cornerRadius = dp(10).toFloat() }; setOnClickListener { (activity as? com.mmbazaar.admin.ui.AdminNavigator)?.openProductCreate("own-product-create") } })
         root.addView(header)
         root.addView(TextView(context).apply { text = "MM BAZAAR-এর নিজস্ব পণ্যের তালিকা"; textSize = 12f; setTextColor(Color.rgb(104, 119, 139)); setPadding(0, dp(4), 0, dp(12)) })
-        val search = EditText(context).apply { hint = "নিজস্ব পণ্য খুঁজুন"; singleLine = true; setPadding(dp(12), dp(10), dp(12), dp(10)); background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(12).toFloat(); setStroke(dp(1), Color.rgb(226, 232, 240)) } }
+        val search = EditText(context).apply { hint = "নিজস্ব পণ্য খুঁজুন"; setSingleLine(true); setPadding(dp(12), dp(10), dp(12), dp(10)); background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(12).toFloat(); setStroke(dp(1), Color.rgb(226, 232, 240)) } }
         root.addView(search, LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(10) })
         val count = TextView(context).apply { textSize = 12f; setTextColor(Color.rgb(104, 119, 139)) }; countLabel = count
         root.addView(count, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
