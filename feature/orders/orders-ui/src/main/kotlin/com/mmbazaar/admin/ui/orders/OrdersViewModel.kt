@@ -202,7 +202,7 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
             _supplierFulfillment.value = _supplierFulfillment.value +
                 (order.id to SupplierFulfillmentUiState(isLoading = true))
             try {
-                safeFetch { repository.fetchSupplierFulfillment(order.id) }
+                safeFetch { kotlinx.serialization.json.Json.parseToJsonElement(repository.fetchSupplierFulfillment(order.id)).jsonObject }
                     .onSuccess { payload ->
                         _supplierFulfillment.value = _supplierFulfillment.value + (
                             order.id to SupplierFulfillmentUiState(
