@@ -10,7 +10,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -19,7 +19,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /** Dedicated screen for the image + text category audit workflow. */
 class ProductAiAuditFragment : Fragment() {
-    private val vm: CatalogViewModel by activityViewModels()
+    private val vm: ProductAiAuditViewModel by viewModels()
     private var auditJob: Job? = null
     private var status: TextView? = null
     private var start: Button? = null
@@ -46,7 +46,7 @@ class ProductAiAuditFragment : Fragment() {
             var total = 0; var verified = 0; var review = 0; var failed = 0; var remaining = Int.MAX_VALUE
             try {
                 while (remaining > 0) {
-                    val result = vm.runCategoryVisionBatch(5)
+                    val result = vm.runBatch(5)
                     val processed = result["processed"]?.jsonPrimitive?.intOrNull ?: 0
                     verified += result["verified"]?.jsonPrimitive?.intOrNull ?: 0
                     review += result["needs_review"]?.jsonPrimitive?.intOrNull ?: 0
@@ -56,7 +56,7 @@ class ProductAiAuditFragment : Fragment() {
                     status?.text = "যাচাই হয়েছে: $total\nসঠিকভাবে মিলেছে: $verified\nরিভিউ প্রয়োজন: $review\nব্যর্থ: $failed\nবাকি: $remaining"
                     if (processed == 0) break
                 }
-                vm.refreshCatalogTable("products").join()
+                vm.refreshProducts()
                 status?.text = "অডিট সম্পন্ন\nমোট: $total\nসঠিক: $verified\nরিভিউ: $review\nব্যর্থ: $failed"
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 status?.text = "অডিট থামানো হয়েছে। ইতোমধ্যে সম্পন্ন ফলাফল সংরক্ষিত আছে।"
