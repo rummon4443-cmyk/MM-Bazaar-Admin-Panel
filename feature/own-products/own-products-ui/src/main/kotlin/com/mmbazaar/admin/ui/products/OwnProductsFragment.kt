@@ -18,7 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.domain.ownproducts.Product
 import kotlinx.coroutines.launch
 
 /** Fully self-contained own-products page and editor. */
