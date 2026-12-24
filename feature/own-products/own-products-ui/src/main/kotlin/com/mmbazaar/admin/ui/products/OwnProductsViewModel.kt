@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 /** Own-catalog state holder; it never reads the supplier repository or shared product-list state. */
 class OwnProductsViewModel(app: Application) : AndroidViewModel(app) {
     private val repository: OwnProductRepository = (app as? OwnProductRepositoryProvider)?.ownProductRepository
-        ?: error("Application must provide CatalogRepository")
+        ?: error("Application must provide OwnProductRepository")
     private val _products = MutableStateFlow<List<Product>>(emptyList())
     val products = _products.asStateFlow()
     private val _loading = MutableStateFlow(false)
