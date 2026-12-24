@@ -111,9 +111,8 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
 
         val adapter = ProductAdapter(
             onEdit = { product ->
-                ProductFormBottomSheet
-                    .newInstance(product.id, onlyOwn)
-                    .show(parentFragmentManager, "prodForm")
+                (activity as? com.mmbazaar.admin.ui.AdminNavigator)
+                    ?.openProductEdit(product.id, "product-edit")
             },
 
             onDelete = { product ->
@@ -159,7 +158,10 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                     }
                 }
             },
-            onDetails = { product -> ProductDetailsBottomSheet.newInstance(product.id).show(parentFragmentManager, "productDetails") }
+            onDetails = { product ->
+                (activity as? com.mmbazaar.admin.ui.AdminNavigator)
+                    ?.openProductDetails(product.id, "product-details")
+            }
         )
 
         val gridColumns = 2
@@ -200,9 +202,8 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
         }
 
         binding.btnAddProduct.setOnClickListener {
-            ProductFormBottomSheet
-                .newInstance(null, onlyOwn)
-                .show(parentFragmentManager, "prodForm")
+            (activity as? com.mmbazaar.admin.ui.AdminNavigator)
+                ?.openProductCreate("product-create")
         }
 
         binding.etProdSearch.setText(
