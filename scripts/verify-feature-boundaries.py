@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Enforce feature isolation and Clean Architecture dependency direction."""
-# [build-apk] Final release verification: boundary checks, tests, and APK builds.
 from pathlib import Path
 import re
 import sys
@@ -8,6 +7,48 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 FEATURE_ROOT = ROOT / "feature"
 ERRORS = []
+
+# Every production feature must be a real domain/data/UI triplet, not just a
+# directory shell. Dashboard section modules are presentation subfeatures.
+REQUIRED_FEATURE_TRIPLETS = {
+    "auth": ("auth-domain", "auth-data", "auth-ui"),
+    "catalog": ("catalog-domain", "catalog-data", "catalog-ui"),
+    "catalog-studio": ("catalog-studio-domain", "catalog-studio-data", "catalog-studio-ui"),
+    "customer": ("customer-domain", "customer-data", "customer-ui"),
+    "dashboard": ("dashboard-domain", "dashboard-data", "dashboard-ui"),
+    "finance": ("finance-domain", "finance-data", "finance-ui"),
+    "inventory": ("inventory-domain", "inventory-data", "inventory-ui"),
+    "marketing": ("marketing-domain", "marketing-data", "marketing-ui"),
+    "operations": ("operations-domain", "operations-data", "operations-ui"),
+    "orders": ("orders-domain", "orders-data", "orders-ui"),
+    "own-products": ("own-products-domain", "own-products-data", "own-products-ui"),
+    "settings": ("settings-domain", "settings-data", "settings-ui"),
+    "supplier": ("supplier-domain", "supplier-data", "supplier-ui"),
+    "supplier-products": ("supplier-products-domain", "supplier-products-data", "supplier-products-ui"),
+}
+
+settings_file = ROOT / "settings.gradle.kts"
+settings_text = settings_file.read_text(encoding="utf-8")
+for owner, modules in REQUIRED_FEATURE_TRIPLETS.items():
+    for module in modules:
+        gradle_path = FEATURE_ROOT / owner / module / "build.gradle.kts"
+        include_path = f":feature:{owner}:{module}"
+        if not gradle_path.is_file():
+            report(f"missing required feature module: {include_path}")
+        if include_path not in settings_text:
+            report(f"feature module is not included in settings.gradle.kts: {include_path}")
+
+    domain_sources = list((FEATURE_ROOT / owner / modules[0]).glob("src/main/**/*.kt"))
+    data_sources = list((FEATURE_ROOT / owner / modules[1]).glob("src/main/**/*.kt"))
+    ui_sources = list((FEATURE_ROOT / owner / modules[2]).glob("src/main/**/*.kt"))
+
+    if not any("Repository.kt" in source.name for source in domain_sources):
+        report(f"{owner}: domain layer must expose a repository interface")
+    if not any("Repository.kt" in source.name for source in data_sources):
+        report(f"{owner}: data layer must implement its repository contract")
+    if not any("ViewModel.kt" in source.name for source in ui_sources):
+        report(f"{owner}: UI layer must own at least one ViewModel/state holder")
+
 
 # Folder names and Kotlin package aliases used by this repository.
 PACKAGE_TO_FEATURE = {
