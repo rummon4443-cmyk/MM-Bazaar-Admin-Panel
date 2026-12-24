@@ -59,7 +59,7 @@ class CourierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
     private fun refresh() {
         binding.swipeRefreshList.isRefreshing = true
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.refreshOrdersContext().join()
+            viewModel.refreshOrdersOnly().join()
             _binding?.swipeRefreshList?.isRefreshing = false
         }
     }
