@@ -1,6 +1,6 @@
 package com.mmbazaar.admin.domain.supplierproducts
 
-import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.domain.supplierproducts.Product
 
 class GetSupplierProductsUseCase(private val repository: SupplierProductsRepository) {
     suspend operator fun invoke(): List<Product> = repository.fetchProducts()
