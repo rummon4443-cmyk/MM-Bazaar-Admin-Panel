@@ -9,6 +9,7 @@ rootProject.name = "MMBazaarAdmin"
 include(
     ":app",
     ":core:model",
+    ":core:contracts",
     ":core:data",
     ":core:state",
     ":core:ui",
