@@ -3,7 +3,6 @@ package com.mmbazaar.admin.data.catalog
 import android.util.Base64
 import com.mmbazaar.admin.data.model.Category
 import com.mmbazaar.admin.data.model.Product
-import com.mmbazaar.admin.data.model.ProductCategoryReview
 import com.mmbazaar.admin.data.model.Supplier
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.domain.catalog.CatalogRepository
@@ -11,8 +10,8 @@ import com.mmbazaar.admin.core.contracts.SupplierDirectory
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.contentOrNull
