@@ -10,6 +10,9 @@ import coil.memory.MemoryCache
 import com.google.android.material.color.DynamicColors
 import com.mmbazaar.admin.data.remote.SupabaseClient
 import com.mmbazaar.admin.data.remote.SupabaseClientProvider
+import com.mmbazaar.admin.catalogstudio.domain.CatalogStudioRepositoryProvider
+import com.mmbazaar.admin.catalogstudio.domain.CatalogStudioRepository
+import com.mmbazaar.admin.catalogstudio.data.SupabaseCatalogStudioRepository
 import com.mmbazaar.admin.data.remote.RealtimeTableEvents
 import com.mmbazaar.admin.data.dashboard.FeatureDashboardRepository
 import com.mmbazaar.admin.domain.dashboard.DashboardRepository
@@ -67,7 +70,8 @@ class MMBazaarAdminApp : Application(),
     OrdersRepositoryProvider,
     SettingsRepositoryProvider,
     SupplierRepositoryProvider,
-    SupabaseClientProvider {
+    SupabaseClientProvider,
+    CatalogStudioRepositoryProvider {
     override fun newImageLoader(): ImageLoader {
         val activityManager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
         val useLowMemoryProfile = activityManager.isLowRamDevice || BuildConfig.LOW_RAM_PROFILE
@@ -86,6 +90,10 @@ class MMBazaarAdminApp : Application(),
             }
             .crossfade(false)
             .build()
+    }
+
+    override val catalogStudioRepository: CatalogStudioRepository by lazy {
+        SupabaseCatalogStudioRepository(supabaseClient)
     }
 
     override val supabaseClient: SupabaseClient by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
