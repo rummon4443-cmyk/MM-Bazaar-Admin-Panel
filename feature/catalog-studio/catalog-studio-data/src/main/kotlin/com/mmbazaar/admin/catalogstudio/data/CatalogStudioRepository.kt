@@ -85,7 +85,7 @@ class SupabaseCatalogStudioRepository(private val client:SupabaseClient) : Catal
   val id=row.s("id")
   if(old.isNotEmpty()){
    old.chunked(100).forEachIndexed{batchIndex,batch->
-    val copies=buildJsonArray{batch.forEachIndexed{index,it->add(buildJsonObject{put("catalog_id",id);put("product_id",it.productId);put("sort_order",batchIndex*100+index);put("product_snapshot",it.snapshot)})}}
+    val copies=buildJsonArray{batch.forEachIndexed{index,it->add(buildJsonObject{put("catalog_id",id);put("product_id",it.productId);put("sort_order",batchIndex*100+index);put("product_snapshot",buildJsonObject{put("title",it.snapshot.title);put("price",it.snapshot.price);put("old_price",it.snapshot.oldPrice);put("image_url",it.snapshot.imageUrl);put("description",it.snapshot.description)})})}}
     client.post("catalog_studio_items",copies.toString(),returnRepresentation=false)
    }
   }
