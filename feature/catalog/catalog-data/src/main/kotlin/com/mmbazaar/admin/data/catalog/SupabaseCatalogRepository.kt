@@ -109,17 +109,18 @@ class SupabaseCatalogRepository(
         client.patch("products?id=eq.${product.id}", body, returnRepresentation = false)
     }
 
-    override suspend fun saveProduct(id: String?, payload: JsonObject) {
+    override suspend fun saveProduct(id: String?, payload: String) {
+        val productPayload = json.parseToJsonElement(payload).jsonObject
         val safePayload = buildJsonObject {
-            payload.forEach { (key, value) -> put(key, value) }
-            if ("category_id" in payload) put("category_locked", true)
+            productPayload.forEach { (key, value) -> put(key, value) }
+            if ("category_id" in productPayload) put("category_locked", true)
         }
         if (id == null) {
             client.post("products", safePayload.toString(), returnRepresentation = false)
         } else {
             client.patch("products?id=eq.$id", safePayload.toString(), returnRepresentation = false)
         }
-        logActivity("প্রোডাক্ট সেভ: ${payload["title"]?.jsonPrimitive?.contentOrNull ?: ""}")
+        logActivity("প্রোডাক্ট সেভ: ${productPayload["title"]?.jsonPrimitive?.contentOrNull ?: ""}")
     }
 
     override suspend fun deleteProduct(id: String) {
@@ -131,14 +132,12 @@ class SupabaseCatalogRepository(
     override suspend fun fetchCategoryReviews(): List<ProductCategoryReview> =
         fetchAllRows("product_category_reviews?select=*&status=eq.pending&order=confidence.asc")
 
-    override suspend fun runCategoryVisionBatch(limit: Int): JsonObject {
+    override suspend fun runCategoryVisionBatch(limit: Int): String {
         val body = buildJsonObject {
             put("action", "batch")
             put("limit", limit.coerceIn(1, 10))
         }.toString()
-        return json.parseToJsonElement(
-            client.invokeFunction("audit-product-categories", body)
-        ).jsonObject
+        return client.invokeFunction("audit-product-categories", body)
     }
 
     override suspend fun approveCategoryReview(productId: String, categoryId: String) {
