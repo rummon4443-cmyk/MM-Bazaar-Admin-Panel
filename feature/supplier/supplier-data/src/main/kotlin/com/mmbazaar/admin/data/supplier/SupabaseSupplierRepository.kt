@@ -45,9 +45,11 @@ class SupabaseSupplierRepository(
     override suspend fun fetchSuppliers(): List<Supplier> =
         fetchAllRows("suppliers?select=*&order=created_at.desc")
 
+    /** Supplier-owned data boundary: own-stock rows are excluded from supplier screens. */
     override suspend fun fetchSupplierProducts(): List<Product> {
         val products = fetchAllRows<Product>("rpc/admin_get_products")
-        client.saveCache("products", json.encodeToString(products))
+            .filter { !it.supplier_id.isNullOrBlank() && it.supplier_id != "own" }
+        client.saveCache("supplier_products", json.encodeToString(products))
         return products
     }
 
