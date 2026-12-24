@@ -56,7 +56,7 @@ class OrdersHubFragment : Fragment(R.layout.fragment_orders_hub) {
         viewModel.refreshOrdersOnly()
     }
 
-    private fun countStatus(orders: List<com.mmbazaar.admin.core.model.Order>, status: String): Int =
+    private fun countStatus(orders: List<com.mmbazaar.admin.domain.orders.model.Order>, status: String): Int =
         orders.count { it.status.equals(status, ignoreCase = true) }
 
     private fun openStatus(status: String) {
