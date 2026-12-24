@@ -10,6 +10,8 @@ import coil.memory.MemoryCache
 import com.google.android.material.color.DynamicColors
 import com.mmbazaar.admin.core.contracts.ProductCatalogDirectory
 import com.mmbazaar.admin.core.contracts.ProductCatalogDirectoryProvider
+import com.mmbazaar.admin.core.contracts.CategoryDirectory
+import com.mmbazaar.admin.core.contracts.CategoryDirectoryProvider
 import com.mmbazaar.admin.core.contracts.StoreSettingsDirectory
 import com.mmbazaar.admin.core.contracts.StoreSettingsDirectoryProvider
 import com.mmbazaar.admin.core.contracts.OrderMetricsDirectory
@@ -105,6 +107,7 @@ class MMBazaarAdminApp : Application(),
     SupabaseClientProvider,
     CatalogStudioRepositoryProvider,
     ProductCatalogDirectoryProvider,
+    CategoryDirectoryProvider,
     StoreSettingsDirectoryProvider,
     OrderMetricsDirectoryProvider,
     SupplierSyncDirectoryProvider {
@@ -128,7 +131,8 @@ class MMBazaarAdminApp : Application(),
             .build()
     }
 
-    override val productCatalogDirectory: ProductCatalogDirectory get() = catalogRepository 
+    override val productCatalogDirectory: ProductCatalogDirectory get() = catalogRepository
+    override val categoryDirectory: CategoryDirectory get() = catalogRepository 
     override val storeSettingsDirectory: StoreSettingsDirectory get() = settingsRepository 
     override val orderMetricsDirectory: OrderMetricsDirectory get() = ordersRepository 
     override val supplierSyncDirectory: SupplierSyncDirectory get() = supplierRepository
