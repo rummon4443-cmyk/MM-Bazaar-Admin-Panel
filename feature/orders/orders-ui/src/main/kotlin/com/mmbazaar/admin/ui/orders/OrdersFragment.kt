@@ -110,7 +110,7 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
             onDetails = { order ->
                 val actions = mutableListOf<Pair<String, () -> Unit>>()
                 actions += "অর্ডার বিস্তারিত" to { (activity as? AdminNavigator)?.openOrderDetails(order.id, "order-details") ?: showOrderDetailDialog(order) }
-                actions += "বিল / ইনভয়েস" to { AdminUtils.shareInvoiceImage(requireContext(), order, ordersViewModel.settings.value.phone) }
+                actions += "বিল / ইনভয়েস" to { AdminUtils.shareInvoiceImage(requireContext(), order.toLegacyCoreOrder(), ordersViewModel.settings.value.phone) }
                 if (order.status.equals("pending", true)) {
                     actions += "অর্ডার কনফার্ম" to { confirmStatusChange(order.id, "confirmed") }
                 }
@@ -124,7 +124,7 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
                     .show()
             },
             onStatusChange = { id, status -> confirmStatusChange(id, status) },
-            onBillClick = { AdminUtils.shareInvoiceImage(requireContext(), it, ordersViewModel.settings.value.phone) },
+            onBillClick = { AdminUtils.shareInvoiceImage(requireContext(), it.toLegacyCoreOrder(), ordersViewModel.settings.value.phone) },
             onCourierClick = { showCourierDialog(it) },
             onSupplierWaClick = { sendToSuppliers(it) },
             onImageClick = { imageUrl ->
@@ -802,9 +802,9 @@ class OrdersFragment : Fragment(OrdersR.layout.fragment_orders) {
 
     private fun shareSupplierOrder(
         order: Order,
-        supplier: com.mmbazaar.admin.core.model.Supplier,
+        supplier: com.mmbazaar.admin.domain.orders.model.OrderSupplier,
         items: List<OrderItem>,
-        products: Map<String, com.mmbazaar.admin.core.model.Product>
+        products: Map<String, com.mmbazaar.admin.domain.orders.model.OrderProduct>
     ) {
         val appContext = requireContext()
         viewLifecycleOwner.lifecycleScope.launch {
