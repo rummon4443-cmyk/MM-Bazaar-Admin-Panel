@@ -29,6 +29,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.text.SimpleDateFormat
 import java.util.Locale
+import java.util.TimeZone
 
 class OwnProductFormBottomSheet : BottomSheetDialogFragment() {
 
@@ -225,7 +226,7 @@ class OwnProductFormBottomSheet : BottomSheetDialogFragment() {
                 put("is_flash_sale", binding.swFlashSale.isChecked)
                 if (flashIso != null) put("flash_ends_at", flashIso) else put("flash_ends_at", JsonNull)
                 put("image_url", mainImage.ifEmpty { "https://via.placeholder.com/300" })
-                put("is_active", true)
+                put("is_active", editingProduct?.is_active ?: true)
                 if (editingProduct == null) put("created_at", AdminUtils.nowIso())
             }
 
@@ -261,7 +262,9 @@ class OwnProductFormBottomSheet : BottomSheetDialogFragment() {
                 isLenient = false
             }
             val date = parser.parse(clean) ?: return null
-            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).format(date)
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
+                .apply { timeZone = TimeZone.getTimeZone("UTC") }
+                .format(date)
         }.getOrNull()
     }
 
