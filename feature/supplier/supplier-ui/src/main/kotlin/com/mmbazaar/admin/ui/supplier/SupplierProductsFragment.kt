@@ -59,7 +59,7 @@ class SupplierProductsFragment : Fragment() {
                 viewModel.products.collect { countLabel?.let(::render) }
             }
         }
-        viewModel.refreshSupplierProducts()
+        viewModel.refresh()
     }
 
     private fun render(countView: TextView) {
