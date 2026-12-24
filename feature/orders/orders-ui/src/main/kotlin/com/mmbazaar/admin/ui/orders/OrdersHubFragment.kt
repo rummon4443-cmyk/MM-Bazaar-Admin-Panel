@@ -25,7 +25,7 @@ class OrdersHubFragment : Fragment(R.layout.fragment_orders_hub) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentOrdersHubBinding.bind(view)
 
-        binding.btnHubAllOrders.setOnClickListener { navigator()?.openOrders("orders-all") }
+        binding.btnHubAllOrders.setOnClickListener { openStatus("all") }
         binding.btnHubPending.setOnClickListener { openStatus("pending") }
         binding.btnHubProcessing.setOnClickListener { openStatus("confirmed") }
         binding.btnHubProcessingOnly.setOnClickListener { openStatus("processing") }
@@ -41,12 +41,23 @@ class OrdersHubFragment : Fragment(R.layout.fragment_orders_hub) {
                 viewModel.orders.collect { orders ->
                     binding.tvHubTotalOrders.text = orders.size.toString()
                     binding.tvHubPendingOrders.text =
-                        orders.count { it.status.equals("pending", ignoreCase = true) }.toString()
+                        countStatus(orders, "pending").toString()
+                    binding.btnHubAllOrders.text = "সকল অর্ডার (" + orders.size + ")"
+                    binding.btnHubPending.text = "পেন্ডিং অর্ডার (" + countStatus(orders, "pending") + ")"
+                    binding.btnHubProcessing.text = "কনফার্মড অর্ডার (" + countStatus(orders, "confirmed") + ")"
+                    binding.btnHubProcessingOnly.text = "প্রসেসিং অর্ডার (" + countStatus(orders, "processing") + ")"
+                    binding.btnHubShipping.text = "সাপ্লায়ার অর্ডার (" + countStatus(orders, "supplier_ordered") + ")"
+                    binding.btnHubShipped.text = "শিপড অর্ডার (" + countStatus(orders, "shipped") + ")"
+                    binding.btnHubCompleted.text = "ডেলিভার্ড অর্ডার (" + countStatus(orders, "delivered") + ")"
+                    binding.btnHubCancelled.text = "বাতিল অর্ডার (" + countStatus(orders, "cancelled") + ")"
                 }
             }
         }
         viewModel.refreshOrdersContext()
     }
+
+    private fun countStatus(orders: List<com.mmbazaar.admin.data.model.Order>, status: String): Int =
+        orders.count { it.status.equals(status, ignoreCase = true) }
 
     private fun openStatus(status: String) {
         navigator()?.openOrdersWithFilter(status, "orders-$status")
