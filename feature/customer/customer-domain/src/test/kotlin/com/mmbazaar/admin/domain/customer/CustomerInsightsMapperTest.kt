@@ -1,6 +1,6 @@
 package com.mmbazaar.admin.domain.customer
 
-import com.mmbazaar.admin.data.model.Order
+import com.mmbazaar.admin.core.model.Order
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
