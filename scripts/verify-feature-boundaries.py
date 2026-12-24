@@ -1,28 +1,26 @@
 #!/usr/bin/env python3
-"""Static guard for feature module dependency direction."""
+"""Static guard for feature module dependency direction and source boundaries."""
 from pathlib import Path
 import re
 import sys
 
 errors = []
+feature_names = {
+    "auth", "catalog", "catalogstudio", "customer", "dashboard", "finance",
+    "inventory", "marketing", "operations", "orders", "settings", "supplier",
+}
 for build_file in sorted(Path("feature").glob("**/build.gradle.kts")):
     parts = build_file.parts
     if len(parts) < 3:
         continue
-    owner = parts[1]
-    module = parts[2]
-    text = build_file.read_text(encoding="utf-8")
-
-    # Feature modules may depend on their own domain/data/ui siblings and shared core.
-    # The shell is the navigation composition layer; dashboard-ui composes dashboard sections.
+    owner, module = parts[1], parts[2]
+    content = build_file.read_text(encoding="utf-8")
     for target_owner, target_module in re.findall(
-        r'project\(\s*["\']:(?:feature):([^:]+):([^"\']+)["\']\s*\)', text
+        r'project\(\s*["\\']:(?:feature):([^:]+):([^"\\']+)["\\']\s*\)', content
     ):
         if target_owner == owner:
             continue
         if owner == "shell" and module == "shell-ui":
-            continue
-        if owner == "dashboard" and module == "dashboard-ui" and target_owner == "dashboard":
             continue
         errors.append(
             f"{build_file}: {owner}/{module} directly depends on "
@@ -31,22 +29,39 @@ for build_file in sorted(Path("feature").glob("**/build.gradle.kts")):
 
     if module.endswith("-domain"):
         forbidden = (
-            "com.android.application",
-            "com.android.library",
-            'project(":core:data")',
-            'project(":core:ui")',
-            'project(":core:state")',
-            "com.squareup.retrofit",
-            "io.ktor",
-            "androidx.",
+            "com.android.application", "com.android.library",
+            'project(":core:data")', 'project(":core:ui")',
+            'project(":core:state")', "com.squareup.retrofit",
+            "io.ktor", "androidx.", "com.supabase.",
         )
         for marker in forbidden:
-            if marker in text:
+            if marker in content:
                 errors.append(f"{build_file}: domain module contains forbidden dependency/config: {marker}")
+
+# Feature UI/data/domain source must not import another feature's internals.
+for source in Path("feature").glob("**/src/**/*.kt"):
+    parts = source.parts
+    if len(parts) < 3:
+        continue
+    owner = parts[1].replace("-", "")
+    if owner == "shell":
+        continue  # Navigation composition root.
+    text = source.read_text(encoding="utf-8")
+    for imported in re.findall(r'^\s*import\s+com\.mmbazaar\.admin\.(?:domain|data|ui)\.([A-Za-z0-9_]+)', text, re.MULTILINE):
+        target = imported.replace("-", "").lower()
+        if target in feature_names and target != owner:
+            errors.append(f"{source}: imports internal package of feature '{target}'")
+
+# Domain source must remain free of platform and infrastructure APIs.
+for source in Path("feature").glob("**/*-domain/src/**/*.kt"):
+    text = source.read_text(encoding="utf-8")
+    for imported in re.findall(r'^\s*import\s+([^\s]+)', text, re.MULTILINE):
+        if imported.startswith(("android.", "androidx.", "com.supabase.", "io.ktor.", "retrofit2.", "com.mmbazaar.admin.data.remote.")):
+            errors.append(f"{source}: domain source imports infrastructure API {imported}")
 
 if errors:
     print("Feature architecture violations:")
     print("\n".join(f" - {error}" for error in errors))
     sys.exit(1)
 
-print("Feature module dependency boundaries: PASS")
+print("Feature module and source boundaries: PASS")
