@@ -18,7 +18,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.mmbazaar.admin.presentation.R as CoreR
-import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.domain.ownproducts.Product
 import com.mmbazaar.admin.feature.ownproducts.databinding.DialogProductFormBinding
 import com.mmbazaar.admin.util.AdminUtils
 import kotlinx.coroutines.launch
