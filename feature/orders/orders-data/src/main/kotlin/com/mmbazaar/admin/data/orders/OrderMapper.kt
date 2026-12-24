@@ -23,3 +23,15 @@ private fun CoreOrderItem.toOrdersDomain() = OrderItem(
 )
 private fun CoreStatusHistory.toOrdersDomain() = StatusHistory(status, at, by)
 private fun CoreCourierInfo.toOrdersDomain() = CourierInfo(service, trackingId, dispatchedAt)
+
+internal fun com.mmbazaar.admin.core.model.Product.toOrdersDomain() =
+    com.mmbazaar.admin.domain.orders.model.OrderProduct(
+        id = id,
+        title = title,
+        purchase_price = purchase_price,
+        image_url = image_url,
+        supplier_id = supplier_id
+    )
+
+internal fun com.mmbazaar.admin.core.model.GlobalSettings.toOrdersDomain() =
+    com.mmbazaar.admin.domain.orders.model.OrderStoreSettings(phone = phone)
