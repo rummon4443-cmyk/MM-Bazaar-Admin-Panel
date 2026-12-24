@@ -40,6 +40,9 @@ jobs:
           :core:data:testDebugUnitTest
           :core:state:testDebugUnitTest
           :core:ui:testDebugUnitTest
+          :feature:category-management:category-management-domain:test
+          :feature:category-management:category-management-data:testDebugUnitTest
+          :feature:category-management:category-management-ui:testDebugUnitTest
           :feature:catalog:catalog-domain:test
           :feature:own-products:own-products-domain:test
           :feature:own-products:own-products-data:testDebugUnitTest
