@@ -80,6 +80,8 @@ dependencies {
     implementation(project(":feature:category-audit:category-audit-data"))
     implementation(project(":feature:category-review:category-review-domain"))
     implementation(project(":feature:category-review:category-review-data"))
+    implementation(project(":feature:product-notifications:product-notifications-domain"))
+    implementation(project(":feature:product-notifications:product-notifications-data"))
     implementation(project(":feature:own-products:own-products-domain"))
     implementation(project(":feature:own-products:own-products-data"))
     implementation(project(":feature:supplier-products:supplier-products-domain"))
