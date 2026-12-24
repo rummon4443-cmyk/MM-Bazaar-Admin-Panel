@@ -52,7 +52,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
     private var _binding: FragmentProductsBinding? = null
     private val binding get() = _binding!!
 
-    private val catalogViewModel: CatalogViewModel by activityViewModels()
+    private val catalogViewModel: ProductListViewModel by activityViewModels()
     // The product grid lives inside a NestedScrollView. Render in small batches so
     // RecyclerView does not bind every product and start hundreds of image requests at once.
     private var visibleProductItems: List<Product> = emptyList()
@@ -120,12 +120,7 @@ class ProductsFragment : Fragment(CatalogR.layout.fragment_products) {
                         "'${product.title}' এবং এর সব রিভিউ ডিলিট হবে। এই কাজটি ফিরিয়ে আনা যাবে না।"
                     )
                     .setPositiveButton("ডিলিট") { _, _ ->
-                        catalogViewModel.runTask(
-                            "প্রোডাক্ট ডিলিট হয়েছে",
-                            "products"
-                        ) {
-                            catalogViewModel.deleteProduct(product.id)
-                        }
+                        catalogViewModel.deleteProduct(product.id)
                     }
                     .setNegativeButton("বাতিল", null)
                     .create()
