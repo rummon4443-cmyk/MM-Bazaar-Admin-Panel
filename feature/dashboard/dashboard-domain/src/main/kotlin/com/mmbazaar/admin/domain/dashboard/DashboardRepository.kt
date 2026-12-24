@@ -1,13 +1,13 @@
 package com.mmbazaar.admin.domain.dashboard
 
-import com.mmbazaar.admin.data.model.ActivityLog
-import com.mmbazaar.admin.data.model.AppUser
-import com.mmbazaar.admin.data.model.ChatThread
-import com.mmbazaar.admin.data.model.DashboardFinancialSummary
-import com.mmbazaar.admin.data.model.Expense
-import com.mmbazaar.admin.data.model.Order
-import com.mmbazaar.admin.data.model.Product
-import com.mmbazaar.admin.data.model.Supplier
+import com.mmbazaar.admin.core.model.ActivityLog
+import com.mmbazaar.admin.core.model.AppUser
+import com.mmbazaar.admin.core.model.ChatThread
+import com.mmbazaar.admin.core.model.DashboardFinancialSummary
+import com.mmbazaar.admin.core.model.Expense
+import com.mmbazaar.admin.core.model.Order
+import com.mmbazaar.admin.core.model.Product
+import com.mmbazaar.admin.core.model.Supplier
 
 /** Read-only aggregate contract for the dashboard's cross-feature overview. */
 interface DashboardRepository {
