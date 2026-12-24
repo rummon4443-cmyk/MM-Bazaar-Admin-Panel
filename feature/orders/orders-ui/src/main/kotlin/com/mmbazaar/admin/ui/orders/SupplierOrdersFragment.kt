@@ -141,8 +141,6 @@ class SupplierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
         }
     }
 
-    override fun onDestroyView() { super.onDestroyView(); _binding = null }
-
     private class SupplierQueueAdapter(
         private val onEdit: (Order) -> Unit,
         private val onCount: (Int) -> Unit
