@@ -58,8 +58,13 @@ class SupabaseCatalogRepository(
             ?: emptyList()
 
     override suspend fun fetchProducts(): List<Product> {
-        val products = fetchAllRows<Product>("rpc/admin_get_products")
+        // The catalog is composed from two physically separate ownership stores.
+        val own = fetchAllRows<Product>("rpc/admin_get_own_products")
+        val supplier = fetchAllRows<Product>("rpc/admin_get_supplier_products")
+        val products = own + supplier
         client.saveCache("products", json.encodeToString(products))
+        client.saveCache("own_products", json.encodeToString(own))
+        client.saveCache("supplier_products", json.encodeToString(supplier))
         return products
     }
 
@@ -122,16 +127,19 @@ class SupabaseCatalogRepository(
             productPayload.forEach { (key, value) -> put(key, value) }
             if ("category_id" in productPayload) put("category_locked", true)
         }
+        val isOwn = productPayload["supplier_id"]?.jsonPrimitive?.contentOrNull.let { it.isNullOrBlank() || it == "own" }
+        val table = if (isOwn) "own_products" else "products"
         if (id == null) {
-            client.post("products", safePayload.toString(), returnRepresentation = false)
+            client.post(table, safePayload.toString(), returnRepresentation = false)
         } else {
-            client.patch("products?id=eq.$id", safePayload.toString(), returnRepresentation = false)
+            client.patch("$table?id=eq.$id", safePayload.toString(), returnRepresentation = false)
         }
         logActivity("প্রোডাক্ট সেভ: ${productPayload["title"]?.jsonPrimitive?.contentOrNull ?: ""}")
     }
 
     override suspend fun deleteProduct(id: String) {
         client.delete("reviews?product_id=eq.$id")
+        client.delete("own_products?id=eq.$id")
         client.delete("products?id=eq.$id")
         logActivity("প্রোডাক্ট ডিলিট")
     }
