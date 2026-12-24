@@ -51,6 +51,7 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _orders = MutableStateFlow<List<Order>>(emptyList())
     val orders: StateFlow<List<Order>> = _orders.asStateFlow()
+    val selectedOrderId = MutableStateFlow<String?>(null)
     private val orderRefreshMutex = Mutex()
     private val hasLoadedOrdersFromNetwork = AtomicBoolean(false)
 
