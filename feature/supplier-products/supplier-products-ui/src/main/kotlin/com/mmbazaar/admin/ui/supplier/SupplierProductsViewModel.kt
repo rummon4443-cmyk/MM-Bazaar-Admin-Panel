@@ -1,4 +1,4 @@
-package com.mmbazaar.admin.ui.supplier
+package com.mmbazaar.admin.ui.supplierproducts
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
