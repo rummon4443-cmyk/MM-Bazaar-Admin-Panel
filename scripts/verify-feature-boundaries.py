@@ -31,7 +31,9 @@ for build_file in sorted(Path("feature").glob("**/build.gradle.kts")):
         forbidden = (
             "com.android.application", "com.android.library",
             'project(":core:data")', 'project(":core:ui")',
-            'project(":core:state")', "com.squareup.retrofit",
+            'project(":core:state")', 'project(":core:network")',
+            'project(":core:datastore")', "org.jetbrains.kotlin.plugin.serialization",
+            "com.squareup.retrofit",
             "io.ktor", "androidx.", "com.supabase.",
             "kotlinx-serialization", "kotlinx.serialization",
         )
@@ -57,8 +59,10 @@ for source in Path("feature").glob("**/src/**/*.kt"):
 for source in Path("feature").glob("**/*-domain/src/**/*.kt"):
     text = source.read_text(encoding="utf-8")
     for imported in re.findall(r'^\s*import\s+([^\s]+)', text, re.MULTILINE):
-        if imported.startswith(("android.", "androidx.", "com.supabase.", "io.ktor.", "retrofit2.", "kotlinx.serialization.", "com.mmbazaar.admin.data.remote.", "com.mmbazaar.admin.data.model.")):
+        if imported.startswith(("android.", "androidx.", "com.supabase.", "io.ktor.", "retrofit2.", "kotlinx.serialization.", "com.mmbazaar.admin.data.")):
             errors.append(f"{source}: domain source imports infrastructure API {imported}")
+    if re.search(r"\\bkotlinx\\.serialization\\b", text) and not re.search(r"^\\s*import\\s+kotlinx\\.serialization", text, re.MULTILINE):
+            errors.append(f"{source}: domain source contains fully-qualified serialization API usage")
 
 if errors:
     print("Feature architecture violations:")
