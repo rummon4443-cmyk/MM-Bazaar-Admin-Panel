@@ -30,7 +30,7 @@ import kotlinx.serialization.json.contentOrNull
 class SupplierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
     private var _binding: FragmentListWithFabBinding? = null
     private val binding get() = _binding!!
-    private val viewModel: OrdersViewModel by viewModels()
+    private val viewModel: SupplierOrdersViewModel by viewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -127,14 +127,12 @@ class SupplierOrdersFragment : Fragment(R.layout.fragment_list_with_fab) {
                         return@setOnClickListener
                     }
                     dialog.dismiss()
-                    viewModel.runTask("সাপ্লায়ার fulfillment তথ্য সেভ হয়েছে", "orders") {
-                        viewModel.saveSupplierFulfillment(
-                            order.id, id, status,
-                            courier.text?.toString()?.trim().orEmpty(),
-                            tracking.text?.toString()?.trim().orEmpty(),
-                            note.text?.toString()?.trim().orEmpty()
-                        )
-                    }
+                    viewModel.saveSupplierFulfillment(
+                        order.id, id, status,
+                        courier.text?.toString()?.trim().orEmpty(),
+                        tracking.text?.toString()?.trim().orEmpty(),
+                        note.text?.toString()?.trim().orEmpty()
+                    )
                 }
             }
             dialog.show()
