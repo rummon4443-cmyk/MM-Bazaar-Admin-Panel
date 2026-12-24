@@ -138,7 +138,7 @@
             android:layout_marginTop="11dp"
             app:cardBackgroundColor="@color/bg_card"
             app:cardCornerRadius="18dp"
-            app:cardElevation="0dp"
+            app:cardElevation="2dp"
             app:strokeColor="@color/border_subtle"
             app:strokeWidth="1dp">
             <LinearLayout
@@ -156,6 +156,10 @@
                     android:textAlignment="viewStart"
                     android:textSize="14sp"
                     app:cornerRadius="14dp"
+                    app:backgroundTint="#EAF1FB"
+                    app:strokeColor="#294A70"
+                    android:textColor="#1B3552"
+                    app:iconTint="#1B3552"
                     app:icon="@android:drawable/ic_menu_agenda"
                     app:iconGravity="textStart"
                     app:iconPadding="16dp" />
@@ -174,6 +178,10 @@
                         android:text="পেন্ডিং অর্ডার"
                         android:textSize="12sp"
                         app:cornerRadius="14dp"
+                    app:backgroundTint="#FFF3D8"
+                    app:strokeColor="#D99A2B"
+                    android:textColor="#87520A"
+                    app:iconTint="#87520A"
                         app:icon="@android:drawable/ic_menu_recent_history"
                         app:iconGravity="top"
                         app:iconPadding="5dp" />
@@ -188,6 +196,10 @@
                         android:text="কনফার্মড"
                         android:textSize="12sp"
                         app:cornerRadius="14dp"
+                    app:backgroundTint="#E6F4F8"
+                    app:strokeColor="#36869B"
+                    android:textColor="#21677A"
+                    app:iconTint="#21677A"
                         app:icon="@android:drawable/ic_menu_manage"
                         app:iconGravity="top"
                         app:iconPadding="5dp" />
@@ -203,6 +215,10 @@
                     android:textAlignment="viewStart"
                     android:textSize="13sp"
                     app:cornerRadius="14dp"
+                    app:backgroundTint="#F0ECFF"
+                    app:strokeColor="#8870C5"
+                    android:textColor="#5D4A96"
+                    app:iconTint="#5D4A96"
                     app:icon="@android:drawable/ic_popup_sync"
                     app:iconGravity="textStart"
                     app:iconPadding="16dp" />
@@ -231,7 +247,7 @@
             android:layout_marginTop="11dp"
             app:cardBackgroundColor="@color/bg_card"
             app:cardCornerRadius="18dp"
-            app:cardElevation="0dp"
+            app:cardElevation="2dp"
             app:strokeColor="@color/border_subtle"
             app:strokeWidth="1dp">
             <LinearLayout
@@ -253,6 +269,10 @@
                         android:text="সাপ্লায়ার\nব্যবস্থাপনা"
                         android:textSize="12sp"
                         app:cornerRadius="14dp"
+                    app:backgroundTint="#F1ECFF"
+                    app:strokeColor="#8870C5"
+                    android:textColor="#5D4A96"
+                    app:iconTint="#5D4A96"
                         app:icon="@android:drawable/ic_menu_sort_by_size"
                         app:iconGravity="top"
                         app:iconPadding="7dp" />
@@ -267,6 +287,10 @@
                         android:text="কুরিয়ার ও\nট্র্যাকিং"
                         android:textSize="12sp"
                         app:cornerRadius="14dp"
+                    app:backgroundTint="#E4F5F0"
+                    app:strokeColor="#299879"
+                    android:textColor="#176B53"
+                    app:iconTint="#176B53"
                         app:icon="@android:drawable/ic_menu_send"
                         app:iconGravity="top"
                         app:iconPadding="7dp" />
@@ -282,6 +306,10 @@
                     android:textAlignment="viewStart"
                     android:textSize="13sp"
                     app:cornerRadius="14dp"
+                    app:backgroundTint="#E7F5EA"
+                    app:strokeColor="#4C9A60"
+                    android:textColor="#236B38"
+                    app:iconTint="#236B38"
                     app:icon="@android:drawable/checkbox_on_background"
                     app:iconGravity="textStart"
                     app:iconPadding="16dp" />
@@ -310,7 +338,7 @@
             android:layout_marginTop="11dp"
             app:cardBackgroundColor="@color/bg_card"
             app:cardCornerRadius="18dp"
-            app:cardElevation="0dp"
+            app:cardElevation="2dp"
             app:strokeColor="@color/border_subtle"
             app:strokeWidth="1dp">
             <LinearLayout
@@ -328,6 +356,10 @@
                     android:text="বাতিল অর্ডার"
                     android:textSize="12sp"
                     app:cornerRadius="14dp"
+                    app:backgroundTint="#FCEBEC"
+                    app:strokeColor="#CF6A70"
+                    android:textColor="#A43B43"
+                    app:iconTint="#A43B43"
                     app:icon="@android:drawable/ic_menu_close_clear_cancel"
                     app:iconGravity="top"
                     app:iconPadding="7dp" />
@@ -342,6 +374,10 @@
                     android:text="রিফান্ড\nব্যবস্থাপনা"
                     android:textSize="12sp"
                     app:cornerRadius="14dp"
+                    app:backgroundTint="#FFF0E5"
+                    app:strokeColor="#D58B53"
+                    android:textColor="#945324"
+                    app:iconTint="#945324"
                     app:icon="@android:drawable/ic_menu_rotate"
                     app:iconGravity="top"
                     app:iconPadding="7dp" />
