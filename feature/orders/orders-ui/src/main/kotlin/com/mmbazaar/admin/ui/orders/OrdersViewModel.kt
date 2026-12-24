@@ -172,7 +172,7 @@ class OrdersViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     suspend fun fetchSupplierFulfillment(orderId: String): JsonObject =
-        repository.fetchSupplierFulfillment(orderId)
+        kotlinx.serialization.json.Json.parseToJsonElement(repository.fetchSupplierFulfillment(orderId)).jsonObject
 
     fun refreshSupplierFulfillment(orderIds: List<String>, forceRefresh: Boolean = false) =
         viewModelScope.launch {
