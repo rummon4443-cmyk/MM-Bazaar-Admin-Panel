@@ -6,6 +6,7 @@ import {
   MagickFormat,
 } from "npm:@imagemagick/magick-wasm@0.0.47";
 import { createJimp } from "npm:@jimp/core@1.6.0";
+import { Buffer } from "node:buffer";
 import { defaultFormats } from "npm:jimp@1.6.0";
 import avif from "npm:@jimp/wasm-avif@2.3.0";
 
@@ -21,7 +22,7 @@ const reply = (body: unknown, status = 200) =>
   });
 
 // Open-source WebAssembly encoders only; no paid conversion service.
-const AvifJimp = createJimp({ formats: [...defaultFormats, avif()] });
+const AvifJimp: any = createJimp({ formats: [...defaultFormats, avif as any] as any });
 
 // Initialize the WASM encoder once per warm Edge Function instance.
 const wasmBytes = await Deno.readFile(
@@ -48,7 +49,7 @@ async function encodeWebp(input: Uint8Array): Promise<Uint8Array> {
 }
 
 async function encodeAvif(input: Uint8Array): Promise<Uint8Array> {
-  const image = await AvifJimp.read(input);
+  const image = await AvifJimp.read(Buffer.from(input));
   const encoded = await image.getBuffer("image/avif", { quality: 50, speed: 6 });
   const bytes = new Uint8Array(encoded);
   if (
