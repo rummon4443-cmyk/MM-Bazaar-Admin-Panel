@@ -5,6 +5,9 @@ import {
   initializeImageMagick,
   MagickFormat,
 } from "npm:@imagemagick/magick-wasm@0.0.47";
+import { createJimp } from "npm:@jimp/core@1.6.0";
+import { defaultFormats } from "npm:jimp@1.6.0";
+import avif from "npm:@jimp/wasm-avif@2.3.0";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -16,6 +19,9 @@ const reply = (body: unknown, status = 200) =>
     status,
     headers: { ...cors, "Content-Type": "application/json" },
   });
+
+// Open-source WebAssembly encoders only; no paid conversion service.
+const AvifJimp = createJimp({ formats: [...defaultFormats, avif()] });
 
 // Initialize the WASM encoder once per warm Edge Function instance.
 const wasmBytes = await Deno.readFile(
@@ -39,6 +45,20 @@ async function encodeWebp(input: Uint8Array): Promise<Uint8Array> {
     throw new Error("Converted image is not a valid WebP file");
   }
   return encoded;
+}
+
+async function encodeAvif(input: Uint8Array): Promise<Uint8Array> {
+  const image = await AvifJimp.read(input);
+  const encoded = await image.getBuffer("image/avif", { quality: 50, speed: 6 });
+  const bytes = new Uint8Array(encoded);
+  if (
+    bytes.length < 16 ||
+    String.fromCharCode(...bytes.slice(4, 8)) !== "ftyp" ||
+    !["avif", "avis", "mif1"].includes(String.fromCharCode(...bytes.slice(8, 12)))
+  ) {
+    throw new Error("AVIF conversion returned an invalid image");
+  }
+  return bytes;
 }
 
 Deno.serve(async (req: Request) => {
@@ -97,11 +117,12 @@ Deno.serve(async (req: Request) => {
   }
 
   let webpBytes: Uint8Array;
+  let avifBytes: Uint8Array;
   try {
-    webpBytes = await encodeWebp(bytes);
+    [webpBytes, avifBytes] = await Promise.all([encodeWebp(bytes), encodeAvif(bytes)]);
   } catch (error) {
-    console.error("Server-side WebP conversion failed", error);
-    return reply({ error: "ছবিটি WebP-তে রূপান্তর করা যায়নি। মূল ছবি সংরক্ষিত হয়নি।" }, 422);
+    console.error("Server-side image conversion failed", error);
+    return reply({ error: "ছবিটি WebP ও AVIF-এ রূপান্তর করা যায়নি। মূল ছবি সংরক্ষিত হয়নি।" }, 422);
   }
 
   const admin = createClient(url, service, {
@@ -113,6 +134,7 @@ Deno.serve(async (req: Request) => {
   const basePath = `admin/${userData.user.id}/${crypto.randomUUID()}`;
   const originalPath = `${basePath}-original.jpg`;
   const webpPath = `${basePath}.webp`;
+  const avifPath = `${basePath}.avif`;
   const bucket = admin.storage.from("product-images");
 
   // Keep the uploaded original intact; serve the converted WebP to customers.
@@ -135,15 +157,29 @@ Deno.serve(async (req: Request) => {
     return reply({ error: `WebP image storage failed: ${webpError.message}` }, 500);
   }
 
+  const { error: avifError } = await bucket.upload(avifPath, avifBytes, {
+    contentType: "image/avif",
+    cacheControl: "31536000",
+    upsert: false,
+  });
+  if (avifError) {
+    await bucket.remove([originalPath, webpPath]);
+    return reply({ error: `AVIF image storage failed: ${avifError.message}` }, 500);
+  }
+
   const publicUrl = bucket.getPublicUrl(webpPath).data.publicUrl;
+  const avifUrl = bucket.getPublicUrl(avifPath).data.publicUrl;
   const originalUrl = bucket.getPublicUrl(originalPath).data.publicUrl;
   return reply({
     public_url: publicUrl,
+    avif_url: avifUrl,
     original_url: originalUrl,
     path: webpPath,
+    avif_path: avifPath,
     original_path: originalPath,
-    format: "webp",
+    format: "webp+avif",
     original_bytes: bytes.length,
-    optimized_bytes: webpBytes.length,
+    webp_bytes: webpBytes.length,
+    avif_bytes: avifBytes.length,
   });
 });
