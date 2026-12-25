@@ -1,5 +1,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import {
+  ImageMagick,
+  initializeImageMagick,
+  MagickFormat,
+} from "npm:@imagemagick/magick-wasm@0.0.47";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -11,6 +16,30 @@ const reply = (body: unknown, status = 200) =>
     status,
     headers: { ...cors, "Content-Type": "application/json" },
   });
+
+// Initialize the WASM encoder once per warm Edge Function instance.
+const wasmBytes = await Deno.readFile(
+  new URL("magick.wasm", import.meta.resolve("npm:@imagemagick/magick-wasm@0.0.47")),
+);
+await initializeImageMagick(wasmBytes);
+
+async function encodeWebp(input: Uint8Array): Promise<Uint8Array> {
+  const encoded = await ImageMagick.read(input, (image) => {
+    image.quality = 82;
+    return image.write(MagickFormat.WebP, (data) => new Uint8Array(data));
+  });
+  if (!(encoded instanceof Uint8Array) || encoded.length < 16) {
+    throw new Error("WebP conversion returned an invalid image");
+  }
+  // Verify the output container signature before it reaches public storage.
+  if (
+    String.fromCharCode(...encoded.slice(0, 4)) !== "RIFF" ||
+    String.fromCharCode(...encoded.slice(8, 12)) !== "WEBP"
+  ) {
+    throw new Error("Converted image is not a valid WebP file");
+  }
+  return encoded;
+}
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -62,9 +91,17 @@ Deno.serve(async (req: Request) => {
     return reply({ error: "Invalid Base64 image data" }, 400);
   }
 
-  // The Android uploader always encodes JPEG. Verify its signature before storage.
+  // The existing Android uploader sends JPEG. Validate bytes, not just MIME metadata.
   if (bytes.length < 3 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
     return reply({ error: "Uploaded content is not a valid JPEG" }, 415);
+  }
+
+  let webpBytes: Uint8Array;
+  try {
+    webpBytes = await encodeWebp(bytes);
+  } catch (error) {
+    console.error("Server-side WebP conversion failed", error);
+    return reply({ error: "ছবিটি WebP-তে রূপান্তর করা যায়নি। মূল ছবি সংরক্ষিত হয়নি।" }, 422);
   }
 
   const admin = createClient(url, service, {
@@ -73,18 +110,40 @@ Deno.serve(async (req: Request) => {
   const { data: userData, error: userError } = await userClient.auth.getUser();
   if (userError || !userData.user) return reply({ error: "Invalid user session" }, 401);
 
-  const objectPath = `admin/${userData.user.id}/${crypto.randomUUID()}.jpg`;
-  const { error: uploadError } = await admin.storage
-    .from("product-images")
-    .upload(objectPath, bytes, {
-      contentType: "image/jpeg",
-      cacheControl: "31536000",
-      upsert: false,
-    });
-  if (uploadError) {
-    return reply({ error: `Supabase Storage upload failed: ${uploadError.message}` }, 500);
+  const basePath = `admin/${userData.user.id}/${crypto.randomUUID()}`;
+  const originalPath = `${basePath}-original.jpg`;
+  const webpPath = `${basePath}.webp`;
+  const bucket = admin.storage.from("product-images");
+
+  // Keep the uploaded original intact; serve the converted WebP to customers.
+  const { error: originalError } = await bucket.upload(originalPath, bytes, {
+    contentType: "image/jpeg",
+    cacheControl: "31536000",
+    upsert: false,
+  });
+  if (originalError) {
+    return reply({ error: `Original image storage failed: ${originalError.message}` }, 500);
   }
 
-  const { data } = admin.storage.from("product-images").getPublicUrl(objectPath);
-  return reply({ public_url: data.publicUrl, path: objectPath });
+  const { error: webpError } = await bucket.upload(webpPath, webpBytes, {
+    contentType: "image/webp",
+    cacheControl: "31536000",
+    upsert: false,
+  });
+  if (webpError) {
+    await bucket.remove([originalPath]);
+    return reply({ error: `WebP image storage failed: ${webpError.message}` }, 500);
+  }
+
+  const publicUrl = bucket.getPublicUrl(webpPath).data.publicUrl;
+  const originalUrl = bucket.getPublicUrl(originalPath).data.publicUrl;
+  return reply({
+    public_url: publicUrl,
+    original_url: originalUrl,
+    path: webpPath,
+    original_path: originalPath,
+    format: "webp",
+    original_bytes: bytes.length,
+    optimized_bytes: webpBytes.length,
+  });
 });
